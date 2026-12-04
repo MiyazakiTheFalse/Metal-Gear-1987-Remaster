@@ -237,8 +237,10 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
         (MeleeStrikeIndex==3 ? 20.f : 12.f);
     const float KnockOffset = WallKnockVisualTimer > 0.f ?
         4.f * FMath::Sin(FMath::Clamp(WallKnockVisualTimer / 0.30f, 0.f, 1.f) * PI) : 0.f;
+    const FVector TowardWallLocal = GetCapsuleComponent()->GetComponentTransform()
+        .InverseTransformVectorNoScale(-CoverNormal);
     PrototypeBody->SetRelativeLocation(FMath::VInterpTo(
-        PrototypeBody->GetRelativeLocation(), FVector(AttackOffset, 0.f, 0.f) + CoverNormal * KnockOffset,
+        PrototypeBody->GetRelativeLocation(), FVector(AttackOffset, 0.f, 0.f) + TowardWallLocal * KnockOffset,
         DeltaSeconds, 19.f));
     UpdateMeleePresentation(DeltaSeconds);
     CameraBoom->TargetArmLength = FMath::FInterpTo(CameraBoom->TargetArmLength, TargetLength, DeltaSeconds, 10.f);
