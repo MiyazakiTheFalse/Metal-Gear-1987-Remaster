@@ -1,5 +1,7 @@
 # Metal Gear (1987) Remaster
 
+> [The Foreman — desktop Unreal encounter](docs/FREIGHT.md) · Separate mode, pending an engine build.
+
 > [Tideworks level review](docs/TIDEWORKS.md) · [Offline route test](docs/Tideworks.html) · [Foundry art pass and Blender previews](docs/FOUNDRY.md) · Original procedural characters and modular interiors. Unreal verification pending.
 
 PC-first, Switch-targeted modern 3D remake of the supplied Connect2Media **J2ME Metal Gear v3.3.0** edition. The direction is free-camera MGS4/MGSV-style movement, stealth and aiming, while faithfully reconstructing the original game's locations and mission progression.
