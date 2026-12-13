@@ -1,6 +1,6 @@
 # Tideworks
 
-[Download the standalone route test](Tideworks.html) and open it in a browser. Tap a marked post, then choose **Interact**. Keyboard players can move with WASD or arrows and use E or Space.
+[Download the standalone route test](Tideworks.html) and open it in a browser. Choose a station below the plan or tap a marked post, then choose **Interact**. Keyboard players can move with WASD or arrows and use E or Space.
 
 ![Pump hall approach in Blender](art/annex.jpg)
 
@@ -8,7 +8,7 @@ The Unreal source extends the previous three rooms with a 42 × 24 metre service
 
 ## Three-deck browser study
 
-The default browser route connects three 42 × 24 m plans. The first and last decks and the staff stair are original browser additions. Unreal still ends at the lift. The browser stores choices in memory until restart. Leaving a deck is a one-way decision.
+The default browser route connects three 42 × 24 m plans. The first and last decks and the staff stair are original browser additions. Unreal still ends at the lift. The full route saves completed actions locally if the browser permits storage. Resume replays validated choices at the current deck entrance, resetting distance and elapsed time. Restart keeps the previous checkpoint until the first successful action of a fresh full run. Finishing clears it. Hall-only studies leave it alone. Leaving a deck is a one-way decision.
 
 | Deck | Orientation and flow | Consequence |
 |---|---|---|
@@ -36,10 +36,16 @@ The intake, switch actions and quay crossing reset hint timing. Alerts suppress 
 
 Route bits are stored separately from the original six mission bits. Version 2 restores to a fixed milestone. Version 1 maps to safe positions without reusing stale coordinates, and completed legacy runs remain complete. The optional record adds a log entry. Restart still clears the slice save.
 
+## Artwork and input
+
+The plan keeps the 42 × 24 m proportions on narrow displays. Rim highlights, shadows, grilles, bolted plates and local light pools are drawn from the deck geometry and cached between changes. The directional marker and path are drawn separately. The row of station buttons provides larger targets on phones and can be reached by keyboard. Choosing a blocked station cancels the walk instead of sending the marker towards a closed wall.
+
 ## Verification
+
+- Run `python tools/test_tide_resume.py` with Playwright and optionally set CHROMIUM to the browser executable. It exercises touch controls at 360 and 1280 pixels, blocked travel, reload on every deck, completed routes and malformed checkpoints. Emulated touch is distinct from device testing. The offline HTML requires no installed plugin.
 
 - Run `python tools/build_tideworks.py` to compile the C++ checker and regenerate the HTML. It flood-fills a 20 cm grid using a 40 cm half-width, checks all 48 valid route states, tests closed shutters, approach points and restore anchors, and samples unobstructed patrol segments at 30, 60 and 120 Hz.
 - Run `python tools/play_tideworks.py` with Playwright and Chromium. The optional CHROMIUM variable selects a browser executable. Mouse and touch runs cover all three routes plus a premature wheel attempt and the archive detour. The runner advances simulation between inputs.
 - Run `POSE=annex blender -b -P tools/foundry_preview.py` for the inspection render.
 
-The browser simulates routing and switch prerequisites. It substitutes a transfer court for the opening rooms and omits third-person camera, pursuit, combat, save files and directional interaction checks. The moving marker only illustrates patrol timing. Static tests do not establish playability or real player comprehension. In UE 5.7, verify both camera shoulders, prompt range, saves after each interaction, gate removal, controller input, alert recovery and the cost of the 15 additional unshadowed lights.
+The browser simulates routing and switch prerequisites. It substitutes a transfer court for the opening rooms and omits third-person camera, pursuit, combat, Unreal save files and directional interaction checks. The moving marker only illustrates patrol timing. Static tests do not establish playability or real player comprehension. In UE 5.7, verify both camera shoulders, prompt range, saves after each interaction, gate removal, controller input, alert recovery and the cost of the 15 additional unshadowed lights.
