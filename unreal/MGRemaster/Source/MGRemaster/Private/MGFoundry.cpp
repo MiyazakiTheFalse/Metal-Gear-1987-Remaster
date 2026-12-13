@@ -1,5 +1,7 @@
 #include "MGFoundry.h"
-#include "FoundrySuit.h"
+#include "FoundrySurface.h"
+#include "Materials/MaterialInterface.h"
+#include "Misc/PackageName.h"
 #include "ProceduralMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -75,6 +77,7 @@ struct FBodyBuilder
     Foundry::BodyRegion Current=Foundry::BaseBody;
     void Region(Foundry::BodyRegion Value) { Current=Value; }
     FSurface* Surface=nullptr;
+    UMaterialInterface* Painted=nullptr;
     int32 Base=0;
 
     void Start(Foundry::Finish F)
@@ -86,6 +89,30 @@ struct FBodyBuilder
     void Add(Foundry::Point P)
     {
         Surface->Positions.Emplace(P.X,P.Y,P.Z);
+    }
+
+    void BeginIndexed(Foundry::Finish F) { Start(F); }
+
+    void Triangle(int32 A,int32 B,int32 C)
+    {
+        Surface->Indices.Append({Base+A,Base+C,Base+B});
+    }
+
+    void EndIndexed()
+    {
+        const auto& V=Surface->Positions;
+        auto& Normals=Surface->Normals;
+        const auto& Indices=Surface->Indices;
+        Normals.SetNumZeroed(V.Num());
+        for(int32 I=Indices.Num()-3;I>=0 && Indices[I]>=Base;I-=3)
+        {
+            const int32 A=Indices[I],B=Indices[I+2],C=Indices[I+1];
+            const FVector N=FVector::CrossProduct(V[B]-V[A],V[C]-V[A]);
+            Normals[A]+=N;
+            Normals[B]+=N;
+            Normals[C]+=N;
+        }
+        for(int32 I=Base;I<V.Num();++I) Normals[I]=Normals[I].GetSafeNormal();
     }
 
     void End()
@@ -125,6 +152,8 @@ struct FBodyBuilder
     bool Build(FBatch& Batch,Foundry::Finish Cloth,bool bSeized=false)
     {
         if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return false;
+        if (FPackageName::DoesPackageExist(TEXT("/Game/Foundry/M_FieldSurface")))
+            Painted=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_FieldSurface.M_FieldSurface"));
         Foundry::Suit(*this,Cloth,bSeized);
         // Build the replacement only on wardrobe transitions. Keep source
         // collision and unrelated attachments intact.
@@ -161,9 +190,25 @@ struct FBodyBuilder
         {
             auto& Part=Surfaces[RegionId][I];
             if(Part.Positions.IsEmpty()) continue;
-            if (Chest) for (FVector& Position : Part.Positions) Position-=Pivot;
+            TArray<FLinearColor> Paint;
+            if (Painted) Paint.Reserve(Part.Positions.Num());
+            for (FVector& Position : Part.Positions)
+            {
+                if (Painted)
+                {
+                    const auto Swatch=Foundry::Paint(static_cast<Foundry::Finish>(I),
+                        {Position.X,Position.Y,Position.Z});
+                    Paint.Emplace(float(Swatch.R),float(Swatch.G),float(Swatch.B),float(Swatch.Roughness));
+                }
+                if (Chest) Position-=Pivot;
+            }
             Body->CreateMeshSection_LinearColor(Section,Part.Positions,Part.Indices,
-                Part.Normals,TArray<FVector2D>(),TArray<FLinearColor>(),TArray<FProcMeshTangent>(),false);
+                Part.Normals,TArray<FVector2D>(),Paint,TArray<FProcMeshTangent>(),false,false);
+            if (Painted)
+            {
+                Body->SetMaterial(Section++,Painted);
+                continue;
+            }
             auto* Material=UMaterialInstanceDynamic::Create(Batch.Cube->GetMaterial(0),Body);
             Material->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[I])));
             Body->SetMaterial(Section++,Material);

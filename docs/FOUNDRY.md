@@ -1,49 +1,68 @@
-# Foundry visual pass
+# Character and environment review
 
-These are Blender 4.3 inspection renders of the shared C++ geometry. Unreal 5.7 compilation, packaging, gameplay and target performance are unverified. Blender adds edge bevels, area highlights from emissive strips, material roughness, path-traced shadows and its own exposure. The 1280 × 720 views omit the HUD. The side-by-side shot stages two original stand-ins together to compare posture and costume. It does not depict their actual spawn locations.
+These are original stand-ins. The [recognisability requirement](ASSET_ACQUISITION_AND_ANIMATION_PLAN.md#solid-snake-recognisability--binding-acceptance-gate) remains open. The character faces, capture framing, portraits and in-game motion have not passed that review.
 
-![Blue detention uniform on the left and confiscated player outfit on the right](art/pair.jpg)
+![Close-up of the equipped stand-in](art/detail.jpg)
 
-![Starting room with pack and carrier removed](art/hall.jpg)
+## Motion study
 
-![Separate equipped state for comparison](art/suit.jpg)
+[Download the rigged model](../assets/FieldStudy.glb) · [Watch the walk cycle](art/walk.mp4)
 
-## Character review
+![Three poses from the re-imported GLB](art/stride.jpg)
 
-The [recognisability requirement](ASSET_ACQUISITION_AND_ANIMATION_PLAN.md#solid-snake-recognisability--binding-acceptance-gate) remains open. These are generic models for checking equipment state, poses and visibility. The faces share a base shape. No final likeness, portrait, authored capture sequence or first-time player recognition test is included.
+The portable GLB contains an 18-joint rig, a 1.2-second walk and a 3.6-second breathing cycle. The walk uses a 0.70 m/s reference speed, alternating foot contact, a return arc and a two-link leg solve. The video repeats the walk three times. The exported garment weights, narrower rest stance and hand clearance are specific to this study.
 
-| Visual state | Triangles | Implemented in source |
+Blender 4.3 re-imported the model and both actions. The left ankle stayed within 1 mm of its expected height and floor position over the planted half-cycle after compensating for travel. The Khronos glTF validator reported zero errors, warnings, info messages or hints. These checks do not establish foot contact on slopes, full-body collision clearance or Unreal animation compatibility.
+
+## What the Unreal source uses
+
+The Unreal code still uses procedural sections attached to the existing collision proxies. The GLB is a review asset. The runtime has breathing, speed-dependent lean and a 1.35-second head and chest response to rescue. It does not play the GLB walk or have a full skeletal animation system. A restored rescue selects the final pose immediately. Panel removal, collisions, checkpoints and control remain with the gameplay actors.
+
+| State | Triangles | Visible treatment |
 |---|---:|---|
-| Equipped | 47,916 | Olive shirt, visible face, hair, carrier, pack and gloves |
-| Confiscated | 24,368 | Same shirt and hair, no pack, carrier, gloves, knee pads or belt pouches |
-| Detained | 17,824 | Blue clothing, shorter hair, slumped posture and a head lift before the torso straightens |
-| Patrol | 47,344 | Helmet, covered face and teal uniform |
+| Equipped | 73,288 | Field shirt, fitted face, pack, vest, gloves and knee pads |
+| Confiscated | 48,236 | Same shirt and head, exposed hands, pack and detachable gear removed |
+| Detained | 37,654 | Blue uniform, separate face and hair, lowered head and shoulders |
+| Patrol | 52,072 | Helmet, covered face, teal uniform and gloves |
 
-The player reads the equipment component on entry and whenever confiscation changes. This slice starts with equipment already seized. The equipped image is a comparison pose. Respawning from a rescued checkpoint selects the final posture immediately. The 1.35-second reaction uses separate rigid chest and head pivots, with the lower body fixed. The player uses breathing and speed-dependent lean. No new save data or input lock is required.
+The comparison view places the original stand-ins together to check their silhouettes. In the mission they spawn in separate rooms. The chamber begins with equipment already seized. The fully equipped view shows a comparison state.
 
-## Assets and integration
+![Prisoner and disarmed player under chamber lighting](art/pair.jpg)
 
-The new meshes are original procedural designs. No legacy art, third-party likenesses or external textures are required. Foundry.h describes the modular interiors in centimetres. FoundrySuit.h defines the suit profiles and palette variants. MGFoundry.cpp instantiates static details by finish and emits character mesh sections through Unreal's ProceduralMeshComponent plugin.
+![Starting view after confiscation](art/hall.jpg)
 
-The original collision components drive interactions and poses. Detail components have collision disabled. Panel details belong to each removable actor. Floor details and light components live on the floor actor. A skeletal mesh assigned to the player should hide the procedural body.
+![Equipped comparison state](art/suit.jpg)
 
-These are rigid models with flat colour materials. The remaining character work includes skinning, locomotion and stance animation, bespoke garment and skin textures, material response, and LODs. The third person stance still inherits prototype scaling and rotation. Review that behaviour before judging silhouette in motion.
+The stills use shared mesh data and vertex paint rendered at 1280 × 720 in Blender. Cycles lighting, material response, edge bevels and exposure differ from Unreal. None of the images are engine captures.
+
+## Surface and geometry pipeline
+
+FoundrySurface.h calculates linear colour and roughness per vertex in the rest pose. Skin uses separate eye socket, jaw and cheek shading. Hair, cotton, eyes and equipment use distinct roughness ranges. These are vertex treatments. Bespoke texture maps, detailed hair grooming, facial animation and LODs remain outstanding.
+
+The Windows package script attempts to create /Game/Foundry/M_FieldSurface with the editor before cooking and preserves an existing material. For editor testing run tools/build_field_material.py from the Unreal Python console before opening the level. The material reads vertex RGB for base colour and alpha for roughness. If absent, the runtime falls back to the cube's tint material. Check the editor log and inspect the cooked result. Unreal 5.7, the editor Python step and Windows packaging remain unverified.
+
+The face and hand geometry derives from [MakeHuman](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482) under [CC0](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md). The source headers credit Manuel Bastioni, Data Collection AB, Joel Palmius and Jonas Hauquier. Input files are base.obj and three adult macro targets listed with SHA-256 hashes in tools/bake_anatomy.py. The generator extracts head and hand regions, fits them to the clothing, adds brows and hair and writes compact C++ geometry tables. The original source mesh is unnecessary at runtime.
 
 ## Reproduce
 
-From the repository root with Python, g++ and Blender 4.3 installed, run the following commands.
+From the repository root, with Python 3, NumPy, g++, Blender 4.3 and FFmpeg available, run the following commands. Rebuilding the committed anatomy tables is optional. For that step run python tools/bake_anatomy.py followed by the path to a checkout of the pinned MakeHuman revision.
 
 ~~~sh
 python -m unittest discover -s tools
-for pose in pair seized equipped
+python tools/validate_beat_contracts.py
+python tools/validate_area_contracts.py
+python tools/export_field_rig.py
+blender -b --python-exit-code 1 -P tools/check_field_rig.py
+blender -b --python-exit-code 1 -P tools/render_stride.py
+for pose in pair seized equipped detail
 do
-    POSE=$pose blender -b -t 8 -P tools/foundry_preview.py
+    POSE=$pose blender -b --python-exit-code 1 -P tools/foundry_preview.py
 done
 ~~~
 
-## Unreal checks before merging
+## Checks before merging
 
-1. Regenerate the 5.7 project and build the editor and packaged target with ProceduralMeshComponent enabled. Check that the cooked engine cube material exposes Color and that all suit sections render from the outside.
-2. Check the starting view, both panel removals, checkpoint restoration and restart. Confirm the player can still interact with the prisoner and leave the corridor. Check camera clearance near the bunk.
-3. Confirm the fresh start and restored checkpoint both hide the pack. Verify a fresh rescue triggers a head lift and that reloading the rescued checkpoint skips it. Inspect crouch, prone and the guard pose transitions. Verify the hidden collision proxies remain invisible and adding a skeletal player mesh hides the temporary suit.
-4. Profile the three shadowed lights, unshadowed fill, instance batches and full-resolution procedural characters across all four presets. Check for light leaking between rooms. No performance claim is made.
+1. Compile the editor and packaged game. Check material creation and cooking, exterior face winding, eye placement, the neck seam and shoulder clearances.
+2. Inspect confiscation on new and restored saves. Verify both panel removals, rescue reaction, checkpoint restoration and restart.
+3. Test crouch and prone transitions, unmasked character readability at 720p and guard postures. Validate skeletal animation separately before replacing the pose driver.
+4. Profile three shadowed lights, fill lighting and full-resolution meshes on each preset. Look for light leaks between rooms.

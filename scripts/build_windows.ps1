@@ -27,6 +27,23 @@ if ($LASTEXITCODE -ne 0) { throw "Area contract validation failed: $LASTEXITCODE
 Write-Host 'Building Rust gameplay core...'
 & cargo build --release --manifest-path $Manifest
 if ($LASTEXITCODE -ne 0) { throw "Rust build failed: $LASTEXITCODE" }
+# Generate the small vertex colour material on a clean checkout. Keep any
+# existing artist-authored replacement. The runtime has a flat-colour fallback.
+$Surface = Join-Path $Repo 'unreal\MGRemaster\Content\Foundry\M_FieldSurface.uasset'
+if (-not (Test-Path $Surface)) {
+    $Editor = Join-Path $UnrealRoot 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+    $Build = Join-Path $UnrealRoot 'Engine\Build\BatchFiles\Build.bat'
+    $MaterialScript = Join-Path $Repo 'tools\build_field_material.py'
+    if ((Test-Path $Editor) -and (Test-Path $Build)) {
+        & $Build MGRemasterEditor Win64 Development "-Project=$Project" -WaitMutex
+        if ($LASTEXITCODE -eq 0) {
+            & $Editor $Project -run=pythonscript "-script=$MaterialScript" -unattended -nop4 -NullRHI
+        }
+    }
+    if (-not (Test-Path $Surface)) {
+        Write-Warning 'Field material unavailable. Packaging with flat-colour fallback.'
+    }
+}
 Write-Host 'Cooking, staging and packaging Unreal...'
 $UatArgs = @('BuildCookRun', "-project=$Project", '-noP4', '-platform=Win64', '-clientconfig=Development', '-build', '-cook', '-stage', '-pak', '-archive', '-prereqs', "-archivedirectory=$ArchiveDirectory")
 & $UAT @UatArgs

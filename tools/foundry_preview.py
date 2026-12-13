@@ -4,22 +4,38 @@ from mathutils import Vector, Euler
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 scene.render.engine='CYCLES'
-scene.cycles.samples=48
+scene.cycles.samples=int(os.getenv('SAMPLES','48'))
 scene.cycles.use_denoising=False
 scene.render.resolution_x=1280
 scene.render.resolution_y=720
-scene.render.resolution_percentage=100
+scene.render.resolution_percentage=int(os.getenv('SCALE','100'))
 scene.view_settings.look='AgX - Medium High Contrast'
 scene.view_settings.exposure=1
 mats={}
 batch=bmesh.new()
+paint=batch.verts.layers.float_color.new("Pigment")
+# Model loops carry the same colour and roughness data as the Unreal mesh.
+cloth=bpy.data.materials.new("Surface")
+cloth.use_nodes=True
+node=cloth.node_tree.nodes.new("ShaderNodeVertexColor")
+node.layer_name="Pigment"
+bsdf=cloth.node_tree.nodes.get("Principled BSDF")
+cloth.node_tree.links.new(node.outputs["Color"],bsdf.inputs["Base Color"])
+cloth.node_tree.links.new(node.outputs["Alpha"],bsdf.inputs["Roughness"])
+mats["surface"]=cloth
 with tempfile.TemporaryDirectory() as d:
     subprocess.run(['g++','-std=c++17','tools/foundry_preview.cpp','-o',d+'/scene'],check=True)
     lines=subprocess.check_output([d+'/scene']+[os.getenv('POSE','pair')],text=True)
 for line in lines.splitlines():
+    if line.startswith("C "):
+        values=list(map(float,line.split()[1:]))
+        assert len(values)==4*len(vv)
+        for i,vertex in enumerate(vv):
+            vertex[paint]=values[4*i:4*i+4]
+        continue
     kind,col,*values=line.split()
     color=[(v/255)**2.2 for v in bytes.fromhex(col)]
-    x,y,z,*args=map(float,values)
+    x,y,z,*args=map(float,values[:3] if kind=="I" else values)
     loc=Vector((x,-y,z))/100
     if kind=='L':
         power,radius,shadow=args
@@ -42,12 +58,22 @@ for line in lines.splitlines():
             shader.inputs['Emission Color'].default_value=(*color,1)
             shader.inputs['Emission Strength'].default_value=4
         mats[col]=mat
+    if kind=='I':
+        i=values.index('|')
+        nums=list(map(float,values[:i]))
+        indices=list(map(int,values[i+1:]))
+        vv=[batch.verts.new(((nums[j]-950)/100,-nums[j+1]/100,(nums[j+2]-11)/100)) for j in range(0,len(nums),3)]
+        for j in range(0,len(indices),3):
+            f=batch.faces.new([vv[indices[j]],vv[indices[j+2]],vv[indices[j+1]]])
+            f.material_index=0
+            f.smooth=True
+        continue
     if kind=='M':
         nums=list(map(float,values))
         vv=[batch.verts.new(((nums[i]-950)/100,-nums[i+1]/100,(nums[i+2]-11)/100)) for i in range(0,len(nums),3)]
         def face(vertices,smooth=False):
             f=batch.faces.new(vertices)
-            f.material_index=list(mats).index(col)
+            f.material_index=0
             f.smooth=smooth
         for i in range(len(vv)-24):
             j=i+1 if i%24!=23 else i-23
@@ -57,18 +83,18 @@ for line in lines.splitlines():
         continue
     a,b,c,p,r,h=args
     rot=Euler(tuple(math.radians(v) for v in (r,-p,-h))).to_matrix()
-    verts=bmesh.ops.create_cube(batch,size=1)['verts']
-    for v in verts:
-        v.co=loc+rot @ Vector((v.co.x*a,v.co.y*b,v.co.z*c))/100
-        for face in v.link_faces:
-            face.material_index=list(mats).index(col)
+    corners=[batch.verts.new(loc+rot @ Vector((x*a,y*b,z*c))/200)
+             for z in (-1,1) for y in (-1,1) for x in (-1,1)]
+    for quad in ((0,2,3,1),(4,5,7,6),(0,1,5,4),(1,3,7,5),(3,2,6,7),(2,0,4,6)):
+        face=batch.faces.new([corners[j] for j in quad])
+        face.material_index=list(mats).index(col)
 mesh=bpy.data.meshes.new('Hall')
 for mat in mats.values(): mesh.materials.append(mat)
 batch.to_mesh(mesh)
 obj=bpy.data.objects.new('Hall',mesh)
 scene.collection.objects.link(obj)
 bevel=obj.modifiers.new('Preview edge highlights','BEVEL')
-bevel.width=.009
+bevel.width=.002
 bevel.segments=2
 bpy.ops.object.camera_add(location=(-12.05,-.82,.73))
 cam=scene.camera=bpy.context.object
@@ -87,6 +113,10 @@ if mode=='equipped':
     cam.location=(-7.1,-1.86,1.02)
     cam.rotation_euler=(Vector((-9.5,0,.34))-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.data.lens=56
-name={'pair':'pair','seized':'hall','equipped':'suit'}[mode]
+if mode=='detail':
+    cam.location=(-8.18,-.69,.75)
+    cam.rotation_euler=(Vector((-9.42,0,.535))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.lens=60
+name={'detail':'detail','pair':'pair','seized':'hall','equipped':'suit'}[mode]
 scene.render.filepath=os.path.abspath('docs/art/'+name+'.jpg')
 bpy.ops.render.render(write_still=True)

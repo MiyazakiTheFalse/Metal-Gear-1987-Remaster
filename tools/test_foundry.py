@@ -46,8 +46,8 @@ class FoundryGeometry(unittest.TestCase):
 
     def model(self, mode):
         output = subprocess.check_output([self.exe, mode], text=True)
-        return [(row.split()[1], list(map(float, row.split()[2:])))
-                for row in output.splitlines() if row.startswith("M ")]
+        return [(row.split()[1], list(map(float, row.partition("|")[0].split()[2:])))
+                for row in output.splitlines() if row.startswith(("M ", "I "))]
 
     def test_confiscation_removes_pack_and_keeps_uniform(self):
         full, light = self.model("equipped"), self.model("seized")
@@ -86,3 +86,43 @@ class FoundryGeometry(unittest.TestCase):
         self.assertEqual(feet(before), feet(after))
         self.assertLess(max(max(v[2::3]) for _, v in before),
                         max(max(v[2::3]) for _, v in after))
+
+    def test_fitted_surfaces_and_materials(self):
+        for mode in ("seized", "equipped", "prisoner", "patrol"):
+            output = subprocess.check_output([self.exe, mode], text=True)
+            lines = iter(output.splitlines())
+            indexed = 0
+            for line in lines:
+                if not line.startswith(("I ", "M ")):
+                    continue
+                xyz, _, triangles = line[9:].partition("|")
+                positions = list(map(float, xyz.split()))
+                self.assertTrue(all(map(math.isfinite, positions)))
+                count = len(positions) // 3
+                paint = next(lines).split()
+                self.assertEqual(paint[0], "C")
+                self.assertEqual(len(paint) - 1, count * 4)
+                self.assertTrue(all(0 <= v <= 1 for v in map(float, paint[1:])))
+                if line.startswith("I "):
+                    indexed += 1
+                    indices = list(map(int, triangles.split()))
+                    self.assertEqual(len(indices) % 3, 0)
+                    self.assertEqual(set(indices), set(range(count)))
+                    for i in range(0, len(indices), 3):
+                        a, b, c = [positions[3*j:3*j+3] for j in indices[i:i+3]]
+                        x, y, z = (p-q for p, q in zip(b, a))
+                        u, v, w = (p-q for p, q in zip(c, a))
+                        self.assertGreater((y*w-z*v)**2+(z*u-x*w)**2+(x*v-y*u)**2, 1.e-20)
+            self.assertEqual(indexed, 2 if mode == "patrol" else 6)
+
+    def test_review_rig(self):
+        import json
+        import struct
+        asset = Path(__file__).resolve().parents[1] / "assets" / "FieldStudy.glb"
+        raw = asset.read_bytes()
+        magic, version, size, length, chunk = struct.unpack_from("<4sIII4s", raw)
+        self.assertEqual((magic, version, size, chunk), (b"glTF", 2, len(raw), b"JSON"))
+        doc = json.loads(raw[20:20+length])
+        self.assertEqual(len(doc["skins"][0]["joints"]), 18)
+        self.assertEqual({a["name"] for a in doc["animations"]}, {"Walk in place", "Breathe"})
+        self.assertTrue(all("WEIGHTS_0" in p["attributes"] for p in doc["meshes"][0]["primitives"]))

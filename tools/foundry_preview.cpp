@@ -1,6 +1,7 @@
-#include "../unreal/MGRemaster/Source/MGRemaster/Private/FoundrySuit.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Private/FoundrySurface.h"
 #include <cstdio>
 #include <string>
+#include <vector>
 using namespace Foundry;
 struct Draw {
     double X,Y,Z;
@@ -12,8 +13,11 @@ struct Model {
     double Y=0, Lean=0, Bow=0;
     BodyRegion Part=BaseBody;
     void Region(BodyRegion Value){Part=Value;}
-    void Start(Finish F){std::printf("M %06x",Palette[F]);}
+    std::vector<Swatch> Colors;
+    Finish Material=Black;
+    void Start(Finish F){Material=F;std::printf("M %06x",Palette[F]);}
     void Add(Point P){
+        Colors.push_back(Paint(Material,P));
         auto Bend=[&](double Degrees,double X,double Z){
             const double A=Degrees*.01745329252, DX=P.X-X, DZ=P.Z-Z;
             P.X=X+DX*std::cos(A)+DZ*std::sin(A);
@@ -23,7 +27,19 @@ struct Model {
         if(Part!=BaseBody) Bend(Lean,0,0);
         std::printf(" %.4f %.4f %.4f",P.X,P.Y+Y,P.Z);
     }
-    void End(){std::puts("");}
+    bool writingFaces=false;
+    void BeginIndexed(Finish F){Material=F;writingFaces=false;std::printf("I %06x",Palette[F]);}
+    void Triangle(int a,int b,int c){
+        if(!writingFaces){std::printf(" |");writingFaces=true;}
+        std::printf(" %d %d %d",a,b,c);
+    }
+    void EndIndexed(){End();}
+    void End(){
+        std::printf("\nC");
+        for(auto S:Colors) std::printf(" %.5f %.5f %.5f %.4f",S.R,S.G,S.B,S.Roughness);
+        std::puts("");
+        Colors.clear();
+    }
 };
 int main(int argc,char** argv) {
     const std::string Mode=argc>1 ? argv[1] : "";
