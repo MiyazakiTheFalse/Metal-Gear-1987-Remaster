@@ -25,7 +25,7 @@ def build():
         else:
             posts.append(values+labels)
     data=json.dumps(dict(blocks=blocks,posts=posts),separators=(',',':'))
-    return (ROOT/'tools/tideworks.template.html').read_text().replace('/*DATA*/',data)
+    return (ROOT/'tools/tideworks.template.html').read_text().replace('/*DATA*/',data).replace('/*DECKS*/',(ROOT/'tools/tide_decks.js').read_text())
 
 
 if __name__=='__main__':

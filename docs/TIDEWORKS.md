@@ -4,7 +4,19 @@
 
 ![Pump hall approach in Blender](art/annex.jpg)
 
-The Unreal source extends the previous three rooms with a 42 × 24 metre service annex. The diagram in the browser uses the annex's actual collision rectangles and switch positions. Its player starts past the corridor at the intake. The inspection render uses the same fixture generator with Blender lighting. No Unreal build or packaged playtest has been performed.
+The Unreal source extends the previous three rooms with a 42 × 24 metre service annex. The diagram in the browser uses the annex's actual collision rectangles and switch positions. Choose Hall only to begin at intake. Full route begins in the transfer court. The inspection render uses the same fixture generator with Blender lighting. No Unreal build or packaged playtest has been performed.
+
+## Three-deck browser study
+
+The default browser route connects three 42 × 24 m plans. The first and last decks and the staff stair are original browser additions. Unreal still ends at the lift. The browser stores choices in memory until restart. Leaving a deck is a one-way decision.
+
+| Deck | Orientation and flow | Consequence |
+|---|---|---|
+| Transfer court | Start west of the divider. Loop around the north end to the gallery or round the south end to entry. Check the locker recess before moving the panel. | The upper gallery changes the passenger handover. The tag enables the centre lane. |
+| Pump hall | Follow one, two or three bars. Crossovers permit changing lanes. The vent also enables the staff stair between the baffles. | The stair holds the exchange open. The quay record unlocks the ledger. |
+| Freight exchange | From the west landing, loop south to dispatch and return, or present the record at the west ledger. Beyond the crossing follow the conveyor to the basket, receipt and outbound car. | No optional item is required. The receipt reveals the difference between the received and issued durations. |
+
+Run `node tools/check_decks.cjs` to exercise the generated script with simulated pointer coordinates and a stub canvas. This checks four complete routes and three hall-only runs per width. It does not validate pixels or physical touch. First-time navigation, elapsed pacing, camera clearance, audio cues and recovery in a packaged build still need testing.
 
 ## What changes during play
 
@@ -30,4 +42,4 @@ Route bits are stored separately from the original six mission bits. Version 2 r
 - Run `python tools/play_tideworks.py` with Playwright and Chromium. The optional CHROMIUM variable selects a browser executable. Mouse and touch runs cover all three routes plus a premature wheel attempt and the archive detour. The runner advances simulation between inputs.
 - Run `POSE=annex blender -b -P tools/foundry_preview.py` for the inspection render.
 
-The browser simulates routing and switch prerequisites. It omits the opening rooms, third-person camera, pursuit, combat, save files and directional interaction checks. The moving marker only illustrates patrol timing. Static tests do not establish playability or real player comprehension. In UE 5.7, verify both camera shoulders, prompt range, saves after each interaction, gate removal, controller input, alert recovery and the cost of the 15 additional unshadowed lights.
+The browser simulates routing and switch prerequisites. It substitutes a transfer court for the opening rooms and omits third-person camera, pursuit, combat, save files and directional interaction checks. The moving marker only illustrates patrol timing. Static tests do not establish playability or real player comprehension. In UE 5.7, verify both camera shoulders, prompt range, saves after each interaction, gate removal, controller input, alert recovery and the cost of the 15 additional unshadowed lights.

@@ -11,7 +11,10 @@ def check(context, mobile, mode, order, route):
     page.goto((Path(__file__).resolve().parents[1]/"docs/Tideworks.html").as_uri())
     page.select_option("#mode", mode)
     page.click("#reset")
+    record = False
     for index in order:
+        hall = page.evaluate("deck === 1")
+        record |= hall and index == 4
         a, b = page.evaluate("i=>posts[i].slice(0,2)", index)
         r = page.locator("canvas").bounding_box()
         pointer = page.touchscreen.tap if mobile else page.mouse.click
@@ -20,11 +23,11 @@ def check(context, mobile, mode, order, route):
         assert page.evaluate("active") == index
         before = page.evaluate("state")
         page.click("#act")
-        if index == 2 and not before & 8:
+        if hall and index == 2 and not before & 8:
             assert page.evaluate("state") == before
             assert 'Vent' in page.locator('#msg').inner_text()
     assert page.evaluate("done") and page.evaluate("visited") == route
-    assert bool(page.evaluate("state & 64")) == (4 in order)
+    assert bool(page.evaluate("state & 64")) == record
     assert not errors, errors
     print(route, "touch" if mobile else "mouse", round(page.evaluate("distance")/100, 1), "m")
     page.close()
@@ -38,5 +41,8 @@ with sync_playwright() as p:
         for mode, order, route in (("0",[0,5],"North I"), ("0",[1,2,5],"South II"),
                                    ("0",[2,1,2,4,5],"South II"), ("1",[3,5],"Centre III")):
             check(context, mobile, mode, order, route)
+        check(context, mobile, "full", [1,3,4,5, 0,5, 0,1,2,3,4,5], "North I")
+        check(context, mobile, "full", [0,1,2,3,4,5, 3,4,5, 0,3,4,5], "Centre III")
+        check(context, mobile, "full", [1,3,4,5, 2,1,6,2,5, 3,4,5], "South II")
         context.close()
     browser.close()
