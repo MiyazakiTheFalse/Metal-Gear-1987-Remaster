@@ -23,6 +23,11 @@ def check(context, mobile, mode, order, route):
         assert page.evaluate("active") == index
         before = page.evaluate("state")
         page.click("#act")
+        if page.evaluate("!!brake"):
+            page.evaluate("""()=>{while(brake){
+               while(!brake.ready) tick(1/60);
+               document.getElementById('act').click()
+            }}""")
         if hall and index == 2 and not before & 8:
             assert page.evaluate("state") == before
             assert 'Vent' in page.locator('#msg').inner_text()

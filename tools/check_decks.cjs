@@ -16,9 +16,16 @@ for(const width of [390,1300]){
   run('for(let j=0;j<2400&&path.length;j++)tick(1/60);draw()');
   assert.equal(run('active'),i,JSON.stringify(run('[deck,x,y,names['+i+'],active]')));
   nodes.act.onclick();
+  if(run('brake!==null')){
+   const before=run('state');
+   nodes.act.onclick();
+   assert.equal(run('state'),before);
+   run('while(brake){while(!brake.ready)tick(1/60);use()}');
+  }
  }
  for(const [entry,hall,end,route] of [
   [[1,3,4,5],[0,5],[0,1,2,3,4,5],'North I'],
+  [[1,3,4,5],[0,4,5],[1,2,3,4,5],'North I'],
   [[0,1,2,3,4,5],[3,4,5],[0,3,4,5],'Centre III'],
   [[1,3,4,5],[2,1,6,2,5],[3,4,5],'South II'],
   [[1,3,4,5],[3,1,2,4,5],[0,3,4,5],'South II']]){
@@ -26,6 +33,9 @@ for(const width of [390,1300]){
   entry.forEach(visit);assert.equal(run('deck'),1);
   hall.forEach(visit);assert.equal(run('deck'),2);
   end.forEach(visit);assert(run('done'));assert.equal(run('visited'),route);
+  const result=run('shiftReport()');
+  assert(result.includes(hall.includes(6)?'Staff held':end.includes(2)?'Manual return':'Ledger clearance'),result);
+  assert.equal(run('catches'),route==='North I'?4:1);
   console.log(width,route,Math.round(run('distance')/100),'m');
  }
  for(const [mode,order] of [['0',[0,5]],['0',[1,2,5]],['1',[3,5]]]){

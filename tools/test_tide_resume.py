@@ -21,6 +21,12 @@ def verify(browser, width):
             page.evaluate("()=>{for(let j=0;j<2200&&path.length;j++)tick(1/60);draw()}")
             assert page.evaluate("active") == i
             page.tap("#act")
+            if page.evaluate("!!brake"):
+                page.tap("#leave")
+                assert not page.evaluate("!!brake")
+                page.tap("#act")
+                page.tap("#assist")
+                assert page.evaluate("assisted && !brake")
 
     def restore(index):
         before = page.evaluate("state")

@@ -16,7 +16,7 @@ The default browser route connects three 42 × 24 m plans. The first and last de
 | Pump hall | Follow one, two or three bars. Crossovers permit changing lanes. The vent also enables the staff stair between the baffles. | The stair holds the exchange open. The quay record unlocks the ledger. |
 | Freight exchange | From the west landing, loop south to dispatch and return, or present the record at the west ledger. Beyond the crossing follow the conveyor to the basket, receipt and outbound car. | No optional item is required. The receipt reveals the difference between the received and issued durations. |
 
-Run `node tools/check_decks.cjs` to exercise the generated script with simulated pointer coordinates and a stub canvas. This checks four complete routes and three hall-only runs per width. It does not validate pixels or physical touch. First-time navigation, elapsed pacing, camera clearance, audio cues and recovery in a packaged build still need testing.
+Run `node tools/check_decks.cjs` to exercise the generated script with simulated pointer coordinates and a stub canvas. This checks five complete routes and three hall-only runs per width. It does not validate pixels or physical touch. First-time navigation, elapsed pacing, camera clearance, audio cues and recovery in a packaged build still need testing.
 
 ## What changes during play
 
@@ -36,11 +36,19 @@ The intake, switch actions and quay crossing reset hint timing. Alerts suppress 
 
 Route bits are stored separately from the original six mission bits. Version 2 restores to a fixed milestone. Version 1 maps to safe positions without reusing stale coordinates, and completed legacy runs remain complete. The optional record adds a log entry. Restart still clears the slice save.
 
+## Carriage brake
+
+At the panel, press E or tap Catch as the line enters the striped band. Opening the upper gallery widens that band. Dispatch requires the same action across three successive notches. Missing a catch preserves the previous notches. Step back or press Escape to abandon the attempt and try another route. Timing assist completes the current station immediately.
+
+The quay log gives you a choice between a wider manual brake window and bypassing the brake via the ledger. The staff stair removes the need to use either console. A completed crossing is saved. An unfinished attempt starts over on reload. The closing report shows the crossing method, gallery status, receipt and timing results for the current session.
+
 ## Artwork and input
 
 The plan keeps the 42 × 24 m proportions on narrow displays. Rim highlights, shadows, grilles, bolted plates and local light pools are drawn from the deck geometry and cached between changes. The directional marker and path are drawn separately. The row of station buttons provides larger targets on phones and can be reached by keyboard. Choosing a blocked station cancels the walk instead of sending the marker towards a closed wall.
 
 ## Verification
+
+- Run `python tools/play_brake.py` with Playwright to exercise live keyboard and emulated touch timing, including a deliberate miss after two catches. The full navigation suite advances simulated time to test all routes reproducibly.
 
 - Run `python tools/test_tide_resume.py` with Playwright and optionally set CHROMIUM to the browser executable. It exercises touch controls at 360 and 1280 pixels, blocked travel, reload on every deck, completed routes and malformed checkpoints. Emulated touch is distinct from device testing. The offline HTML requires no installed plugin.
 

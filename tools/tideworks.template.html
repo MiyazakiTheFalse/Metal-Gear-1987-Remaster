@@ -16,16 +16,26 @@ canvas{display:block;width:100%;aspect-ratio:1.75;border-radius:10px;touch-actio
 #stations button{font:600 12px monospace;flex:auto;min-height:44px;padding:8px 10px;border-left-width:4px}
 #stations button:disabled{opacity:.55;text-decoration:line-through;cursor:default}
 @media(max-width:650px){#stations{display:grid;grid-template-columns:repeat(3,1fr)}#stations button{padding:6px 2px}header .controls{margin-top:0}h1{margin-bottom:0}}
+[hidden]{display:none!important}
+#brake{padding:12px 14px;background:#11262d;border:1px solid #456466;border-radius:10px;margin-top:10px}
+#track{position:relative;height:36px;background:#071315;margin:14px 0;border-radius:3px}
+#band,#needle{position:absolute;height:100%}
+#band{background:repeating-linear-gradient(115deg,#437869 0 7px,#29554e 7px 14px);border-inline:3px solid #95f9c8}
+#needle{width:6px;transform:translateX(-50%);background:white;box-shadow:0 0 8px #fff9}
+#act{touch-action:manipulation}#act.waiting{background:#37464c;color:white}#act.ready{background:#95ffcb;outline:3px solid white}
+#brake button{min-height:44px}
 </style><main>
-<header><div><small>Port operations  /  03</small><h1>Tideworks</h1></div>
+<header><div><small>Port operations  /  04</small><h1>Tideworks</h1></div>
 <div class=controls style="margin:0"><select aria-label="Starting equipment" id=mode><option value=full>Full route · 3 decks</option><option value=0>Hall only</option><option value=1>Carry service tag</option></select><button hidden id=resume>Resume</button><button id=reset>Restart</button></div></header>
 <div class=bar><span id=goal></span><span class=badge id=zone></span></div>
 <canvas width=1260 height=720 tabindex=0 aria-label="Top-down industrial decks. Tap a floor tile to move or tap a post to approach it."></canvas><nav id=stations aria-label="Walk to a station"></nav>
+<section id=brake hidden><b id=beat></b><div id=track><div id=band></div><div id=needle></div></div>
+<button id=assist>Timing assist</button> <button id=leave>Step back</button></section>
 <div class=controls><div id=msg aria-live=polite></div><button id=act>Interact · E</button></div>
 <div id=log></div>
 <footer><span>Walk by tapping the floor or choosing a station. Interact on arrival.</span><span>WASD / arrows &nbsp;·&nbsp; E / Space</span></footer>
 <p id=notes>One bar opens the north lane. Two bars link the south vent and wheel. Three bars require the service tag from the preceding room. The record is optional. Cross an open shutter and call the lift.</p>
-<p>Layout test only. Transfer court and freight exchange are browser prototypes. Resume restores completed actions at the deck entrance when local storage is available. Restart keeps the checkpoint until the next successful full-route action. No combat or pursuit. Restart to change route.</p>
+<p>Use E or Catch when the moving line enters the striped area. Timing assist completes the sequence. Transfer court and freight exchange are browser prototypes. Resume restores completed actions at the deck entrance when local storage is available. Restart keeps the checkpoint until the next successful full-route action. No combat or pursuit. Restart to change route.</p>
 </main><script>
 'use strict';
 const annex=/*DATA*/;
@@ -35,7 +45,7 @@ const palette=['#ffb760','#7addd0','#f7f1cc','#c8a5ef','#f0f0e1'];
 const keys=new Set();
 let x,y,state,path,done,distance,clock,visited,elapsed,arrival,active;
 function start(){
- actions=[];heading=0;full=$('mode').value==='full';state=full?0:Number($('mode').value);enter(full?0:1);path=[];done=false;distance=clock=elapsed=0;visited='';arrival=-1;
+ closeBrake();misses=catches=0;assisted=false;actions=[];heading=0;full=$('mode').value==='full';state=full?0:Number($('mode').value);enter(full?0:1);path=[];done=false;distance=clock=elapsed=0;visited='';arrival=-1;
  $('msg').textContent=full?'Optional gallery to the north. Entry sends your basket ahead.':state&1?'Service tag available. Look for three bars.':'Find a lit post. The route is yours to choose.';
  keys.clear();refresh()
 }
@@ -54,8 +64,10 @@ function near(){
  });return result
 }
 function refresh(){
+ if(brake)return;
+ $('act').className='';
  active=near();stations();
- const notes=['The gallery changes the handover. Copy the tag before leaving to unlock the centre lane. Intake is a one-way crossing.',
+ const notes=['The gallery widens the panel catch and changes the handover. Copy the tag before leaving to unlock the centre lane. Intake is a one-way crossing.',
  full?'Open the staff stair after venting or collect the quay log to change the next deck. Calling the lift commits your route.':'The north relay, south vent and wheel, or tagged centre desk open a crossing.',
  'The staff stair holds the crossing open. The log authorises the ledger. Dispatch and return work without either.'];
  if($('notes').textContent!==notes[deck])$('notes').textContent=notes[deck];
@@ -64,20 +76,24 @@ function refresh(){
  $('act').textContent=done?'Run again':active<0?'Interact · E':posts[active][5]+' · E';
  $('log').textContent=(distance/100).toFixed(1)+' m   /   '+elapsed.toFixed(1)+' s   /   '+(state&64?'Record secured':'Record missing')+(state&CREW?'   /   Staff stair':'')+(state&RECEIPT?'   /   09:00 → 00:11':'')+(visited?'   /   '+visited:'')
 }
-function use(){
+function use(confirmed=-1){
+ if(brake){catchBrake();return}
  if(done){start();return}
  let i=near();if(i<0){$('msg').textContent='Move beside a lit post first.';return}
  const [a,b,n,bit,needs,label,ok,no]=posts[i];
  path=[];arrival=-1;
  if((needs&state)!==needs){$('msg').textContent=no;return}
+ if(confirmed!==i&&beginBrake(i))return;
  state|=bit;$('msg').textContent=ok;
+ if(bit===GALLERY)$('msg').textContent+=' Panel catch widened.';
  if(bit===HANDOFF)$('msg').textContent=state&GALLERY?'Passenger clear via upper gallery.':'Passenger clear by laundry cage.';
  if(bit===ADMIT&&state&GALLERY)$('msg').textContent+=' Upper gate open.';
  if(!bit){
   if(full&&deck<2)enter(deck+1);
   else done=true;
  }
- checkpoint(i);refresh()
+ checkpoint(i);refresh();
+ if(done&&full)$('msg').textContent=shiftReport()
 }
 // Four-neighbour flood fill to a reachable tile. Never route through a locked gate.
 function labelCentre(i,a){
@@ -85,7 +101,7 @@ function labelCentre(i,a){
  return Math.max(1400+margin,Math.min(a,5600-margin));
 }
 function walk(A,B){
- if(done)return;
+ if(done||brake)return;
  const target=posts.findIndex(([a,b],i)=>{
   const yy=b>1000?b-126:b<-1000?b+186:b-122;
   const labelX=labelCentre(i,a);
@@ -123,6 +139,7 @@ function tick(dt){
  if(done)return;
  clock+=dt;
  if(distance>0)elapsed+=dt;
+ if(brake){updateBrake(dt);return}
  let vx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
  let vy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
  let d=Math.hypot(vx,vy);
@@ -175,9 +192,10 @@ function draw(){
  marker();
 }
 cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();walk(1400+(e.clientX-r.left)*4200/r.width,-1200+(e.clientY-r.top)*2400/r.height);cv.focus({preventScroll:true})});
-addEventListener('keydown',e=>{if(e.target.tagName=='SELECT'&&e.key!=='e')return;const k=e.key.toLowerCase();if(k==='e'||(k===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();if(!e.repeat)use()}else if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);e.preventDefault()}});
+addEventListener('keydown',e=>{if(e.target.tagName=='SELECT'&&e.key!=='e')return;const k=e.key.toLowerCase();if(k==='escape'){cancelBrake();return}if(k==='e'||(k===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();if(!e.repeat)use()}else if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);e.preventDefault()}});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
-$('act').onclick=use;$('mode').onchange=start;$('reset').onclick=start;
+$('assist').onclick=()=>catchBrake(true);$('leave').onclick=cancelBrake;
+$('act').onclick=()=>use();$('mode').onchange=start;$('reset').onclick=start;
 cv.width=2100;cv.height=1200;g.scale(.5,.5);g.translate(-1400,1200);
 $('resume').onclick=resume;$('resume').hidden=!readRoute();
 start();let prev=performance.now();function loop(now){tick(Math.min(.04,(now-prev)/1000));draw();prev=now;requestAnimationFrame(loop)}requestAnimationFrame(loop)
