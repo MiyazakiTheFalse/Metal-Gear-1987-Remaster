@@ -1,4 +1,5 @@
 #include "MGPrototypeHUD.h"
+#include "Tideworks.h"
 
 #include "MGEquipmentComponent.h"
 #include "MGGrayFoxMission.h"
@@ -38,6 +39,8 @@ void AMGPrototypeHUD::DrawHUD()
     const AMGPlayerCharacter* Player = Cast<AMGPlayerCharacter>(GetOwningPawn());
     if (!Player) return;
 
+    const AMGGrayFoxMission* Mission = Cast<AMGGrayFoxMission>(
+        UGameplayStatics::GetActorOfClass(this, AMGGrayFoxMission::StaticClass()));
     const float Width = Canvas->ClipX;
     const float Height = Canvas->ClipY;
     const float Margin = FMath::Clamp(Width * 0.018f, 12.f, 28.f);
@@ -100,22 +103,30 @@ void AMGPrototypeHUD::DrawHUD()
         const float RW = RadarSize - 26.f * UiScale;
         const float RH = 91.f * UiScale;
         DrawRect(FLinearColor(0.05f, 0.13f, 0.13f, 1.f), X0, Y0, RW, RH);
-        // Provisional prison topology; replace with verified original map data.
-        const float SpanX = 26.6f * 100.f;
-        const float SpanY = 10.f * 100.f;
-        for (const float DividerWorldX : {-410.f, 450.f})
+        // The inset follows the current district. Omit contacts beyond its
+        // bounds rather than pinning every distant actor to the right edge.
+        const bool Annex=Player->GetActorLocation().X>1400.;
+        const float Left=Annex ? 1400.f : -1250.f;
+        const float Span=Annex ? 4200.f : 2650.f;
+        const float Half=Annex ? 1200.f : 500.f;
+        auto Plot=[&](float X,float Y,float W,float D,FLinearColor Color)
         {
-            const float V = X0 + FMath::Clamp((DividerWorldX + 1250.f) / SpanX, 0.f, 1.f) * RW;
-            DrawRect(HudMuted, V, Y0, 2.f * UiScale, RH * 0.34f);
-            DrawRect(HudMuted, V, Y0 + RH * 0.66f, 2.f * UiScale, RH * 0.34f);
-        }
-        auto MarkPoint = [this, X0, Y0, RW, RH, UiScale](const FVector& World,
-                        const FLinearColor& Tint, float Size)
+            if (X<Left || X>Left+Span || FMath::Abs(Y)>Half) return;
+            const float A=FMath::Max(1.f,W*RW/Span);
+            const float B=FMath::Max(1.f,D*RH/(2*Half));
+            DrawRect(Color,X0+(X-Left)*RW/Span-A*.5f,Y0+(Y+Half)*RH/(2*Half)-B*.5f,A,B);
+        };
+        const uint32 State=Mission ? Mission->GetServiceFlags() : 0;
+        for (const auto& R : Tideworks::Blocks)
+            if (!(State&R.Gate)) Plot(R.X,R.Y,R.W,R.D,R.Gate?HudAmber:HudMuted);
+        if (!Annex)
+            for (int X : {-300,470,1400})
+                for (int S : {-1,1}) Plot(X,S*322,40,355,HudMuted);
+        for (const auto& C : Tideworks::Controls)
+            if (!(State&C.Bit)) Plot(C.X,C.Y,95,95,C.Bit?HudAmber:FLinearColor::White);
+        auto MarkPoint=[&](const FVector& P,FLinearColor Tint,float Size)
         {
-            const float Px = X0 + FMath::Clamp((World.X + 1250.f) / 2660.f, 0.f, 1.f) * RW;
-            const float Py = Y0 + FMath::Clamp((World.Y + 500.f) / 1000.f, 0.f, 1.f) * RH;
-            DrawRect(Tint, Px - Size * 0.5f * UiScale, Py - Size * 0.5f * UiScale,
-                     Size * UiScale, Size * UiScale);
+            Plot(P.X,P.Y,Size*UiScale*Span/RW,Size*UiScale*2*Half/RH,Tint);
         };
         MarkPoint(Player->GetActorLocation(), HudGreen, 7.f);
         for (TActorIterator<AMGGuardActor> Guard(GetWorld()); Guard; ++Guard)
@@ -123,8 +134,6 @@ void AMGPrototypeHUD::DrawHUD()
                 MarkPoint(Guard->GetActorLocation(), MaxThreat == 1 ? HudAmber : HudRed, 5.f);
     }
 
-    const AMGGrayFoxMission* Mission = Cast<AMGGrayFoxMission>(
-        UGameplayStatics::GetActorOfClass(this, AMGGrayFoxMission::StaticClass()));
     if (Mission)
     {
         DrawRect(HudPanel, Margin, Margin + 113.f * UiScale,
@@ -135,7 +144,8 @@ void AMGPrototypeHUD::DrawHUD()
         DrawText(Mission->GetObjectiveText(), FLinearColor::White,
                  Margin + 12.f * UiScale, Margin + 149.f * UiScale,
                  nullptr, 0.88f * UiScale, false);
-        const FString Hint = Mission->GetPacingHint();
+        const FString Action = Player->IsCodecOpen() ? FString() : Mission->InteractionPrompt(Player);
+        const FString Hint = Action.IsEmpty() ? Mission->GetPacingHint() : Action;
         if (!Hint.IsEmpty())
             DrawText(Hint, HudAmber, Margin + 12.f * UiScale,
                      Margin + 187.f * UiScale, nullptr, 0.78f * UiScale, false);

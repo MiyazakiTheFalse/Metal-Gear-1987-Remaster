@@ -1,13 +1,14 @@
 # Metal Gear (1987) Remaster
 
-> [Foundry art pass and Blender previews](docs/FOUNDRY.md) · Original procedural characters and modular interiors. Unreal verification pending.
+> [Tideworks level review](docs/TIDEWORKS.md) · [Offline route test](docs/Tideworks.html) · [Foundry art pass and Blender previews](docs/FOUNDRY.md) · Original procedural characters and modular interiors. Unreal verification pending.
+
 PC-first, Switch-targeted modern 3D remake of the supplied Connect2Media **J2ME Metal Gear v3.3.0** edition. The direction is free-camera MGS4/MGSV-style movement, stealth and aiming, while faithfully reconstructing the original game's locations and mission progression.
 
 > **Current status: source-only vertical slice.** The UE5 project has **not** been compiled or packaged in the available environment. There is no playable Windows .exe or Switch build yet. A UE-capable build host is needed to produce PC playtest packages; testers will not need the editor.
 
 ## Implemented in source
 
-- **Unreal Engine 5.7** C++ prototype chamber with basic geometry, cover, two guard actors and a HUD.
+- **Unreal Engine 5.7** C++ prototype chamber with three original service areas, three patrols, route controls, a freight lift and a district radar.
 - Free third-person camera (mouse/right stick), camera-relative locomotion, sprint and crouch.
 - Smooth over-shoulder aiming, aim strafing, shoulder swapping and prototype nonlethal stun shot.
 - Guard patrol and awareness using **Rust** simulation over a native C ABI (sight, hearing, suspicion, alert).

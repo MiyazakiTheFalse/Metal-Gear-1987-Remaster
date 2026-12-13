@@ -101,7 +101,7 @@ template<class B,class L> void Hall(B Box,L Light)
     }
     for(int X : {-1250,1400,-300,470})
     {
-        const bool End=X==-1250 || X==1400;
+        const bool End=X==-1250;
         if(End) Box(Iron,X,0,90,40,291,380);
         for(int S : {-1,1})
         {
@@ -163,7 +163,7 @@ template<class B,class L> void Hall(B Box,L Light)
                 Box(Amber,X-61,S*(10+I*14),-99.5,34,7,.7,0,0,S*30);
     }
     // Recessed end panels and a striped threshold.
-    for(int X : {-1228,1378})
+    for(int X : {-1228})
         for(int S : {-1,1})
         {
             Box(Petrol,X,S*70,80,5,135,343);

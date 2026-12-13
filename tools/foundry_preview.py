@@ -117,6 +117,10 @@ if mode=='detail':
     cam.location=(-8.18,-.69,.75)
     cam.rotation_euler=(Vector((-9.42,0,.535))-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.data.lens=60
-name={'detail':'detail','pair':'pair','seized':'hall','equipped':'suit'}[mode]
+if mode=='annex':
+    cam.location=(15.4,-5.62,.72)
+    cam.rotation_euler=(Vector((25.6,-7.48,.36))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.lens=20
+name={'annex':'annex','detail':'detail','pair':'pair','seized':'hall','equipped':'suit'}[mode]
 scene.render.filepath=os.path.abspath('docs/art/'+name+'.jpg')
 bpy.ops.render.render(write_still=True)

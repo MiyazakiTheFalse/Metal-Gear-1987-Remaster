@@ -15,10 +15,11 @@
 |---|---|---|---|---|
 | Capture checkpoint | 1 | Initial cell | Regained immediately | Orientation, vulnerability |
 | Breach first wall | 2 | First divider | Press E/gamepad face-left; no wait | A short action peak |
-| Meet Gray Fox | 3 | Adjacent cell | Interact within range | Eleven seconds of optional on-screen dialogue, no input lock |
+| Meet Gray Fox | 3 | Adjacent cell | Interact within range | Seven seconds of caption time with free movement |
 | Breach exit wall | 4 | Second divider | Immediate breach after rescue | Rising tension |
-| Escape | 5 | Guarded corridor | Reach far side of lane; bypass patrols | Legible stealth challenge |
-| Recovery | State after 5 | Corridor end | Player retains control | Mission completion and checkpoint |
+| Transfer | Before 5 | Guarded corridor | Reach the striped arch | A screen breaks the straight approach |
+| Escape | 5 | Tideworks | Choose a shutter and call the freight lift | Route choice, then relief on the quay |
+| Recovery | State after 5 | Freight lift | Player retains control | Mission completion and checkpoint |
 
 Pacing functions in Rust are *guidance*, never a hidden timer, enemy spawn mandate or mandatory pause. After >=28 seconds since mission progress, a subtle hint may appear if Snake has stopped meaningful movement/scanning for 6s; after >=75s, a stronger hint can appear after 10s quiet. Anti-stall caps at 100s/150s eventually permit assistance even during ongoing exploration. These are hypotheses for actual player testing, not research-established thresholds. If guards are actively alert, hints are suppressed to reduce HUD clutter. No new guard wave is spawned at the moment Gray Fox is rescued.
 
@@ -35,7 +36,7 @@ Pacing functions in Rust are *guidance*, never a hidden timer, enemy spawn manda
 - \`UMGGrayFoxSaveGame\` persists bitflags and a checkpoint position after each accepted action. Save/load does not replay one-shot actions.
 - F9 deletes the slice checkpoint and reopens the map for replay. This is a developer/test shortcut, not final gameplay UI.
 - During early pacing the environment is quiet because it is physically separated from the perimeter, not because we erase a legitimate enemy alert.
-- The authored room is a **straight-line functional test**, not a verified exact reconstruction. Original missions/doors/topology still govern the final replacement.
+- The [Tideworks extension](TIDEWORKS.md) is an original layout. New saves restore the nearest progression milestone using fixed anchors. Legacy saves retain their mission flags.
 
 ## Intended test cases before calling this playable
 

@@ -13,6 +13,9 @@ public:
     uint32 SchemaVersion = 1;
 
     UPROPERTY(SaveGame)
+    uint32 ServiceFlags = 0;
+
+    UPROPERTY(SaveGame)
     uint32 MissionFlags = 0;
 
     UPROPERTY(SaveGame)

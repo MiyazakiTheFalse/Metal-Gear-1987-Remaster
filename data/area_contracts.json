@@ -23,7 +23,7 @@
         "entry": "Capture checkpoint inside western holding cell",
         "safe_observation": "Initial cell is shielded from pre-existing outer corridor patrols",
         "first_goal": "Find a credible way out without a mandatory radio",
-        "landmark": "Uneven patched wall material adjacent to service structure is proposed"
+        "landmark": "Recessed seam with matching chevrons and an optional three-bar service post"
       },
       "topology": {
         "adjacency": [
@@ -35,7 +35,8 @@
         "choices": [
           "Direct first-wall approach",
           "Inspect contrasting solid walls",
-          "Optional manual radio contacts"
+          "Optional manual radio contacts",
+          "Read the optional service tag opposite the bunk for a centre override later."
         ],
         "camera_clearance": "Test both camera shoulders and low angles against cell limits; not yet measured"
       },
@@ -117,7 +118,8 @@
         ],
         "choices": [
           "Hear or skip through temporary intel subtitle",
-          "Explore cell and inspect exit"
+          "Explore cell and inspect exit",
+          "Approach either side of the privacy screen. The short side reveals the contact first."
         ],
         "camera_clearance": "Two shoulder setups at breach thresholds; currently untested"
       },
@@ -184,16 +186,16 @@
       "arrival": {
         "entry": "After second breach",
         "safe_observation": "Opening grants a vantage over a dangerous route before stepping out",
-        "first_goal": "Read guard patrols, choose a route to physical exit marker",
-        "landmark": "Exit marker at far end of corridor, currently geometric proxy"
+        "first_goal": "Read the patrol and pass through the eastern intake arch",
+        "landmark": "Striped opening into the pump hall"
       },
       "topology": {
         "adjacency": [
           "prison.gray_fox_cell",
-          "escape marker destination"
+          "tideworks.intake"
         ],
         "gates": [
-          "Escape action requires second breach"
+          "The second panel must open before entering the annex"
         ],
         "choices": [
           "Wait for patrol",
@@ -251,6 +253,233 @@
         "Camera and collision sweeps",
         "Guard acoustic/route tests",
         "Escape checkpoint replay"
+      ]
+    },
+    {
+      "id": "tideworks.intake",
+      "stage": "Orientation",
+      "beat_ids": [
+        "tideworks.intake"
+      ],
+      "provenance": "original_extension",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Retain preceding gates. Original layout with no claim of source-map accuracy.",
+      "arrival": {
+        "entry": "Eastern opening beyond the corridor",
+        "safe_observation": "Solid machinery breaks long views. Check pursuit separately.",
+        "first_goal": "Choose a lane from behind the pump housing",
+        "landmark": "Single bars north, pairs south, triple bars at the override"
+      },
+      "topology": {
+        "adjacency": [
+          "prison.escape_corridor",
+          "tideworks.pumps"
+        ],
+        "gates": [
+          "Cross the intake sill after the second panel"
+        ],
+        "choices": [
+          "Read the service tag earlier or backtrack",
+          "Follow the one-bar aisle",
+          "Go round the twin-pipe side"
+        ],
+        "camera_clearance": "Test both shoulders at consoles and gate jambs."
+      },
+      "visual": {
+        "forewarning": "Single bars north, pairs south, triple bars at the override",
+        "reveal": "Record intake checkpoint and present the fork",
+        "spatial_readability": "Repeated count marks, illuminated switch faces, prompts and radar"
+      },
+      "audio": {
+        "sources": [
+          "Local control feedback via existing UI cue"
+        ],
+        "occlusion": "No directional audio dependency. Spatial mix pending.",
+        "non_audio_equivalent": "Caption and visible change"
+      },
+      "risk": {
+        "safe_points": [
+          "Behind full-height machinery"
+        ],
+        "exposure_windows": [
+          "Lane crossings"
+        ],
+        "pressure": "Release after the corridor, no scripted pursuit"
+      },
+      "timing": {
+        "trigger": "Cross the intake sill after the second panel",
+        "hint_policy": "Suppress during alerts and active exploration",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for prompts, success and denials",
+        "control_plan": "E / gamepad X"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse traversal"
+        ],
+        "recovery": "Gates latch open. Restore on tested checkpoint anchors."
+      },
+      "tests": [
+        "First arrival without a service tag",
+        "Expert route with the tag",
+        "Turn back from the lift and open all shutters",
+        "Reload after each state change"
+      ]
+    },
+    {
+      "id": "tideworks.pumps",
+      "stage": "Route commitment",
+      "beat_ids": [
+        "tideworks.pumps"
+      ],
+      "provenance": "original_extension",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Retain preceding gates. Original layout with no claim of source-map accuracy.",
+      "arrival": {
+        "entry": "Intake junction",
+        "safe_observation": "Solid machinery breaks long views. Check pursuit separately.",
+        "first_goal": "Open any one shutter and cross it",
+        "landmark": "Matching counts on controls and gates"
+      },
+      "topology": {
+        "adjacency": [
+          "tideworks.intake",
+          "tideworks.quay"
+        ],
+        "gates": [
+          "Face a reachable control and interact"
+        ],
+        "choices": [
+          "Single relay on the exposed straight",
+          "Vent then wheel along the screened dogleg",
+          "Service override with the early tag"
+        ],
+        "camera_clearance": "Test both shoulders at consoles and gate jambs."
+      },
+      "visual": {
+        "forewarning": "Matching counts on controls and gates",
+        "reveal": "Light the used control and remove the linked shutter or explain the missing prerequisite",
+        "spatial_readability": "Repeated count marks, illuminated switch faces, prompts and radar"
+      },
+      "audio": {
+        "sources": [
+          "Local control feedback via existing UI cue"
+        ],
+        "occlusion": "No directional audio dependency. Spatial mix pending.",
+        "non_audio_equivalent": "Caption and visible change"
+      },
+      "risk": {
+        "safe_points": [
+          "Behind full-height machinery"
+        ],
+        "exposure_windows": [
+          "Lane crossings"
+        ],
+        "pressure": "Straight lane passes a moving sentry. Dogleg costs two interactions. Open shutters stay open."
+      },
+      "timing": {
+        "trigger": "Face a reachable control and interact",
+        "hint_policy": "Suppress during alerts and active exploration",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for prompts, success and denials",
+        "control_plan": "E / gamepad X"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse traversal"
+        ],
+        "recovery": "Gates latch open. Restore on tested checkpoint anchors."
+      },
+      "tests": [
+        "First arrival without a service tag",
+        "Expert route with the tag",
+        "Turn back from the lift and open all shutters",
+        "Reload after each state change"
+      ]
+    },
+    {
+      "id": "tideworks.quay",
+      "stage": "Resolution",
+      "beat_ids": [
+        "tideworks.quay"
+      ],
+      "provenance": "original_extension",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Retain preceding gates. Original layout with no claim of source-map accuracy.",
+      "arrival": {
+        "entry": "Beyond any open shutter",
+        "safe_observation": "Solid machinery breaks long views. Check pursuit separately.",
+        "first_goal": "Call the lift at the chevrons",
+        "landmark": "Full-height lift and repeated chevrons"
+      },
+      "topology": {
+        "adjacency": [
+          "tideworks.pumps"
+        ],
+        "gates": [
+          "Cross into the quay then use the lift"
+        ],
+        "choices": [
+          "Finish directly",
+          "Recover the optional shift record in the far bay",
+          "Reopen a different route on return"
+        ],
+        "camera_clearance": "Test both shoulders at consoles and gate jambs."
+      },
+      "visual": {
+        "forewarning": "Full-height lift and repeated chevrons",
+        "reveal": "Record arrival, preserve the optional log and complete only on lift use",
+        "spatial_readability": "Repeated count marks, illuminated switch faces, prompts and radar"
+      },
+      "audio": {
+        "sources": [
+          "Local control feedback via existing UI cue"
+        ],
+        "occlusion": "No directional audio dependency. Spatial mix pending.",
+        "non_audio_equivalent": "Caption and visible change"
+      },
+      "risk": {
+        "safe_points": [
+          "Behind full-height machinery"
+        ],
+        "exposure_windows": [
+          "Lane crossings"
+        ],
+        "pressure": "Release into a quiet spur with no extra arrival wave"
+      },
+      "timing": {
+        "trigger": "Cross into the quay then use the lift",
+        "hint_policy": "Suppress during alerts and active exploration",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for prompts, success and denials",
+        "control_plan": "E / gamepad X"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse traversal"
+        ],
+        "recovery": "Gates latch open. Restore on tested checkpoint anchors."
+      },
+      "tests": [
+        "First arrival without a service tag",
+        "Expert route with the tag",
+        "Turn back from the lift and open all shutters",
+        "Reload after each state change"
       ]
     }
   ]

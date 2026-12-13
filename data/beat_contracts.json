@@ -351,7 +351,7 @@
       "id": "gray_fox.escape_and_recovery",
       "kind": "mission_transition",
       "intent": "Resolve the threat with relief, not artificial speed manipulation.",
-      "trigger": "Reach physical escape marker after second breach.",
+      "trigger": "Use the freight lift after opening a shutter and reaching the quay.",
       "action": "Player retains locomotion and may finish without confrontation.",
       "visual": {
         "foreshadow": "Exit landmark established before escape",
@@ -384,6 +384,138 @@
       "verification": [
         "No replay of completed rescue/escape; player control returns"
       ]
+    },
+    {
+      "id": "tideworks.intake",
+      "kind": "navigation",
+      "provenance": "original_extension",
+      "intent": "Choose a lane from behind the pump housing",
+      "trigger": "Cross the intake sill after the second panel",
+      "action": "Read the service tag earlier or backtrack",
+      "visual": {
+        "foreshadow": "Single bars north, pairs south, triple bars at the override",
+        "impact": "Record intake checkpoint and present the fork",
+        "aftermath": "Opened routes remain accessible"
+      },
+      "audio": {
+        "origin": "Interface",
+        "response": "Control feedback where applicable",
+        "non_audio_equivalent": "Updated caption and geometry"
+      },
+      "timing": {
+        "start_event": "Cross the intake sill after the second panel",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [
+          28,
+          75
+        ],
+        "timing_status": "targets_pending_playtest"
+      },
+      "state": {
+        "transaction": "Record intake checkpoint and present the fork",
+        "persistence": "Separate route flags and fixed recovery points",
+        "ai_knowledge": "No automatic awareness change"
+      },
+      "interruptions": [
+        "Alert",
+        "Reload"
+      ],
+      "verification": [
+        "No input lock",
+        "Repeated use is harmless",
+        "Inspect saved and restored route"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "tideworks.pumps",
+      "kind": "navigation",
+      "provenance": "original_extension",
+      "intent": "Open any one shutter and cross it",
+      "trigger": "Face a reachable control and interact",
+      "action": "Single relay on the exposed straight",
+      "visual": {
+        "foreshadow": "Matching counts on controls and gates",
+        "impact": "Light the used control and remove the linked shutter or explain the missing prerequisite",
+        "aftermath": "Opened routes remain accessible"
+      },
+      "audio": {
+        "origin": "Interface",
+        "response": "Control feedback where applicable",
+        "non_audio_equivalent": "Updated caption and geometry"
+      },
+      "timing": {
+        "start_event": "Face a reachable control and interact",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [
+          28,
+          75
+        ],
+        "timing_status": "targets_pending_playtest"
+      },
+      "state": {
+        "transaction": "Light the used control and remove the linked shutter or explain the missing prerequisite",
+        "persistence": "Separate route flags and fixed recovery points",
+        "ai_knowledge": "No automatic awareness change"
+      },
+      "interruptions": [
+        "Alert",
+        "Reload"
+      ],
+      "verification": [
+        "No input lock",
+        "Repeated use is harmless",
+        "Inspect saved and restored route"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "tideworks.quay",
+      "kind": "navigation",
+      "provenance": "original_extension",
+      "intent": "Call the lift at the chevrons",
+      "trigger": "Cross into the quay then use the lift",
+      "action": "Finish directly",
+      "visual": {
+        "foreshadow": "Full-height lift and repeated chevrons",
+        "impact": "Record arrival, preserve the optional log and complete only on lift use",
+        "aftermath": "Opened routes remain accessible"
+      },
+      "audio": {
+        "origin": "Interface",
+        "response": "Control feedback where applicable",
+        "non_audio_equivalent": "Updated caption and geometry"
+      },
+      "timing": {
+        "start_event": "Cross into the quay then use the lift",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [
+          28,
+          75
+        ],
+        "timing_status": "targets_pending_playtest"
+      },
+      "state": {
+        "transaction": "Record arrival, preserve the optional log and complete only on lift use",
+        "persistence": "Separate route flags and fixed recovery points",
+        "ai_knowledge": "No automatic awareness change"
+      },
+      "interruptions": [
+        "Alert",
+        "Reload"
+      ],
+      "verification": [
+        "No input lock",
+        "Repeated use is harmless",
+        "Inspect saved and restored route"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

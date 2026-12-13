@@ -1,4 +1,5 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/FoundrySurface.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Private/TideworksArt.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -43,6 +44,20 @@ struct Model {
 };
 int main(int argc,char** argv) {
     const std::string Mode=argc>1 ? argv[1] : "";
+    if(Mode=="annex"){
+        Annex(Draw{},[](int x,int y,int z,unsigned col,int power,int radius,bool shadow){
+            std::printf("L %06x %d %d %d %d %d %d\n",col,x,y,z,power,radius,int(shadow));
+        });
+        for(const auto& C:Tideworks::Controls)
+            Console(Draw{double(C.X),double(C.Y),-38},C.Marks,false);
+        for(const auto& R:Tideworks::Blocks) if(R.Gate){
+            Draw b{double(R.X),double(R.Y),90};
+            b(Iron,0,0,0,48,280,380);
+            for(int Z=-175;Z<190;Z+=25) b(Zinc,0,0,Z,51,278,6);
+            for(int S : {-1,1}) b(Amber,0,S*130,0,52,15,380);
+        }
+        return 0;
+    }
     Model body;
     if(Mode=="pair" || Mode=="prisoner" || Mode=="alert" || Mode=="look"){
         if(Mode=="pair"){

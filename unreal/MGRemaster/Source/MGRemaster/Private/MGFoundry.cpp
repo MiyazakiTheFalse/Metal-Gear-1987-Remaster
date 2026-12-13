@@ -1,4 +1,5 @@
 #include "MGFoundry.h"
+#include "TideworksArt.h"
 #include "FoundrySurface.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/PackageName.h"
@@ -237,14 +238,21 @@ void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow)
     }
 }
 
+void DressConsole(UStaticMeshComponent* Mesh,int Bars,bool Used)
+{
+    FBatch Batch(Mesh);
+    Foundry::Console(Batch,Bars,Used);
+    Batch.Build();
+}
+
 void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
 {
     FBatch Batch(Mesh);
     if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return;
-    if (Tag==TEXT("Floor"))
+    if (Tag==TEXT("Floor") || Tag==TEXT("AnnexFloor"))
     {
         const FVector Origin=Mesh->GetComponentLocation();
-        Foundry::Hall(Batch,[&](int X,int Y,int Z,unsigned Color,int Lumens,int Radius,bool bShadows)
+        auto AddLight=[&](int X,int Y,int Z,unsigned Color,int Lumens,int Radius,bool bShadows)
         {
             auto* Light=NewObject<UPointLightComponent>(Mesh->GetOwner());
             Batch.Attach(Light);
@@ -256,8 +264,21 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
             Light->SetSourceRadius(24.f);
             Light->SetCastShadows(bShadows);
             Light->RegisterComponent();
-        });
+        };
+        if (Tag==TEXT("Floor")) Foundry::Hall(Batch,AddLight);
+        else Foundry::Annex(Batch,AddLight);
         Batch.Build(-Origin);
+    }
+    else if (Tag==TEXT("AnnexBlock"))
+        Mesh->SetVisibility(false,false);
+    else if (Tag==TEXT("Shutter"))
+    {
+        Batch(Foundry::Iron,0,0,0,48,280,380);
+        for(int Z=-175;Z<190;Z+=25)
+            Batch(Foundry::Zinc,0,0,Z,51,278,6);
+        for(int S : {-1,1})
+            Batch(Foundry::Amber,0,S*130,0,52,15,380);
+        Batch.Build();
     }
     else if (Tag==TEXT("Bed"))
     {

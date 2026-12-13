@@ -23,6 +23,8 @@ public:
     bool TryInteract(AMGPlayerCharacter* Player);
     bool HasEquipmentConfiscated() const;
     uint32 GetMissionFlags() const { return Flags; }
+    uint32 GetServiceFlags() const { return ServiceFlags; }
+    FString InteractionPrompt(const AMGPlayerCharacter* Player) const;
     FString GetObjectiveText() const;
     FString GetPacingHint() const;
     FString GetRecentDialogue() const;
@@ -43,7 +45,14 @@ private:
     UPROPERTY(Transient)
     AStaticMeshActor* FoxProxy = nullptr;
     UPROPERTY(Transient)
-    AStaticMeshActor* ExitMarker = nullptr;
+    TArray<AStaticMeshActor*> Stations;
+    UPROPERTY(Transient)
+    TMap<uint32,AStaticMeshActor*> Shutters;
+    uint32 ServiceFlags = 0;
+    FVector CurrentLocation = FVector::ZeroVector;
+    void RefreshService();
+    int32 FocusedStation(const AMGPlayerCharacter* Player) const;
+    void CommitService(uint32 Next, AMGPlayerCharacter* Player);
 
     uint32 Flags = 0;
     bool bPlayerInitialised = false;

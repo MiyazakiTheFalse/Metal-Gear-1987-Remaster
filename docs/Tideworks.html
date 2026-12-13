@@ -1,0 +1,158 @@
+<!doctype html><html lang=en><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Tideworks · Route study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#edf5ee;background:#0b1417;font:16px system-ui}main{max-width:1130px;margin:auto;padding:clamp(14px,3.5vw,44px)}
+header,footer,.controls,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,b,.badge{font:600 12px ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase;color:#91c3ba}
+h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.055em;margin:4px 0 12px;line-height:1}
+button,select{background:#14272b;color:#e0ede9;border:1px solid #385358;border-radius:7px;font:600 14px system-ui;padding:11px 15px;cursor:pointer}
+button:focus-visible,canvas:focus-visible,select:focus-visible{outline:3px solid #f5b65e}button:hover{border-color:#b7dfce}
+.bar{padding:15px 0;border-top:1px solid #304349}.badge{color:#ffca7d}#goal{font-weight:600}
+canvas{display:block;width:100%;aspect-ratio:1.75;border-radius:10px;touch-action:none;background:#13262a;border:1px solid #304349}
+.controls{margin:14px 0}#act{background:#abe6ce;color:#0b2526;min-width:200px}#msg{flex:1;min-width:220px;line-height:1.45}footer{margin-top:18px;border-top:1px solid #304349;padding-top:14px;font-size:14px;color:#a6bdba}p{font-size:13px;color:#94a9aa;line-height:1.6;margin:12px 0}#log{color:#b6dbcd;font:13px ui-monospace,monospace}
+@media(max-width:650px){canvas{aspect-ratio:1.08}header{margin-bottom:14px}header .controls{width:100%}header .controls button{width:auto}.controls button{width:100%}.bar{gap:6px}#msg{min-height:46px}button,select{padding:10px 12px}}
+</style><main>
+<header><div><small>Route study  /  01</small><h1>Tideworks</h1></div>
+<div class=controls style="margin:0"><select aria-label="Starting equipment" id=mode><option value=0>Standard entry</option><option value=1>Carry service tag</option></select><button id=reset>Restart</button></div></header>
+<div class=bar><span id=goal></span><span class=badge id=zone></span></div>
+<canvas width=1260 height=720 tabindex=0 aria-label="Top-down pump hall. Tap a floor tile to move or tap a post to approach it."></canvas>
+<div class=controls><div id=msg aria-live=polite></div><button id=act>Interact · E</button></div>
+<div id=log></div>
+<footer><span>Tap the floor to walk. Tap a post to approach, then interact.</span><span>WASD / arrows &nbsp;·&nbsp; E / Space</span></footer>
+<p>One bar opens the north lane. Two bars link the south vent and wheel. Three bars require the service tag from the preceding room. The record is optional. Cross an open shutter and call the lift.</p>
+<p>Layout test only. The moving marker shows patrol timing. Combat, pursuit and the preceding rooms are outside this test.</p>
+</main><script>
+'use strict';
+const {blocks,posts}={"blocks":[[1400,-850,40,700,380,0],[1400,850,40,700,380,0],[3500,-1200,4240,40,380,0],[3500,1200,4240,40,380,0],[5600,0,40,2400,380,0],[1960,0,214,520,248,0],[1810,-870,272,153,154,0],[1710,837,115,360,228,0],[2560,-384,612,64,380,0],[3575,-384,650,64,380,0],[2560,384,612,64,380,0],[3575,384,650,64,380,0],[2630,-586,240,112,120,0],[3400,-1030,145,210,167,0],[2620,628,125,434,284,0],[3230,948,140,479,238,0],[2620,12,128,330,196,0],[3340,-198,103,260,140,0],[3920,-1070,48,260,380,0],[3920,-400,48,520,380,0],[3920,400,48,520,380,0],[3920,1070,48,260,380,0],[3920,-800,48,280,380,4],[3920,800,48,280,380,16],[3920,0,48,280,380,32],[4590,-380,208,865,257,0],[4830,388,823,92,214,0],[5180,-736,310,118,114,0],[5460,800,94,418,380,0]],"posts":[[2290,-1110,1,4,2,"Pull relay I","North shutter I is open. Follow the single bars.","Enter the pump hall first."],[2180,1090,2,8,2,"Vent line II","Line vented. Turn the twin wheel beyond the baffles.","Enter the pump hall first."],[3560,536,2,16,8,"Turn wheel II","South shutter II is open. Follow the paired bars.","Vent line II at the start of the south aisle."],[3570,235,3,32,3,"Use override III","Centre shutter III is open.","Needs the service tag opposite the first bunk."],[4780,-1080,4,64,128,"Recover shift record","Shift record saved. The final crew left by the freight lift.","Reach the quay first."],[5360,800,5,0,128,"Call freight lift","Lift called.","Reach the quay first."]]};
+const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),g=cv.getContext('2d');
+const palette=['#ffb760','#7addd0','#f7f1cc','#c8a5ef','#f0f0e1'],names=['I   RELAY','II   VENT','II   WHEEL','III   OVERRIDE','LOG','LIFT'];
+const keys=new Set(),walls=blocks.concat(posts.map(p=>[p[0],p[1],50,50,124,0]));
+let x,y,state,path,done,distance,clock,visited,elapsed,arrival,active;
+function start(){
+ x=1600;y=0;state=2+Number($('mode').value);path=[];done=false;distance=clock=elapsed=0;visited='';arrival=-1;
+ $('msg').textContent=state&1?'Service tag available. Look for three bars.':'Find a lit post. The route is yours to choose.';
+ keys.clear();refresh()
+}
+function clear(X,Y){
+ if(X<1460||X>5540||Math.abs(Y)>1140)return false;
+ return !walls.some(([a,b,w,d,h,bit])=>!(bit&state)&&Math.abs(X-a)<w/2+36&&Math.abs(Y-b)<d/2+36)
+}
+function near(){
+ let result=-1,best=175;
+ posts.forEach(([a,b,m,bit],i)=>{
+ const d=Math.hypot(x-a,y-b);
+ if(d>best||state&bit)return;
+ for(const [u,v,w,h,z,k] of blocks)if(!(state&k))
+ for(let j=1;j<=18;j++)if(Math.abs(x+(a-x)*j/18-u)<=w/2&&Math.abs(y+(b-y)*j/18-v)<=h/2)return;
+ result=i;best=d
+ });return result
+}
+function refresh(){
+ active=near();
+ $('zone').textContent=done?'04  /  Complete':x>3920?'03  /  Quay':x<2130?'01  /  Intake':'02  /  Pump hall';
+ $('goal').textContent=done?'Lift called. Route complete.':x>3920?'Call the lift at the south-east end.':state&52?'Cross an open shutter.':state&8?'Turn wheel II.':'Open a route through the pump hall.';
+ $('act').textContent=done?'Run again':active<0?'Interact · E':posts[active][5]+' · E';
+ $('log').textContent=(distance/100).toFixed(1)+' m   /   '+elapsed.toFixed(1)+' s   /   '+(state&64?'Record secured':'Record missing')+(visited?'   /   '+visited:'')
+}
+function use(){
+ if(done){start();return}
+ let i=near();if(i<0){$('msg').textContent='Move beside a lit post first.';return}
+ const [a,b,n,bit,needs,label,ok,no]=posts[i];
+ path=[];arrival=-1;
+ if((needs&state)!==needs){$('msg').textContent=no;return}
+ state|=bit;$('msg').textContent=ok;
+ if(!bit)done=true;
+ refresh()
+}
+// Four-neighbour flood fill to a reachable tile. Never route through a locked gate.
+function walk(A,B){
+ if(done)return;
+ const target=posts.findIndex(([a,b],i)=>{
+  const yy=b>1000?b-102:b<-1000?b+163:b-96;
+  const labelX=Math.max(1740,Math.min(a,5350));
+  return Math.hypot(A-a,B-b)<135 || (Math.abs(A-labelX)<names[i].length*25 && Math.abs(B-yy+22)<54)
+ });
+ if(target>=0){A=posts[target][0];B=posts[target][1]}
+ const queue=[[x,y,-1]],seen=new Set([0]);let best=0,dist=Infinity;
+ for(let i=0;i<queue.length;i++){
+  const [u,v]=queue[i],r=Math.hypot(A-u,B-v);
+  if(r<dist){dist=r;best=i}
+  if(r<22)break;
+  for(const [du,dv] of [[40,0],[-40,0],[0,40],[0,-40]]){
+   let a=u+du,b=v+dv,id=Math.round((a-x)/40)*200+Math.round((b-y)/40);
+   if(!seen.has(id)&&clear(a,b)){seen.add(id);queue.push([a,b,i])}
+  }
+ }
+ path=[];for(let k=best;k>0;k=queue[k][2])path.push(queue[k]);path.reverse();
+ arrival=target;
+ if(dist>175)$('msg').textContent='That section is sealed. Open a shutter first.';
+ else if(target>=0)$('msg').textContent=state&posts[target][3]?'Already used.':'Approaching '+names[target].toLowerCase()+'.';
+}
+function move(dx,dy){
+ const px=x,py=y;
+ if(clear(x+dx,y))x+=dx;
+ if(clear(x,y+dy))y+=dy;
+ distance+=Math.hypot(px-x,py-y);
+ if(px<3920&&x>=3920)visited=y<-400?'North I':y>400?'South II':'Centre III';
+ if(x>=4060&&state&52)state|=128
+}
+function tick(dt){
+ if(done)return;
+ clock+=dt;
+ if(distance>0)elapsed+=dt;
+ let vx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
+ let vy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
+ let d=Math.hypot(vx,vy);
+ if(d){path=[];arrival=-1;move(350*dt*vx/d,350*dt*vy/d)}
+ else if(path.length){
+  const a=path[0][0]-x,b=path[0][1]-y,r=Math.hypot(a,b);
+  if(r<=dt*350){move(a,b);path.shift()}else move(dt*350*a/r,dt*350*b/r)
+  if(!path.length&&arrival>=0&&near()===arrival)$('msg').textContent='Ready to interact.';
+ }
+ refresh()
+}
+function rect(a,b,w,h,col){g.fillStyle=col;g.fillRect(a-w/2,b-h/2,w,h)}
+function dot(a,b,r,col){g.fillStyle=col;g.beginPath();g.arc(a,b,r,0,Math.PI*2);g.fill()}
+function line(a,b,c,d,col,w){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
+function label(s,a,b,size,color){g.fillStyle=color;g.font='bold '+size+'px monospace';g.textAlign='center';g.fillText(s,a,b)}
+function draw(){
+ rect(3500,0,4200,2400,'#16292d');
+ for(let i=1400;i<=5600;i+=100)line(i,-1200,i,1200,'#20373b',3);
+ for(let j=-1200;j<=1200;j+=100)line(1400,j,5600,j,'#20373b',3);
+ for(const [n,v,k] of [[1,-800,4],[2,800,16],[3,0,32]]){
+  for(let a=1580;a<4200;a+=142)for(let j=0;j<n;j++)rect(a,v+(j-(n-1)*.5)*23,85,9,palette[n-1]+'aa');
+  if(k&state)label('OPEN',3920,v+23,55,'#b4f2c6');
+ }
+ for(let i=4250;i<5360;i+=168)for(let s of [-1,1])line(i,800+s*54,i+58,800,'#fbd086',16);
+ for(const [a,b,w,d,h,k] of blocks){
+  if(k&state)continue;
+  rect(a+15,b+21,w,d,'#091517');rect(a,b,w,d,k?'#d29655':h>200?'#486266':'#667975');
+  rect(a,b,w-12,d-12,k?'#6e402c':h>200?'#30484f':'#536860');
+  if(k)for(let j=-112;j<130;j+=42)line(a-18,b+j-14,a+18,b+j+14,'#ffbc70',12);
+  if(!k&&w>85&&d>85)for(let i=-1;i<=1;i++)rect(a,b+i*21,w*.58,9,'#25383c');
+ }
+ if(path.length){let a=x,b=y;for(const p of path){line(a,b,p[0],p[1],'#d0ecdc',8);a=p[0];b=p[1]}dot(a,b,21,'#d0ecdc')}
+ posts.forEach(([a,b,n,bit],i)=>{
+  let col=state&bit?'#83a39e':palette[n-1];
+  if(active===i)dot(a,b,102,'#ffffff33');
+  rect(a,b,130,116,'#0a1419');rect(a,b,110,94,col);
+  if(state&bit)label('✓',a,b+26,76,'#092e32');
+  else for(let j=0;j<n;j++)rect(a+(j-(n-1)*.5)*19,b,10,49,'#112227');
+  let yy=b>1000?b-102:b<-1000?b+163:b-96;
+  const size=cv.clientWidth<650?93:58;
+  const tx=Math.max(1740,Math.min(a,5350));
+  rect(tx,yy-size*.32,(names[i].length*.62+.5)*size,size*1.26,'#0c191cee');
+  label(names[i],tx,yy,size,col)
+ });
+ let gx=2980+180-90*Math.abs(clock%8-4);
+ dot(gx,-851,49,'#d87564');dot(gx,-851,24,'#592833');
+ dot(x,y,72,'#071917');dot(x,y,54,'#e5fff3');dot(x,y,26,'#278568');
+}
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();walk(1400+(e.clientX-r.left)*4200/r.width,-1200+(e.clientY-r.top)*2400/r.height);cv.focus({preventScroll:true})});
+addEventListener('keydown',e=>{if(e.target.tagName=='SELECT'&&e.key!=='e')return;const k=e.key.toLowerCase();if(k==='e'||(k===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();if(!e.repeat)use()}else if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);e.preventDefault()}});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
+$('act').onclick=use;$('mode').onchange=start;$('reset').onclick=start;
+cv.width=2100;cv.height=1200;g.scale(.5,.5);g.translate(-1400,1200);
+start();let prev=performance.now();function loop(now){tick(Math.min(.04,(now-prev)/1000));draw();prev=now;requestAnimationFrame(loop)}requestAnimationFrame(loop)
+</script></html>

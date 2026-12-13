@@ -1,5 +1,6 @@
 #include "MGGrayFoxMission.h"
 #include "MGFoundry.h"
+#include "Tideworks.h"
 #include "FoundrySuit.h"
 
 #include "MGGuardActor.h"
@@ -20,7 +21,7 @@ namespace
 {
     // Wall and floor positions are illustrative 3D blockout, not original 2D coordinates.
     const FVector CellStart(-950.f, 0.f, -11.f);
-    const FVector ExitPoint(1150.f, 0.f, -11.f);
+
     const FString SaveSlot = TEXT("GrayFoxSliceV1");
 
     uint32 FallbackStep(uint32 Flags, uint32 Action)
@@ -86,9 +87,9 @@ void AMGGrayFoxMission::CreateGreybox()
     SpawnBlock(TEXT("NorthBoundary"), FVector(75.f, 500.f, 90.f), FVector(26.5f, 0.4f, 3.8f), true);
     SpawnBlock(TEXT("SouthBoundary"), FVector(75.f, -500.f, 90.f), FVector(26.5f, 0.4f, 3.8f), true);
     SpawnBlock(TEXT("WestBoundary"), FVector(-1250.f, 0.f, 90.f), FVector(0.4f, 10.f, 3.8f), true);
-    SpawnBlock(TEXT("EastBoundary"), FVector(1400.f, 0.f, 90.f), FVector(0.4f, 10.f, 3.8f), true);
+    SpawnBlock(TEXT("AnnexFloor"), FVector(3500.f,0.f,-150.f), FVector(42.f,24.f,1.f),true);
 
-    for (const float X : {-300.f, 470.f})
+    for (const float X : {-300.f, 470.f, 1400.f})
     {
         SpawnBlock(TEXT("Divider"), FVector(X, -322.5f, 90.f), FVector(0.4f, 3.55f, 3.8f), true);
         SpawnBlock(TEXT("Divider"), FVector(X, 322.5f, 90.f), FVector(0.4f, 3.55f, 3.8f), true);
@@ -105,15 +106,80 @@ void AMGGrayFoxMission::CreateGreybox()
                FVector(1.8f, 0.9f, 0.75f), true);
     SpawnBlock(TEXT("Bed"), FVector(110.f, 240.f, -62.f),
                FVector(1.8f, 0.9f, 0.75f), true);
-    SpawnBlock(TEXT("GuardCover"), FVector(950.f, 215.f, -40.f),
-               FVector(1.8f, 0.7f, 1.2f), true);
-    SpawnBlock(TEXT("GuardCover"), FVector(1200.f, -200.f, -40.f),
-               FVector(1.8f, 0.7f, 1.2f), true);
-    ExitMarker = SpawnBlock(TEXT("EscapeMarker"), ExitPoint, FVector(0.5f,0.5f,1.2f), false);
+    for (const auto& B : Tideworks::Blocks)
+    {
+        auto* Block = SpawnBlock(B.Gate ? TEXT("Shutter") : TEXT("AnnexBlock"),
+            FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
+        if (B.Gate && Block)
+        {
+            Block->Tags.Add(TEXT("MG_Breachable"));
+            Shutters.Add(B.Gate,Block);
+        }
+    }
+    Stations.SetNumZeroed(UE_ARRAY_COUNT(Tideworks::Controls));
+}
+
+void AMGGrayFoxMission::RefreshService()
+{
+    for (auto& Pair : Shutters)
+        if ((Pair.Key & ServiceFlags) && IsValid(Pair.Value))
+        {
+            Pair.Value->Destroy();
+            Pair.Value = nullptr;
+        }
+    for (int32 I=0; I<Stations.Num(); ++I)
+    {
+        const auto& C=Tideworks::Controls[I];
+        const bool Used=(ServiceFlags & C.Bit)!=0 || (!C.Bit && (Flags & MG_FOX_LEFT_PRISON));
+        if (IsValid(Stations[I]))
+        {
+            if (Stations[I]->ActorHasTag(TEXT("Spent"))==Used) continue;
+            Stations[I]->Destroy();
+        }
+        auto* A=SpawnBlock(TEXT("Station"),FVector(C.X,C.Y,-38),FVector(.5,.5,1.24),true);
+        Stations[I]=A;
+        if (!A) continue;
+        A->Tags.Add(TEXT("MG_Breachable"));
+        if (Used) A->Tags.Add(TEXT("Spent"));
+        MGFoundry::DressConsole(A->GetStaticMeshComponent(),C.Marks,Used);
+    }
+}
+
+int32 AMGGrayFoxMission::FocusedStation(const AMGPlayerCharacter* Player) const
+{
+    if (!Player || !bPlayerInitialised || (Flags & MG_FOX_LEFT_PRISON)) return INDEX_NONE;
+    for (int32 I=0; I<Stations.Num(); ++I)
+        if (!(ServiceFlags & Tideworks::Controls[I].Bit) && CanReach(Player,Stations[I],175.f))
+            return I;
+    return INDEX_NONE;
+}
+
+FString AMGGrayFoxMission::InteractionPrompt(const AMGPlayerCharacter* Player) const
+{
+    if (!Player || !bPlayerInitialised || (Flags & MG_FOX_LEFT_PRISON)) return FString();
+    if (!(Flags & MG_FOX_FIRST_WALL_BREACHED) && CanReach(Player,WeakWall,240.f))
+        return TEXT("E / X   Inspect the seam");
+    if ((Flags & MG_FOX_FIRST_WALL_BREACHED) && !(Flags & MG_FOX_RESCUED) && CanReach(Player,FoxProxy,210.f))
+        return TEXT("E / X   Speak to the prisoner");
+    if ((Flags & MG_FOX_RESCUED) && !(Flags & MG_FOX_EXIT_WALL_BREACHED) && CanReach(Player,EscapeWall,240.f))
+        return TEXT("E / X   Open the second panel");
+    const int32 Index=FocusedStation(Player);
+    if (Index==INDEX_NONE) return FString();
+    return FString(TEXT("E / X   ")) + UTF8_TO_TCHAR(Tideworks::Controls[Index].Label);
+}
+
+void AMGGrayFoxMission::CommitService(uint32 Next,AMGPlayerCharacter* Player)
+{
+    if (Next==ServiceFlags || !Tideworks::Valid(Next)) return;
+    ServiceFlags=Next;
+    ElapsedSinceBeat=SecondsSinceExploration=0.f;
+    RefreshService();
+    SaveProgress(Player);
 }
 
 void AMGGrayFoxMission::SpawnPerimeterGuards()
 {
+    GetWorld()->SpawnActor<AMGGuardActor>(FVector(2980,-851,-11),FRotator(0,180,0));
     // Existing hostile patrols outside confinement. No surprise wave on rescue.
     if (!GetWorld()) return;
     GetWorld()->SpawnActor<AMGGuardActor>(FVector(840.f, 360.f, -11.f),
@@ -138,23 +204,24 @@ void AMGGrayFoxMission::BeginPlay()
             && (!(F & MG_FOX_RESCUED) || (F & MG_FOX_FIRST_WALL_BREACHED))
             && (!(F & MG_FOX_EXIT_WALL_BREACHED) || (F & MG_FOX_RESCUED))
             && (!(F & MG_FOX_LEFT_PRISON) || (F & MG_FOX_EXIT_WALL_BREACHED));
-        const FVector P = Save->CheckpointLocation;
-        const bool bPositionSafe = !P.ContainsNaN()
-            && P.X >= -1160.f && P.X <= 1310.f
-            && FMath::Abs(P.Y) < 410.f
-            && P.Z >= -95.f && P.Z <= 180.f
-            // A stale save must not place the player beyond a solid, unopened wall.
-            && ((F & MG_FOX_FIRST_WALL_BREACHED) || P.X < -350.f)
-            && ((F & MG_FOX_EXIT_WALL_BREACHED) || P.X < 420.f);
-        if (bValid && bPositionSafe && Save->SchemaVersion == 1
-            && (F & MG_FOX_CAPTURED))
+        // Never trust legacy coordinates after a layout change. Completed
+        // v1 saves stay complete. All other saves resume at a legal anchor.
+        const bool Legacy=Save->SchemaVersion==1;
+        const uint32 R=Legacy ? ((F & MG_FOX_LEFT_PRISON) ?
+            uint32(Tideworks::Intake|Tideworks::Relay|Tideworks::Quay) : 0u) : Save->ServiceFlags;
+        if (bValid && (Legacy || Save->SchemaVersion==2) && (F & MG_FOX_CAPTURED)
+            && Tideworks::Valid(R) && (!(R & Tideworks::Intake) || (F & MG_FOX_EXIT_WALL_BREACHED))
+            && (!(F & MG_FOX_LEFT_PRISON) || (R & Tideworks::Quay)))
         {
-            Flags = F;
-            SavedPosition = Save->CheckpointLocation;
-            bHasLoadedSave = true;
+            Flags=F;
+            ServiceFlags=R;
+            const auto Spawn=Tideworks::Anchor(R,F);
+            SavedPosition=FVector(Spawn.X,Spawn.Y,-11);
+            bHasLoadedSave=true;
         }
     }
     RestoreVisualState();
+    RefreshService();
     if (IsValid(FoxProxy))
     {
         // Face the arrival side. Restores should never replay the reaction.
@@ -207,6 +274,8 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
         UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
     if (!Save) return;
     Save->SchemaVersion = 1;
+    Save->SchemaVersion=2;
+    Save->ServiceFlags=ServiceFlags;
     Save->MissionFlags = Flags;
     Save->CheckpointLocation = Player ? Player->GetActorLocation() : CellStart;
     if (!UGameplayStatics::SaveGameToSlot(Save, SaveSlot, 0))
@@ -247,6 +316,7 @@ bool AMGGrayFoxMission::ApplyAction(uint32 Action, AMGPlayerCharacter* Player)
         Dialogue = TEXT("The outer passage is open. Stay low. Guards are nearby.");
         break;
     case MG_FOX_ESCAPE:
+        RefreshService();
         Dialogue = TEXT("PRISON ESCAPED — Gray Fox rescued. Checkpoint secured.");
         break;
     default: break;
@@ -286,12 +356,30 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
     if ((Flags & MG_FOX_FIRST_WALL_BREACHED) == 0
         && CanReach(Player, WeakWall, 240.f))
         return ApplyAction(MG_FOX_BREACH_FIRST_WALL, Player);
-    if ((Flags & MG_FOX_RESCUED) == 0
+    if ((Flags & MG_FOX_FIRST_WALL_BREACHED) && (Flags & MG_FOX_RESCUED) == 0
         && CanReach(Player, FoxProxy, 210.f))
         return ApplyAction(MG_FOX_RESCUE, Player);
-    if ((Flags & MG_FOX_EXIT_WALL_BREACHED) == 0
+    if ((Flags & MG_FOX_RESCUED) && (Flags & MG_FOX_EXIT_WALL_BREACHED) == 0
         && CanReach(Player, EscapeWall, 240.f))
         return ApplyAction(MG_FOX_BREACH_EXIT_WALL, Player);
+    const int32 Index=FocusedStation(Player);
+    if (Index!=INDEX_NONE)
+    {
+        const auto& C=Tideworks::Controls[Index];
+        if (!Tideworks::CanUse(ServiceFlags,C))
+        {
+            Player->NotifyFeedback(UTF8_TO_TCHAR(C.Denied),TEXT("denied"));
+            return true;
+        }
+        if (!C.Bit)
+        {
+            if (!(Flags & MG_FOX_EXIT_WALL_BREACHED)) return false;
+            return ApplyAction(MG_FOX_ESCAPE,Player);
+        }
+        CommitService(ServiceFlags|C.Bit,Player);
+        Player->NotifyFeedback(UTF8_TO_TCHAR(C.Result),TEXT("select"));
+        return true;
+    }
     return false;
 }
 
@@ -357,7 +445,11 @@ FString AMGGrayFoxMission::GetPhaseText() const
     case 1: return TEXT("CELL DISCOVERY");
     case 2: return TEXT("BREAKTHROUGH");
     case 3: return TEXT("REVELATION");
-    case 4: return TEXT("ESCAPE");
+    case 4:
+        if (CurrentLocation.X>=3920) return TEXT("FREIGHT QUAY");
+        if (CurrentLocation.X>=2140) return TEXT("PUMP HALL");
+        if (CurrentLocation.X>=1400) return TEXT("INTAKE");
+        return TEXT("TRANSFER");
     default: return TEXT("RECOVERY");
     }
 }
@@ -367,11 +459,23 @@ FString AMGGrayFoxMission::GetObjectiveText() const
     if (!(Flags & MG_FOX_FIRST_WALL_BREACHED))
         return TEXT("Search your cell for a way out.");
     if (!(Flags & MG_FOX_RESCUED))
-        return TEXT("Find Gray Fox in the adjacent cell. Face him and press E.");
+        return TEXT("Find the prisoner behind the screen.");
     if (!(Flags & MG_FOX_EXIT_WALL_BREACHED))
         return TEXT("Find a route into the outer passage.");
     if (!(Flags & MG_FOX_LEFT_PRISON))
-        return TEXT("Get past the guards and reach the far side of the corridor.");
+    {
+        if (CurrentLocation.X<1400) return TEXT("Cross the corridor to the striped arch.");
+        if (CurrentLocation.X>3920) return TEXT("Follow the chevrons to the freight lift.");
+        if (ServiceFlags & Tideworks::Open)
+        {
+            if (ServiceFlags & Tideworks::Override) return TEXT("Cross the centre shutter III to the quay.");
+            if (ServiceFlags & Tideworks::Wheel) return TEXT("Cross south shutter II to the quay.");
+            return TEXT("Cross north shutter I to the quay.");
+        }
+        if (ServiceFlags & Tideworks::Vent) return TEXT("Turn wheel II beyond the staggered pumps.");
+        if (ServiceFlags & Tideworks::Tag) return TEXT("Use override III or open either side route.");
+        return TEXT("Open relay I north or vent line II south.");
+    }
     return TEXT("Gray Fox rescued. You have escaped the prison.");
 }
 
@@ -388,13 +492,20 @@ FString AMGGrayFoxMission::GetPacingHint() const
     if (!(Flags & MG_FOX_EXIT_WALL_BREACHED))
         return Level == 1 ? TEXT("Old work and new repairs might meet again.")
                           : TEXT("Investigate the unusual section of the next barrier.");
-    return Level == 1 ? TEXT("Keep low and use the obstacles to break line of sight.")
-                      : TEXT("Move east to the end of the passage, beyond the guards.");
+    if (CurrentLocation.X<1400) return TEXT("Pass the screen and head through the striped arch.");
+    if (CurrentLocation.X>3920) return TEXT("The lift is in the south-east corner.");
+    if (ServiceFlags & Tideworks::Open) return TEXT("Cross an open shutter. All routes lead to the lift.");
+    if (ServiceFlags & Tideworks::Vent) return TEXT("Loop around the tall tanks. The wheel is near II.");
+    if (ServiceFlags & Tideworks::Tag) return TEXT("Three bars mark the centre override. Face the lit post.");
+    return Level==1 ? TEXT("Match the bars on each post to a shutter.")
+                    : TEXT("Look along the north wall for the single-bar relay.");
 }
 
 FString AMGGrayFoxMission::GetMissionLogText() const
 {
     if (!(Flags & MG_FOX_RESCUED)) return FString();
+    if (ServiceFlags & Tideworks::Record) return TEXT("SHIFT RECORD  /  The last crew took the lift during the flood.");
+    if (ServiceFlags & Tideworks::Intake) return TEXT("I   North relay     II   Vent + wheel     III   Service tag     /     Lift at south-east end");
     // Temporary paraphrase; not a verbatim line from the licensed J2ME script.
     return TEXT("GRAY FOX INTEL: Metal Gear is real. Seek the scientist who designed it. "
                 "Your equipment is still missing. Continue the infiltration.");
@@ -486,11 +597,11 @@ void AMGGrayFoxMission::Tick(float Dt)
         LastObservedViewRotation = View;
         bHasObservedPlayer = true;
     }
-    if (Player && (Flags & MG_FOX_EXIT_WALL_BREACHED) &&
-        !(Flags & MG_FOX_LEFT_PRISON) &&
-        FVector::Dist2D(Player->GetActorLocation(), ExitPoint) < 190.f)
+    if (Player)
     {
-        ApplyAction(MG_FOX_ESCAPE, Player);
+        CurrentLocation=Player->GetActorLocation();
+        if ((Flags & MG_FOX_EXIT_WALL_BREACHED) && !(Flags & MG_FOX_LEFT_PRISON))
+            CommitService(Tideworks::Enter(ServiceFlags,CurrentLocation.X),Player);
     }
 }
 

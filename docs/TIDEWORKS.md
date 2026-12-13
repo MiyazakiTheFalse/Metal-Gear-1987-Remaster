@@ -1,0 +1,33 @@
+# Tideworks
+
+[Download the standalone route test](Tideworks.html) and open it in a browser. Tap a marked post, then choose **Interact**. Keyboard players can move with WASD or arrows and use E or Space.
+
+![Pump hall approach in Blender](art/annex.jpg)
+
+The Unreal source extends the previous three rooms with a 42 × 24 metre service annex. The diagram in the browser uses the annex's actual collision rectangles and switch positions. Its player starts past the corridor at the intake. The inspection render uses the same fixture generator with Blender lighting. No Unreal build or packaged playtest has been performed.
+
+## What changes during play
+
+The first bunk faces an optional service tag. The second room uses a freestanding screen to delay the reveal. The corridor now leads into the intake instead of ending the mission on approach. In the hall, repeated bars connect posts to shutters. Turning back is always allowed. The player can open more than one shutter, return through the crossover or explore the optional record bay before committing to the lift.
+
+| Route | First run | Reason to choose it | Browser distance |
+|---|---|---|---:|
+| I · North | Pull the relay on the outside wall, cross the north shutter, then call the lift | One operation along a patrol lane | 65.6 m |
+| II · South | Vent the line, pass the baffles and turn the wheel near shutter II | Two interactions and more intervening cover | 52.8 m |
+| III · Centre | Copy the tag in the starting room and use the central override | Prior exploration saves a second operation | 51.2 m |
+
+For a first visit, try the south path without the tag. Use the wheel before venting to see the recovery cue, then collect the shift record in the north-east bay. For a repeat run, select **Carry service tag** to test the centre route. The distances are measurements of automatic browser walking from the intake. They exclude the earlier rooms and are not Unreal timings.
+
+## Pacing and persistence
+
+The intake, switch actions and quay crossing reset hint timing. Alerts suppress optional guidance. No transition waits for dialogue or suspends movement. E or the left gamepad face button uses the same range, facing and visibility checks as the contextual prompt. The radar switches district at the eastern arch. The lift requires an explicit interaction after the quay has been reached.
+
+Route bits are stored separately from the original six mission bits. Version 2 restores to a fixed milestone. Version 1 maps to safe positions without reusing stale coordinates, and completed legacy runs remain complete. The optional record adds a log entry. Restart still clears the slice save.
+
+## Verification
+
+- Run `python tools/build_tideworks.py` to compile the C++ checker and regenerate the HTML. It flood-fills a 20 cm grid using a 40 cm half-width, checks all 48 valid route states, tests closed shutters, approach points and restore anchors, and samples unobstructed patrol segments at 30, 60 and 120 Hz.
+- Run `python tools/play_tideworks.py` with Playwright and Chromium. The optional CHROMIUM variable selects a browser executable. Mouse and touch runs cover all three routes plus a premature wheel attempt and the archive detour. The runner advances simulation between inputs.
+- Run `POSE=annex blender -b -P tools/foundry_preview.py` for the inspection render.
+
+The browser simulates routing and switch prerequisites. It omits the opening rooms, third-person camera, pursuit, combat, save files and directional interaction checks. The moving marker only illustrates patrol timing. Static tests do not establish playability or real player comprehension. In UE 5.7, verify both camera shoulders, prompt range, saves after each interaction, gate removal, controller input, alert recovery and the cost of the 15 additional unshadowed lights.
