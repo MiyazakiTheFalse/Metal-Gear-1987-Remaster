@@ -49,6 +49,7 @@ private:
     bool bPlayerInitialised = false;
     bool bHasLoadedSave = false;
     bool bUnderAlert = false;
+    float RescueSeconds = 0.f;
     float ElapsedSinceBeat = 0.f;
     // Hints are offered when exploration stalls, not simply after entering a room.
     float SecondsSinceExploration = 0.f;

@@ -1,5 +1,6 @@
 #include "MGGrayFoxMission.h"
 #include "MGFoundry.h"
+#include "FoundrySuit.h"
 
 #include "MGGuardActor.h"
 #include "MGGrayFoxSaveGame.h"
@@ -154,6 +155,16 @@ void AMGGrayFoxMission::BeginPlay()
         }
     }
     RestoreVisualState();
+    if (IsValid(FoxProxy))
+    {
+        // Face the arrival side. Restores should never replay the reaction.
+        FoxProxy->SetActorRotation(FRotator(0,180,0));
+        if (Flags & MG_FOX_RESCUED)
+        {
+            RescueSeconds = 1.35f;
+            MGFoundry::Pose(FoxProxy->GetStaticMeshComponent(),5.f,0.f);
+        }
+    }
     InitializePlayerIfReady();
 }
 
@@ -447,6 +458,14 @@ void AMGGrayFoxMission::Tick(float Dt)
     if (!bPlayerInitialised) return;
     ElapsedSinceBeat += FMath::Max(0.f, Dt);
     DialogueTimeRemaining = FMath::Max(0.f, DialogueTimeRemaining - Dt);
+    if (IsValid(FoxProxy))
+    {
+        if (Flags & MG_FOX_RESCUED)
+            RescueSeconds = FMath::Min(1.35f, RescueSeconds + FMath::Max(0.f, Dt));
+        const Foundry::Posture Stance = Foundry::Recovery(RescueSeconds);
+        const float Breath = .85f * FMath::Sin(GetWorld()->GetTimeSeconds() * 2.1f);
+        MGFoundry::Pose(FoxProxy->GetStaticMeshComponent(),float(Stance.Lean) + Breath, float(Stance.Bow));
+    }
     UpdateGuardAlert();
     AMGPlayerCharacter* Player =
         Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));

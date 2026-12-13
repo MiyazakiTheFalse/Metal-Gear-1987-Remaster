@@ -52,6 +52,8 @@ public:
 
 private:
     bool bHasFoundrySuit = false;
+    bool bVisualSeized = true;
+    float VisualTime = 0.f;
     UPROPERTY(VisibleAnywhere, Category="Camera")
     USpringArmComponent* CameraBoom;
     UPROPERTY(VisibleAnywhere, Category="Camera")

@@ -70,7 +70,8 @@ AMGPlayerCharacter::AMGPlayerCharacter()
 void AMGPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
-    bHasFoundrySuit = MGFoundry::DressSuit(PrototypeBody, false);
+    bVisualSeized = !Equipment || Equipment->IsConfiscated();
+    bHasFoundrySuit = MGFoundry::DressSuit(PrototypeBody, false, bVisualSeized);
     if (GEngine && GEngine->GetGameUserSettings())
     {
         QualityPreset = FMath::Clamp(GEngine->GetGameUserSettings()->GetOverallScalabilityLevel(), 0, 3);
@@ -118,6 +119,20 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
     if (GetMesh())
     {
         const bool bHasRig = GetMesh()->GetSkeletalMeshAsset() != nullptr;
+        const bool bSeized = !Equipment || Equipment->IsConfiscated();
+        if (!bHasRig && bSeized != bVisualSeized)
+        {
+            bVisualSeized = bSeized;
+            bHasFoundrySuit = MGFoundry::DressSuit(PrototypeBody, false, bSeized);
+        }
+        if (!bHasRig && bHasFoundrySuit)
+        {
+            VisualTime += DeltaSeconds;
+            const float Breath = FMath::Sin(VisualTime * 1.65f);
+            const float Motion = FMath::Clamp(float(GetVelocity().Size2D()) / 350.f, 0.f, 1.f);
+            const float Lean = bIsProne ? 0.f : (bIsCrouched ? 12.f : 2.f) + 5.f * Motion + .55f * Breath;
+            MGFoundry::Pose(PrototypeBody, Lean, -.75f * Lean);
+        }
         PrototypeBody->SetHiddenInGame(bHasRig, true);
         PrototypeBody->SetVisibility(!bHasFoundrySuit, false);
     }

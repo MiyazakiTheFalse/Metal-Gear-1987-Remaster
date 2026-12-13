@@ -71,13 +71,15 @@ struct FBodyBuilder
         TArray<FVector> Positions,Normals;
         TArray<int32> Indices;
     };
-    FSurface Surfaces[Foundry::Count];
+    FSurface Surfaces[Foundry::RegionCount][Foundry::Count];
+    Foundry::BodyRegion Current=Foundry::BaseBody;
+    void Region(Foundry::BodyRegion Value) { Current=Value; }
     FSurface* Surface=nullptr;
     int32 Base=0;
 
     void Start(Foundry::Finish F)
     {
-        Surface=&Surfaces[F];
+        Surface=&Surfaces[Current][F];
         Base=Surface->Positions.Num();
     }
 
@@ -120,19 +122,46 @@ struct FBodyBuilder
         }
     }
 
-    bool Build(FBatch& Batch,Foundry::Finish Cloth)
+    bool Build(FBatch& Batch,Foundry::Finish Cloth,bool bSeized=false)
     {
         if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return false;
-        Foundry::Suit(*this,Cloth);
+        Foundry::Suit(*this,Cloth,bSeized);
+        // Build the replacement only on wardrobe transitions. Keep source
+        // collision and unrelated attachments intact.
+        TArray<USceneComponent*> Old;
+        Batch.Parent->GetChildrenComponents(true,Old);
+        for (int32 I=Old.Num()-1; I>=0; --I)
+            if (Old[I]->ComponentHasTag(TEXT("FoundryBody"))) Old[I]->DestroyComponent();
+        CreateRegion(Batch,Foundry::BaseBody,nullptr);
+        USceneComponent* Chest=CreateRegion(Batch,Foundry::Torso,nullptr);
+        if (Cloth!=Foundry::Petrol) CreateRegion(Batch,Foundry::Head,Chest);
+        Batch.Parent->SetVisibility(false,false);
+        return true;
+    }
+
+    USceneComponent* CreateRegion(FBatch& Batch,Foundry::BodyRegion RegionId,USceneComponent* Chest)
+    {
         auto* Body=NewObject<UProceduralMeshComponent>(Batch.Parent->GetOwner());
-        Batch.Attach(Body);
+        const FVector Pivot=Chest ? FVector(5,0,53) : FVector::ZeroVector;
+        if (Chest)
+        {
+            Body->SetMobility(EComponentMobility::Movable);
+            Body->SetupAttachment(Chest);
+            Body->SetRelativeLocation(Pivot);
+            Batch.Parent->GetOwner()->AddInstanceComponent(Body);
+        }
+        else Batch.Attach(Body);
+        Body->ComponentTags.Add(TEXT("FoundryBody"));
+        if (RegionId==Foundry::Torso) Body->ComponentTags.Add(TEXT("FoundryChest"));
+        if (RegionId==Foundry::Head) Body->ComponentTags.Add(TEXT("FoundryHead"));
         Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         Body->SetCanEverAffectNavigation(false);
         int32 Section=0;
         for(int32 I=0;I<Foundry::Count;++I)
         {
-            const auto& Part=Surfaces[I];
+            auto& Part=Surfaces[RegionId][I];
             if(Part.Positions.IsEmpty()) continue;
+            if (Chest) for (FVector& Position : Part.Positions) Position-=Pivot;
             Body->CreateMeshSection_LinearColor(Section,Part.Positions,Part.Indices,
                 Part.Normals,TArray<FVector2D>(),TArray<FLinearColor>(),TArray<FProcMeshTangent>(),false);
             auto* Material=UMaterialInstanceDynamic::Create(Batch.Cube->GetMaterial(0),Body);
@@ -140,15 +169,27 @@ struct FBodyBuilder
             Body->SetMaterial(Section++,Material);
         }
         Body->RegisterComponent();
-        Batch.Parent->SetVisibility(false,false);
-        return true;
+        return Body;
     }
 };
 
-bool DressSuit(UStaticMeshComponent* Mesh,bool bPatrol)
+bool DressSuit(UStaticMeshComponent* Mesh,bool bPatrol,bool bSeized)
 {
     FBatch Batch(Mesh);
-    return FBodyBuilder().Build(Batch,bPatrol ? Foundry::Petrol : Foundry::Moss);
+    return FBodyBuilder().Build(Batch,bPatrol ? Foundry::Petrol : Foundry::Moss,bSeized);
+}
+
+void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow)
+{
+    if (!Mesh) return;
+    for (USceneComponent* Part : Mesh->GetAttachChildren())
+    {
+        if (!Part || !Part->ComponentHasTag(TEXT("FoundryChest"))) continue;
+        Part->SetRelativeRotation(FRotator(-Lean,0,0));
+        for (USceneComponent* Child : Part->GetAttachChildren())
+            if (Child && Child->ComponentHasTag(TEXT("FoundryHead")))
+                Child->SetRelativeRotation(FRotator(-Bow,0,0));
+    }
 }
 
 void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
@@ -185,7 +226,8 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     }
     else if (Tag==TEXT("GrayFoxProxy"))
     {
-        FBodyBuilder().Build(Batch,Foundry::Rust);
+        FBodyBuilder().Build(Batch,Foundry::Denim);
+        Pose(Mesh,16.f,12.f);
     }
     else if (Tag==TEXT("EscapeMarker"))
     {

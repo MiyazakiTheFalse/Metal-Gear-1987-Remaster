@@ -4,7 +4,7 @@ from mathutils import Vector, Euler
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 scene.render.engine='CYCLES'
-scene.cycles.samples=32
+scene.cycles.samples=48
 scene.cycles.use_denoising=False
 scene.render.resolution_x=1280
 scene.render.resolution_y=720
@@ -15,7 +15,7 @@ mats={}
 batch=bmesh.new()
 with tempfile.TemporaryDirectory() as d:
     subprocess.run(['g++','-std=c++17','tools/foundry_preview.cpp','-o',d+'/scene'],check=True)
-    lines=subprocess.check_output([d+'/scene']+(['open'] if os.getenv('OPEN_PANEL') else []),text=True)
+    lines=subprocess.check_output([d+'/scene']+[os.getenv('POSE','pair')],text=True)
 for line in lines.splitlines():
     kind,col,*values=line.split()
     color=[(v/255)**2.2 for v in bytes.fromhex(col)]
@@ -37,7 +37,7 @@ for line in lines.splitlines():
         mat.use_nodes=True
         shader=mat.node_tree.nodes.get('Principled BSDF')
         shader.inputs['Base Color'].default_value=(*color,1)
-        shader.inputs['Roughness'].default_value=.73 if col in ("485849","ae4223","94937a") else .46
+        shader.inputs['Roughness'].default_value=.76 if col in ("485849","ae4223","94937a","292322","356da0","344638","1e3952") else .53
         if col=='eaffff':
             shader.inputs['Emission Color'].default_value=(*color,1)
             shader.inputs['Emission Strength'].default_value=4
@@ -77,10 +77,16 @@ cam.data.lens=20
 scene.render.image_settings.file_format='JPEG'
 scene.render.image_settings.quality=93
 os.makedirs('docs/art',exist_ok=True)
-scene.render.filepath=os.path.abspath('docs/art/hall.jpg')
-bpy.ops.render.render(write_still=True)
-cam.location=(-7.1,-1.86,1.02)
-cam.rotation_euler=(Vector((-9.5,0,.34))-cam.location).to_track_quat('-Z','Y').to_euler()
-cam.data.lens=56
-scene.render.filepath=os.path.abspath('docs/art/suit.jpg')
+mode=os.getenv('POSE','pair')
+pair=mode=='pair'
+if pair:
+    cam.location=(-6.37,-.73,1.03)
+    cam.rotation_euler=(Vector((-9.43,0,.29))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.lens=49
+if mode=='equipped':
+    cam.location=(-7.1,-1.86,1.02)
+    cam.rotation_euler=(Vector((-9.5,0,.34))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.lens=56
+name={'pair':'pair','seized':'hall','equipped':'suit'}[mode]
+scene.render.filepath=os.path.abspath('docs/art/'+name+'.jpg')
 bpy.ops.render.render(write_still=True)
