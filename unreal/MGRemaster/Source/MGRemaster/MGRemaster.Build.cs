@@ -7,7 +7,7 @@ public class MGRemaster : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         PublicDependencyModuleNames.AddRange(new string[] {
-            "Core", "CoreUObject", "Engine", "InputCore"
+            "Core", "CoreUObject", "Engine", "InputCore", "ProceduralMeshComponent"
         });
 
         string RustRoot = Path.GetFullPath(Path.Combine(ModuleDirectory, "..", "..", "..", "..", "rust"));

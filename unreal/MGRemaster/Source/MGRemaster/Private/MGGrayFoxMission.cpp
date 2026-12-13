@@ -1,4 +1,5 @@
 #include "MGGrayFoxMission.h"
+#include "MGFoundry.h"
 
 #include "MGGuardActor.h"
 #include "MGGrayFoxSaveGame.h"
@@ -72,6 +73,7 @@ AStaticMeshActor* AMGGrayFoxMission::SpawnBlock(
         Mesh->ComponentTags.Add(TEXT("MG_Surface_Wood"));
     Mesh->SetWorldScale3D(Scale);
     Mesh->SetCollisionProfileName(bBlockMovement ? TEXT("BlockAll") : TEXT("NoCollision"));
+    MGFoundry::DressBlock(Mesh, Tag);
     return Actor;
 }
 

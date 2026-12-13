@@ -1,5 +1,6 @@
 # Metal Gear (1987) Remaster
 
+> [Foundry art pass and Blender previews](docs/FOUNDRY.md) · Original procedural characters and modular interiors. Unreal verification pending.
 PC-first, Switch-targeted modern 3D remake of the supplied Connect2Media **J2ME Metal Gear v3.3.0** edition. The direction is free-camera MGS4/MGSV-style movement, stealth and aiming, while faithfully reconstructing the original game's locations and mission progression.
 
 > **Current status: source-only vertical slice.** The UE5 project has **not** been compiled or packaged in the available environment. There is no playable Windows .exe or Switch build yet. A UE-capable build host is needed to produce PC playtest packages; testers will not need the editor.

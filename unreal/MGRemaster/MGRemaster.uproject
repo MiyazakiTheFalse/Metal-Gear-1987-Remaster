@@ -6,5 +6,5 @@
   "Modules": [
     {"Name": "MGRemaster", "Type": "Runtime", "LoadingPhase": "Default"}
   ],
-  "Plugins": []
+  "Plugins": [{"Name":"ProceduralMeshComponent","Enabled":true}]
 }

@@ -51,6 +51,7 @@ public:
     float GetVisibilityFactor() const;
 
 private:
+    bool bHasFoundrySuit = false;
     UPROPERTY(VisibleAnywhere, Category="Camera")
     USpringArmComponent* CameraBoom;
     UPROPERTY(VisibleAnywhere, Category="Camera")

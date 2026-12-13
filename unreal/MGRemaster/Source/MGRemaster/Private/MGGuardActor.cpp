@@ -1,4 +1,5 @@
 #include "MGGuardActor.h"
+#include "MGFoundry.h"
 
 #include "MGPlayerCharacter.h"
 #include "Components/CapsuleComponent.h"
@@ -31,6 +32,7 @@ AMGGuardActor::AMGGuardActor()
 void AMGGuardActor::BeginPlay()
 {
     Super::BeginPlay();
+    MGFoundry::DressSuit(ProxyBody, true);
     PatrolOrigin = GetActorLocation();
 }
 

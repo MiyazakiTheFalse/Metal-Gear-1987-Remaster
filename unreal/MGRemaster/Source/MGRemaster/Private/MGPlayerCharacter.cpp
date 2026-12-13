@@ -1,4 +1,5 @@
 #include "MGPlayerCharacter.h"
+#include "MGFoundry.h"
 #include "MGGrayFoxMission.h"
 #include "MGGuardActor.h"
 #include "MGEquipmentComponent.h"
@@ -69,6 +70,7 @@ AMGPlayerCharacter::AMGPlayerCharacter()
 void AMGPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
+    bHasFoundrySuit = MGFoundry::DressSuit(PrototypeBody, false);
     if (GEngine && GEngine->GetGameUserSettings())
     {
         QualityPreset = FMath::Clamp(GEngine->GetGameUserSettings()->GetOverallScalabilityLevel(), 0, 3);
@@ -114,7 +116,11 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
         EnterProneAfterCrouch();
 
     if (GetMesh())
-        PrototypeBody->SetVisibility(GetMesh()->GetSkeletalMeshAsset() == nullptr, true);
+    {
+        const bool bHasRig = GetMesh()->GetSkeletalMeshAsset() != nullptr;
+        PrototypeBody->SetHiddenInGame(bHasRig, true);
+        PrototypeBody->SetVisibility(!bHasFoundrySuit, false);
+    }
 
     // A temporary prone/cover camera uses real collision and interpolated
     // pivot/shoulder geometry. Artists can replace the cylinder with a rig.
