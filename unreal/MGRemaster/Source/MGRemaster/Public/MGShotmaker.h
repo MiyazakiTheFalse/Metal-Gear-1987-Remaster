@@ -8,6 +8,8 @@
 
 class UCapsuleComponent;
 class UStaticMeshComponent;
+class USkeletalMeshComponent;
+class UAnimSequence;
 
 UCLASS()
 class MGREMASTER_API AMGShotmaker : public AActor {
@@ -30,6 +32,13 @@ public:
 private:
     UPROPERTY(VisibleAnywhere) UCapsuleComponent* Capsule;
     UPROPERTY(VisibleAnywhere) UStaticMeshComponent* Body;
+    UPROPERTY(VisibleAnywhere) USkeletalMeshComponent* PerformanceMesh;
+    UPROPERTY(Transient) TArray<TObjectPtr<UAnimSequence>> PerformanceClips;
+    int32 PlayedClip=INDEX_NONE;
+    bool bPerformanceReady=false;
+    void LoadPerformance();
+    void UpdatePerformance();
+    void PlayPerformanceCue(const TCHAR* Name) const;
     Annex3::Encounter Fight;
     FVector LockedPoint=FVector::ZeroVector, LockedGround=FVector::ZeroVector;
     FVector LastObserved=FVector::ZeroVector;
