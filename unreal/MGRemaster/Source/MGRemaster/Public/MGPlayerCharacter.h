@@ -50,6 +50,7 @@ public:
     void NotifyFeedback(const FString& Message, FName CueName = NAME_None);
 
     float GetVisibilityFactor() const;
+    float GetChaffRadarSeconds() const { return ChaffRadarSeconds; }
     float GetDisguiseVisibility(float Base,bool Calm,double Distance) const;
     bool HasMaintenanceUniform() const { return Uniforms.Owned; }
     uint8 GetWornUniform() const { return static_cast<uint8>(Uniforms.Worn); }
@@ -61,6 +62,7 @@ public:
 
 private:
     Wardrobe::State Uniforms;
+    float ChaffRadarSeconds=0.f;
     uint8 VisualUniform = 255;
     bool CanChangeUniform() const;
     void RequestUniform(unsigned Id);
