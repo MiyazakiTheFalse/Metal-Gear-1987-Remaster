@@ -20,7 +20,7 @@ constexpr unsigned Acquire(unsigned s,Bit b){
 struct Point {int X,Y;};
 struct Block {int X,Y,W,D,H;};
 inline constexpr Point Start{-9300,0}, Pistol{-8650,-560}, FirstCard{-7800,550},
-    Food{-8800,650}, SecondCard{-6080,-590}, Prisoner{-6100,650}, Capture{-4200,0};
+    Food{-8800,650}, Reserve{-8450,650}, SecondCard{-6080,-590}, Prisoner{-6100,650}, Capture{-4200,0};
 inline constexpr int MinX=-9600, MaxX=-3600, Half=1000;
 inline constexpr Block Blocks[]={
     {-6600,-1000,6000,40,380},{-6600,1000,6000,40,380},
