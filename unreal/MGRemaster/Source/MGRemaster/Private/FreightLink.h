@@ -44,8 +44,8 @@ struct Link
         if(Flags&Tideworks::Quay)return "Call the lift or look for the last shift's log.";
         if(Flags&Tideworks::Open)return "Cross an open shutter. Explore the quay before leaving.";
         if(Flags&Tideworks::Vent)return "Turn the twin wheel or visit the crew room through the south doors.";
-        if(Flags&Tideworks::Tag)return "Use the three-bar override or restore a side line.";
-        return "Find the relay, vent or service tag. Follow the matching bars.";
+        if(Flags&Tideworks::Tag)return "I north archive    II south lift    III centre shortcut";
+        return "I north for records or II south for the lift. III needs a tag.";
     }
     bool Signal()
     {

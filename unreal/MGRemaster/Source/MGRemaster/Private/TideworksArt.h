@@ -1,5 +1,6 @@
 #pragma once
 #include "Tideworks.h"
+#include "MaintenanceGallery.h"
 #include "Foundry.h"
 #include <cmath>
 
@@ -93,6 +94,7 @@ template<class B,class L> void RescueFixtures(B Box,L Light)
 // controls have their own owners so a state change never rebuilds the room.
 template<class B,class L> void Annex(B Box,L Light,bool Connected=false)
 {
+    if(!Connected)Gallery::Art(Box,Light);
     Box(Black,3500,0,-105,4200,2400,9);
     Box(Iron,3500,0,289,4200,2400,18);
     for(int I=0;I<21;++I)
@@ -117,7 +119,7 @@ template<class B,class L> void Annex(B Box,L Light,bool Connected=false)
     }
     for(const auto& R : Tideworks::Blocks)
     {
-        if(R.Gate || R.X<1400 || (Connected && (R.Y==1200 || R.X==5600 || R.X==5460))) continue;
+        if(R.Gate || R.X<1400 || (!Connected&&Gallery::Replaced(R)) || (Connected && (R.Y==1200 || R.X==5600 || R.X==5460))) continue;
         const Finish Tone=R.H<160 ? Zinc : (R.Y<0 ? Petrol : Iron);
         Box(Tone,R.X,R.Y,R.H*.5-100,R.W,R.D,R.H);
         Box(Black,R.X,R.Y,-91,R.W+2,R.D+2,18);
@@ -144,8 +146,9 @@ template<class B,class L> void Annex(B Box,L Light,bool Connected=false)
             Box(Rust,X-70,Y,32,19,36,239);
         }
     }
-    for(int X : {2460,3390,4780})
+    for(int X : {2400,3390,4780})
     {
+        if(!Connected&&X==4780)continue;
         Box(Black,X,-1167,86,204,25,135);
         for(int Z=38;Z<=137;Z+=12) Box(Zinc,X,-1150,Z,189,16,5);
     }

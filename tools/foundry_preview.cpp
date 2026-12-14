@@ -1,4 +1,5 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/FoundrySurface.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Private/SortingFloor.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/TideworksArt.h"
 #include <cstdio>
 #include <string>
@@ -44,7 +45,17 @@ struct Model {
 };
 int main(int argc,char** argv) {
     const std::string Mode=argc>1 ? argv[1] : "";
-    if(Mode=="annex"){
+    if(Mode=="sorting"){
+        Sorting::Art(Draw{},[](int x,int y,int z,unsigned col,int power,int radius,bool shadow){
+            std::printf("L %06x %d %d %d %d %d %d\n",col,x,y,z,power,radius,int(shadow));
+        });
+        Draw b{-1700,0,190};
+        b(Iron,0,0,0,48,280,380);
+        for(int Z=-175;Z<190;Z+=25)b(Zinc,0,0,Z,51,278,6);
+        for(int S:{-1,1})b(Amber,0,S*130,0,52,15,380);
+        return 0;
+    }
+    if(Mode=="annex" || Mode=="gallery"){
         Annex(Draw{},[](int x,int y,int z,unsigned col,int power,int radius,bool shadow){
             std::printf("L %06x %d %d %d %d %d %d\n",col,x,y,z,power,radius,int(shadow));
         });

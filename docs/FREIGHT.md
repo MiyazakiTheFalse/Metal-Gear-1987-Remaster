@@ -6,9 +6,9 @@
 
 Gray Fox's rescue leaves the player looking for a scientist. The freight record links the scientist's equipment to a supposedly empty car. Use the lift once to complete the escape and secure the checkpoint. Face the same console and interact again to follow the transfer from Vale's perspective. This is an optional original side story. Tideworks names the industrial site.
 
-The second interaction loads the yard directly. A completed checkpoint carries the service tag and quay record forward if acquired. In the yard, Vale discovers that someone filed a transfer in Vale's name at 23:40, before the rescue briefing at 03:10. The file is available with Tab or D-pad up even if the scene is skipped.
+The second interaction loads the sorting floor. Walk into the yard to trigger the insert once. A completed checkpoint carries the service tag and quay record forward if acquired. In the yard, Vale discovers that someone filed a transfer in Vale's name at 23:40, before the rescue briefing at 03:10. The file is available with Tab or D-pad up even if the scene is skipped.
 
-After collecting the headphones and receipt, board at Outbound. The radio exchange plays without a mandatory delay before returning. Press E or X to return to the completed rescue checkpoint. The log records the latest finished run. Replaying to completion replaces the previous lead.
+Collect the receipt and board at Outbound. The optional tape changes the radio exchange. The radio exchange plays without a mandatory delay before returning. Press E or X to return to the completed rescue checkpoint. The log records the latest finished run. Replaying to completion replaces the previous lead.
 
 | Outcome | Mission log |
 |---|---|
@@ -17,6 +17,21 @@ After collecting the headphones and receipt, board at Outbound. The radio exchan
 | Vale challenges Len with evidence and takes him along | Len also identifies who altered the paperwork. |
 
 Annex 3 is a lead for a future area. This change adds no playable Annex 3 map. The interlude loads a separate game mode and pawn. The rescue checkpoint retains the mission and service flags. No equipment or patrol state is copied back.
+
+## Following the empty car
+
+[Sorting floor](art/sorting.jpg) · [Maintenance gallery](art/gallery.jpg) · [Spatial design precedent](DOCTRINE_005_SPATIAL_STRUCTURE.md)
+
+In the normal mission, inspect the completed lift a second time. There is one level load and a change to Vale. The next 34 by 22 metres are a quiet interval between the quay patrol and Len. The rails point to the yard. The three-bar gate repeats the pump hall language. There is no mandatory stop or timer here. Each side aisle leads back to the rails.
+
+| Landmark | What the player learns | Consequence |
+|---|---|---|
+| I · North printer | The signed weigh ticket shows zero load at 22:50 | Recovers the missed desk seal and raises III. It cannot count twice. |
+| II · South telephone | Dispatch asks Len to collect 047 at Return | Repeat the call at Intercom before reading the register. One attempt. |
+| III · Centre rail | The tag still works on this floor | Straight through without spending the shift call. |
+| Yard threshold | The booking predates the briefing | The insert runs once. Backtracking for either clue leaves the clock running. |
+
+Sort-floor clues last for this run. Reloading returns to the rescue checkpoint. Verify in Unreal by returning during a bluff, crossing the threshold twice, and finishing with just the receipt. Check that the phone cannot refresh a spent bluff. The practice launches bypass sorting.
 
 ## Rescue area
 
@@ -30,6 +45,17 @@ Annex 3 is a lead for a future area. This change adds no playable Annex 3 map. T
 | Quay archive | Recover a second record before boarding | Compare the register at Return in the yard |
 
 The desk copy survives a checkpoint reload. It never toggles the later quay or shutter flags. No optional pickup bypasses the conversation. One round crosses the corridor beyond the second panel. The manifold, south pumps and quay each have a separate worker. No new round starts at the rescue. The route checker samples each segment at 30, 60 and 120 Hz with an expanded capsule footprint. It checks both optional stops, all route gates, the room sequence and standing clearance at checkpoints. It cannot establish live AI behaviour or player difficulty.
+
+The first tag now sits on the approach to the seam. The corridor locker covers players who rushed the conversation. The corridor round starts beyond the second panel to leave space for the revelation. Separate manifold and pump rounds give the two approaches different rhythms. The quay round crosses the bays and leaves the lift checkpoint clear. The gallery gives a view of the archive and a route back across the pump hall. Tag III opens the west entrance early. The quay record opens both entrances even without a tag. Connecting the reels opens the east passage, restores crew help on reload and grants three seconds on the first race independently of the caller.
+
+| From intake | Lift | Via archive to lift |
+|---|---:|---:|
+| I · Relay | 53.36 m | 55.73 m |
+| II · Vent and wheel | 43.62 m | 70.10 m |
+| III · Tag | 41.62 m | 58.56 m |
+| Gallery plus crew line | — | 59.72 m |
+
+These are shortest walks from (1620, 0) on a 20 cm eight-direction grid with a 40 cm clearance radius and 150 cm interaction reach. They exclude patrol waits and animation. Route I earns its length when visiting the archive. II is the quick untagged exit. III saves only two metres over II on the direct walk, so early gallery access, the next shutter and the shift call carry most of the tag's value. No ending requires it.
 
 To reproduce the room studies, run `POSE=records SCALE=80 SAMPLES=48 blender -b -t 8 -P tools/foundry_preview.py` from the repository and repeat with `POSE=threshold`.
 
@@ -50,9 +76,9 @@ Use Unreal 5.7 on Windows with C++ build tools. Start the normal mission for the
 
 ## Three ways through
 
-**Investigate.** Read the register. Compare it with the quay log or the signed crew statement. In a direct yard start without either, inspect the duplicate seal at Return. Show the conflicting records at Intercom. Len gives up control of the car indefinitely. Use Return to take him along or Dispatch to leave him behind.
+**Investigate.** Bring the seal and quay amendment straight to Intercom. With only one, read the register. Compare it with the quay log or the signed crew statement. In a direct yard start without either, inspect the duplicate seal at Return. Show the conflicting records at Intercom. Len gives up control of the car indefinitely. Use Return to take him along or Dispatch to leave him behind.
 
-**Bluff.** Read the register, then impersonate Dispatch at Intercom. You get one ten-second window to reach Dispatch. Missing it exposes the bluff. The investigation and the race remain available. With evidence you can still change your mind and confront Len during that window.
+**Bluff.** Listen to Dispatch on the sorting floor or read the register, then impersonate Dispatch at Intercom. You get one ten-second window to reach Dispatch. Missing it exposes the bluff. The investigation and the race remain available. With evidence you can still change your mind and confront Len during that window.
 
 **Race.** Start at Dispatch and reach Return before the cab crosses the rail. The initial crossing takes roughly 7.7 seconds, or 6.7 after a watch report. After two losses the window stretches to 15.6 seconds. The shift caller can turn the cab back for three seconds or draw Len away once he blocks Dispatch. A second signal is recognised. The intercom remains available. With the register or log, a successful crossing and call unlock the departure choice. Without either, reclaim Dispatch before the landing check ends. Retry a missed call from Intercom.
 

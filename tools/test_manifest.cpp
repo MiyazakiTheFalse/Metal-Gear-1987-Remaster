@@ -12,8 +12,12 @@ static void Advance(Run& R,int Hz,int Seconds){
 static void Out(Run R,bool Take,int Hz){
     if(!R.Open()||R.Amnesty!=Take)std::fprintf(stderr,"stage=%d take=%d cab=%f witness=%d bluff=%d log=%d reg=%d hz=%d line=%s\n",int(R.Stage),Take,R.Cab,R.Witness,R.BluffUsed,R.Log,R.Register,Hz,R.Line);
     assert(R.Open()&&R.Amnesty==Take);
-    R.Use(Station::Receipt);R.Use(Station::Exit);
-    assert(!R.Copy&&R.Stage==Phase::Released);
+    assert(!R.Actionable(Station::Exit)&&!R.Visible(Station::Register));
+    Run Quick=R;
+    Quick.Use(Station::Receipt);
+    assert(Quick.Copy&&Quick.Actionable(Station::Exit)&&!Quick.Visible(Station::Receipt));
+    Quick.Use(Station::Exit);
+    assert(Quick.Stage==Phase::Complete&&!Quick.Bag&&!Has(Quick.Radio(),"Nine minutes"));
     R.Use(Station::Basket);R.Use(Station::Exit);
     assert(R.Bag&&R.Stage==Phase::Released);
     R.Use(Station::Receipt);R.Use(Station::Exit);
@@ -79,6 +83,24 @@ static void Routes(int Hz){
         else{
             Advance(R,Hz,6);R.Use(Station::Dispatch);Out(R,false,Hz);
         }
+    }
+    Run Both;
+    Both.Arrive(true,true);
+    assert(Both.Proof()&&!Both.Register&&Both.Actionable(Station::Intercom));
+    Both.Use(Station::Intercom);Outcomes(Both,Hz);
+    for(bool HaveTag:{false,true})for(bool Help:{false,true}){
+        Run Check;
+        Check.Caller=HaveTag;Check.Crew=Help;
+        Check.Use(Station::Dispatch);
+        assert(std::abs(Check.RaceLeft()-1640./212.-(Help?3.:0.))<.0001);
+        if(Help){Check.Signal();assert(!Check.Recognised);Advance(Check,Hz,4);}
+        else Advance(Check,Hz,1);
+        Check.Signal();
+        assert(Check.Recognised==HaveTag);
+        const double Before=Check.RaceLeft();
+        Advance(Check,Hz,1);
+        assert(std::abs(Check.RaceLeft()-Before+1)<.0001);
+        Check.Signal();assert(std::abs(Check.RaceLeft()-Before+1)<.0001);
     }
     Run Yard;Yard.YardOnly=true;assert(!Yard.CanCheckSeal());
     Yard.Use(Station::Register);assert(Yard.CanCheckSeal());

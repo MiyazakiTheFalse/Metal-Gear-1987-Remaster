@@ -1,5 +1,6 @@
 #include "MGPrototypeHUD.h"
 #include "Tideworks.h"
+#include "MaintenanceGallery.h"
 
 #include "MGEquipmentComponent.h"
 #include "MGGrayFoxMission.h"
@@ -108,17 +109,25 @@ void AMGPrototypeHUD::DrawHUD()
         const bool Annex=Player->GetActorLocation().X>1400.;
         const float Left=Annex ? 1400.f : -1250.f;
         const float Span=Annex ? 4200.f : 2650.f;
-        const float Half=Annex ? 1200.f : 500.f;
+        const float Half=Annex ? 1600.f : 500.f;
+        const float CentreY=Annex?-360.f:0.f;
         auto Plot=[&](float X,float Y,float W,float D,FLinearColor Color)
         {
-            if (X<Left || X>Left+Span || FMath::Abs(Y)>Half) return;
+            if (X<Left || X>Left+Span || FMath::Abs(Y-CentreY)>Half) return;
             const float A=FMath::Max(1.f,W*RW/Span);
             const float B=FMath::Max(1.f,D*RH/(2*Half));
-            DrawRect(Color,X0+(X-Left)*RW/Span-A*.5f,Y0+(Y+Half)*RH/(2*Half)-B*.5f,A,B);
+            DrawRect(Color,X0+(X-Left)*RW/Span-A*.5f,Y0+(Y-CentreY+Half)*RH/(2*Half)-B*.5f,A,B);
         };
         const uint32 State=Mission ? Mission->GetServiceFlags() : 0;
         for (const auto& R : Tideworks::Blocks)
-            if (!(State&R.Gate)) Plot(R.X,R.Y,R.W,R.D,R.Gate?HudAmber:HudMuted);
+            if (!Gallery::Replaced(R)&&!(State&R.Gate)) Plot(R.X,R.Y,R.W,R.D,R.Gate?HudAmber:HudMuted);
+        if(Annex){
+            for(const auto& B:Gallery::Walls)Plot(B.X,B.Y,B.W,B.D,HudMuted);
+            if(!Gallery::West(State))Plot(2680,-1200,280,40,HudAmber);
+            if(!Gallery::East(State,Mission&&Mission->HasCrewLine()))Plot(4180,-1200,280,40,HudAmber);
+            if(Gallery::West(State)&&Mission&&!Mission->HasCrewLine())
+                Plot(Gallery::Desk.X,Gallery::Desk.Y,115,115,HudAmber);
+        }
         if (!Annex)
             for (int X : {-300,470,1400})
                 for (int S : {-1,1}) Plot(X,S*322,40,355,HudMuted);
@@ -131,7 +140,12 @@ void AMGPrototypeHUD::DrawHUD()
         MarkPoint(Player->GetActorLocation(), HudGreen, 7.f);
         for (TActorIterator<AMGGuardActor> Guard(GetWorld()); Guard; ++Guard)
             if (!Guard->IsIncapacitated())
-                MarkPoint(Guard->GetActorLocation(), MaxThreat == 1 ? HudAmber : HudRed, 5.f);
+            {
+                const auto StateHere=Guard->GetAwarenessState();
+                const FLinearColor Colour=StateHere>=2?HudRed:(StateHere==1?HudAmber:FLinearColor::White);
+                MarkPoint(Guard->GetActorLocation(),Colour,5.f);
+                MarkPoint(Guard->GetActorLocation()+Guard->GetActorForwardVector()*125.,Colour,2.f);
+            }
     }
 
     if (Mission)
@@ -154,6 +168,14 @@ void AMGPrototypeHUD::DrawHUD()
             DrawText(TEXT("OPTIONAL RADIO CONTACT: C / START"), HudGreen,
                 Margin + 12.f * UiScale, Margin + 210.f * UiScale,
                 nullptr, 0.70f * UiScale, false);
+        const uint32 Service=Mission->GetServiceFlags();
+        if((Service&Tideworks::Intake) && !(Mission->GetMissionFlags()&32u)){
+            const FString Routes=FString(Service&Tideworks::Relay?TEXT("I  OPEN"):TEXT("I  Relay"))+
+                (Service&Tideworks::Wheel?TEXT("    II  OPEN"):Service&Tideworks::Vent?TEXT("    II  Wheel"):TEXT("    II  Vent"))+
+                (Service&Tideworks::Override?TEXT("    III  OPEN"):Service&Tideworks::Tag?TEXT("    III  Tag ready"):TEXT("    III  No tag"));
+            DrawRect(HudPanel,Margin,Margin+228.f*UiScale,340.f*UiScale,26.f*UiScale);
+            DrawText(Routes,HudGreen,Margin+12.f*UiScale,Margin+233.f*UiScale,nullptr,.76f*UiScale,false);
+        }
         const FString Intel = Mission->GetMissionLogText();
         if (Player->IsMissionLogVisible() && !Intel.IsEmpty())
         {

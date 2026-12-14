@@ -344,13 +344,14 @@
       "arrival": {
         "entry": "Intake junction",
         "safe_observation": "Solid machinery breaks long views. Check pursuit separately.",
-        "first_goal": "Open any one shutter and cross it",
+        "first_goal": "Reach the quay by shutter or gallery",
         "landmark": "Matching counts on controls and gates"
       },
       "topology": {
         "adjacency": [
           "tideworks.intake",
-          "tideworks.quay"
+          "tideworks.quay",
+          "tideworks.gallery"
         ],
         "gates": [
           "Face a reachable control and interact"
@@ -358,7 +359,8 @@
         "choices": [
           "Single relay on the exposed straight",
           "Vent then wheel along the screened dogleg",
-          "Service override with the early tag"
+          "Service override with the early tag",
+          "Follow the three bars north to the crew switchboard"
         ],
         "camera_clearance": "Test both shoulders at consoles and gate jambs."
       },
@@ -418,14 +420,16 @@
       "implementation_status": "source_prototype",
       "constraints": "Retain preceding gates. Original layout with no claim of source-map accuracy.",
       "arrival": {
-        "entry": "Beyond any open shutter",
+        "entry": "Beyond any open shutter or the gallery",
         "safe_observation": "Solid machinery breaks long views. Check pursuit separately.",
         "first_goal": "Call the lift at the chevrons",
         "landmark": "Full-height lift and repeated chevrons"
       },
       "topology": {
         "adjacency": [
-          "tideworks.pumps"
+          "tideworks.pumps",
+          "tideworks.gallery",
+          "freight.sorting"
         ],
         "gates": [
           "Cross into the quay then use the lift"
@@ -433,7 +437,8 @@
         "choices": [
           "Finish directly",
           "Recover the optional shift record in the far bay",
-          "Reopen a different route on return"
+          "Reopen a different route on return",
+          "Investigate 047 at the lift after securing the rescue checkpoint"
         ],
         "camera_clearance": "Test both shoulders at consoles and gate jambs."
       },
@@ -628,6 +633,230 @@
         "Enter through each door and reverse",
         "Verify denied use before venting",
         "Check the first crossing with and without crew"
+      ]
+    },
+    {
+      "id": "tideworks.gallery",
+      "stage": "Crew contact",
+      "beat_ids": [
+        "tideworks.gallery"
+      ],
+      "provenance": "original_extension",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Normal Unreal mission. Optional original extension. No browser equivalent.",
+      "arrival": {
+        "entry": "North pump doorway or quay archive",
+        "safe_observation": "North pump doorway or quay archive",
+        "first_goal": "Find the crew before boarding",
+        "landmark": "Twin reels beside the observation window"
+      },
+      "topology": {
+        "adjacency": [
+          "tideworks.pumps",
+          "tideworks.quay"
+        ],
+        "gates": [
+          "Tag at intake or record from quay"
+        ],
+        "choices": [
+          "Connect the reels",
+          "Inspect the quay from the window",
+          "Return to the pumps"
+        ],
+        "camera_clearance": "Test both shoulders at consoles and gate jambs."
+      },
+      "visual": {
+        "forewarning": "Twin reels beside the observation window",
+        "reveal": "Crew back the register and hold the first crossing for three seconds",
+        "spatial_readability": "Counted lights, physical openings and captioned prompts"
+      },
+      "audio": {
+        "sources": [
+          "Selection acknowledgement"
+        ],
+        "occlusion": "No directional audio dependency. Spatial mix pending.",
+        "non_audio_equivalent": "Status text and HUD marks"
+      },
+      "risk": {
+        "safe_points": [
+          "North pump doorway or quay archive"
+        ],
+        "exposure_windows": [
+          "Test the east doorway during a quay round"
+        ],
+        "pressure": "No extra patrol. Existing encounter clocks continue."
+      },
+      "timing": {
+        "trigger": "Tag at intake or record from quay",
+        "hint_policy": "Contextual input prompts",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for prompts, success and denials",
+        "control_plan": "E / gamepad X"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse traversal"
+        ],
+        "recovery": "Crew line and routes restore from the rescue checkpoint"
+      },
+      "tests": [
+        "Try both approaches",
+        "Reload after connecting",
+        "Test the east doorway during a quay round"
+      ]
+    },
+    {
+      "id": "freight.sorting",
+      "stage": "Transfer",
+      "beat_ids": [
+        "freight.sorting"
+      ],
+      "provenance": "original_extension",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Normal Unreal mission. Optional original extension. No browser equivalent.",
+      "arrival": {
+        "entry": "West lift landing",
+        "safe_observation": "West lift landing",
+        "first_goal": "Follow car 047 to the yard",
+        "landmark": "Rails, weighbridge and three-bar gate"
+      },
+      "topology": {
+        "adjacency": [
+          "tideworks.quay",
+          "freight.yard"
+        ],
+        "gates": [
+          "Investigate 047 at the completed lift"
+        ],
+        "choices": [
+          "Retrieve the scale carbon",
+          "Listen at the phone",
+          "Walk straight through with a tag"
+        ],
+        "camera_clearance": "Test both shoulders at consoles and gate jambs."
+      },
+      "visual": {
+        "forewarning": "Rails, weighbridge and three-bar gate",
+        "reveal": "Scale opens the shutter and supplies a seal. Phone enables the bluff.",
+        "spatial_readability": "Counted lights, physical openings and captioned prompts"
+      },
+      "audio": {
+        "sources": [
+          "Paper, brake and radio cues"
+        ],
+        "occlusion": "No directional audio dependency. Spatial mix pending.",
+        "non_audio_equivalent": "Status text and HUD marks"
+      },
+      "risk": {
+        "safe_points": [
+          "West lift landing"
+        ],
+        "exposure_windows": [
+          "Return during a race and check the timer"
+        ],
+        "pressure": "No extra patrol. Existing encounter clocks continue."
+      },
+      "timing": {
+        "trigger": "Investigate 047 at the completed lift",
+        "hint_policy": "Contextual input prompts",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for prompts, success and denials",
+        "control_plan": "E / gamepad X"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse traversal"
+        ],
+        "recovery": "Current run. Reload at the completed rescue lift."
+      },
+      "tests": [
+        "Clear each side without the tag",
+        "Check the tag leaves the call available",
+        "Return during a race and check the timer"
+      ]
+    },
+    {
+      "id": "freight.yard",
+      "stage": "Foreman",
+      "beat_ids": [
+        "freight.yard"
+      ],
+      "provenance": "original_extension",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Normal Unreal mission. Optional original extension. No browser equivalent.",
+      "arrival": {
+        "entry": "Rail entrance",
+        "safe_observation": "Rail entrance",
+        "first_goal": "Find the destination of 047",
+        "landmark": "Cab between Dispatch and Return"
+      },
+      "topology": {
+        "adjacency": [
+          "freight.sorting"
+        ],
+        "gates": [
+          "Cross the yard threshold"
+        ],
+        "choices": [
+          "Present evidence at Intercom",
+          "Repeat the call",
+          "Race the cab"
+        ],
+        "camera_clearance": "Test both shoulders at consoles and gate jambs."
+      },
+      "visual": {
+        "forewarning": "Cab between Dispatch and Return",
+        "reveal": "Receipt permits boarding. A witness can identify the destination.",
+        "spatial_readability": "Counted lights, physical openings and captioned prompts"
+      },
+      "audio": {
+        "sources": [
+          "Cab brake and radio cues"
+        ],
+        "occlusion": "No directional audio dependency. Spatial mix pending.",
+        "non_audio_equivalent": "Status text and HUD marks"
+      },
+      "risk": {
+        "safe_points": [
+          "Rail entrance"
+        ],
+        "exposure_windows": [
+          "Recover after an expired bluff"
+        ],
+        "pressure": "No extra patrol. Existing encounter clocks continue."
+      },
+      "timing": {
+        "trigger": "Cross the yard threshold",
+        "hint_policy": "Contextual input prompts",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for prompts, success and denials",
+        "control_plan": "E / gamepad X"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse traversal"
+        ],
+        "recovery": "Latest completed result filed on the rescue slot. Practice launches are isolated."
+      },
+      "tests": [
+        "Skip the insert on arrival",
+        "Board with and without the tape",
+        "Recover after an expired bluff"
       ]
     }
   ]

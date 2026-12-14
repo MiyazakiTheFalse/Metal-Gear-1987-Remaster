@@ -1,4 +1,5 @@
 #include "MGFoundry.h"
+#include "SortingFloor.h"
 #include "FreightGait.h"
 #include "TideworksArt.h"
 #include "FoundrySurface.h"
@@ -293,7 +294,7 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
 {
     FBatch Batch(Mesh);
     if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return;
-    if (Tag==TEXT("Floor") || Tag==TEXT("AnnexFloor") || Tag==TEXT("LinkFloor"))
+    if (Tag==TEXT("Floor") || Tag==TEXT("AnnexFloor") || Tag==TEXT("LinkFloor") || Tag==TEXT("SortFloor"))
     {
         const FVector Origin=Mesh->GetComponentLocation();
         auto AddLight=[&](int X,int Y,int Z,unsigned Color,int Lumens,int Radius,bool bShadows)
@@ -313,6 +314,7 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
             Foundry::Hall(Batch,AddLight);
             Foundry::RescueFixtures(Batch,AddLight);
         }
+        else if(Tag==TEXT("SortFloor")) Sorting::Art(Batch,AddLight);
         else Foundry::Annex(Batch,AddLight,Tag==TEXT("LinkFloor"));
         Batch.Build(-Origin);
     }

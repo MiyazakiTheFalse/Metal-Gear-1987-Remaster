@@ -604,6 +604,138 @@
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
+    },
+    {
+      "id": "tideworks.gallery",
+      "kind": "navigation",
+      "provenance": "original_extension",
+      "intent": "Find the crew before boarding",
+      "trigger": "Tag at intake or record from quay",
+      "action": "Connect the reels",
+      "visual": {
+        "foreshadow": "Twin reels beside the observation window",
+        "impact": "Crew back the register and hold the first crossing for three seconds",
+        "aftermath": "The exit remains reachable."
+      },
+      "audio": {
+        "origin": "Interface",
+        "response": "Selection acknowledgement",
+        "non_audio_equivalent": "Updated caption and geometry"
+      },
+      "timing": {
+        "start_event": "Tag at intake or record from quay",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [
+          28,
+          75
+        ],
+        "timing_status": "targets_pending_playtest"
+      },
+      "state": {
+        "transaction": "Crew back the register and hold the first crossing for three seconds",
+        "persistence": "Crew line and routes restore from the rescue checkpoint",
+        "ai_knowledge": "No additional tracker or report. Returning does not reset the encounter."
+      },
+      "interruptions": [
+        "Reload",
+        "Reverse traversal"
+      ],
+      "verification": [
+        "Try both approaches",
+        "Reload after connecting",
+        "Test the east doorway during a quay round"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "freight.sorting",
+      "kind": "navigation",
+      "provenance": "original_extension",
+      "intent": "Follow car 047 to the yard",
+      "trigger": "Investigate 047 at the completed lift",
+      "action": "Retrieve the scale carbon",
+      "visual": {
+        "foreshadow": "Rails, weighbridge and three-bar gate",
+        "impact": "Scale opens the shutter and supplies a seal. Phone enables the bluff.",
+        "aftermath": "The exit remains reachable."
+      },
+      "audio": {
+        "origin": "Interface",
+        "response": "Paper, brake and radio cues",
+        "non_audio_equivalent": "Updated caption and geometry"
+      },
+      "timing": {
+        "start_event": "Investigate 047 at the completed lift",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [
+          28,
+          75
+        ],
+        "timing_status": "targets_pending_playtest"
+      },
+      "state": {
+        "transaction": "Scale opens the shutter and supplies a seal. Phone enables the bluff.",
+        "persistence": "Current run. Reload at the completed rescue lift.",
+        "ai_knowledge": "No additional tracker or report. Returning does not reset the encounter."
+      },
+      "interruptions": [
+        "Reload",
+        "Reverse traversal"
+      ],
+      "verification": [
+        "Clear each side without the tag",
+        "Check the tag leaves the call available",
+        "Return during a race and check the timer"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "freight.yard",
+      "kind": "navigation",
+      "provenance": "original_extension",
+      "intent": "Find the destination of 047",
+      "trigger": "Cross the yard threshold",
+      "action": "Present evidence at Intercom",
+      "visual": {
+        "foreshadow": "Cab between Dispatch and Return",
+        "impact": "Receipt permits boarding. A witness can identify the destination.",
+        "aftermath": "The exit remains reachable."
+      },
+      "audio": {
+        "origin": "Interface",
+        "response": "Cab brake and radio cues",
+        "non_audio_equivalent": "Updated caption and geometry"
+      },
+      "timing": {
+        "start_event": "Cross the yard threshold",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [
+          28,
+          75
+        ],
+        "timing_status": "targets_pending_playtest"
+      },
+      "state": {
+        "transaction": "Receipt permits boarding. A witness can identify the destination.",
+        "persistence": "Latest completed result filed on the rescue slot. Practice launches are isolated.",
+        "ai_knowledge": "No additional tracker or report. Returning does not reset the encounter."
+      },
+      "interruptions": [
+        "Reload",
+        "Reverse traversal"
+      ],
+      "verification": [
+        "Skip the insert on arrival",
+        "Board with and without the tape",
+        "Recover after an expired bluff"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

@@ -25,5 +25,11 @@ public:
     bool bCopiedSeal = false;
 
     UPROPERTY(SaveGame)
+    bool bHeardTape = false;
+
+    UPROPERTY(SaveGame)
+    bool bCrewLine = false;
+
+    UPROPERTY(SaveGame)
     FVector CheckpointLocation = FVector(-950.f, 0.f, -11.f);
 };

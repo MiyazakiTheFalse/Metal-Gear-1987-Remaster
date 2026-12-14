@@ -3,6 +3,7 @@
 #include "Tideworks.h"
 #include "FreightRules.h"
 #include "RescueRounds.h"
+#include "MaintenanceGallery.h"
 #include "Components/PointLightComponent.h"
 #include "FoundrySuit.h"
 
@@ -109,8 +110,29 @@ void AMGGrayFoxMission::CreateGreybox()
                FVector(1.8f, 0.9f, 0.75f), true);
     SpawnBlock(TEXT("Bed"), FVector(110.f, 240.f, -62.f),
                FVector(1.8f, 0.9f, 0.75f), true);
+    SpawnBlock(TEXT("AnnexBlock"),FVector(3880,-1550,-150),FVector(30,7,1),true);
+    for(const auto& B:Gallery::Walls){
+        auto* Part=SpawnBlock(TEXT("AnnexBlock"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
+        if(B.X==Gallery::Desk.X && B.Y==Gallery::Desk.Y)Switchboard=Part;
+    }
+    auto AddDoor=[this](const Tideworks::Rect& D){
+        auto* A=SpawnBlock(TEXT("Shutter"),FVector(D.X,D.Y,90),FVector(.4,2.8,3.8),true);
+        if(A)A->SetActorRotation(FRotator(0,90,0));
+        return A;
+    };
+    GalleryWest=AddDoor(Gallery::Doors[0]);
+    GalleryEast=AddDoor(Gallery::Doors[1]);
+    LineLamp=NewObject<UPointLightComponent>(this);
+    LineLamp->SetWorldLocation(FVector(3810,-1740,116));
+    LineLamp->SetIntensityUnits(ELightUnits::Lumens);
+    LineLamp->SetLightColor(FLinearColor(.14f,1.f,.65f));
+    LineLamp->SetAttenuationRadius(258);
+    LineLamp->SetCastShadows(false);
+    LineLamp->SetIntensity(0);
+    LineLamp->RegisterComponent();
     for (const auto& B : Tideworks::Blocks)
     {
+        if(Gallery::Replaced(B))continue;
         auto* Block = SpawnBlock(B.Gate ? TEXT("Shutter") : TEXT("AnnexBlock"),
             FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
         if (B.X==Tideworks::DocketDesk.X && B.Y==Tideworks::DocketDesk.Y)DocketDesk=Block;
@@ -134,6 +156,9 @@ void AMGGrayFoxMission::CreateGreybox()
 
 void AMGGrayFoxMission::RefreshService()
 {
+    if(IsValid(GalleryWest)&&Gallery::West(ServiceFlags)){GalleryWest->Destroy();GalleryWest=nullptr;}
+    if(IsValid(GalleryEast)&&Gallery::East(ServiceFlags,bCrewLine)){GalleryEast->Destroy();GalleryEast=nullptr;}
+    if(LineLamp)LineLamp->SetIntensity(bCrewLine?1600.f:0.f);
     for (auto& Pair : Shutters)
         if ((Pair.Key & ServiceFlags) && IsValid(Pair.Value))
         {
@@ -172,6 +197,11 @@ int32 AMGGrayFoxMission::FocusedStation(const AMGPlayerCharacter* Player) const
 
 AMGGrayFoxMission::EOptionalItem AMGGrayFoxMission::FocusedItem(const AMGPlayerCharacter* Player) const
 {
+    if((Flags&MG_FOX_EXIT_WALL_BREACHED)&&!(Flags&MG_FOX_LEFT_PRISON)){
+        if(!bCrewLine && Gallery::West(ServiceFlags) && CanReach(Player,Switchboard,174.f))return EOptionalItem::Line;
+        if(CanReach(Player,GalleryWest,186.f))return EOptionalItem::WestDoor;
+        if(CanReach(Player,GalleryEast,186.f))return EOptionalItem::EastDoor;
+    }
     if(RescueRounds::CanReadSeal(Flags,bCopiedSeal)&&CanReach(Player,DocketDesk,176.f))return EOptionalItem::Seal;
     if(RescueRounds::CanTakeTag(Flags,ServiceFlags)&&CanReach(Player,TagLocker,152.f))return EOptionalItem::Tag;
     return EOptionalItem::None;
@@ -186,6 +216,10 @@ FString AMGGrayFoxMission::InteractionPrompt(const AMGPlayerCharacter* Player) c
         return TransferOutcome?TEXT("E / X   Replay Transfer 047 as Vale"):TEXT("E / X   Investigate Transfer 047 as Vale (optional)");
     }
     const auto Item=FocusedItem(Player);
+    if(Item==EOptionalItem::Line)return (ServiceFlags&Tideworks::Record)?TEXT("E / X   Ask the crew to hold the cab"):TEXT("E / X   Connect the crew line and open the passage");
+    if(Item==EOptionalItem::WestDoor)return TEXT("Maintenance gallery   /   Tag III or quay record required");
+    if(Item==EOptionalItem::EastDoor)return Gallery::Inside(CurrentLocation.X,CurrentLocation.Y)
+        ?TEXT("Connect the reels at the gallery switchboard"):TEXT("Recover the quay record to open this passage");
     if(Item==EOptionalItem::Seal)return TEXT("E / X   Copy seal 047 (optional)");
     if(Item==EOptionalItem::Tag)return TEXT("E / X   Take spare tag for centre shutter III");
     if (!(Flags & MG_FOX_FIRST_WALL_BREACHED) && CanReach(Player,WeakWall,240.f))
@@ -196,7 +230,11 @@ FString AMGGrayFoxMission::InteractionPrompt(const AMGPlayerCharacter* Player) c
         return TEXT("E / X   Open the second panel");
     const int32 Index=FocusedStation(Player);
     if (Index==INDEX_NONE) return FString();
-    return FString(TEXT("E / X   ")) + UTF8_TO_TCHAR(Tideworks::Controls[Index].Label);
+    const auto& Station=Tideworks::Controls[Index];
+    if(!Tideworks::CanUse(ServiceFlags,Station))return FString(UTF8_TO_TCHAR(Station.Denied));
+    if(Station.Bit==Tideworks::Record && bCopiedSeal)return TEXT("E / X   Compare 047 with the desk copy");
+    if(Station.Bit==Tideworks::Tag)return TEXT("E / X   Tag III   /   Gallery, centre route and caller");
+    return FString(TEXT("E / X   ")) + UTF8_TO_TCHAR(Station.Label);
 }
 
 void AMGGrayFoxMission::CommitService(uint32 Next,AMGPlayerCharacter* Player)
@@ -246,9 +284,13 @@ void AMGGrayFoxMission::BeginPlay()
             Flags=F;
             bCopiedSeal=!Legacy && (F & MG_FOX_FIRST_WALL_BREACHED) && Save->bCopiedSeal;
             if (Freight::CompletedRescue(Save->SchemaVersion,F,R) && Save->TransferOutcome<=3)
+            {
                 TransferOutcome=Save->TransferOutcome;
+                bHeardTape=TransferOutcome!=0 && Save->bHeardTape;
+            }
             ServiceFlags=R;
-            const auto Spawn=Tideworks::Anchor(R,F);
+            bCrewLine=!Legacy && Save->bCrewLine && Gallery::ValidLine(R);
+            const auto Spawn=Gallery::Resume(R,F,bCrewLine);
             SavedPosition=FVector(Spawn.X,Spawn.Y,-11);
             bHasLoadedSave=true;
         }
@@ -308,6 +350,8 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
     if (!Save) return;
     Save->TransferOutcome=TransferOutcome;
     Save->bCopiedSeal=bCopiedSeal;
+    Save->bHeardTape=bHeardTape;
+    Save->bCrewLine=bCrewLine;
     Save->SchemaVersion=2;
     Save->ServiceFlags=ServiceFlags;
     Save->MissionFlags = Flags;
@@ -388,6 +432,18 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
 {
     if (!bPlayerInitialised || !Player) return false;
     const auto Item=FocusedItem(Player);
+    if(Item==EOptionalItem::WestDoor||Item==EOptionalItem::EastDoor){
+        Player->NotifyFeedback(InteractionPrompt(Player),TEXT("denied"));
+        return true;
+    }
+    if(Item==EOptionalItem::Line){
+        bCrewLine=true;
+        ServiceFlags=Gallery::Connect(ServiceFlags);
+        RefreshService();
+        SaveProgress(Player);
+        Player->NotifyFeedback(TEXT("Crew   /   047 was empty. Both doors open. We'll hold the cab for three seconds."),TEXT("select"));
+        return true;
+    }
     if(Item==EOptionalItem::Seal){
         bCopiedSeal=true;
         SaveProgress(Player);
@@ -396,7 +452,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
     }
     if(Item==EOptionalItem::Tag){
         CommitService(ServiceFlags|Tideworks::Tag,Player);
-        Player->NotifyFeedback(TEXT("Service tag   /   Three bars open the centre shutter"),TEXT("select"));
+        Player->NotifyFeedback(TEXT("Tag III   /   North gallery, centre override and one shift call"),TEXT("select"));
         return true;
     }
     if ((Flags & MG_FOX_FIRST_WALL_BREACHED) == 0
@@ -426,7 +482,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
             SaveProgress(Player);
             const auto* Saved=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
             if (!Saved || !Freight::CompletedRescue(Saved->SchemaVersion,Saved->MissionFlags,Saved->ServiceFlags)
-                || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal)
+                || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine)
             {
                 Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));
                 return true;
@@ -436,7 +492,10 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
             return true;
         }
         CommitService(ServiceFlags|C.Bit,Player);
-        Player->NotifyFeedback(UTF8_TO_TCHAR(C.Result),TEXT("select"));
+        if(C.Bit==Tideworks::Record)
+            Player->NotifyFeedback(bCopiedSeal?TEXT("047   /   North gallery open. Both copies ready for Len."):
+                TEXT("047 amended at 23:40. North gallery open."),TEXT("select"));
+        else Player->NotifyFeedback(UTF8_TO_TCHAR(C.Result),TEXT("select"));
         return true;
     }
     return false;
@@ -505,6 +564,7 @@ FString AMGGrayFoxMission::GetPhaseText() const
     case 2: return TEXT("BREAKTHROUGH");
     case 3: return TEXT("REVELATION");
     case 4:
+        if (Gallery::Inside(CurrentLocation.X,CurrentLocation.Y))return TEXT("MAINTENANCE GALLERY");
         if (CurrentLocation.X>=3920) return TEXT("FREIGHT QUAY");
         if (CurrentLocation.X>=2140) return TEXT("PUMP HALL");
         if (CurrentLocation.X>=1400) return TEXT("INTAKE");
@@ -523,17 +583,27 @@ FString AMGGrayFoxMission::GetObjectiveText() const
         return TEXT("Find a route into the outer passage.");
     if (!(Flags & MG_FOX_LEFT_PRISON))
     {
+        if (Gallery::Inside(CurrentLocation.X,CurrentLocation.Y))
+            return bCrewLine?TEXT("Crew connected. East to the quay, west to the pumps."):
+                TEXT("Inspect the twin reels or return through the open door.");
         if (CurrentLocation.X<1400) return TEXT("Cross the corridor to the striped arch.");
-        if (CurrentLocation.X>3920) return TEXT("Follow the chevrons to the freight lift.");
+        if (ServiceFlags&Tideworks::Quay){
+            if(CurrentLocation.X<3920)return TEXT("Return through any open shutter to the quay.");
+            if(ServiceFlags&Tideworks::Record)return !bCrewLine?TEXT("Lift south or try the north gallery for crew help."):TEXT("Record secured. Follow the chevrons to the lift.");
+            return bCopiedSeal?TEXT("Lift south or compare seal 047 at the north archive."):
+                TEXT("Lift south or recover the optional record in the north.");
+        }
         if (ServiceFlags & Tideworks::Open)
         {
+            if ((ServiceFlags&Tideworks::Open)&((ServiceFlags&Tideworks::Open)-1))
+                return TEXT("Choose any open shutter to reach the quay.");
             if (ServiceFlags & Tideworks::Override) return TEXT("Cross the centre shutter III to the quay.");
             if (ServiceFlags & Tideworks::Wheel) return TEXT("Cross south shutter II to the quay.");
             return TEXT("Cross north shutter I to the quay.");
         }
         if (ServiceFlags & Tideworks::Vent) return TEXT("Turn wheel II beyond the staggered pumps.");
-        if (ServiceFlags & Tideworks::Tag) return TEXT("Use override III or open either side route.");
-        return TEXT("Open relay I north or vent line II south.");
+        if (ServiceFlags & Tideworks::Tag) return TEXT("I archive   II lift   III centre or north gallery");
+        return TEXT("I north for records or II south for the lift. No tag needed.");
     }
     if (TransferOutcome) return TEXT("Transfer 047 complete. Scientist lead added to the log.");
     return TEXT("Rescue complete. Optional scientist lead at the lift.");
@@ -552,6 +622,8 @@ FString AMGGrayFoxMission::GetPacingHint() const
     if (!(Flags & MG_FOX_EXIT_WALL_BREACHED))
         return Level == 1 ? TEXT("Old work and new repairs might meet again.")
                           : TEXT("Investigate the unusual section of the next barrier.");
+    if (Gallery::Inside(CurrentLocation.X,CurrentLocation.Y))
+        return bCrewLine?TEXT("The crew can back up the register entry."):TEXT("Find the two reels beneath three amber strips.");
     if (CurrentLocation.X<1400) return TEXT("Pass the screen and head through the striped arch.");
     if (CurrentLocation.X>3920) return TEXT("The lift is in the south-east corner.");
     if (ServiceFlags & Tideworks::Open) return TEXT("Cross an open shutter. All routes lead to the lift.");
@@ -564,10 +636,15 @@ FString AMGGrayFoxMission::GetPacingHint() const
 FString AMGGrayFoxMission::GetMissionLogText() const
 {
     if (!(Flags & MG_FOX_RESCUED)) return FString();
-    if (TransferOutcome) return FString(UTF8_TO_TCHAR(Freight::Lead(TransferOutcome)));
+    if (TransferOutcome){
+        const FString Lead(UTF8_TO_TCHAR(Freight::Lead(TransferOutcome)));
+        return bHeardTape?Lead+TEXT("    Tape cut from 9 min to 11 sec."):Lead;
+    }
     if (Flags & MG_FOX_LEFT_PRISON) return TEXT("The scientist's equipment is listed on 047. Use the lift again to follow Vale's account.");
+    if (bCopiedSeal && (ServiceFlags&Tideworks::Record))
+        return TEXT("047   /   Sealed empty at 22:50. Vale added at 23:40. Both copies can be shown directly to Len.");
     if (bCopiedSeal) return TEXT("Scientist lead   /   047 sealed empty at 22:50. Compare the copy with the freight register.");
-    if (ServiceFlags & Tideworks::Record) return TEXT("047   /   Car sealed empty at 22:50. A second docket lists the scientist's equipment.");
+    if (ServiceFlags & Tideworks::Record) return TEXT("047   /   Control added Vale at 23:40. Compare the entry with the yard register.");
     if (ServiceFlags & Tideworks::Intake) return TEXT("I   North relay     II   Vent + wheel     III   Service tag     /     Lift at south-east end");
     // Temporary paraphrase; not a verbatim line from the licensed J2ME script.
     return TEXT("GRAY FOX INTEL: Metal Gear is real. Seek the scientist who designed it. "
@@ -668,7 +745,7 @@ void AMGGrayFoxMission::Tick(float Dt)
     {
         CurrentLocation=Player->GetActorLocation();
         if ((Flags & MG_FOX_EXIT_WALL_BREACHED) && !(Flags & MG_FOX_LEFT_PRISON))
-            CommitService(Tideworks::Enter(ServiceFlags,CurrentLocation.X),Player);
+            CommitService(Gallery::Enter(ServiceFlags,CurrentLocation.X,CurrentLocation.Y),Player);
     }
 }
 

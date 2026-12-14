@@ -189,6 +189,13 @@ void AMGGuardActor::WalkRound(float Dt)
     const FVector Goal(Stop.X,Stop.Y,GetActorLocation().Z);
     const double Before=FVector::Dist2D(GetActorLocation(),Goal);
     if(Before>4.){
+        // Let the feet settle through tight turns instead of walking backwards.
+        const FRotator Facing=(Goal-GetActorLocation()).Rotation();
+        if(FMath::Abs(FMath::FindDeltaAngleDegrees(GetActorRotation().Yaw,Facing.Yaw))>38.){
+            SetActorRotation(FMath::RInterpConstantTo(GetActorRotation(),Facing,Dt,175.f));
+            BlockedTime=0.f;
+            return;
+        }
         MoveToward(Goal,Route.Speed,Dt);
         const double Gain=Before-FVector::Dist2D(GetActorLocation(),Goal);
         BlockedTime=Gain<Route.Speed*Dt*.08?BlockedTime+Dt:0.f;

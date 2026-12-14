@@ -1,4 +1,5 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/FreightRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Private/SortingFloor.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/FreightGait.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/FreightLink.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/FoundrySuit.h"
@@ -139,7 +140,50 @@ void BreakRoom(){
     Normal.Step(2);Help.Step(2);
     assert(Normal.Resets==1&&Help.Resets==0);
 }
+// Constrain the flood to each individual aisle so one working bypass
+// cannot mask a blocked neighbour. Include the yard jambs at the seam.
+void SortingRoutes(){
+    for(int Lane:{-1,0,1}){
+        std::queue<Cell> Q;
+        std::set<Cell> Seen;
+        Q.emplace(-3100,0);
+        while(!Q.empty()){
+            auto [X,Y]=Q.front();Q.pop();
+            if(X< -3320||X>200||std::abs(Y)>1040||(X>=-60&&std::abs(Y)>120))continue;
+            if(Lane*Y<0 || (!Lane && Y!=0))continue;
+            auto Hits=[&](Tideworks::Rect B){
+                return 2*std::abs(X-B.X)<B.W+80 && 2*std::abs(Y-B.Y)<B.D+80;
+            };
+            bool Blocked=Lane!=0 && Hits(Sorting::Gate);
+            for(auto B:Sorting::Walls)Blocked|=Hits(B);
+            for(auto B:Sorting::Posts)Blocked|=Hits(B);
+            if(Blocked||!Seen.emplace(X,Y).second)continue;
+            Q.emplace(X+20,Y);Q.emplace(X-20,Y);Q.emplace(X,Y+20);Q.emplace(X,Y-20);
+        }
+        assert(Seen.count({160,0}));
+        if(Lane<0)assert(Seen.count({-2000,-860}));
+        if(Lane>0)assert(Seen.count({-1460,860}));
+    }
+    for(int Hz:{30,60,120})for(bool Tag:{false,true}){
+        Sorting::Passage P;
+        Run R;R.Caller=Tag;
+        for(int I=0;I<2*Hz;++I)P.Step(1./Hz,Tag);
+        assert(P.Rise==(Tag?360:0));
+        assert(!P.Use(-1)&&P.Use(1)&&!P.Use(1));
+        R.HeardDispatch=P.Heard;
+        assert(R.CanBluff()&&!R.Register);
+        R.Bluff();R.Step(11);
+        assert(!R.CanBluff() && R.Stage==Phase::Waiting);
+        assert(P.Use(0)&&!P.Use(0));
+        for(int I=0;I<2*Hz;++I)P.Step(1./Hz,Tag);
+        assert(P.Rise==360&&!R.Recognised);
+        R.Arrive(true);R.Arrive(false,true);
+        assert(R.CanChallenge());
+    }
+    puts("Sorting floor: both aisles, centre rail, stations and recovery passed");
+}
 int main(){
+    SortingRoutes();
     BreakRoom();
     for(int Hz:{30,60,120})StaffTest(Hz);
     Geometry Body;Foundry::Suit(Body,Foundry::Petrol,false,true);

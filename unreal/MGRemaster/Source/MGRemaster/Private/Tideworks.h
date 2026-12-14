@@ -41,12 +41,12 @@ struct Station
     const char *Label,*Result,*Denied;
 };
 inline constexpr Station Controls[]={
-    {-819,-433,3,Tag,0,"Read service tag","Service tag copied. Three bars open the centre route.",""},
+    {-720,-202,3,Tag,0,"Read service tag","Tag III   /   North gallery, centre override and one shift call.",""},
     {2290,-1110,1,Relay,Intake,"Pull relay I","North shutter I is open. Follow the single bars.","Enter the pump hall first."},
     {2180,1090,2,Vent,Intake,"Vent line II","Line vented. Turn the twin wheel beyond the baffles.","Enter the pump hall first."},
     {3560,536,2,Wheel,Vent,"Turn wheel II","South shutter II is open. Follow the paired bars.","Vent line II at the start of the south aisle."},
-    {3570,235,3,Override,Tag|Intake,"Use override III","Centre shutter III is open.","Needs the service tag opposite the first bunk."},
-    {4780,-1080,4,Record,Quay,"Recover shift record","047 sealed empty at 22:50. Why is the scientist's equipment on its docket?","Reach the quay first."},
+    {3570,235,3,Override,Tag|Intake,"Use override III","Centre shutter III is open.","Tag III required. Try the corridor locker or either side route."},
+    {4780,-1080,4,Record,Quay,"Recover shift record","047   /   Control added passenger VALE at 23:40. Original seal logged at 22:50.","Reach the quay first."},
     {5360,800,5,0,Quay,"Call freight lift","Lift called.","Reach the quay first."}
 };
 constexpr bool Valid(unsigned R)

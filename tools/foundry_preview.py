@@ -129,6 +129,17 @@ if mode in ('records','threshold'):
     target=(.63,4.04,.49) if mode=='records' else (.52,1.13,.39)
     cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.data.lens=29 if mode=='records' else 19
-name={'records':'records','threshold':'threshold','annex':'annex','detail':'detail','pair':'pair','seized':'hall','equipped':'suit'}[mode]
+if mode=='gallery':
+    scene.cycles.max_bounces=2
+    scene.view_settings.exposure=-.4
+    cam.location=(32.45,15.47,1.0)
+    cam.rotation_euler=(Vector((39.46,15.25,.37))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.lens=17
+if mode=='sorting':
+    scene.cycles.max_bounces=3
+    cam.location=(-30.6,1.9,1.64)
+    cam.rotation_euler=(Vector((-17,1,1.76))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.lens=18
+name={'sorting':'sorting','gallery':'gallery','records':'records','threshold':'threshold','annex':'annex','detail':'detail','pair':'pair','seized':'hall','equipped':'suit'}[mode]
 scene.render.filepath=os.path.abspath('docs/art/'+name+'.jpg')
 bpy.ops.render.render(write_still=True)

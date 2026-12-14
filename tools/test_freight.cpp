@@ -32,7 +32,7 @@ int main(){
     if(!Book){assert(R.Stage==Phase::Holding);Wait(5);R.Use(Station::Intercom);Wait(7);}
     R.Use(Book?Station::Return:Station::Dispatch);
     assert(R.Open() && R.Amnesty==Book);R.Use(Station::Exit);assert(R.Stage==Phase::Released);
-    R.Use(Station::Receipt);assert(!R.Copy);
+    R.Use(Station::Receipt);assert(R.Copy && !R.Bag);
     R.Use(Station::Basket);assert(R.Bag);
     R.Use(Station::Receipt);assert(R.Copy);
     R.Use(Station::Exit);assert(R.Stage==Phase::Complete);

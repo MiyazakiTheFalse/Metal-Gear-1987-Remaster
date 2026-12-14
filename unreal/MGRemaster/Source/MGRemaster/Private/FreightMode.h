@@ -7,6 +7,7 @@
 #include "FreightLink.h"
 #include "FreightGait.h"
 #include "FreightWatch.h"
+#include "SortingFloor.h"
 #include "FreightMode.generated.h"
 
 class USpringArmComponent;
@@ -48,6 +49,8 @@ public:
     AFreightMode();
     virtual void StartPlay() override;
     virtual void Tick(float DeltaSeconds) override;
+    Sorting::Passage Sort;
+    bool InSorting=false;
     Freight::Run Run;
     Freight::Link Link;
     Freight::Watch Shift;
@@ -60,6 +63,9 @@ private:
     uint32 SourceService=0;
     bool FileOutcome();
     void BuildLink();
+    void BuildSorting();
+    void TickSorting(float Dt,APlayerController* PC);
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> SortGate;
     void BeginManifest(APlayerController* PC);
     void FrameManifest(APlayerController* PC,float Dt);
     UPROPERTY() TObjectPtr<ACameraActor> Insert;

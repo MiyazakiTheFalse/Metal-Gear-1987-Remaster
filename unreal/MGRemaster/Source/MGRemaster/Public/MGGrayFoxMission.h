@@ -24,6 +24,7 @@ public:
     bool TryInteract(AMGPlayerCharacter* Player);
     bool HasEquipmentConfiscated() const;
     uint32 GetMissionFlags() const { return Flags; }
+    bool HasCrewLine() const { return bCrewLine; }
     uint32 GetServiceFlags() const { return ServiceFlags; }
     FString InteractionPrompt(const AMGPlayerCharacter* Player) const;
     FString GetObjectiveText() const;
@@ -61,8 +62,18 @@ private:
     AStaticMeshActor* TagLocker=nullptr;
     UPROPERTY(Transient)
     UPointLightComponent* ExitGlow=nullptr;
+    UPROPERTY(Transient)
+    AStaticMeshActor* Switchboard=nullptr;
+    UPROPERTY(Transient)
+    AStaticMeshActor* GalleryWest=nullptr;
+    UPROPERTY(Transient)
+    AStaticMeshActor* GalleryEast=nullptr;
+    UPROPERTY(Transient)
+    UPointLightComponent* LineLamp=nullptr;
+    bool bCrewLine=false;
     bool bCopiedSeal=false;
-    enum class EOptionalItem : uint8 { None, Seal, Tag };
+    bool bHeardTape=false;
+    enum class EOptionalItem : uint8 { None, Seal, Tag, Line, WestDoor, EastDoor };
     EOptionalItem FocusedItem(const AMGPlayerCharacter* Player) const;
     uint32 TransferOutcome = 0;
     uint32 Flags = 0;

@@ -10,7 +10,7 @@ enum class Station { Dispatch, Return, Intercom, Register, Basket, Receipt, Exit
 enum class Phase { Waiting, Racing, Holding, Drawn, Released, Complete };
 struct Point { int X,Y; const char* Name; };
 inline constexpr Point Posts[]={{1350,-820,"DISPATCH"},{1350,820,"RETURN"},
-    {380,670,"INTERCOM"},{380,-670,"REGISTER"},{2260,-680,"BASKET"},{2260,680,"RECEIPT"},{2460,0,"OUTBOUND"}};
+    {380,670,"INTERCOM"},{380,-670,"REGISTER"},{2260,-520,"TAPE (OPTIONAL)"},{2260,380,"RECEIPT 047"},{2460,0,"OUTBOUND"}};
 // Separate raw mouse displacement from rate-based analogue movement.
 inline double Axis(double Raw)
 {
@@ -40,11 +40,12 @@ struct Run
     Phase Stage=Phase::Waiting;
     double Cab=820, Hold=0;
     bool Bag=false, Copy=false, Read=false, Witness=false, Amnesty=false;
+    bool DeskCopy=false, Archive=false;
     bool Log=false, Register=false, Challenged=false, BluffUsed=false, BluffLive=false, BluffWorked=false;
     double Outbound=0;
     double YardTime=0;
     int Resets=0;
-    bool Crew=false;
+    bool Crew=false, HeardDispatch=false;
     int Reports=0;
     bool Caller=false, Recognised=false;
     double Diversion=0, Idle=0;
@@ -55,11 +56,35 @@ struct Run
     bool CanCheckSeal()const{
         return YardOnly && Register && !Log && !Crew && Stage==Phase::Waiting;
     }
-    bool Proof() const {return Register && (Log||Crew);}
+    // Two independent documents can establish the contradiction without
+    // requiring the player to re-read the register after visiting both sites.
+    bool Proof() const {return (DeskCopy && Archive) || (Register && (Log||Crew));}
+    double CabSpeed()const{return Resets>=2 ? 105. : (Reports>0 && !Resets ? 246. : 212.);}
+    double RaceLeft()const{
+        return Diversion+(std::fmin(820.,Cab+240.*Diversion)+820.)/CabSpeed();
+    }
+    bool Visible(Station S)const{
+        if(Stage==Phase::Complete||S==Station::None)return false;
+        if(S==Station::Basket)return Open()&&!Bag;
+        if(S==Station::Receipt)return Open()&&!Copy;
+        if(S==Station::Exit)return Open();
+        return !Open();
+    }
+    bool Actionable(Station S)const{
+        if(!Visible(S))return false;
+        switch(S){
+        case Station::Register:return !Register && !Witness;
+        case Station::Intercom:return CanChallenge()||CanBluff()||Stage==Phase::Holding;
+        case Station::Dispatch:return (Stage==Phase::Waiting && Cab>=820.)||(Stage==Phase::Drawn && Cab>-380);
+        case Station::Return:return CanCheckSeal()||Stage==Phase::Racing||(Stage==Phase::Drawn&&Witness);
+        case Station::Exit:return Copy;
+        default:return true;
+        }
+    }
     bool CanChallenge() const {
         return Proof() && !Witness && Stage!=Phase::Racing && !Open();
     }
-    bool CanBluff() const {return Register && !BluffUsed && Stage==Phase::Waiting;}
+    bool CanBluff() const {return (Register||HeardDispatch) && !BluffUsed && Stage==Phase::Waiting;}
     void Bluff(){
         if(!CanBluff())return;
         BluffUsed=BluffLive=true;
@@ -70,11 +95,14 @@ struct Run
         return std::fmax(0.,(BluffLive?10.:5.)-Hold);
     }
     const char* File()const{
-        if(Copy)return "047    Rescue tape   09:00 recorded / 00:11 issued    Sender   Control";
+        if(Copy&&!Bag)return "047    Scientist's equipment sent to Annex 3. Listen to the tape or board now.";
+        if(Bag)return "047    Rescue tape   09:00 recorded / 00:11 issued    Sender   Control";
         if(Challenged)return "047    Len confirms Control added VALE after the car was sealed.";
         if(Witness||Open())return "047    VALE filed 13 Nov 23:40. Rescue briefing 14 Nov 03:10.";
-        if(Proof())return Log?"047    Quay logged EMPTY. Register lists VALE. Confront Len at Intercom.":
+        if(DeskCopy&&Archive)return "047    Seal 22:50 / amendment 23:40. Show both copies at Intercom.";
+        if(Proof())return Log?"047    Sealed EMPTY. Register lists VALE. Confront Len at Intercom.":
             "047    Crew signed out an empty car. Register lists VALE. Confront Len at Intercom.";
+        if(HeardDispatch && CanBluff())return "047    Dispatch calls Len to Return. Repeat the call at Intercom to bluff.";
         if(CanCheckSeal())return "047    Return keeps a duplicate seal. Compare it with the register.";
         if(Register&&BluffUsed)return "047    Dispatch exposed the bluff. Get the quay log or race from Dispatch.";
         if(Register)return "047    VALE filed 13 Nov 23:40. Find the quay log or bluff at Intercom.";
@@ -82,6 +110,7 @@ struct Run
         return "047    VALE filed 13 Nov 23:40. Rescue briefing 14 Nov 03:10.";
     }
     const char* Radio()const{
+        if(Outbound<3.6&&!Bag)return "Vale   /   I have the receipt. Why did the scientist's gear travel on my ticket?";
         if(Outbound<3.6)return "Vale   /   Nine minutes on the original. You sent me eleven seconds.";
         if(Outbound<7.)return "Control   /   Destroy the receipt. Is the foreman with you?";
         if(Amnesty)return Challenged?"Len   /   Annex 3. East intake. That's where Control changed the paperwork.":"Len   /   I took the scientist's gear to Annex 3. East intake.";
@@ -105,11 +134,14 @@ struct Run
         }else Line="The shift caller is ready. Wait until the cab is moving or blocking Dispatch.";
     }
     const char* Line="Len   /   Your name was on transfer 047 before you took the job.";
-    void Arrive(bool Manifest)
+    void Arrive(bool Manifest,bool Seal=false)
     {
-        if(!Manifest||Log||Open())return;
+        if(Open()||((!Manifest||Archive)&&(!Seal||DeskCopy)))return;
+        Archive|=Manifest;DeskCopy|=Seal;
         Log=Read=true;
-        Line="Quay log   /   Car 047 sealed empty. Check the register inside the yard.";
+        Line=DeskCopy&&Archive?"Vale   /   The seal predates my booking. I'll put both copies to Len.":
+            DeskCopy?"Seal 047   /   The desk copy says EMPTY. Compare it with the register.":
+            "Quay log   /   Transfer amended at 23:40. Compare the register.";
     }
     bool Open() const { return Stage==Phase::Released || Stage==Phase::Complete; }
     const char* Goal() const
@@ -117,6 +149,8 @@ struct Run
         switch(Stage){
         case Phase::Waiting:
             if(Proof())return "Challenge Len at Intercom or start the race at Dispatch.";
+            if(HeardDispatch && CanBluff())return "Repeat the call at Intercom to bluff, or investigate the register.";
+            if(Crew && !Register && !Log)return "Crew can back the register or hold the cab for three seconds on the first race.";
             if(CanCheckSeal())return BluffUsed?"Check the seal at Return or race from Dispatch.":"Check the seal at Return, bluff at Intercom or race from Dispatch.";
             if(Register&&!BluffUsed)return "Bluff at Intercom, verify the transfer at the quay or race from Dispatch.";
             if(Register)return "Find the quay log or start the race at Dispatch.";
@@ -131,8 +165,8 @@ struct Run
             if(!Witness && CanChallenge())return "Use Dispatch to leave or show the records at Intercom.";
             return Witness ? "Return brings Len down. Dispatch leaves him behind." : "Use Dispatch while Len checks the landing.";
         case Phase::Released:
-            if(!Bag)return "Collect the wire basket beyond the partition.";
-            if(!Copy)return "Take the receipt at the opposite desk.";
+            if(!Copy)return "Take receipt 047 beside Outbound. The recording is optional.";
+            if(!Bag)return "Board now or listen to the original recording first.";
             return "Board the outbound car beyond the open partition.";
         default:return Amnesty ? "Shift complete   /   Both crews accounted for." : "Shift complete   /   Freight released.";
         }
@@ -142,8 +176,8 @@ struct Run
         if(Stage==Phase::Complete)return;
         if(Open()){
             if(S==Station::Basket && !Bag){
-                Bag=true;Line="Headphones   /   The rescue call continues after the cut. Someone says your name.";
-            }else if(S==Station::Receipt && Bag){
+                Bag=true;Line="Tape   /   Nine minutes recorded. Eleven seconds issued. The cut section names Vale.";
+            }else if(S==Station::Receipt && !Copy){
                 Copy=true;Line="Receipt 047   /   Scientist's equipment forwarded to Annex 3. Control kept the original tape.";
             }else if(S==Station::Exit && Copy){
                 Stage=Phase::Complete;
@@ -153,7 +187,7 @@ struct Run
             return;
         }
         if(S==Station::Return && CanCheckSeal()){
-            Arrive(true);
+            Log=Read=true;
             Line="Seal 047   /   Empty at 22:50. Signed by Len. His register lists a passenger.";
         }else if(S==Station::Register){
             Register=Read=true;
@@ -197,7 +231,7 @@ struct Run
             if(Amnesty)Cab=std::fmin(820.,Cab+180*Dt);
             return;
         }
-        const double Speed=Resets>=2 ? 105.0 : (Reports>0 && !Resets ? 246. : 212.);
+        const double Speed=CabSpeed();
         if(Stage==Phase::Waiting)Cab=std::fmin(820.,Cab+400*Dt);
         if(Stage==Phase::Racing){
             const double Back=std::fmin(Diversion,Dt);
@@ -206,7 +240,7 @@ struct Run
             Cab=std::fmax(-820.,Cab-Speed*(Dt-Back));
             if(Cab<=-820){
                 ++Resets;Stage=Phase::Waiting;
-                Line="Foreman   /   Back to the start. Watch the overhead rail.";
+                Line=Resets>=2?"Len   /   I'll run it at half speed. Try Dispatch again.":"Len   /   Back to Dispatch. Reach Return before I cross.";
             }
         }else if(Stage==Phase::Holding){
             Idle+=Dt;
@@ -220,7 +254,7 @@ struct Run
             if(!Witness && Window()<=0){
                 if(BluffLive){
                     BluffLive=false;Stage=Phase::Waiting;
-                    Line="Len   /   Dispatch just called back. Nice try.    Find the quay log or race.";
+                    Line="Len   /   Dispatch just called back. Nice try.    Check the records or race.";
                 }else{
                     Stage=Phase::Holding;Idle=0;Line="Len   /   Empty landing. Who called me down here?";
                 }
