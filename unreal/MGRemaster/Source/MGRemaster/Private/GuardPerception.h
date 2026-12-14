@@ -43,9 +43,9 @@ inline uint32_t AdvanceAlert(const MgGuardResult& r,float dt,bool& memory,float&
         lost+=dt;remaining=std::max(0.f,11.2f-lost);
         if(lost<1.2f)return 3;
         if(lost<6.2f)return 2;
-        if(lost<11.2f)return std::max(1u,r.state==2?1u:r.state);
+        if(lost<11.2f)return 1;
         memory=false;remaining=0.f;
     }
-    return r.state==2?1u:r.state;
+    return r.state>=2?1u:r.state;
 }
 }
