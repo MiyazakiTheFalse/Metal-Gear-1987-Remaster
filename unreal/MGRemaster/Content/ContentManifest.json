@@ -229,6 +229,12 @@
       "type": "SoundWave",
       "extension": ".uasset",
       "module": "player_audio"
+    },
+    {
+      "package": "/Game/Equipment/DT_EquipmentCatalog",
+      "type": "DataTable",
+      "extension": ".uasset",
+      "module": "equipment_catalog"
     }
   ],
   "optional": {
@@ -287,6 +293,12 @@
       "purpose": "Distinct warning, burst, reload and defeat cues"
     },
     {
+      "id": "equipment_catalog",
+      "kind": "data_table",
+      "depends": [],
+      "purpose": "Editable native equipment metadata; mission ownership stays authoritative."
+    },
+    {
       "id": "test_map",
       "kind": "map",
       "depends": [
@@ -297,7 +309,8 @@
         "mission_audio",
         "surveillance_audio",
         "shoot_gunner_audio",
-        "machinegun_kid_audio"
+        "machinegun_kid_audio",
+        "equipment_catalog"
       ],
       "purpose": "Native launch shell for existing runtime-built world; complete dependency closure."
     }
@@ -442,7 +455,7 @@
     {
       "id": "equipment",
       "root": "/Game/Equipment",
-      "status": "planned",
+      "status": "native metadata import source; physical item meshes pending",
       "depends": [],
       "contract": "docs/DOCTRINE_010_EQUIPMENT_AND_ECONOMY.md"
     }

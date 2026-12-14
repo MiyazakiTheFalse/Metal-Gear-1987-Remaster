@@ -1,4 +1,4 @@
-"""Module-aware UE5.7 preparation. Existing asset paths and artist assets remain intact."""
+"""Module-aware UE5.9 preparation. Existing asset paths and artist assets remain intact."""
 import json
 import os
 import runpy
@@ -47,6 +47,8 @@ for module in selection["modules"]:
             audio_importer = runpy.run_path(str(repo / "tools/import_surveillance_audio.py"))["import_cues"]
         audio_importer(audio_names({"required": [row for row in selection["required"]
                                                   if row["module"] == module["id"]]}))
+    elif kind == "data_table":
+        runpy.run_path(str(repo / "tools/import_equipment_catalog.py"))["prepare_equipment_catalog"](repo)
     elif kind == "map":
         for row in selection["required"]:
             if row["module"] == module["id"]:

@@ -37,6 +37,20 @@ class ContentCatalogTests(unittest.TestCase):
         self.assertTrue(plan(self.manifest, profile="package")["complete"])
         self.assertEqual(plan(self.manifest, ["geometry", "geometry"]), plan(self.manifest, ["geometry"]))
 
+    def test_equipment_catalog(self):
+        selection = plan(self.manifest, ["equipment_catalog"])
+        self.assertFalse(selection["complete"])
+        self.assertEqual([r["package"] for r in selection["required"]],
+                         ["/Game/Equipment/DT_EquipmentCatalog"])
+        self.assertEqual(selection["required"][0]["type"], "DataTable")
+        import csv
+        from pathlib import Path
+        with (Path(__file__).resolve().parents[1] / "assets/equipment/equipment_catalog.csv").open() as source:
+            rows = list(csv.DictReader(source))
+        ids = [r["Name"] for r in rows]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue({"HANDGUN", "CARD8", "BLAST_SUIT", "PARACHUTE"} <= set(ids))
+
     def test_order(self):
         selection = plan(self.manifest)
         positions = {m["id"]: i for i, m in enumerate(selection["modules"])}

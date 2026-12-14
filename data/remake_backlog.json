@@ -50,7 +50,7 @@
       "basis": "MSX inventory + MGS equipment windows",
       "acceptance": "No duplicate or missing item across capture/reload/transfer; caps and empty-state tested",
       "status": "partial",
-      "evidence": "Rank-aware stun/ration capacities, actual reserve refill, compatible capture and checkpoint clamps; generic inventory/weapon migration remains.; bounded overflow-safe awards, duplicate nonconsumable rejection, owned-only cycling, stale selection cleanup and stable ID queries. Generic save migration still pending. First weapon ID migrated without changing saved ammo fields.",
+      "evidence": "Rank-aware stun/ration capacities, actual reserve refill, compatible capture and checkpoint clamps; generic inventory/weapon migration remains.; bounded overflow-safe awards, duplicate nonconsumable rejection, owned-only cycling, stale selection cleanup and stable ID queries. Generic save migration still pending. First weapon ID migrated without changing saved ammo fields. Native editable equipment DataTable import registered with 21 stable metadata rows; runtime ownership remains authoritative; native generation pending.",
       "verification": "source_checked"
     },
     {
@@ -617,7 +617,7 @@
       "basis": "Original silhouettes + MGS4/V grounded performance",
       "acceptance": "Native imported rigs, distinct motion, LOD, collision and capture approval",
       "status": "partial",
-      "evidence": "Procedural and optional adapters; restored Foundry, Tideworks and Sorting art sink reference semantics; original coastal lorry and water dressing. Native rig and engine art review pending.",
+      "evidence": "Procedural and optional adapters; restored Foundry, Tideworks and Sorting art sink reference semantics; original coastal lorry and water dressing. Native rig and engine art review pending. Equipment Content Drawer module registered; native import pending.",
       "verification": "source_checked"
     },
     {

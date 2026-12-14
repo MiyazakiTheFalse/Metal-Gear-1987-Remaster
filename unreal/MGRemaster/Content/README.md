@@ -6,10 +6,10 @@ This directory is the project /Game mount. Run from the repository root on a Win
 .\scripts\prepare_content.ps1 -UnrealRoot 'C:\Program Files\Epic Games\UE_5.9' -Launch
 ```
 
-The script compiles the project, produces original WAV inputs, imports the required 30 sound waves and six existing mesh modules, creates the Foundry material and a native OuterHeavenTest map, validates the actual files and asset classes (38 native packages), then opens that map in the editor. Press Play to run the current fresh-game opening through Machinegun Kid, or resume an existing checkpoint. Existing valid assets are preserved. The test map is a blank native launch shell: the existing GameMode constructs the level and actors at runtime. Engine Entry remains the default to preserve existing transfer and checkpoint travel. Native .uasset/.umap files are created on the UE host; this repository commit is not a claim that they have already been generated. Final character rigs, authored cinematics, VO and the remaining boss arenas are not delivered by this process.
+The script compiles the project, produces original WAV inputs, imports the required 30 sound waves and six existing mesh modules, creates the Foundry material and a native OuterHeavenTest map, validates the actual files and asset classes (39 native packages), then opens that map in the editor. Press Play to run the current fresh-game opening through Machinegun Kid, or resume an existing checkpoint. Existing valid assets are preserved. The test map is a blank native launch shell: the existing GameMode constructs the level and actors at runtime. Engine Entry remains the default to preserve existing transfer and checkpoint travel. Native .uasset/.umap files are created on the UE host; this repository commit is not a claim that they have already been generated. Final character rigs, authored cinematics, VO and the remaining boss arenas are not delivered by this process.
 
 ## Independent modules
-The same manifest is the single source of truth for all 38 currently required packages (36 previous plus two water cues). No native path was moved or renamed: /Game/Foundry, /Game/Greybox, /Game/Feedback, /Game/Bosses and /Game/Maps remain compatible with existing runtime references and artist replacements.
+The same manifest is the single source of truth for all 39 currently required packages. No native path was moved or renamed: /Game/Foundry, /Game/Greybox, /Game/Feedback, /Game/Bosses and /Game/Maps remain compatible with existing runtime references and artist replacements.
 
 | Module | Contents | Existing native path |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ The same manifest is the single source of truth for all 38 currently required pa
 | surveillance_audio | CCTV cues | /Game/Feedback |
 | shoot_gunner_audio | Nine encounter-specific cues | /Game/Feedback |
 | machinegun_kid_audio | Four warning, burst, reload and defeat cues | /Game/Feedback |
-| test_map | Native launch shell, depends on all eight asset modules | /Game/Maps |
+| test_map | Native launch shell, depends on all nine asset modules | /Game/Maps |
 
 For targeted iteration (no launch), e.g.:
 ```powershell
@@ -45,3 +45,6 @@ These are source-level checks. Unreal package creation, loading and gameplay sti
 - Full profile retains all 32 previously registered native paths. Partial Shoot Gunner/player sound selection excludes unrelated packages; requesting a launch with an incomplete dependency closure fails. Invalid dependency, cycle, duplicate asset path, wrong type and incomplete package profile fail.
 - All 24 generated WAVs were checked as non-empty 48 kHz, mono, 16-bit PCM. Their SHA-256 hashes match the previous full generator (blob `db6e5e78...`) byte for byte. Two independently selected cues also match their full-build output byte for byte.
 - No runtime C++ classes, original gameplay files, map placements, mission flags, save schemas, existing native paths or import source meshes were removed or changed in this modularisation pass. Unreal Editor and PowerShell are unavailable in the local validation environment; native package generation, Windows launch and gameplay remain unverified. No binary native assets were fabricated.
+
+### Equipment Content Drawer
+`/Game/Equipment/DT_EquipmentCatalog` is a native editable DataTable generated from the source CSV. It exposes stable item IDs, labels, gameplay roles and placement notes. It is metadata only at this stage; runtime ownership and progression remain in C++. Existing tables are not overwritten; missing required rows fail validation. Native generation and editing require the UE5.9 host.

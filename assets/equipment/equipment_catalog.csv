@@ -1,0 +1,22 @@
+Name,Label,Role,Placement
+HANDGUN,Handgun,Existing campaign weapon,Opening yard; recovery armoury
+CARD1,Keycard 1,Access,Opening yard
+CARD2,Keycard 2,Access,Security wing
+CARD3,Keycard 3,Access,Shoot Gunner wing
+CARD4,Keycard 4,Planned access,Not placed
+CARD5,Keycard 5,Planned access,Not placed
+CARD6,Keycard 6,Planned access,Not placed
+CARD7,Keycard 7,Planned access,Not placed
+CARD8,Keycard 8,Planned access,Not placed
+RATION,Ration,Recovery,Supply caches
+GAS_MASK,Gas mask,Gas protection,Ventilation
+BLAST_SUIT,Blast suit,Exhaust protection,Utility wing
+INFRARED,Infrared goggles,Reveal beam,Utility wing
+PARACHUTE,Parachute,Future descent,Beyond Machinegun Kid
+WADERS,Waders,Water traversal,Coastal supply
+TRANSMITTER,Unknown transmitter,Security risk,Recovery armoury
+CHARGE,Breach charge,Panel access,Security annex
+CHAFF,Chaff,Camera disruption,Recovery armoury
+UNIFORM_FIELD,Field fatigues,Clothing,Starting outfit
+UNIFORM_MAINT,Maintenance coveralls,Contextual disguise,Gallery
+UNIFORM_ENEMY,Enemy uniform,Future social access,Concealed annex store
