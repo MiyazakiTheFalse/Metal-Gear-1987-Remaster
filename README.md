@@ -33,6 +33,8 @@ These features are unverified source implementation, not finished gameplay or pr
 
 [Doctrine 006 — Uniforms and placement bible](docs/DOCTRINE_006_UNIFORMS_AND_PLACEMENT.md) applies the six-question design gate to Snake's outfits, source progression, and the MGS-style item interface. Field fatigues and optional maintenance coveralls are source prototypes; enemy uniform and blast suit are reserved pending J2ME source verification.
 
+[Doctrine 007 — Game-wide design register and difficulty](docs/DOCTRINE_007_DESIGN_REGISTER_AND_DIFFICULTY.md) introduces the spreadsheet-compatible [design register](data/design_register.csv) and [Normal difficulty balance contracts](data/balance_contracts.csv). Their coverage is a seed; numerical targets are not verified game balance.
+
 Every player-facing beat must be designed as **one synchronized audiovisual, interactive and temporal experience**, not mechanics first and cosmetic polish later. See [Doctrine 004](docs/DOCTRINE_004_INTEGRATED_EXPERIENCE.md) and the [beat registry](data/beat_contracts.json). Visual foreshadowing, spatial sound, inputs, timing, AI knowledge, durable state, interruptions and accessibility must agree; a polished asset is not proof of a finished beat. The registry begins with nine source/design-stage contracts and is not exhaustive. Local regression checks are required before packaging; Unreal playtesting is still outstanding.
 
 ## Local checks
