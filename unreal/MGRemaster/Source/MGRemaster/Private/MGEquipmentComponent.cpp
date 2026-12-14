@@ -21,7 +21,8 @@ void UMGEquipmentComponent::BeginPlay()
         {FName(TEXT("UNIFORM_ENEMY")), TEXT("ENEMY UNIFORM"), 0, false, false},
         {FName(TEXT("CARD3")), TEXT("CARD 3"), 0, false, false},
         {FName(TEXT("CHARGE")), TEXT("BREACH CHARGE"), 0, false, true},
-        {FName(TEXT("CHAFF")), TEXT("CHAFF"), 0, false, true}
+        {FName(TEXT("CHAFF")), TEXT("CHAFF"), 0, false, true},
+        {FName(TEXT("CARD2")), TEXT("KEYCARD 2"), 0, false, false}
     };
     // A captured Snake cannot use pre-capture weapons or items. Test entries are
     // deliberately marked provisional rather than claims about J2ME inventory.
@@ -61,6 +62,23 @@ bool UMGEquipmentComponent::IsAvailable(const FMGEquipmentEntry& Entry) const
            && (!Entry.bConsumable || Entry.Quantity > 0);
 }
 
+void UMGEquipmentComponent::SetOpeningCards(bool Card1,bool Card2)
+{
+    for(auto& E:Items){
+        if(E.Id==FName(TEXT("CARD1"))){E.bOwned=Card1;E.Quantity=0;}
+        if(E.Id==FName(TEXT("CARD2"))){E.bOwned=Card2;E.Quantity=0;}
+    }
+}
+void UMGEquipmentComponent::RestoreOpeningInventory(bool Weapon,bool Card1,bool Card2,int32 Ammo,int32 Rations)
+{
+    SetConfiscated(false);
+    for(auto& E:Weapons)if(E.Id==FName(TEXT("STUN"))){E.bOwned=Weapon;E.Quantity=Weapon?FMath::Clamp(Ammo,0,8):0;}
+    for(auto& E:Items){
+        if(E.Id==FName(TEXT("RATION"))){E.bOwned=Rations>0;E.Quantity=FMath::Clamp(Rations,0,1);}
+        if(E.Id==FName(TEXT("CHAFF"))){E.bOwned=false;E.Quantity=0;}
+    }
+    SetOpeningCards(Card1,Card2);
+}
 void UMGEquipmentComponent::SetMaintenanceOwned(bool bOwned)
 {
     for(auto& Entry:Items) if(Entry.Id==FName(TEXT("UNIFORM_MAINT"))) Entry.bOwned=bOwned;
