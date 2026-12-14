@@ -1,4 +1,5 @@
 """Original synthesized surveillance and encounter cues. No licensed samples."""
+import argparse
 import math
 import random
 import struct
@@ -41,9 +42,13 @@ def tone(t, start, length, low, high, weight):
     release = min(1., (length-u) / .055)
     phase = 2*math.pi*(low*u + (high-low)*u*u/(2*length))
     return weight*attack*release*(.78*math.sin(phase)+.15*math.sin(2*phase)+.07*math.sin(3*phase))
-def build():
+def build(names=None):
+    selected = list(CUES) if names is None else names
+    if len(set(selected)) != len(selected) or not set(selected) <= CUES.keys():
+        raise ValueError("Unknown or duplicate feedback cue")
     OUT.mkdir(parents=True, exist_ok=True)
-    for name,(duration,tones,noise) in CUES.items():
+    for name in selected:
+        duration, tones, noise = CUES[name]
         rng = random.Random(name)
         signal = []
         previous = 0.
@@ -59,4 +64,6 @@ def build():
             w.writeframes(struct.pack("<"+"h"*len(signal), *(round(v/peak*24500) for v in signal)))
         print(name, len(signal), "samples")
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--names", nargs="+", help="Generate only these cues; default all")
+    build(parser.parse_args().names)
