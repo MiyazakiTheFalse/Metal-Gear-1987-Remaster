@@ -135,7 +135,8 @@ void AMGPrototypeHUD::DrawHUD()
         const bool Security=Player->GetActorLocation().X>=5600.;
         const bool Annex=Player->GetActorLocation().X>1400.&&!Security;
         const float Left=Security?5600.f:Annex?1400.f:-1250.f;
-        const float Span=Security?4400.f:Annex?4200.f:2650.f;
+        const bool Landing=Player->GetActorLocation().X>10020.f||(Mission&&Annex3::LandingOpen(Mission->GetAnnexProgress()));
+        const float Span=Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
         const float Half=Security?1000.f:Annex?1600.f:500.f;
         const float CentreY=Annex?-360.f:0.f;
         auto Plot=[&](float X,float Y,float W,float D,FLinearColor Color)
@@ -153,6 +154,12 @@ void AMGPrototypeHUD::DrawHUD()
             if(!Annex3::Has(Progress,Annex3::Defeated))Plot(8500,0,48,400,HudAmber);
             if(!Annex3::Has(Progress,Annex3::Card))Plot(8950,0,48,400,HudAmber);
             if(!Annex3::Has(Progress,Annex3::Breach))Plot(9400,-600,40,200,HudAmber);
+            if(!Annex3::LandingOpen(Progress))Plot(10000,-560,48,400,HudAmber);
+            else{
+                for(const auto& B:Annex3::LandingBlocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
+                Plot(Annex3::LandingReserve.X,Annex3::LandingReserve.Y,70,70,HudGreen);
+                Plot(Annex3::LandingBrief.X,Annex3::LandingBrief.Y,70,70,HudAmber);
+            }
         }else{
             for(const auto& R:Tideworks::Blocks)
                 if(R.X!=5600&&!Gallery::Replaced(R)&&!(State&R.Gate))Plot(R.X,R.Y,R.W,R.D,R.Gate?HudAmber:HudMuted);
