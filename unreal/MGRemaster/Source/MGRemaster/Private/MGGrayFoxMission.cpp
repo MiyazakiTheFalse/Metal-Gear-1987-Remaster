@@ -371,12 +371,13 @@ void AMGGrayFoxMission::BeginPlay()
     }
     if(!bHasLoadedSave&&(ForceOpening||bOpeningRestored||!GetWorld()->URL.HasOption(TEXT("RescuePractice")))){
         bOpeningCampaign=bOpeningActive=true;
-        if(!bOpeningRestored){OpeningProgress=0;OpeningAmmo=OpeningRations=0;}
+        if(!bOpeningRestored){OpeningProgress=0;OpeningAmmo=OpeningRations=0;Rescue={};}
         CreateOpening();
         CreateRescuePrisoners(true);
         InitializePlayerIfReady();
         return;
     }
+    if(!bHasLoadedSave)Rescue={};
     CreateGreybox();
     SpawnPerimeterGuards();
     RestoreVisualState();
