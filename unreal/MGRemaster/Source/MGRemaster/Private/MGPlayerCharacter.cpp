@@ -1,4 +1,5 @@
 #include "MGPlayerCharacter.h"
+#include "MGRescueRankRules.h"
 #include "MGFoundry.h"
 #include "MGGrayFoxMission.h"
 #include "MGGuardActor.h"
@@ -69,6 +70,12 @@ AMGPlayerCharacter::AMGPlayerCharacter()
     FollowCamera->FieldOfView = 85.f;
 }
 
+void AMGPlayerCharacter::SetRescueClass(unsigned Rank,bool RestoreFull){
+    const float Previous=MaxHealth;
+    MaxHealth=RescueRank::LifeCap(Rank);
+    Health=RestoreFull?MaxHealth:FMath::Clamp(Health+FMath::Max(0.f,MaxHealth-Previous),0.f,MaxHealth);
+    if(Equipment)Equipment->SetRescueClass(Rank);
+}
 void AMGPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
@@ -963,11 +970,11 @@ void AMGPlayerCharacter::UseItem()
     }
     if (!Equipment || Equipment->IsConfiscated())
     { NotifyFeedback(TEXT("ITEMS CONFISCATED"), TEXT("denied")); return; }
-    if (Health >= 100.f)
+    if (Health >= MaxHealth)
     { NotifyFeedback(TEXT("HEALTH FULL"), TEXT("denied")); return; }
     if (Equipment->ConsumeRation())
     {
-        Health = FMath::Min(100.f, Health + 45.f);
+        Health = FMath::Min(MaxHealth, Health + 45.f);
         NotifyFeedback(TEXT("RATION USED — HEALTH RESTORED"), TEXT("select"));
     }
     else NotifyFeedback(TEXT("EQUIP A RATION FIRST"), TEXT("denied"));
