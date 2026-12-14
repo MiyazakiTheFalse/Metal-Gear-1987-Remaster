@@ -1,4 +1,5 @@
 #include "MGFoundry.h"
+#include "FreightGait.h"
 #include "TideworksArt.h"
 #include "FoundrySurface.h"
 #include "Materials/MaterialInterface.h"
@@ -150,19 +151,24 @@ struct FBodyBuilder
         }
     }
 
-    bool Build(FBatch& Batch,Foundry::Finish Cloth,bool bSeized=false)
+    bool Build(FBatch& Batch,Foundry::Finish Cloth,bool bSeized=false,bool Moving=false)
     {
         if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return false;
         if (FPackageName::DoesPackageExist(TEXT("/Game/Foundry/M_FieldSurface")))
             Painted=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_FieldSurface.M_FieldSurface"));
-        Foundry::Suit(*this,Cloth,bSeized);
+        Foundry::Suit(*this,Cloth,bSeized,Moving);
         // Build the replacement only on wardrobe transitions. Keep source
         // collision and unrelated attachments intact.
         TArray<USceneComponent*> Old;
         Batch.Parent->GetChildrenComponents(true,Old);
         for (int32 I=Old.Num()-1; I>=0; --I)
             if (Old[I]->ComponentHasTag(TEXT("FoundryBody"))) Old[I]->DestroyComponent();
-        CreateRegion(Batch,Foundry::BaseBody,nullptr);
+        if(Moving){
+            for(int I=Foundry::BootL;I<Foundry::RegionCount;++I){
+                auto* Part=CreateRegion(Batch,static_cast<Foundry::BodyRegion>(I),nullptr);
+                Part->ComponentTags.Add(FName(TEXT("FreightLimb"),I));
+            }
+        }else CreateRegion(Batch,Foundry::BaseBody,nullptr);
         USceneComponent* Chest=CreateRegion(Batch,Foundry::Torso,nullptr);
         if (Cloth!=Foundry::Petrol) CreateRegion(Batch,Foundry::Head,Chest);
         Batch.Parent->SetVisibility(false,false);
@@ -225,6 +231,41 @@ bool DressSuit(UStaticMeshComponent* Mesh,bool bPatrol,bool bSeized)
     return FBodyBuilder().Build(Batch,bPatrol ? Foundry::Petrol : Foundry::Moss,bSeized);
 }
 
+bool DressRunner(UStaticMeshComponent* Mesh)
+{
+    FBatch Batch(Mesh);
+    return FBodyBuilder().Build(Batch,Foundry::Petrol,false,true);
+}
+void Stride(UStaticMeshComponent* Mesh,const Freight::Gait& Gait)
+{
+    const auto Left=Gait.Sample(-1),Right=Gait.Sample(1);
+    for(USceneComponent* Part:Mesh->GetAttachChildren()){
+        if(Part->ComponentHasTag(TEXT("FoundryChest"))){
+            Part->SetRelativeLocation(FVector(0,0,-Gait.Dip()));
+            continue;
+        }
+        for(int I=Foundry::BootL;I<Foundry::RegionCount;++I){
+            if(!Part->ComponentHasTag(FName(TEXT("FreightLimb"),I)))continue;
+            const bool R=(I-Foundry::BootL)%2!=0;
+            const auto& Leg=R?Right:Left;
+            FVector Pivot,Goal;
+            double Angle=0;
+            if(I<=Foundry::BootR){
+                Pivot=FVector(0,0,-79);
+                Goal=FVector(Leg.Knee+35*FMath::Sin(FMath::DegreesToRadians(Leg.ShinAngle)),0,Leg.Ankle);
+            }else if(I<=Foundry::CalfR){
+                Pivot=FVector(0,0,-44);Goal=FVector(Leg.Knee,0,Leg.Shin);Angle=Leg.ShinAngle;
+            }else if(I<=Foundry::ThighR){
+                Pivot=FVector(0,0,-9);Goal=FVector(0,0,Leg.Hip);Angle=Leg.ThighAngle;
+            }else{
+                Pivot=FVector(3,0,42);Goal=Pivot-FVector(0,0,Gait.Dip());Angle=Leg.ArmAngle;
+            }
+            const FRotator Rotation(Angle,0,0);
+            Part->SetRelativeLocationAndRotation(Goal-Rotation.RotateVector(Pivot),Rotation);
+            break;
+        }
+    }
+}
 void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow)
 {
     if (!Mesh) return;
@@ -249,7 +290,7 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
 {
     FBatch Batch(Mesh);
     if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return;
-    if (Tag==TEXT("Floor") || Tag==TEXT("AnnexFloor"))
+    if (Tag==TEXT("Floor") || Tag==TEXT("AnnexFloor") || Tag==TEXT("LinkFloor"))
     {
         const FVector Origin=Mesh->GetComponentLocation();
         auto AddLight=[&](int X,int Y,int Z,unsigned Color,int Lumens,int Radius,bool bShadows)
@@ -266,7 +307,7 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
             Light->RegisterComponent();
         };
         if (Tag==TEXT("Floor")) Foundry::Hall(Batch,AddLight);
-        else Foundry::Annex(Batch,AddLight);
+        else Foundry::Annex(Batch,AddLight,Tag==TEXT("LinkFloor"));
         Batch.Build(-Origin);
     }
     else if (Tag==TEXT("AnnexBlock"))

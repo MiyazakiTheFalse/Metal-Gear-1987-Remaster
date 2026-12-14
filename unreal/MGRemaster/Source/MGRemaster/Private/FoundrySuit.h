@@ -5,9 +5,9 @@
 
 namespace Foundry
 {
-enum BodyRegion { BaseBody, Torso, Head, RegionCount };
-// Shared between the runtime and the inspection renderer. Only the chest
-// and head rotate. A restored rescue starts on the last pose.
+enum BodyRegion { BaseBody, Torso, Head, BootL, BootR, CalfL, CalfR, ThighL, ThighR, ArmL, ArmR, RegionCount };
+// Shared between the runtime and the inspection renderer. The freight runner opts
+// into separated limbs. Other suits retain their existing mesh layout.
 struct Posture { double Lean, Bow; };
 inline Posture Recovery(double Seconds)
 {
@@ -44,7 +44,7 @@ void Emit(Sink& Out,Finish Tone,const short (&XYZ)[N],const unsigned short (&Fac
 
 // Loft cross-sections over anatomical landmarks. Soft goods have small
 // helical wrinkles. Rigid items use a squarer superellipse and rolled edges.
-template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false)
+template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Moving=false)
 {
     const bool Prisoner=Cloth==Denim;
     const bool Patrol=Cloth==Petrol;
@@ -76,19 +76,32 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false)
     // Boots, cuffs, layered fabric, flex panels, articulated knee cups.
     for(int S : {-1,1})
     {
-        const double X=S*8.,Y=S*13.;
+        const double X=Moving?0.:S*8.,Y=S*13.;
+        if(Moving)Out.Region(S<0?BootL:BootR);
         Pad(Black,X+3,Y,-87,14,5.7,1.85);
         for(int K=-2;K<=2;++K) Pad(Iron,X+K*5+3,Y,-88.4,1.6,5.85,.55);
         Loft(Iron,{{-86,X+3,Y,13.8,5.5},{-83,X+3,Y,13.5,5.4},{-81,X+1,Y,10,5.1},
             {-78,X-1,Y,6.1,4.8},{-74,X-2,Y,5.3,5},{-70,X-2,Y,5.8,5.3}},.65);
         for(int I=0;I<5;++I) Pad(Black,X+6-I*.65,Y,-81+I*1.65,1,3.9,.49);
         Pad(Black,X-2,Y,-71,6.2,5.6,1.8);
-        Loft(Cloth,{{-71,X-2,Y,5,4.6},{-69,X-2,Y,7,6.6},{-67,X-3,Y,6.4,6.1},
+        if(!Moving){
+            Loft(Cloth,{{-71,X-2,Y,5,4.6},{-69,X-2,Y,7,6.6},{-67,X-3,Y,6.4,6.1},
             {-64,X-2,Y,7,6.2},{-59,X-2,Y,7.5,6.7},{-54,X,Y,7.2,6.5},
             {-51,X+1,Y,6.3,6},{-48,X+2,Y,7,6.8},{-45,X+2,Y,6.3,6},
             {-42,X+2,Y,7.2,6.7},{-39,X+1,Y,7.5,7.1},{-36,X,Y,7.1,7},
             {-31,X*.8,Y*.92,8.6,7.7},{-23,X*.55,Y*.85,9.5,8.8},
             {-13,X*.3,Y*.73,10,9.4},{-6,0,Y*.7,10,9}},.95,.58);
+        }else{
+            Out.Region(S<0?CalfL:CalfR);
+            Loft(Cloth,{{-71,X-2,Y,5,4.6},{-69,X-2,Y,7,6.6},{-67,X-3,Y,6.4,6.1},
+                {-64,X-2,Y,7,6.2},{-59,X-2,Y,7.5,6.7},{-54,X,Y,7.2,6.5},
+                {-51,X+1,Y,6.3,6},{-48,X+2,Y,7,6.8},{-45,X+2,Y,6.3,6},
+                {-42,X+2,Y,7.2,6.7},{-39,X+1,Y,7.5,7.1},{-36,X,Y,7.1,7}},.95,.58);
+            Out.Region(S<0?ThighL:ThighR);
+            Loft(Cloth,{{-48,X+2,Y,6.8,6.6},{-41,X+1,Y,7.4,7.1},{-36,X,Y,7.1,7},
+                {-31,X*.8,Y*.92,8.6,7.7},{-23,X*.55,Y*.85,9.5,8.8},
+                {-13,X*.3,Y*.73,10,9.4},{-6,0,Y*.7,10,9}},.95,.58);
+        }
         if(Gear)
         {
             for(int Z : {-51,-40}) Pad(Black,X+1,Y,Z,7.6,7.25,1.3,.85);
@@ -112,6 +125,7 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false)
     if(!Prisoner) Pad(Zinc,13,0,1,1.2,4,2);
     for(int S : {-1,1})
     {
+        if(Moving)Out.Region(S<0?ArmL:ArmR);
         auto Sleeve=[&](double Z,double X,double Y,double A,double B){return Ring{Z,X,Y*S,A,B};};
         Loft(Cloth,{Sleeve(9,-1,26,5.6,5.5),Sleeve(11,-1.4,26,6.3,6.2),
             Sleeve(12.6,-1.5,26,6,5.6),Sleeve(14.2,-2,26,6.6,6.2),
@@ -141,6 +155,7 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false)
         Pad(Iron,0,S*30,36,6.2,2.65,6.3,.68);
         Pad(Black,0,S*32,36,4.8,1.2,4.7);
         for(int I=-1;I<2;++I) Pad(Trim,I*2,S*33,36,.54,.48,2);
+        if(Moving)Out.Region(Torso);
         Pad(Black,-1,S*17,0,6,3.3,5);
         Pad(Cloth,-1,S*19,2,5.8,2,2);
         Pad(Black,3,S*13,43,11.7,3.6,5,.6);

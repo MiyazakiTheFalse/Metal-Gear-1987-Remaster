@@ -26,10 +26,27 @@ struct Run
     double Cab=820, Hold=0;
     bool Bag=false, Copy=false, Read=false, Witness=false, Amnesty=false;
     int Resets=0;
+    bool Caller=false, Recognised=false;
+    double Diversion=0, Idle=0;
+    void Signal()
+    {
+        if(!Caller||Open())return;
+        if(Recognised){
+            Line="Foreman   /   Same call twice? Let me hear the real bell.";
+            return;
+        }
+        if(Stage==Phase::Racing){
+            Recognised=true;Diversion=3.;
+            Line="Foreman   /   Hang on. Somebody's still on the lower platform.";
+        }else if(Stage==Phase::Holding){
+            Recognised=true;
+            Use(Station::Bell);
+        }else Line="The shift caller is ready. Wait until the cab is moving or blocking Dispatch.";
+    }
     const char* Line="Foreman   /   Put the car back. There are still people below.";
     void Arrive(bool Manifest)
     {
-        if(!Manifest)return;
+        if(!Manifest||Read)return;
         Read=true;
         Line="Quay log   /   Six signatures. The last one matches the name on the cab.";
     }
@@ -40,7 +57,9 @@ struct Run
         case Phase::Waiting:return "Claim Dispatch. The moving cab can take it back.";
         case Phase::Racing:return "Reach Return before the cab reaches Dispatch.";
 
-        case Phase::Holding:return Read ? "Ring for the crew. Then choose who takes the car." : "Ring the shift bell. He has parked over Dispatch.";
+        case Phase::Holding:
+            if(Idle<12.)return "Get the foreman off Dispatch.";
+            return Caller&&!Recognised ? "Use the shift caller or ring the bell." : "Try the bell by the crew landing.";
         case Phase::Drawn:return Witness ? "Return brings Len down. Dispatch leaves him behind." : "Reclaim Dispatch while he answers the bell.";
         case Phase::Released:
             if(!Bag)return "Collect the wire basket beyond the partition.";
@@ -71,7 +90,7 @@ struct Run
             Stage=Phase::Racing;
             Line=Resets ? "Foreman   /   All right. Show me." : "Foreman   /   I'll have it back before you get across.";
         }else if(S==Station::Return && Stage==Phase::Racing){
-            Stage=Phase::Holding;
+            Stage=Phase::Holding;Idle=0;Diversion=0;
             Line="Foreman   /   Fast. Try that again with me sitting on the controls.";
         }else if(S==Station::Bell && (Stage==Phase::Holding||Stage==Phase::Drawn)){
             Witness=Read;Stage=Phase::Drawn;Hold=0;
@@ -91,19 +110,25 @@ struct Run
             if(Amnesty)Cab=std::fmin(820.,Cab+180*Dt);
             return;
         }
-        const double Speed=Resets>=2 ? 105.0 : 155.0;
+        const double Speed=Resets>=2 ? 105.0 : 212.0;
         if(Stage==Phase::Waiting)Cab=std::fmin(820.,Cab+400*Dt);
         if(Stage==Phase::Racing){
-            Cab=std::fmax(-820.,Cab-Speed*Dt);
+            const double Back=std::fmin(Diversion,Dt);
+            Diversion-=Back;
+            Cab=std::fmin(820.,Cab+Back*240.);
+            Cab=std::fmax(-820.,Cab-Speed*(Dt-Back));
             if(Cab<=-820){
                 ++Resets;Stage=Phase::Waiting;
                 Line="Foreman   /   Back to the start. Watch the overhead rail.";
             }
-        }else if(Stage==Phase::Holding)Cab=std::fmax(-820.,Cab-440*Dt);
+        }else if(Stage==Phase::Holding){
+            Idle+=Dt;
+            Cab=std::fmax(-820.,Cab-440*Dt);
+        }
         else if(Stage==Phase::Drawn){
             Cab=std::fmin(670.,Cab+360*Dt);
             if(Cab>=670 && !Witness && (Hold+=Dt)>=5){
-                Stage=Phase::Holding;Line="Foreman   /   Empty landing. You rang that bell.";
+                Stage=Phase::Holding;Idle=0;Line="Foreman   /   Empty landing. You rang that bell.";
             }
         }
     }

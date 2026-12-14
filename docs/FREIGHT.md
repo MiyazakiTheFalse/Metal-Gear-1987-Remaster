@@ -1,10 +1,10 @@
 # Tideworks • The Foreman
 
-Standalone PC encounter for Unreal 5.7. The project still boots into its existing mission. This mode reads a completed version 2 checkpoint once and never writes to the mission slot. The browser route study is a separate layout tool.
+The PC FreightMode source connects the original pump hall, lift, yard and departure in one Unreal 5.7 world. The same pawn, camera and run state remain active. The project still boots into its existing mission. The connected mode starts fresh at intake, without touching mission saves. The browser route study is a separate layout tool.
 
 ## Launch
 
-On a Windows development host with Unreal 5.7 and C++ build tools, run `./scripts/play_freight.ps1` from the repository. Supply `-EngineRoot` if needed. The script builds the editor target and requests the FreightMode override on the Entry map. This launch path awaits verification on an Unreal host.
+On a Windows development host with Unreal 5.7 and C++ build tools, run `./scripts/play_freight.ps1` from the repository. Supply `-EngineRoot` if needed. Use `-YardOnly` for the earlier isolated test that imports a valid completed version 2 record. The script builds the editor target and requests the FreightMode override on the Entry map. This launch path awaits verification on an Unreal host.
 
 | Action | PC | Standard Gamepad |
 |---|---|---|
@@ -12,16 +12,27 @@ On a Windows development host with Unreal 5.7 and C++ build tools, run `./script
 | Run | Hold left Shift | Hold left stick click |
 | Swap shoulder | Q | Right stick click |
 | Use nearby station while facing it | E | Left face button |
+| Shift caller | F | Top face button |
+
+## First run
+
+At intake, look for the optional tag and caller on the left. Try the caller here to open the three-bar lane. The other ways through are the north relay, vent and wheel, or using the tag in person. The record is on the far side of the quay. Call the lift and walk across when the platform is level and the shutter is clear. Going back for the log does not restart the foreman.
 
 ## Playtest
 
 Stand at the arrival bay. The amber cab travels along the overhead rail. Find Dispatch and watch the operator cross towards you. Reach Return first. A loss costs the attempt. After two losses the cab slows. Once the first crossing succeeds, the foreman parks above Dispatch. Ring the bell to call him to the crew landing. See whether the player can explain what made him leave.
+
+The first caller signal in the yard can turn the cab back for three seconds during the race. Alternatively, save it for when the foreman blocks Dispatch. The cab light changes and the display says ANSWERING. He recognises a second signal. The physical bell always remains available. The intake demonstration does not use up this opportunity.
+
+The initial 16.4 m cab crossing takes about 7.7 seconds. After two misses the window stretches to 15.6 seconds. These are simulated travel times, not measured player timings. Check whether a new player spots the change of direction before the delayed hint.
 
 With no register, reclaim Dispatch during his absence. Missing the opportunity leaves the bell available. With a record, the crew keeps him at the landing. Dispatch releases the car without him. Return brings him down. Read the local register before ringing if the saved run lacks the quay record. The record and register unlock the same choice.
 
 Beyond the partition, collect the basket and then the receipt before boarding. These are encounter-local story flags with visible props. The headphones do not restore the main inventory. The receipt reveals that someone received nine minutes of audio and issued eleven seconds. The final radio line depends on the player's choice.
 
 ## Evidence and limits
+
+Run `g++ -std=c++17 -O2 -Wall -Wextra -Werror tools/test_link.cpp -o link-test` and execute it. The grid test checks four opening methods with and without the log. It also tests caller timing, the lift interlock, articulated limb geometry, stride reach and settling to idle. The procedural gait uses distance travelled and flat-floor contact. Slopes, turns, foot sliding, camera response and animation quality require engine review.
 
 Run `g++ -std=c++17 -Wall -Wextra -Werror tools/test_freight.cpp -o freight-test` and execute the resulting binary. It covers the rules used by the mode, including malformed flags, both decisions, missing evidence, retries and item order. It does not run Unreal.
 

@@ -7,7 +7,7 @@ namespace Foundry
 {
 // One instanced batch for all fixed equipment. Moving shutters and live
 // controls have their own owners so a state change never rebuilds the room.
-template<class B,class L> void Annex(B Box,L Light)
+template<class B,class L> void Annex(B Box,L Light,bool Connected=false)
 {
     Box(Black,3500,0,-105,4200,2400,9);
     Box(Iron,3500,0,289,4200,2400,18);
@@ -33,7 +33,7 @@ template<class B,class L> void Annex(B Box,L Light)
     }
     for(const auto& R : Tideworks::Blocks)
     {
-        if(R.Gate) continue;
+        if(R.Gate || (Connected && (R.X<1400 || R.X==5600 || R.X==5460))) continue;
         const Finish Tone=R.H<160 ? Zinc : (R.Y<0 ? Petrol : Iron);
         Box(Tone,R.X,R.Y,R.H*.5-100,R.W,R.D,R.H);
         Box(Black,R.X,R.Y,-91,R.W+2,R.D+2,18);
