@@ -1,5 +1,6 @@
 #include "MGFoundry.h"
 #include "BellHouseArt.h"
+#include "ExteriorArt.h"
 #include "SortingFloor.h"
 #include "FreightGait.h"
 #include "TideworksArt.h"
@@ -307,7 +308,13 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
 {
     FBatch Batch(Mesh);
     if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return;
-    if(Tag==TEXT("OpeningFloor")){
+    if(Tag==TEXT("ExteriorFloor")){
+        ExteriorArt::Dress(Batch);
+        Batch.Build(-Mesh->GetComponentLocation());
+    }else if(Tag==TEXT("ExteriorStructure")||Tag==TEXT("ExteriorWater")||Tag==TEXT("TruckRoof")||
+             Tag==TEXT("TruckCab")||Tag==TEXT("TruckWheel")||Tag==TEXT("TruckTrim")){
+        Mesh->SetVisibility(false,false);
+    }else if(Tag==TEXT("OpeningFloor")){
         BellArt::Interior(Batch);
         Batch.Build(-Mesh->GetComponentLocation());
     }else if(Tag==TEXT("LiftPlatform")){
