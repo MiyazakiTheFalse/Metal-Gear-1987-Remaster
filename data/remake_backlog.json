@@ -26,7 +26,7 @@
       "basis": "Current first-test exit 6; build diagnosis",
       "acceptance": "Clean Editor build; open map; no missing native packages",
       "status": "blocked",
-      "evidence": "UE host/log required",
+      "evidence": "Current .uproject EngineAssociation is 5.9; earlier 5.7 integration notes differ. Actual installed engine and complete build log required.",
       "verification": "unverified"
     },
     {
@@ -322,7 +322,7 @@
       "basis": "MSX electrical and laser rooms + MGS2 Big Shell",
       "acceptance": "Patrol/alternate path, equipment use, readable reset and resupply",
       "status": "partial",
-      "evidence": "Flat wing, floor, beam, power switch",
+      "evidence": "Flat wing, floor, beam, power switch; non-colliding wall conduit and cabinet dressing, roof-facing continuation. Engine art and audio pending.",
       "verification": "unverified"
     },
     {
@@ -377,9 +377,9 @@
       ],
       "basis": "MSX roof + MGS cinematic traversal",
       "acceptance": "Safe preview, actual equipment effect, route and landing checkpoint",
-      "status": "planned",
-      "evidence": "",
-      "verification": "unverified"
+      "status": "partial",
+      "evidence": "Reversible roof service deck after Kid; exposed exhaust zone with equip-dependent blast suit protection and safe side verges. Hind, wind, bridge, parachute descent and UE tests outstanding. docs/UPPER_WING_ROOF_PASS.md",
+      "verification": "source_checked"
     },
     {
       "id": "HIND",

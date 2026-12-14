@@ -25,3 +25,6 @@ P0: Compile UE5.7 and native Rust on Windows, verify the integrated source and b
 P1: Complete original pre-capture infiltration, prisoner/rank progression, original weapon economy and numerical keycard selection. Source audit exact Shoot Gunner behaviour, bomb-blast suit, enemy uniform checkpoint and Machinegun Kid progression. Add actual security challenges, patrol telemetry and blind playtests only after area contracts.
 P1: Finish environmental art, encounter cues, animations and audio, and refine the long item selection list at 720p. Current boss is a stationary authored prototype with a dodge/recovery loop; no finished original encounter claim.
 P1: Validate post-completion backtracking, armoury retreat and ammunition resupply, uniform change under alert and the optional Vale return location. No new chapter should ship until the next required item and return path are proven.
+
+## 14 December roof staging follow-up
+The project association is currently 5.9, unlike the earlier 5.7 integration target above. Do not silently downgrade or claim either engine verified. A reversible exposed service deck now follows the existing Kid gate; see [upper wing pass](UPPER_WING_ROOF_PASS.md).

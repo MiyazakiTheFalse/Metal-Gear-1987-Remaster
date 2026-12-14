@@ -15,7 +15,7 @@ inline constexpr Point BlastBox{12150,-700}, IRBox{12200,670}, Switch{12700,670}
 inline constexpr int MinX=11400, MaxX=17800;
 inline constexpr Block Blocks[]={
     {14600,-1000,6400,40,380},{14600,1000,6400,40,380},
-    {11400,500,40,1000,380},{17800,0,40,2000,380},
+    {11400,500,40,1000,380},{17800,-600,40,800,380},{17800,600,40,800,380},
     {12400,0,220,560,220},{12700,-520,180,220,145},
     {13200,650,200,200,220},{13700,-650,180,200,145},
     {14400,-600,40,800,380},{14400,600,40,800,380},
@@ -24,6 +24,11 @@ inline constexpr Block Blocks[]={
     {16400,-700,200,180,145},{16400,700,200,180,145},
     {16700,-600,40,800,380},{16700,600,40,800,380}
 };
+// Roof staging: a low exposed service deck between two permanently safe verges.
+// This is remake-authored geometry, not the source game's verified rooftop.
+constexpr bool InRoofBlast(double x,double y){return x>17920&&x<18880&&y>-340&&y<340;}
+constexpr float RoofExposureDamage(bool suitEquipped){return suitEquipped?0.f:8.f;}
+constexpr bool RoofReady(unsigned s){return Has(s,Parachute)&&Valid(s);}
 constexpr bool InHazard(double x,double y){return x>13100&&x<13700&&y>-340&&y<340;}
 // The beam detects a crossing in either direction, including a long frame.
 // Use actual segment intersection, not a per-frame proximity hit.

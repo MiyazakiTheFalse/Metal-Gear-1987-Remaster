@@ -31,7 +31,7 @@ Statuses: planned, partial, blocked, source_implemented, engine_verified, done. 
 | KID | P2 | Machinegun Kid encounter and alternatives | partial | WEAPONS, UTILITY |
 | MOVEMENT | P2 | Roll/dive animation, stance and CQC finish | partial | — |
 | CODEC | P2 | Contacts, frequencies, evolving hints and transcript | partial | RANK |
-| ROOF | P3 | Rooftop wind, bridges, blast suit, parachute descent | planned | KID, FLOORS |
+| ROOF | P3 | Rooftop wind, bridges, blast suit, parachute descent | partial | KID, FLOORS |
 | HIND | P3 | Hind D rooftop encounter, detector and Card 4 | partial | ROOF, CHARGES |
 | DESERT1 | P3 | First desert, mine detector, mines and B2 approach | planned | HIND, CHARGES, DISGUISE |
 | TANK | P3 | Tank | partial | DESERT1 |

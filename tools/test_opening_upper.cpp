@@ -34,6 +34,10 @@ int main(){
     assert(!U::CrossesBeam(13700,500,14000,500));
     assert(!U::CrossesBeam(13700,0,13800,0));
     assert(U::InHazard(13400,0)&&!U::InHazard(13400,600));
+    assert(U::RoofReady(u)&&!U::RoofReady(0));
+    assert(U::InRoofBlast(18400,0)&&!U::InRoofBlast(18400,500));
+    assert(!U::InRoofBlast(17800,0)&&!U::InRoofBlast(19000,0));
+    assert(U::RoofExposureDamage(true)==0.f&&U::RoofExposureDamage(false)==8.f);
     using namespace BossRoster;
     for(float hz:{30.f,60.f,120.f}){
         State fight(Id::MachinegunKid);

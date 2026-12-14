@@ -35,6 +35,22 @@ void AMGGrayFoxMission::CreateUpperWing(){
     UpperHazard=SpawnBlock(TEXT("Annex3Gate"),FVector(13400,0,-96),FVector(6,6.8,.04),false);
     UpperBeam=SpawnBlock(TEXT("Annex3Gate"),FVector(13880,0,-12),FVector(.045,6.8,.045),false);
     if(IsValid(UpperBeam))UpperBeam->SetActorHiddenInGame(true);
+    // Roof staging is deliberately a reversible preview, not the Hind or parachute descent.
+    SpawnBlock(TEXT("Annex3Floor"),FVector(18400,0,-150),FVector(12,20,1),true);
+    for(int Y:{-990,990})
+        SpawnBlock(TEXT("Annex3Structure"),FVector(18400,Y,-48),FVector(12,.2,1.04),true);
+    SpawnBlock(TEXT("Annex3Structure"),FVector(19000,0,-48),FVector(.4,20,1.04),true);
+    // Flat non-colliding service strips distinguish the exposed deck and safe walkways.
+    for(int Y:{-365,365})
+        SpawnBlock(TEXT("Station"),FVector(18400,Y,-97),FVector(10,.22,.04),false);
+    for(int X:{18000,18400,18800})
+        SpawnBlock(TEXT("Annex3Gate"),FVector(X,0,-97),FVector(.16,6.8,.04),false);
+    // Utility wing: wall-mounted conduit and cabinet faces, outside the route clearance envelope.
+    for(int Y:{-960,960}){
+        SpawnBlock(TEXT("Annex3Structure"),FVector(13000,Y,176),FVector(26,.12,.12),false);
+        for(int X:{11900,12600,13300,14000})
+            SpawnBlock(TEXT("Station"),FVector(X,Y,52),FVector(.48,.16,.86),false);
+    }
     // Physical markings at both sides remain visible without goggles.
     for(int Y:{-350,350})
         SpawnBlock(TEXT("Station"),FVector(13880,Y,-64),FVector(.18,.18,.72),true);
@@ -112,7 +128,7 @@ bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
         }else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
         return true;
     case ChutePickup:
-        if(CommitUpper(Parachute,Player))Player->NotifyFeedback(TEXT("PARACHUTE RECOVERED / ROOF ROUTE PENDING"),TEXT("rescue"));
+        if(CommitUpper(Parachute,Player))Player->NotifyFeedback(TEXT("PARACHUTE RECOVERED / ROOF SERVICE DECK AHEAD"),TEXT("rescue"));
         return true;
     default:return false;
     }
@@ -137,6 +153,17 @@ void AMGGrayFoxMission::TickUpperWing(float Dt,AMGPlayerCharacter* Player){
         Player->NotifyFeedback(TEXT("LIVE FLOOR / MOVE TO SIDE WALKWAY OR ISOLATE POWER"),TEXT("camera_alarm"));
         UGameplayStatics::ApplyDamage(Player,8.f,nullptr,this,UDamageType::StaticClass());
     }
+    // A provisional rooftop exhaust hazard. Protective equipment must be equipped,
+    // never merely owned. The permanent side verges allow safe retreat with any kit.
+    if(Has(UpperProgress,KidDefeated)&&InRoofBlast(At.X,At.Y)&&UpperHazardCooldown<=0){
+        UpperHazardCooldown=.85f;
+        const bool Protected=Player->GetEquipment()&&Player->GetEquipment()->IsBlastSuitEquipped();
+        const float Damage=RoofExposureDamage(Protected);
+        if(Damage>0.f){
+            Player->NotifyFeedback(TEXT("HOT EXHAUST / EQUIP BLAST SUIT OR USE SIDE VERGE"),TEXT("camera_warn"));
+            UGameplayStatics::ApplyDamage(Player,Damage,nullptr,this,UDamageType::StaticClass());
+        }
+    }
     // The beam only delays the optional reserve; it never seals a player in the arena.
 }
 FString AMGGrayFoxMission::UpperObjective() const{
@@ -145,5 +172,5 @@ FString AMGGrayFoxMission::UpperObjective() const{
     if(!Has(UpperProgress,Infrared))return TEXT("Locate infrared goggles in the north store.");
     if(!Has(UpperProgress,KidDefeated))return TEXT("Cross the security wing. Defeat Machinegun Kid.");
     if(!Has(UpperProgress,Parachute))return TEXT("Recover the parachute beyond the arena.");
-    return TEXT("Test route complete. Roof access pending; return west freely.");
+    return TEXT("Inspect the exposed roof service deck. Hind and descent pending; return west freely.");
 }

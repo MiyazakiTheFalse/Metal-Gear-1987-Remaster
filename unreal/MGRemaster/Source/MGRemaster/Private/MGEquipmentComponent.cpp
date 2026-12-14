@@ -283,3 +283,9 @@ bool UMGEquipmentComponent::AwardWeapon(FName Id, int32 Ammo)
         }
     return false;
 }
+
+bool UMGEquipmentComponent::IsBlastSuitEquipped() const
+{
+    return !bConfiscated&&Items.IsValidIndex(EquippedItem)&&
+        Items[EquippedItem].Id==FName(TEXT("BLAST_SUIT"))&&IsAvailable(Items[EquippedItem]);
+}
