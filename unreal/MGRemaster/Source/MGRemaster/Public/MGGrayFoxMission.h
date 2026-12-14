@@ -5,6 +5,7 @@
 
 class AStaticMeshActor;
 class AMGPlayerCharacter;
+class AMGShotmaker;
 class UStaticMesh;
 class UPointLightComponent;
 
@@ -37,8 +38,29 @@ public:
     FString GetMissionLogText() const;
     FString GetPhaseText() const;
     void RestartMission();
+    uint32 GetAnnexProgress() const { return AnnexProgress; }
+    const AMGShotmaker* GetAnnexBoss() const;
+    bool IsAnnexBossActive() const;
 
 private:
+    uint32 AnnexProgress=0;
+    int32 SavedAnnexAmmo=8, SavedAnnexRations=1;
+    UPROPERTY(Transient) AStaticMeshActor* AnnexEntry=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* AnnexArmoury=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* AnnexArenaGate=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* AnnexVictoryGate=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* AnnexCardGate=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* AnnexCard=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* AnnexCharge=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* AnnexPanel=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* AnnexUniform=nullptr;
+    UPROPERTY(Transient) AMGShotmaker* AnnexBoss=nullptr;
+    void CreateAnnex();
+    void RefreshAnnex();
+    int32 FocusedAnnex(const AMGPlayerCharacter* Player) const;
+    bool InteractAnnex(AMGPlayerCharacter* Player,int32 Action);
+    bool CommitAnnex(uint32 Bit,AMGPlayerCharacter* Player);
+    FString AnnexPrompt(int32 Action) const;
     UPROPERTY(Transient)
     UStaticMesh* BlockMesh = nullptr;
     UPROPERTY(Transient)
