@@ -153,11 +153,13 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
     auto* E=Player->GetEquipment();
     auto* Save=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
     if(!Save)return false;
-    OpeningAmmo=FMath::Clamp(E->GetStunRounds(),0,8);
-    OpeningRations=FMath::Clamp(E->GetRationCount(),0,1);
+    OpeningAmmo=FMath::Clamp(E->GetStunRounds(),0,E->GetAmmoCapacity());
+    OpeningRations=FMath::Clamp(E->GetRationCount(),0,E->GetRationCapacity());
     Save->SchemaVersion=2;
     Save->bOpeningCampaign=true;
     Save->OpeningProgress=OpeningProgress;
+    Save->RescuedPrisoners=Rescue.Rescued;
+    Save->HarmedPrisoners=Rescue.Harmed;
     Save->OpeningAmmo=OpeningAmmo;
     Save->OpeningRations=OpeningRations;
     Save->MissionFlags=bCapture?uint32(MG_FOX_CAPTURED|MG_FOX_CONFISCATED):0u;
@@ -182,7 +184,7 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
     }
     if(I==ReservePoint){
         if(Opening::Has(OpeningProgress,Opening::Weapon)&&Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){
-            Player->NotifyFeedback(TEXT("RESERVE / 8 STUN ROUNDS"),TEXT("select"));
+            Player->NotifyFeedback(FString::Printf(TEXT("RESERVE / %d STUN ROUNDS"),Player->GetEquipment()->GetAmmoCapacity()),TEXT("select"));
             if(!SaveOpening(Player))Player->NotifyFeedback(TEXT("CHECKPOINT WRITE FAILED"),TEXT("denied"));
         }else Player->NotifyFeedback(TEXT("WEAPON REQUIRED OR AMMUNITION SUFFICIENT"),TEXT("denied"));
         return true;
