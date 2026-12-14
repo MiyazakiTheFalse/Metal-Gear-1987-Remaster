@@ -5,6 +5,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
 #include "Animation/AnimSequence.h"
 #include "Engine/World.h"
 #include "GameFramework/DamageType.h"
