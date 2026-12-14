@@ -8,6 +8,10 @@ PC-first, Switch-targeted modern 3D remake of the supplied Connect2Media **J2ME 
 
 > **Current status: source-only vertical slice.** The first external UE5.9 compile failed (exit code 6); a successful engine compile or package has **not** been confirmed. There is no playable Windows .exe or Switch build yet. A UE-capable build host is needed to produce PC playtest packages; testers will not need the editor.
 
+## Building 1 update
+
+[The Bell House and the yard return](docs/B1_BELL_HOUSE.md) · [Two-floor route plan](docs/art/bell-house.svg). Through the first gate, follow the single stripe to the lift or take the centre stairs. Card 2 opens both ways to Transfer. The west office gives a reason to come back for supplies. Source and model tests passed. UE movement and playtesting remain open.
+
 ## Delivery tracker
 
 [Remake delivery tracker](docs/REMAKE_TRACKER.md) tracks 46 work packages with dependencies and acceptance criteria. [Machine-readable backlog](data/remake_backlog.json). Current additions: optional unique prisoner rescues with class-linked caps and the unwanted transmitter. [Implementation and evidence](docs/RESCUE_AND_TRANSMITTER.md).

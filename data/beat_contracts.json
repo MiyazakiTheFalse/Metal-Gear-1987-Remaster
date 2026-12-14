@@ -1666,6 +1666,54 @@
       ],
       "implementation_status": "source_prototype",
       "verification_status": "source_checked"
+    },
+    {
+      "id": "opening.bell_house_loop",
+      "kind": "traversal",
+      "provenance": "original_extension",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "intent": "Let a player recognise a locked return path, discover its cause upstairs and choose a quieter or shorter way back.",
+      "trigger": "Enter Security through the first gate. Either stair or landing can be revisited once open.",
+      "action": "Walk the centre stairs or use the lift. The west desk opens a permanent path to the yard. Door 02 leads to the east stairs.",
+      "visual": {
+        "foreshadow": "Locked shutter by supplies, stripe to the lift, three labelled entrances",
+        "impact": "The platform carries the player between physical floors. A clock faces the upper exit.",
+        "aftermath": "The office lamp, prompts, radar and usable passage reflect the saved release."
+      },
+      "audio": {
+        "origin": "Spatial metal cue at the lift brake or the opening yard shutter",
+        "response": "Nearby patrols may investigate the machine. Existing alerts continue.",
+        "non_audio_equivalent": "Noise warning before use, motion and event captions"
+      },
+      "timing": {
+        "start_event": "E or X at a valid stop or release",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "2.4 seconds per lift trip in the model. Player movement remains available."
+      },
+      "state": {
+        "transaction": "Close both doors before moving. Only the arrived floor opens. Persist bit 512 before any shutter feedback.",
+        "persistence": "Use existing 1F anchors and start with the car downstairs. No pickup, card or story flag granted.",
+        "ai_knowledge": "Report only the sound source. No change of level and no reset of pursuit."
+      },
+      "interruptions": [
+        "Repeat call",
+        "Occupied car",
+        "Movement or posture change",
+        "Save failure",
+        "Reload during travel"
+      ],
+      "verification": [
+        "135 legal states and 24 model trips",
+        "Check real movement base, clank response, framing and saved reload in UE"
+      ],
+      "test_evidence": [
+        "tools/test_bell_house.cpp",
+        "tools/test_bell_art.cpp",
+        "tools/validate_bell_house.py"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

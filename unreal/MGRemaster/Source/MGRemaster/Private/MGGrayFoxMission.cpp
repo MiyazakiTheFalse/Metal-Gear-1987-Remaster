@@ -722,6 +722,7 @@ uint32 AMGGrayFoxMission::GetHintLevel() const
 
 FString AMGGrayFoxMission::GetPhaseText() const
 {
+    if(bOpeningActive&&CurrentLocation.Y>=1000)return BellPhase();
     if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y)){
         if(Opening::Has(OpeningProgress,Opening::VentOff))return TEXT("B1 / CHEMICAL STORE — VENT ISOLATED");
         if(Ventilation::InGas(CurrentLocation.X,CurrentLocation.Y))return bGasWarning?TEXT("B1 / TOXIC AIR — MASK REQUIRED"):TEXT("B1 / TOXIC AIR — MASK ACTIVE");
@@ -796,6 +797,7 @@ FString AMGGrayFoxMission::GetObjectiveText() const
 
 FString AMGGrayFoxMission::GetPacingHint() const
 {
+    if(bOpeningActive&&CurrentLocation.Y>=1000)return BellHint();
     if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y))return Opening::Has(OpeningProgress,Opening::VentOff)?TEXT("Ventilation isolated. Both exits lead back to security."):TEXT("Gas mask equipped protects you. Both airlocks remain open.");
     if(bOpeningActive)return IsOpeningIntro()?TEXT("E / X   Skip briefing"):TEXT("Observe patrols. Use cover and check supply consoles.");
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>11420){
@@ -837,6 +839,9 @@ FString AMGGrayFoxMission::GetPacingHint() const
 
 FString AMGGrayFoxMission::GetMissionLogText() const
 {
+    if(bOpeningActive&&BellHouse::YardOpen(OpeningProgress))return Opening::Has(OpeningProgress,Opening::Intel)?
+        TEXT("Yard return open by the lift. Prisoner reported a transfer to the secret cells."):
+        TEXT("Yard return open by the lift. The supply passage works both ways.");
     if(bOpeningActive)return Opening::Has(OpeningProgress,Opening::Intel)?TEXT("Prisoner intel: Gray Fox was moved to the secret cells."):TEXT("Operation Intrude N313: locate Gray Fox and investigate Outer Heaven.");
     if (!(Flags & MG_FOX_RESCUED)) return FString();
     if(CurrentLocation.X>=5600&&(Flags&MG_FOX_LEFT_PRISON)){
@@ -872,6 +877,7 @@ FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
             TEXT("BIG BOSS: Recover the parachute. You will need it on the roof."):
             TEXT("BIG BOSS: Watch his movement. He cannot keep firing while he reloads.");
     }
+    if(bOpeningActive&&CurrentLocation.Y>=1000&&Channel==0)return BellHint();
     if(bOpeningActive)return Channel==0?TEXT("SCHNEIDER: Supply consoles and numbered doors are worth checking."):
         TEXT("BIG BOSS: Avoid patrols. Your mission is to locate Gray Fox.");
     // Remake-authored dialogue; Schneider knows architecture, not this prison layout.

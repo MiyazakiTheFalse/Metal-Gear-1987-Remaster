@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "MGRescueRankRules.h"
+#include "MGBellHouseRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -51,6 +52,7 @@ public:
     bool IsOpening() const {return bOpeningActive;}
     bool IsOpeningIntro() const {return bOpeningActive&&IntroRemaining>0.f;}
     uint32 GetOpeningProgress() const {return OpeningProgress;}
+    bool IsCarOpen(bool Top) const {return ServiceCar.Open(Top);}
     FString GetOpeningIntroText() const;
     uint32 GetUpperProgress() const {return UpperProgress;}
     const AMGMachinegunKid* GetMachinegunKid() const;
@@ -80,6 +82,24 @@ private:
     UPROPERTY(Transient) TArray<UPointLightComponent*> GasLamps;
     float GasExposure=0.f;
     bool bGasWarning=false;
+    BellHouse::Lift ServiceCar;
+    UPROPERTY(Transient) AStaticMeshActor* CarBase=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* CarBottomDoor=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* CarTopDoor=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* LoftCardDoor=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* YardShutter=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* ReturnDesk=nullptr;
+    UPROPERTY(Transient) UPointLightComponent* ReturnLamp=nullptr;
+    enum class EBellUse : uint8 { None, Call, Board, Ride, Busy, Release, Released, Yard, Card };
+    void CreateBellHouse();
+    void RefreshBellHouse();
+    void TickServiceCar(float Dt, AMGPlayerCharacter* Player);
+    EBellUse FocusedBellHouse(const AMGPlayerCharacter* Player) const;
+    FString BellPrompt(EBellUse Use) const;
+    bool InteractBellHouse(AMGPlayerCharacter* Player, EBellUse Use);
+    FString BellPhase() const;
+    FString BellHint() const;
+
     void CreateOpeningVentilation();
     void RefreshOpeningVentilation();
     void TickOpeningVentilation(float Dt,AMGPlayerCharacter* Player);

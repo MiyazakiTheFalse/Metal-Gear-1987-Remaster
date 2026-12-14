@@ -145,14 +145,15 @@ void AMGPrototypeHUD::DrawHUD()
         // The inset follows the current district. Omit contacts beyond its
         // bounds rather than pinning every distant actor to the right edge.
         const bool OpeningZone=Mission&&Mission->IsOpening();
+        const bool Loft=OpeningZone&&BellHouse::Upstairs(Player->GetActorLocation().Z);
         const bool UpperZone=!OpeningZone&&Player->GetActorLocation().X>11420.;
         const bool Security=!OpeningZone&&!UpperZone&&Player->GetActorLocation().X>=5600.;
         const bool Annex=!UpperZone&&!OpeningZone&&Player->GetActorLocation().X>1400.&&!Security;
-        const float Left=UpperZone?float(UpperWing::MinX):OpeningZone?float(Opening::MinX):Security?5600.f:Annex?1400.f:-1250.f;
+        const float Left=Loft?-8300.f:UpperZone?float(UpperWing::MinX):OpeningZone?float(Opening::MinX):Security?5600.f:Annex?1400.f:-1250.f;
         const bool Landing=Player->GetActorLocation().X>10020.f||(Mission&&Annex3::LandingOpen(Mission->GetAnnexProgress()));
-        const float Span=UpperZone?float(UpperWing::MaxX-UpperWing::MinX):OpeningZone?float(Opening::MaxX-Opening::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
-        const float Half=UpperZone?1000.f:OpeningZone?float(Opening::Half):Security?1000.f:Annex?1600.f:500.f;
-        const float CentreY=OpeningZone?float(Opening::CentreY):Annex?-360.f:0.f;
+        const float Span=Loft?4550.f:UpperZone?float(UpperWing::MaxX-UpperWing::MinX):OpeningZone?float(Opening::MaxX-Opening::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
+        const float Half=Loft?1420.f:UpperZone?1000.f:OpeningZone?float(Opening::Half):Security?1000.f:Annex?1600.f:500.f;
+        const float CentreY=Loft?2300.f:OpeningZone?float(Opening::CentreY):Annex?-360.f:0.f;
         auto Plot=[&](float X,float Y,float W,float D,FLinearColor Color)
         {
             if (X<Left || X>Left+Span || FMath::Abs(Y-CentreY)>Half) return;
@@ -173,13 +174,31 @@ void AMGPrototypeHUD::DrawHUD()
             if(!UpperWing::Has(S,UpperWing::Parachute)&&UpperWing::Has(S,UpperWing::KidDefeated))Plot(UpperWing::ChuteBox.X,UpperWing::ChuteBox.Y,70,70,HudGreen);
         }else if(OpeningZone){
             const auto S=Mission->GetOpeningProgress();
-            for(const auto& B:Opening::Blocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
-            for(const auto& B:Ventilation::Blocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
-            if(!Opening::Has(S,Opening::VentOff))Plot(-6200,-1770,1760,860,HudAmber);
-            if(!Opening::Has(S,Opening::GasMask))Plot(Ventilation::Mask.X,Ventilation::Mask.Y,80,80,HudGreen);
-            if(!Opening::Has(S,Opening::GasRation))Plot(Ventilation::Ration.X,Ventilation::Ration.Y,70,70,HudGreen);
-            if(!Opening::Gate1(S))Plot(-7200,0,48,400,HudAmber);
-            if(!Opening::Gate2(S))Plot(-5200,0,48,400,HudAmber);
+            auto Structure=[&](const BellHouse::Block& B){Plot(B.X,B.Y,B.W,B.D,HudMuted);};
+            auto Closed=[&](const BellHouse::Block& B){Plot(B.X,B.Y,B.W,B.D,HudAmber);};
+            for(int X:{BellHouse::SecurityX,BellHouse::TransferX}){
+                for(int I=0;I<5;++I)
+                    Plot(X,BellHouse::StairStart+100+I*200,340,52,HudMuted);
+            }
+            const auto Lift=BellHouse::Car;
+            Plot(Lift.X,Lift.Y,510,510,FLinearColor(.23f,.36f,.42f,1.f));
+            if(!Mission->IsCarOpen(Loft))Closed(Loft?BellHouse::UpperGate:BellHouse::LowerGate);
+            if(Loft){
+                for(const auto& B:BellHouse::LoftWalls)Structure(B);
+                for(const auto& B:BellHouse::GroundWalls)if(B.H>BellHouse::Rise)Structure(B);
+                if(!BellHouse::EastOpen(S))Closed(BellHouse::CardGate);
+                Plot(BellHouse::Desk.X,BellHouse::Desk.Y,145,145,BellHouse::YardOpen(S)?HudMuted:HudGreen);
+            }else{
+                for(const auto& B:BellHouse::GroundWalls)Structure(B);
+                if(!BellHouse::YardOpen(S))Closed(BellHouse::YardGate);
+                for(const auto& B:Opening::Blocks)Structure(B);
+                for(const auto& B:Ventilation::Blocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
+                if(!Opening::Has(S,Opening::VentOff))Plot(-6200,-1770,1760,860,HudAmber);
+                if(!Opening::Has(S,Opening::GasMask))Plot(Ventilation::Mask.X,Ventilation::Mask.Y,80,80,HudGreen);
+                if(!Opening::Has(S,Opening::GasRation))Plot(Ventilation::Ration.X,Ventilation::Ration.Y,70,70,HudGreen);
+                if(!Opening::Gate1(S))Plot(-7200,0,48,400,HudAmber);
+                if(!Opening::Gate2(S))Plot(-5200,0,48,400,HudAmber);
+            }
         }else if(Security){
             for(const auto& B:Annex3::Blocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
             if(!Annex3::Has(Progress,Annex3::Gear))Plot(6800,0,48,400,HudAmber);
@@ -234,6 +253,7 @@ void AMGPrototypeHUD::DrawHUD()
         for (TActorIterator<AMGGuardActor> Guard(GetWorld()); Guard; ++Guard)
             if (!Guard->IsIncapacitated())
             {
+                if(OpeningZone&&BellHouse::Upstairs(Guard->GetActorLocation().Z)!=Loft)continue;
                 const auto StateHere=Guard->GetAwarenessState();
                 const FLinearColor Colour=StateHere>=2?HudRed:(StateHere==1?HudAmber:FLinearColor::White);
                 MarkPoint(Guard->GetActorLocation(),Colour,5.f);

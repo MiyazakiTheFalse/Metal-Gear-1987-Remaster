@@ -15,7 +15,7 @@ Statuses: planned, partial, blocked, source_implemented, engine_verified, done. 
 | TOOLS | P1 | Cigarettes, binoculars and cardboard box | planned | INV |
 | GAS | P2 | Gas mask and toxic gas rooms | source_implemented | INV |
 | CHARGES | P2 | Plastic charges, mines, remote missile and specialist launcher game tools | partial | INV |
-| FLOORS | P2 | Building 1 actual floors, lift hub and numbered doors | planned | CARDS |
+| FLOORS | P2 | Building 1 actual floors, lift hub and numbered doors | partial | CARDS |
 | INSERT | P2 | Water insertion, exterior trucks and fortress reveal | partial | FLOORS |
 | EARLY | P2 | Pre-capture exploration, gas, moving security and supplies | partial | FLOORS, GAS, TOOLS, WEAPONS, CHARGES |
 | MERC | P2 | Four Mercenaries and silencer reward | partial | EARLY, WEAPONS |

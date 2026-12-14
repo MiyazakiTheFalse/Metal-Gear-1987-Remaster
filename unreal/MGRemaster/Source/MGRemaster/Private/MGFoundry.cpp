@@ -1,4 +1,5 @@
 #include "MGFoundry.h"
+#include "BellHouseArt.h"
 #include "SortingFloor.h"
 #include "FreightGait.h"
 #include "TideworksArt.h"
@@ -297,7 +298,8 @@ void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow,float HeadYaw)
 void DressConsole(UStaticMeshComponent* Mesh,int Bars,bool Used)
 {
     FBatch Batch(Mesh);
-    Foundry::Console(Batch,Bars,Used);
+    // Console takes its template argument by value. Keep the filled instance list.
+    Foundry::Console<FBatch&>(Batch,Bars,Used);
     Batch.Build();
 }
 
@@ -305,7 +307,22 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
 {
     FBatch Batch(Mesh);
     if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return;
-    if (Tag==TEXT("Floor") || Tag==TEXT("AnnexFloor") || Tag==TEXT("LinkFloor") || Tag==TEXT("SortFloor"))
+    if(Tag==TEXT("OpeningFloor")){
+        BellArt::Interior(Batch);
+        Batch.Build(-Mesh->GetComponentLocation());
+    }else if(Tag==TEXT("LiftPlatform")){
+        BellArt::CarDeck(Batch);
+        Batch.Build();
+    }else if(Tag==TEXT("ServiceShutter")){
+        const FVector Size=Mesh->GetComponentScale()*100.;
+        BellArt::Shutter(Batch,Size.X,Size.Y,Size.Z);
+        Batch.Build();
+    }else if(Tag==TEXT("OpeningStructure")||Tag==TEXT("ServiceWall")||Tag==TEXT("LoftWall")||
+             Tag==TEXT("ServiceTread")||Tag==TEXT("LoftFloor")||Tag==TEXT("ReturnFloor")){
+        // The opening floor owns the matching instanced visuals.
+        Mesh->SetVisibility(false,false);
+    }
+    else if (Tag==TEXT("Floor") || Tag==TEXT("AnnexFloor") || Tag==TEXT("LinkFloor") || Tag==TEXT("SortFloor"))
     {
         const FVector Origin=Mesh->GetComponentLocation();
         auto AddLight=[&](int X,int Y,int Z,unsigned Color,int Lumens,int Radius,bool bShadows)

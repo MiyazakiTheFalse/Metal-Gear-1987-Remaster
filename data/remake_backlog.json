@@ -147,9 +147,9 @@
       ],
       "basis": "MSX backtracking + MGS1 Shadow Moses/MGS2 Big Shell",
       "acceptance": "Multi-level connections, clear landmarks, meaningful reverse routes, compatible saves",
-      "status": "planned",
-      "evidence": "",
-      "verification": "unverified"
+      "status": "partial",
+      "evidence": "First two physical levels, service lift, two stairways, linked 02 door and persistent yard return. 135 static states and 24 model trips. More floors, UE platform movement and playtest evidence outstanding. docs/B1_BELL_HOUSE.md",
+      "verification": "source_checked"
     },
     {
       "id": "INSERT",
@@ -180,7 +180,7 @@
       "basis": "MSX pre-capture route + MGS2 traversal",
       "acceptance": "Physical item placement before dependencies; optional rescue paths; return loop",
       "status": "partial",
-      "evidence": "Two gates, three patrols, optional intel; optional two-airlock chemical store, gas mask and ventilation isolation added; true floor structure and other rooms pending.",
+      "evidence": "Two gates, three patrols, optional intel, two-airlock chemical store, mask, ventilation isolation and a reversible loft with a supply shortcut. Remaining rooms, tools and UE playtests pending.",
       "verification": "source_checked"
     },
     {

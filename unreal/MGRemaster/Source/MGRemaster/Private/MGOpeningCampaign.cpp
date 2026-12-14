@@ -11,6 +11,7 @@
 #include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "mg_legacy_core.h"
 
@@ -21,11 +22,11 @@ constexpr Opening::Bit Bits[]={Opening::Weapon,Opening::Card1,Opening::Ration,Op
 }
 void AMGGrayFoxMission::CreateOpening(){
     using namespace Opening;
-    SpawnBlock(TEXT("Floor"),FVector(-6600,0,-150),FVector(60,20,1),true);
+    SpawnBlock(TEXT("OpeningFloor"),FVector(-6600,0,-150),FVector(60,20,1),true);
     for(const auto& B:Blocks)
-        SpawnBlock(TEXT("Annex3Structure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
+        SpawnBlock(TEXT("OpeningStructure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
     auto Gate=[this](int X){
-        auto* A=SpawnBlock(TEXT("Annex3Gate"),FVector(X,0,90),FVector(.48,4,3.8),true);
+        auto* A=SpawnBlock(TEXT("ServiceShutter"),FVector(X,0,90),FVector(.48,4,3.8),true);
         if(A)A->Tags.Add(TEXT("MG_Breachable"));
         return A;
     };
@@ -56,11 +57,13 @@ void AMGGrayFoxMission::CreateOpening(){
         L->RegisterComponent();
     }
     CreateOpeningVentilation();
+    CreateBellHouse();
     RefreshOpening();
 }
 void AMGGrayFoxMission::RefreshOpening(){
     auto Remove=[](AStaticMeshActor*& A){if(IsValid(A))A->Destroy();A=nullptr;};
     RefreshOpeningVentilation();
+    RefreshBellHouse();
     if(Opening::Gate1(OpeningProgress))Remove(OpeningGate1);
     if(Opening::Gate2(OpeningProgress))Remove(OpeningGate2);
     for(int32 I=0;I<CapturePoint;++I)
@@ -68,6 +71,8 @@ void AMGGrayFoxMission::RefreshOpening(){
 }
 void AMGGrayFoxMission::InitializeOpening(AMGPlayerCharacter* Player){
     using namespace Opening;
+    // Move the platform before movement resolves its current walkable base.
+    Player->GetCharacterMovement()->AddTickPrerequisiteActor(this);
     const auto P=Anchor(OpeningProgress);
     Player->SetActorLocation(FVector(P.X,P.Y,-11),false,nullptr,ETeleportType::TeleportPhysics);
     CurrentLocation=Player->GetActorLocation();
@@ -115,7 +120,10 @@ void AMGGrayFoxMission::TickOpening(float Dt,AMGPlayerCharacter* Player){
     if(!Player||Player->GetHealth()<=0)return;
     CurrentLocation=Player->GetActorLocation();
     UpdateGuardAlert();
-    if(!IsOpeningIntro())TickOpeningVentilation(Dt,Player);
+    if(!IsOpeningIntro()){
+        TickServiceCar(Dt,Player);
+        TickOpeningVentilation(Dt,Player);
+    }
     if(IntroRemaining>0.f){
         const float Before=IntroRemaining;
         IntroRemaining=FMath::Max(0.f,IntroRemaining-FMath::Max(0.f,Dt));
@@ -135,6 +143,8 @@ FString AMGGrayFoxMission::OpeningPrompt(const AMGPlayerCharacter* Player) const
     if(IsOpeningIntro())return TEXT("E / X   Skip briefing");
     const int32 Vent=FocusedVentilation(Player);
     if(Vent!=INDEX_NONE)return VentilationPrompt(Vent);
+    const auto Use=FocusedBellHouse(Player);
+    if(Use!=EBellUse::None)return BellPrompt(Use);
     switch(FocusedOpening(Player)){
     case PickupPistol:return TEXT("E / X   Recover test stun pistol");
     case CardOne:return TEXT("E / X   Take Card 1");
@@ -148,6 +158,13 @@ FString AMGGrayFoxMission::OpeningPrompt(const AMGPlayerCharacter* Player) const
 }
 FString AMGGrayFoxMission::OpeningObjective() const{
     if(IsOpeningIntro())return TEXT("Operation Intrude N313");
+    if(CurrentLocation.Y>=1000 && BellHouse::Upstairs(CurrentLocation.Z)){
+        if(!BellHouse::EastOpen(OpeningProgress))
+            return TEXT("Find Card 2 downstairs in Security. Use the centre stairs.");
+        return BellHouse::YardOpen(OpeningProgress)?
+            TEXT("East stairs to Transfer. The yard return is open downstairs."):
+            TEXT("East stairs to Transfer. West office opens the yard return.");
+    }
     if(!Opening::Has(OpeningProgress,Opening::Weapon))return TEXT("Search the yard for equipment.");
     if(!Opening::Has(OpeningProgress,Opening::Card1))return TEXT("Find Card 1 and enter the security wing.");
     if(!Opening::Has(OpeningProgress,Opening::Card2))return TEXT("Explore the security wing. Find Card 2.");
@@ -177,6 +194,8 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
     if(IsOpeningIntro()){FinishOpeningIntro(Player);return true;}
     const int32 Vent=FocusedVentilation(Player);
     if(Vent!=INDEX_NONE)return InteractVentilation(Player,Vent);
+    const auto Use=FocusedBellHouse(Player);
+    if(Use!=EBellUse::None)return InteractBellHouse(Player,Use);
     const int32 I=FocusedOpening(Player);
     if(I==INDEX_NONE)return false;
     if(I==CapturePoint){

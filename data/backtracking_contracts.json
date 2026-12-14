@@ -361,6 +361,31 @@
         "resources_spent": null,
         "wrong_turns": null
       }
+    },
+    {
+      "id": "bt.bell_house",
+      "type": "optional",
+      "from": "opening.bell_house",
+      "to": "opening.perimeter",
+      "trigger": "Use the release at the west desk on 2F",
+      "reward": "Direct access to the supplies, prisoner and missed ration",
+      "change": "Open the 1F yard shutter once after a successful checkpoint write",
+      "signpost": "Matching stripe and office labels",
+      "return_path": "Lift or centre stair to Security, then west from the lift to the yard. The original gate stays open.",
+      "status": "Static route checked. Player timing outstanding.",
+      "tests": [
+        "Compare closed and released walks",
+        "Restore before and after release",
+        "Return under search and with the lift occupied"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
     }
   ]
 }

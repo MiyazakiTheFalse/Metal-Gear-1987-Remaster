@@ -1446,7 +1446,8 @@
       "stage": "Insertion",
       "beat_ids": [
         "opening.briefing_and_yard",
-        "rescue.optional"
+        "rescue.optional",
+        "opening.bell_house_loop"
       ],
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "unverified",
@@ -1460,7 +1461,8 @@
       },
       "topology": {
         "adjacency": [
-          "opening.security"
+          "opening.security",
+          "opening.yard_link"
         ],
         "gates": [
           "Three guard zones; optional ration; no equipment before pickups"
@@ -1527,7 +1529,8 @@
       "stage": "Security exploration",
       "beat_ids": [
         "opening.security_wing",
-        "rescue.optional"
+        "rescue.optional",
+        "opening.bell_house_loop"
       ],
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "unverified",
@@ -1543,7 +1546,9 @@
         "adjacency": [
           "opening.perimeter",
           "opening.transfer",
-          "opening.ventilation"
+          "opening.ventilation",
+          "opening.bell_house",
+          "opening.yard_link"
         ],
         "gates": [
           "Weapon and Card 1 open gate; Card 2 opens east transfer; retreat west"
@@ -1609,7 +1614,8 @@
       "stage": "Authored capture",
       "beat_ids": [
         "opening.capture",
-        "rescue.optional"
+        "rescue.optional",
+        "opening.bell_house_loop"
       ],
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "unverified",
@@ -1624,7 +1630,8 @@
       "topology": {
         "adjacency": [
           "opening.security",
-          "prison.snake_cell (mode transition)"
+          "prison.snake_cell (mode transition)",
+          "opening.east_landing"
         ],
         "gates": [
           "No capture by arbitrary detection; snapshot then travel"
@@ -2004,6 +2011,256 @@
       "test_evidence": [
         "tools/test_ventilation_rules.cpp",
         "tools/validate_ventilation_layout.py"
+      ]
+    },
+    {
+      "id": "opening.bell_house",
+      "stage": "s02 / Bell House",
+      "beat_ids": [
+        "opening.bell_house_loop"
+      ],
+      "provenance": "original_extension",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Optional pre-transfer loop. The existing main route and card requirements remain available throughout.",
+      "arrival": {
+        "entry": "Lift or centre stairs in Security",
+        "safe_observation": "Landing behind the filing shelves",
+        "first_goal": "Find the west office and look for the release.",
+        "landmark": "Clock above the 2F landing"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.security",
+          "opening.east_landing"
+        ],
+        "gates": [
+          "First gate for stairs and lift",
+          "Card 2 only on east crossing"
+        ],
+        "choices": [
+          "Lift with a brake clank",
+          "Walk the centre stairs",
+          "Release the return shutter or leave it alone"
+        ],
+        "camera_clearance": "Static 42 cm clearance model. Test camera retraction on both shoulders and in low posture in UE."
+      },
+      "visual": {
+        "forewarning": "Gate 1 reveals the lift sign and a paired stair entrance.",
+        "reveal": "West office controls the shutter seen by the yard supplies.",
+        "spatial_readability": "One stripe to the yard, two to door 02. Local floor plan switches on ascent."
+      },
+      "audio": {
+        "sources": [
+          "Lift brake at the foot of the shaft",
+          "Shutter at the yard cut-through"
+        ],
+        "occlusion": "Existing metal impact and guard hearing query. Check audibility at both landings in UE.",
+        "non_audio_equivalent": "Brake and shutter captions, physical doors and current deck on the radar"
+      },
+      "risk": {
+        "safe_points": [
+          "Landing behind the filing shelves"
+        ],
+        "exposure_windows": [
+          "The brake can draw the nearby patrol towards the lobby."
+        ],
+        "pressure": "Patrol can investigate a clank without receiving the player position. No new patrol spawns."
+      },
+      "timing": {
+        "trigger": "Approach a doorway or deliberately operate a control",
+        "hint_policy": "Contextual phase, optional radio and visible signs",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Room names, stair nosings, numbered signs and operation captions",
+        "control_plan": "Walk both ways. Use E or X inside the car, at a closed landing or facing the office desk."
+      },
+      "failure": {
+        "interrupts": [
+          "Alert",
+          "Interrupted ride or reload",
+          "Blocked lift",
+          "Missing Card 2",
+          "Failed checkpoint write"
+        ],
+        "recovery": "Use the centre stairs with no lift, yard release or Card 2. On reload, start at the established 1F checkpoint."
+      },
+      "tests": [
+        "Board and call from each end at 30, 60 and 120 Hz",
+        "Cross the floor with the lift sealed",
+        "Check both stair directions and crouched cabin travel in UE"
+      ],
+      "test_evidence": [
+        "tools/test_bell_house.cpp",
+        "tools/test_bell_art.cpp",
+        "tools/validate_bell_house.py"
+      ]
+    },
+    {
+      "id": "opening.east_landing",
+      "stage": "s02 / Bell House",
+      "beat_ids": [
+        "opening.bell_house_loop"
+      ],
+      "provenance": "original_extension",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Optional pre-transfer loop. The existing main route and card requirements remain available throughout.",
+      "arrival": {
+        "entry": "Upper door 02 or east stairs in Transfer",
+        "safe_observation": "Recess behind the landing cabinet",
+        "first_goal": "Choose a return route before inspecting the transfer terminal.",
+        "landmark": "Paired floor lines through door 02"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.bell_house",
+          "opening.transfer"
+        ],
+        "gates": [
+          "Card 2 opens both transfer doors"
+        ],
+        "choices": [
+          "Stay on 1F",
+          "Cross the loft in either direction"
+        ],
+        "camera_clearance": "Static 42 cm clearance model. Test camera retraction on both shoulders and in low posture in UE."
+      },
+      "visual": {
+        "forewarning": "Door 02 and prompt point to Security before the player commits.",
+        "reveal": "The second stair arrives beside the transfer patrol area.",
+        "spatial_readability": "One stripe to the yard, two to door 02. Local floor plan switches on ascent."
+      },
+      "audio": {
+        "sources": [
+          "Lift brake at the foot of the shaft",
+          "Shutter at the yard cut-through"
+        ],
+        "occlusion": "Existing metal impact and guard hearing query. Check audibility at both landings in UE.",
+        "non_audio_equivalent": "Brake and shutter captions, physical doors and current deck on the radar"
+      },
+      "risk": {
+        "safe_points": [
+          "Recess behind the landing cabinet"
+        ],
+        "exposure_windows": [
+          "Check the lower exit before crossing the threshold."
+        ],
+        "pressure": "Patrol can investigate a clank without receiving the player position. No new patrol spawns."
+      },
+      "timing": {
+        "trigger": "Approach a doorway or deliberately operate a control",
+        "hint_policy": "Contextual phase, optional radio and visible signs",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Room names, stair nosings, numbered signs and operation captions",
+        "control_plan": "Walk both ways. Use E or X inside the car, at a closed landing or facing the office desk."
+      },
+      "failure": {
+        "interrupts": [
+          "Alert",
+          "Interrupted ride or reload",
+          "Blocked lift",
+          "Missing Card 2",
+          "Failed checkpoint write"
+        ],
+        "recovery": "Retrace the same stairs or return on the main floor."
+      },
+      "tests": [
+        "Verify both approaches require Card 2",
+        "Close the lower route in a test and check the independent upper crossing"
+      ],
+      "test_evidence": [
+        "tools/test_bell_house.cpp",
+        "tools/test_bell_art.cpp",
+        "tools/validate_bell_house.py"
+      ]
+    },
+    {
+      "id": "opening.yard_link",
+      "stage": "s02 / Bell House",
+      "beat_ids": [
+        "opening.bell_house_loop"
+      ],
+      "provenance": "original_extension",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Optional pre-transfer loop. The existing main route and card requirements remain available throughout.",
+      "arrival": {
+        "entry": "Supply-side opening or lift lobby",
+        "safe_observation": "Sheltered return bay beside the shutter",
+        "first_goal": "Connect both sides from the marked desk upstairs.",
+        "landmark": "Single stripe to the reserve"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.perimeter",
+          "opening.security"
+        ],
+        "gates": [
+          "Yard through route requires first gate and saved release"
+        ],
+        "choices": [
+          "Return to the reserve",
+          "Take the existing centre gate instead"
+        ],
+        "camera_clearance": "Static 42 cm clearance model. Test camera retraction on both shoulders and in low posture in UE."
+      },
+      "visual": {
+        "forewarning": "Sign facing the supply aisle before the first gate.",
+        "reveal": "The shutter moves out of the route after a successful release.",
+        "spatial_readability": "One stripe to the yard, two to door 02. Local floor plan switches on ascent."
+      },
+      "audio": {
+        "sources": [
+          "Lift brake at the foot of the shaft",
+          "Shutter at the yard cut-through"
+        ],
+        "occlusion": "Existing metal impact and guard hearing query. Check audibility at both landings in UE.",
+        "non_audio_equivalent": "Brake and shutter captions, physical doors and current deck on the radar"
+      },
+      "risk": {
+        "safe_points": [
+          "Sheltered return bay beside the shutter"
+        ],
+        "exposure_windows": [
+          "The first clank may attract the security round."
+        ],
+        "pressure": "Patrol can investigate a clank without receiving the player position. No new patrol spawns."
+      },
+      "timing": {
+        "trigger": "Approach a doorway or deliberately operate a control",
+        "hint_policy": "Contextual phase, optional radio and visible signs",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Room names, stair nosings, numbered signs and operation captions",
+        "control_plan": "Walk both ways. Use E or X inside the car, at a closed landing or facing the office desk."
+      },
+      "failure": {
+        "interrupts": [
+          "Alert",
+          "Interrupted ride or reload",
+          "Blocked lift",
+          "Missing Card 2",
+          "Failed checkpoint write"
+        ],
+        "recovery": "A failed save leaves the desk usable. Gate 1 stays available. Reload never repeats the clank."
+      },
+      "tests": [
+        "Test both approaches before and after release",
+        "Check both gate predicates and inventory on reload",
+        "Measure the walk to the supplies with the shutter closed and open"
+      ],
+      "test_evidence": [
+        "tools/test_bell_house.cpp",
+        "tools/test_bell_art.cpp",
+        "tools/validate_bell_house.py"
       ]
     }
   ]

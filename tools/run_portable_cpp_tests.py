@@ -8,7 +8,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = ("test_annex_rules.cpp", "test_combat_rules.cpp",
-         "test_boss_roster.cpp", "test_snake_performance.cpp")
+         "test_boss_roster.cpp", "test_snake_performance.cpp",
+         "test_opening_upper.cpp", "test_ventilation_rules.cpp",
+         "test_bell_house.cpp", "test_bell_art.cpp")
 
 
 def main():
