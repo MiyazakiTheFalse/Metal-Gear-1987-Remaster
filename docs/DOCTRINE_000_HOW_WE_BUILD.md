@@ -19,6 +19,16 @@ The product is the complete experience the player actually encounters, not a che
 7. **Learn and iterate.** Define falsifiable hypotheses and measurable observations (comprehension, input-to-cue latency, stall points, camera collisions, encounter success and recovery). Change timing or layout using player evidence, not arbitrary universal 'best' numbers.
 8. **Do not introduce avoidable debt.** Preserve compatibility with existing flags/saves/controls; document exceptions and migration. Reuse infrastructure, ensure tests can run locally without paid CI, and retain readable diffs/reviewable scope.
 
+## Six-question design bible — mandatory
+Every new object, outfit, pickup, guard, hazard, room, interaction, event, cinematic and UI system must have a stable contract ID, with these explicit fields before authoring:
+- **What:** the actual object, action, state and role in the game loop.
+- **When:** earliest valid progression state, prerequisites, trigger, timing, later lockouts and recovery.
+- **Where:** area, coordinate/anchor or known source room, approach, sightlines, placement reason and route consequences.
+- **Who:** player character, owner, relevant NPCs, observers and authority over state.
+- **Why:** diegetic logic, player value, narrative or mechanical function, trade-offs, and franchise evidence.
+- **How:** inputs, cues, animation, audio, AI response, state transaction, dependencies, persistence, interruption and testing.
+Mark each as source-faithful, later-series homage or original extension. A missing source fact is a blocker for fidelity claims; it is not a licence to fabricate. Use the beat/area registries for linked implementation and the specialist design bible for feature-specific detail. Existing contracts are audit candidates, not retrospectively certified. [Doctrine 006](DOCTRINE_006_UNIFORMS_AND_PLACEMENT.md) is the initial outfit/placement exemplar.
+
 ## Precedence and resolution of conflicts
 
 **Non-negotiable constraints:** law, legitimate asset/licensing permissions, safety, accessibility of critical information, source-truth labelling and honest claims of verification. These cannot be traded away for cinematic effect.
