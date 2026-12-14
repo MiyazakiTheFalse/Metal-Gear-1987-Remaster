@@ -124,6 +124,15 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
         bWading=Wet;bWadingProtected=Waders;UpdateMovementState();
         if(Wet)NotifyFeedback(Waders?TEXT("SHALLOWS / WADERS REDUCE SPLASH"):TEXT("SHALLOWS / SLOW AND NOISY WITHOUT WADERS"),NAME_None);
     }
+    if(bWading&&Health>0.f&&GetVelocity().Size2D()>25.f){
+        SplashRemaining-=DeltaSeconds;
+        if(SplashRemaining<=0.f){
+            SplashRemaining=FMath::Clamp(95.f/float(GetVelocity().Size2D()),.23f,.75f);
+            const TCHAR* Ref=bWadingProtected?TEXT("/Game/Feedback/water_soft.water_soft"):TEXT("/Game/Feedback/water_splash.water_splash");
+            if(auto* Sound=LoadObject<USoundBase>(nullptr,Ref))
+                UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorLocation()-FVector(0,0,65),bWadingProtected?.35f:.65f);
+        }
+    }else SplashRemaining=0.f;
     if(Evasion.Running())AddMovementInput(EvadeDirection,1.f);
     if(Evasion.Step(DeltaSeconds)){
         GetCharacterMovement()->StopMovementImmediately();
