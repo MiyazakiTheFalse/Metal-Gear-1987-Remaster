@@ -1,6 +1,7 @@
 #include "MGEquipmentComponent.h"
 #include "MGRescueRankRules.h"
 #include "MGInventoryRules.h"
+#include "MGEquipmentCatalogRow.h"
 
 UMGEquipmentComponent::UMGEquipmentComponent()
 {
@@ -37,6 +38,21 @@ void UMGEquipmentComponent::BeginPlay()
         {FName(TEXT("CARD7")), TEXT("KEYCARD 7"), 0, false, false},
         {FName(TEXT("CARD8")), TEXT("KEYCARD 8"), 0, false, false}
     };
+    // Native Content Drawer labels are presentation only: never grant ownership,
+    // change slot order, or override mission-controlled quantities.
+    if(const auto* Catalog=LoadObject<UDataTable>(nullptr,TEXT("/Game/Equipment/DT_EquipmentCatalog.DT_EquipmentCatalog"))){
+        if(Catalog->GetRowStruct()==FMGEquipmentCatalogRow::StaticStruct()){
+            auto ApplyLabels=[Catalog](TArray<FMGEquipmentEntry>& Entries){
+                for(auto& Entry:Entries){
+                    if(Entry.Id==FName(TEXT("NONE")))continue;
+                    const auto* Row=Catalog->FindRow<FMGEquipmentCatalogRow>(Entry.Id,TEXT("Equipment labels"),false);
+                    if(Row&&!Row->Label.TrimStartAndEnd().IsEmpty())
+                        Entry.Label=Row->Label.TrimStartAndEnd().ToUpper().Left(28);
+                }
+            };
+            ApplyLabels(Weapons); ApplyLabels(Items);
+        }
+    }
     // A captured Snake cannot use pre-capture weapons or items. Test entries are
     // deliberately marked provisional rather than claims about J2ME inventory.
     SetConfiscated(true);

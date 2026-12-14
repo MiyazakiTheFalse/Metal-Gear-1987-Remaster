@@ -395,17 +395,27 @@ void AMGPrototypeHUD::DrawHUD()
             const int32 Selection = bWeapon ?
                 Equip->GetWeaponSelection() : Equip->GetItemSelection();
             const float X = bWeapon ? WeaponX : Margin;
-            const float Y = FMath::Max(Margin+110.f*UiScale, Height - (245.f + 31.f * Entries.Num()) * UiScale);
-            DrawRect(HudPanel, X, Y, BoxWidth, (47.f + 31.f * Entries.Num()) * UiScale);
+            TArray<int32> VisibleSlots;
+            for(int32 Index=0;Index<Entries.Num();++Index)
+                if(Equip->IsAvailable(Entries[Index])||Index==Selection)VisibleSlots.Add(Index);
+            const float Top=Margin+110.f*UiScale;
+            const float RowHeight=31.f*UiScale;
+            const int32 MaxRows=FMath::Max(1,FMath::FloorToInt((BoxY-Top-66.f*UiScale)/RowHeight));
+            const int32 RowCount=FMath::Min(MaxRows,VisibleSlots.Num());
+            const int32 SelectedRow=VisibleSlots.IndexOfByKey(Selection);
+            const int32 First=FMath::Clamp(SelectedRow-RowCount/2,0,FMath::Max(0,VisibleSlots.Num()-RowCount));
+            const float Y=FMath::Max(Top,BoxY-(60.f+31.f*RowCount)*UiScale);
+            DrawRect(HudPanel, X, Y, BoxWidth, (47.f + 31.f * RowCount) * UiScale);
             DrawText(bWeapon ? TEXT("HOLD RB / SELECT WEAPON")
                              : TEXT("HOLD LB / SELECT ITEM"), HudGreen,
                      X + 8.f * UiScale, Y + 8.f * UiScale,
                      nullptr, 0.72f * UiScale, false);
-            for (int32 Index = 0; Index < Entries.Num(); ++Index)
+            for (int32 Row = 0; Row < RowCount; ++Row)
             {
+                const int32 Index=VisibleSlots[First+Row];
                 const FMGEquipmentEntry& Entry = Entries[Index];
                 const bool bAvailable=Equip->IsAvailable(Entry);
-                const FString Quantity=Entry.bConsumable&&Entry.bOwned?FString::Printf(TEXT(" x%d"),Entry.Quantity):FString();
+                const FString Quantity=(bWeapon||Entry.bConsumable)&&Entry.bOwned&&Entry.Id!=FName(TEXT("NONE"))?FString::Printf(TEXT(" x%d"),Entry.Quantity):FString();
                 const FString Text = FString::Printf(TEXT("%s %s%s%s"),
                     Index == Selection ? TEXT(">") : TEXT(" "),
                     *Entry.Label,*Quantity,
@@ -416,8 +426,11 @@ void AMGPrototypeHUD::DrawHUD()
                 DrawText(Text, !bAvailable ? HudRed :
                          (Index == Selection ? HudAmber : FLinearColor::White),
                          X + 8.f * UiScale,
-                         Y + (40.f + Index * 31.f) * UiScale, nullptr, 0.75f * UiScale, false);
+                         Y + (40.f + Row * 31.f) * UiScale, nullptr, 0.75f * UiScale, false);
             }
+            if(VisibleSlots.Num()>RowCount)
+                DrawText(FString::Printf(TEXT("%d / %d"),SelectedRow+1,VisibleSlots.Num()),HudMuted,
+                    X+BoxWidth-62.f*UiScale,Y+8.f*UiScale,nullptr,.65f*UiScale,false);
             if(!bWeapon && Entries.IsValidIndex(Selection)){
                 const auto Id=Entries[Selection].Id;
                 if(Id==FName(TEXT("UNIFORM_FIELD")) || Id==FName(TEXT("UNIFORM_MAINT")) || Id==FName(TEXT("UNIFORM_ENEMY"))){

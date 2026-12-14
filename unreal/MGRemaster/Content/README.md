@@ -48,3 +48,5 @@ These are source-level checks. Unreal package creation, loading and gameplay sti
 
 ### Equipment Content Drawer
 `/Game/Equipment/DT_EquipmentCatalog` is a native editable DataTable generated from the source CSV. It exposes stable item IDs, labels, gameplay roles and placement notes. It is metadata only at this stage; runtime ownership and progression remain in C++. Existing tables are not overwritten; missing required rows fail validation. Native generation and editing require the UE5.9 host.
+
+Runtime now consumes valid catalogue labels by stable ID, falling back to compiled labels when the asset or row is missing. Ownership, quantities and mission flags remain code-controlled. The equipment HUD displays owned/available entries and a bounded scrolling window, including weapon ammunition.

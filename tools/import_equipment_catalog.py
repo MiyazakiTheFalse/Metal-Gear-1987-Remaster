@@ -25,6 +25,8 @@ def prepare_equipment_catalog(repo):
     table = lib.load_asset(PACKAGE)
     if not isinstance(table, unreal.DataTable):
         raise RuntimeError("Wrong asset type: " + PACKAGE)
+    if table.get_editor_property("row_struct") != row_struct:
+        raise RuntimeError("Wrong equipment DataTable row structure: " + PACKAGE)
     import csv
     with (Path(repo) / "assets/equipment/equipment_catalog.csv").open(encoding="utf-8", newline="") as source:
         expected = {r["Name"] for r in csv.DictReader(source)}

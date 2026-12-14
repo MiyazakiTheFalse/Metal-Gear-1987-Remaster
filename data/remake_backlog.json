@@ -50,7 +50,7 @@
       "basis": "MSX inventory + MGS equipment windows",
       "acceptance": "No duplicate or missing item across capture/reload/transfer; caps and empty-state tested",
       "status": "partial",
-      "evidence": "Rank-aware stun/ration capacities, actual reserve refill, compatible capture and checkpoint clamps; generic inventory/weapon migration remains.; bounded overflow-safe awards, duplicate nonconsumable rejection, owned-only cycling, stale selection cleanup and stable ID queries. Generic save migration still pending. First weapon ID migrated without changing saved ammo fields. Native editable equipment DataTable import registered with 21 stable metadata rows; runtime ownership remains authoritative; native generation pending.",
+      "evidence": "Rank-aware stun/ration capacities, actual reserve refill, compatible capture and checkpoint clamps; generic inventory/weapon migration remains.; bounded overflow-safe awards, duplicate nonconsumable rejection, owned-only cycling, stale selection cleanup and stable ID queries. Generic save migration still pending. First weapon ID migrated without changing saved ammo fields. Native editable equipment DataTable import registered with 21 stable metadata rows; runtime ownership remains authoritative; native generation pending. Native catalogue labels consumed at runtime with safe fallback; equipment HUD displays owned items, bounded scrolling and weapon ammo. UE validation pending.",
       "verification": "source_checked"
     },
     {
