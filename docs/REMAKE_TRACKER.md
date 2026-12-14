@@ -11,7 +11,7 @@ Statuses: planned, partial, blocked, source_implemented, engine_verified, done. 
 | INV | P1 | Generalise inventory, stable item IDs, capacity and capture snapshot | partial | — |
 | RANK | P1 | Prisoner rescue, four class levels, capacity and harm consequence | partial | INV |
 | CARDS | P1 | Cards 1–8 and reusable numbered door actors | partial | INV |
-| WEAPONS | P1 | Handgun, SMG, silencer and original game weapon classes | planned | INV |
+| WEAPONS | P1 | Handgun, SMG, silencer and original game weapon classes | partial | INV |
 | TOOLS | P1 | Cigarettes, binoculars and cardboard box | planned | INV |
 | GAS | P2 | Gas mask and toxic gas rooms | source_implemented | INV |
 | CHARGES | P2 | Plastic charges, mines, remote missile and specialist launcher game tools | partial | INV |

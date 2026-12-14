@@ -50,7 +50,7 @@
       "basis": "MSX inventory + MGS equipment windows",
       "acceptance": "No duplicate or missing item across capture/reload/transfer; caps and empty-state tested",
       "status": "partial",
-      "evidence": "Rank-aware stun/ration capacities, actual reserve refill, compatible capture and checkpoint clamps; generic inventory/weapon migration remains.; bounded overflow-safe awards, duplicate nonconsumable rejection, owned-only cycling, stale selection cleanup and stable ID queries. Generic save migration still pending.",
+      "evidence": "Rank-aware stun/ration capacities, actual reserve refill, compatible capture and checkpoint clamps; generic inventory/weapon migration remains.; bounded overflow-safe awards, duplicate nonconsumable rejection, owned-only cycling, stale selection cleanup and stable ID queries. Generic save migration still pending. First weapon ID migrated without changing saved ammo fields.",
       "verification": "source_checked"
     },
     {
@@ -91,9 +91,9 @@
       ],
       "basis": "MSX equipment and later MGS aim/feedback",
       "acceptance": "Distinct resource, animation, obstruction and save tests; stun remains optional prototype",
-      "status": "planned",
-      "evidence": "",
-      "verification": "unverified"
+      "status": "partial",
+      "evidence": "Existing physical opening pickup, recovery, resupply and firing slot migrated to stable HANDGUN ID; scalar legacy ammo saves preserved. Combat damage/KO and audio are still prototype; SMG, silencer and independent ammo pools pending.",
+      "verification": "source_checked"
     },
     {
       "id": "TOOLS",

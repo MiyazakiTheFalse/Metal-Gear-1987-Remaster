@@ -76,10 +76,13 @@ public:
     void CloseItemWindow();
     void SelectionPrevious();
     void SelectionNext();
-    bool IsStunEquipped() const;
-    bool ConsumeStunRound();
+    bool IsHandgunEquipped() const;
+    bool ConsumeHandgunRound();
+    bool IsStunEquipped() const { return IsHandgunEquipped(); } // legacy source adapter
+    bool ConsumeStunRound() { return ConsumeHandgunRound(); }
     bool ConsumeRation();
-    int32 GetStunRounds() const;
+    int32 GetHandgunRounds() const;
+    int32 GetStunRounds() const { return GetHandgunRounds(); } // legacy checkpoint callers
 
     // Designed for eventual room/item pickup and mission SaveGame integration.
     bool AwardItem(FName ItemId, int32 Count);

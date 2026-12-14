@@ -152,7 +152,7 @@ FString AMGGrayFoxMission::OpeningPrompt(const AMGPlayerCharacter* Player) const
     const auto Use=FocusedBellHouse(Player);
     if(Use!=EBellUse::None)return BellPrompt(Use);
     switch(FocusedOpening(Player)){
-    case PickupPistol:return TEXT("E / X   Recover test stun pistol");
+    case PickupPistol:return TEXT("E / X   Recover handgun");
     case CardOne:return TEXT("E / X   Take Card 1");
     case PickupFood:return TEXT("E / X   Take ration (optional)");
     case CardTwo:return TEXT("E / X   Take Card 2");
@@ -183,7 +183,7 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
     auto* E=Player->GetEquipment();
     auto* Save=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
     if(!Save)return false;
-    OpeningAmmo=FMath::Clamp(E->GetStunRounds(),0,E->GetAmmoCapacity());
+    OpeningAmmo=FMath::Clamp(E->GetHandgunRounds(),0,E->GetAmmoCapacity());
     OpeningRations=FMath::Clamp(E->GetRationCount(),0,E->GetRationCapacity());
     Save->SchemaVersion=2;
     Save->bOpeningCampaign=true;
@@ -221,7 +221,7 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
     }
     if(I==ReservePoint){
         if(Opening::Has(OpeningProgress,Opening::Weapon)&&Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){
-            Player->NotifyFeedback(FString::Printf(TEXT("RESERVE / %d STUN ROUNDS"),Player->GetEquipment()->GetAmmoCapacity()),TEXT("select"));
+            Player->NotifyFeedback(FString::Printf(TEXT("RESERVE / %d HANDGUN ROUNDS"),Player->GetEquipment()->GetAmmoCapacity()),TEXT("select"));
             if(!SaveOpening(Player))Player->NotifyFeedback(TEXT("CHECKPOINT WRITE FAILED"),TEXT("denied"));
         }else Player->NotifyFeedback(TEXT("WEAPON REQUIRED OR AMMUNITION SUFFICIENT"),TEXT("denied"));
         return true;
@@ -230,7 +230,7 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
     if(Next==OpeningProgress)return true;
     auto* E=Player->GetEquipment();
     if(!E)return false;
-    if(I==PickupPistol&&!E->AwardWeapon(TEXT("STUN"),8))return false;
+    if(I==PickupPistol&&!E->AwardWeapon(TEXT("HANDGUN"),8))return false;
     if(I==PickupFood){
         if(E->GetRationCount()>=E->GetRationCapacity()){
             Player->NotifyFeedback(TEXT("RATION CAPACITY FULL / CACHE LEFT IN PLACE"),TEXT("denied"));return true;
@@ -242,7 +242,7 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
     if(I==RescuePrisoner){
         Dialogue=TEXT("PRISONER: They moved a FOXHOUND operative to the secret cells.");
         DialogueTimeRemaining=6.f;
-    }else Player->NotifyFeedback(I==PickupPistol?TEXT("STUN PISTOL / OPEN WEAPON WINDOW TO EQUIP"):
+    }else Player->NotifyFeedback(I==PickupPistol?TEXT("HANDGUN / OPEN WEAPON WINDOW TO EQUIP"):
         I==CardOne?(Opening::Gate1(Next)?TEXT("CARD 1 / FIRST GATE OPEN"):TEXT("CARD 1 / LOCATE WEAPON CACHE")):I==CardTwo?TEXT("CARD 2 / TRANSFER ACCESS"):TEXT("RATION ACQUIRED"),TEXT("select"));
     RefreshOpening();
     if(!SaveOpening(Player))Player->NotifyFeedback(TEXT("CHECKPOINT WRITE FAILED"),TEXT("denied"));

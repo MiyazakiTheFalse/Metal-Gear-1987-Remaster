@@ -155,7 +155,7 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
         if(!LandingOpen(AnnexProgress))return false;
         if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){
             SaveProgress(Player);
-            Player->NotifyFeedback(FString::Printf(TEXT("RESERVE / %d STUN ROUNDS"),Player->GetEquipment()->GetAmmoCapacity()),TEXT("select"));
+            Player->NotifyFeedback(FString::Printf(TEXT("RESERVE / %d HANDGUN ROUNDS"),Player->GetEquipment()->GetAmmoCapacity()),TEXT("select"));
         }else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
         return true;
     case LandingBriefAction:

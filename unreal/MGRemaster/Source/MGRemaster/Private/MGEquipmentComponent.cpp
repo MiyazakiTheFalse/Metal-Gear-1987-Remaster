@@ -12,7 +12,7 @@ void UMGEquipmentComponent::BeginPlay()
     Super::BeginPlay();
     Weapons = {
         {FName(TEXT("NONE")), TEXT("NO WEAPON"), 0, true, false},
-        {FName(TEXT("STUN")), TEXT("STUN PISTOL [TEST]"), 8, true, false}
+        {FName(TEXT("HANDGUN")), TEXT("HANDGUN"), 8, true, false}
     };
     Items = {
         {FName(TEXT("NONE")), TEXT("NO ITEM"), 0, true, false},
@@ -81,7 +81,7 @@ int32 UMGEquipmentComponent::GetAmmoCapacity() const{return RescueRank::AmmoCap(
 int32 UMGEquipmentComponent::GetRationCapacity() const{return RescueRank::RationCap(RescueClass);}
 void UMGEquipmentComponent::SetRescueClass(unsigned Rank){
     RescueClass=FMath::Clamp(Rank,1u,4u);
-    for(auto& E:Weapons)if(E.Id==FName(TEXT("STUN")))E.Quantity=FMath::Clamp(E.Quantity,0,GetAmmoCapacity());
+    for(auto& E:Weapons)if(E.Id==FName(TEXT("HANDGUN")))E.Quantity=FMath::Clamp(E.Quantity,0,GetAmmoCapacity());
     for(auto& E:Items)if(E.Id==FName(TEXT("RATION")))E.Quantity=FMath::Clamp(E.Quantity,0,GetRationCapacity());
 }
 void UMGEquipmentComponent::SetConfiscated(bool bSeized)
@@ -114,7 +114,7 @@ void UMGEquipmentComponent::SetOpeningCards(bool Card1,bool Card2)
 void UMGEquipmentComponent::RestoreOpeningInventory(bool Weapon,bool Card1,bool Card2,int32 Ammo,int32 Rations)
 {
     SetConfiscated(false);
-    for(auto& E:Weapons)if(E.Id==FName(TEXT("STUN"))){E.bOwned=Weapon;E.Quantity=Weapon?FMath::Clamp(Ammo,0,GetAmmoCapacity()):0;}
+    for(auto& E:Weapons)if(E.Id==FName(TEXT("HANDGUN"))){E.bOwned=Weapon;E.Quantity=Weapon?FMath::Clamp(Ammo,0,GetAmmoCapacity()):0;}
     for(auto& E:Items){
         if(E.Id==FName(TEXT("RATION"))){E.bOwned=Rations>0;E.Quantity=FMath::Clamp(Rations,0,GetRationCapacity());}
         if(E.Id==FName(TEXT("CHAFF"))){E.bOwned=false;E.Quantity=0;}
@@ -156,15 +156,15 @@ void UMGEquipmentComponent::SyncAnnexItems(bool Card,bool Charge)
 void UMGEquipmentComponent::RestoreAnnexEquipment(int32 Ammo,int32 Rations,bool Card,bool Charge,int32 Chaff)
 {
     SetConfiscated(false);
-    for(auto& E:Weapons)if(E.Id==FName(TEXT("STUN"))){E.bOwned=true;E.Quantity=FMath::Clamp(Ammo,0,GetAmmoCapacity());}
+    for(auto& E:Weapons)if(E.Id==FName(TEXT("HANDGUN"))){E.bOwned=true;E.Quantity=FMath::Clamp(Ammo,0,GetAmmoCapacity());}
     for(auto& E:Items)if(E.Id==FName(TEXT("RATION"))){E.bOwned=true;E.Quantity=FMath::Clamp(Rations,0,GetRationCapacity());}
     for(auto& E:Items)if(E.Id==FName(TEXT("CHAFF"))){E.bOwned=true;E.Quantity=FMath::Clamp(Chaff,0,2);}
     SyncAnnexItems(Card,Charge);
 }
 bool UMGEquipmentComponent::ResupplyAnnex()
 {
-    if(bConfiscated || GetStunRounds()>=GetAmmoCapacity()-3)return false;
-    for(auto& E:Weapons)if(E.Id==FName(TEXT("STUN"))&&E.bOwned){E.Quantity=GetAmmoCapacity();return true;}
+    if(bConfiscated || GetHandgunRounds()>=GetAmmoCapacity()-3)return false;
+    for(auto& E:Weapons)if(E.Id==FName(TEXT("HANDGUN"))&&E.bOwned){E.Quantity=GetAmmoCapacity();return true;}
     return false;
 }
 int32 UMGEquipmentComponent::GetRationCount() const
@@ -235,21 +235,21 @@ bool UMGEquipmentComponent::TrySelectEquipped(bool bWeapon)
     return true;
 }
 
-bool UMGEquipmentComponent::IsStunEquipped() const
+bool UMGEquipmentComponent::IsHandgunEquipped() const
 {
     return !bConfiscated && Weapons.IsValidIndex(EquippedWeapon)
-        && Weapons[EquippedWeapon].Id == FName(TEXT("STUN"))
+        && Weapons[EquippedWeapon].Id == FName(TEXT("HANDGUN"))
         && IsAvailable(Weapons[EquippedWeapon]);
 }
-int32 UMGEquipmentComponent::GetStunRounds() const
+int32 UMGEquipmentComponent::GetHandgunRounds() const
 {
     for (const auto& Entry : Weapons)
-        if (Entry.Id == FName(TEXT("STUN"))) return Entry.Quantity;
+        if (Entry.Id == FName(TEXT("HANDGUN"))) return Entry.Quantity;
     return 0;
 }
-bool UMGEquipmentComponent::ConsumeStunRound()
+bool UMGEquipmentComponent::ConsumeHandgunRound()
 {
-    if (!IsStunEquipped()) return false;
+    if (!IsHandgunEquipped()) return false;
     FMGEquipmentEntry& Slot = Weapons[EquippedWeapon];
     if (Slot.Quantity <= 0)
     {
@@ -295,7 +295,7 @@ bool UMGEquipmentComponent::AwardWeapon(FName Id, int32 Ammo)
         if (E.Id == Id && Id != FName(TEXT("NONE")))
         {
             const int32 Next=InventoryRules::AddClamped(E.Quantity,Ammo,
-                Id==FName(TEXT("STUN"))?GetAmmoCapacity():999);
+                Id==FName(TEXT("HANDGUN"))?GetAmmoCapacity():999);
             if(E.bOwned&&Next<=E.Quantity)return false;
             E.bOwned=true; E.Quantity=Next; return true;
         }
