@@ -10,6 +10,7 @@
 #include "MGGuardActor.h"
 #include "MGAnnexRules.h"
 #include "MGShotmaker.h"
+#include "MGSecurityCamera.h"
 #include "MGEquipmentComponent.h"
 #include "MGGrayFoxSaveGame.h"
 #include "MGPlayerCharacter.h"
@@ -309,6 +310,7 @@ void AMGGrayFoxMission::BeginPlay()
                 AnnexProgress=Save->AnnexProgress;
                 SavedAnnexAmmo=FMath::Clamp(Save->AnnexAmmo,0,8);
                 SavedAnnexRations=FMath::Clamp(Save->AnnexRations,0,1);
+                SavedChaff=FMath::Clamp(Save->AnnexChaff,0,2);
             }
             SavedUniform=Wardrobe::Valid(Save->WornUniform,bSavedMaintenance,Annex3::Has(AnnexProgress,Annex3::Uniform))
                 ?Save->WornUniform:0;
@@ -358,7 +360,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     if(Annex3::Has(AnnexProgress,Annex3::Gear)&&Player->GetEquipment())
         Player->GetEquipment()->RestoreAnnexEquipment(SavedAnnexAmmo,SavedAnnexRations,
             Annex3::Has(AnnexProgress,Annex3::Card),
-            Annex3::Has(AnnexProgress,Annex3::Charge)&&!Annex3::Has(AnnexProgress,Annex3::Breach));
+            Annex3::Has(AnnexProgress,Annex3::Charge)&&!Annex3::Has(AnnexProgress,Annex3::Breach),SavedChaff);
     if(bSavedMaintenance && IsValid(UniformKit)){UniformKit->Destroy();UniformKit=nullptr;}
 
     if (!bHasLoadedSave)
@@ -383,9 +385,11 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
     if(Annex3::Has(AnnexProgress,Annex3::Gear)&&Player&&Player->GetEquipment()){
         SavedAnnexAmmo=FMath::Clamp(Player->GetEquipment()->GetStunRounds(),0,8);
         SavedAnnexRations=FMath::Clamp(Player->GetEquipment()->GetRationCount(),0,1);
+        SavedChaff=FMath::Clamp(Player->GetEquipment()->GetChaffCount(),0,2);
     }
     Save->AnnexAmmo=SavedAnnexAmmo;
     Save->AnnexRations=SavedAnnexRations;
+    Save->AnnexChaff=SavedChaff;
     Save->bMaintenanceUniform=Player?Player->HasMaintenanceUniform():bSavedMaintenance;
     Save->WornUniform=Player?Player->GetWornUniform():SavedUniform;
     Save->TransferOutcome=TransferOutcome;
@@ -566,6 +570,7 @@ void AMGGrayFoxMission::UpdateGuardAlert()
 {
     bUnderAlert = false;
     if (!GetWorld()) return;
+    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)if(It->Threat()>=3){bUnderAlert=true;return;}
     for (TActorIterator<AMGGuardActor> It(GetWorld()); It; ++It)
         if (It->GetAwarenessState() >= 3 && !It->IsIncapacitated())
         {
