@@ -193,6 +193,30 @@
       "type": "StaticMesh",
       "extension": ".uasset",
       "module": "geometry"
+    },
+    {
+      "package": "/Game/Feedback/kid_aim",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "machinegun_kid_audio"
+    },
+    {
+      "package": "/Game/Feedback/kid_burst",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "machinegun_kid_audio"
+    },
+    {
+      "package": "/Game/Feedback/kid_reload",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "machinegun_kid_audio"
+    },
+    {
+      "package": "/Game/Feedback/kid_defeat",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "machinegun_kid_audio"
     }
   ],
   "optional": {
@@ -245,6 +269,12 @@
       "purpose": "Shoot Gunner-specific attack, recovery and reaction cues."
     },
     {
+      "id": "machinegun_kid_audio",
+      "kind": "audio",
+      "depends": [],
+      "purpose": "Distinct warning, burst, reload and defeat cues"
+    },
+    {
       "id": "test_map",
       "kind": "map",
       "depends": [
@@ -254,7 +284,8 @@
         "player_audio",
         "mission_audio",
         "surveillance_audio",
-        "shoot_gunner_audio"
+        "shoot_gunner_audio",
+        "machinegun_kid_audio"
       ],
       "purpose": "Native launch shell for existing runtime-built world; complete dependency closure."
     }
@@ -300,9 +331,10 @@
     {
       "id": "boss_MachinegunKid",
       "root": "/Game/Bosses/MachinegunKid",
-      "status": "planned",
+      "status": "source actor; skeletal assets pending",
       "depends": [
-        "geometry"
+        "geometry",
+        "machinegun_kid_audio"
       ],
       "contract": "data/boss_performance_contracts.json"
     },
