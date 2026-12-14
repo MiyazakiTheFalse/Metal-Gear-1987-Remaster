@@ -45,12 +45,12 @@ struct Encounter {
     unsigned Hits=0;
     bool HitThisWindow=false;
     bool Won()const{return State==Phase::Defeated;}
-    Event Step(float dt,bool engaged,bool visible){
+    Event Step(float dt,bool engaged,bool visible,float extraWarning=0.f){
         if(Won()||!std::isfinite(dt)||dt<=0)return Event::None;
         if(!engaged){State=Phase::Ready;Left=0;HitThisWindow=false;return Event::None;}
         if(State==Phase::Ready){
             if(!visible)return Event::None;
-            State=Phase::Telegraphing;Left=TelegraphFor(Hits);return Event::Aim;
+            State=Phase::Telegraphing;Left=TelegraphFor(Hits)+std::clamp(extraWarning,0.f,.55f);return Event::Aim;
         }
         Left-=dt;
         if(Left>0)return Event::None;
