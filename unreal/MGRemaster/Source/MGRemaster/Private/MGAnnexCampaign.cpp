@@ -1,6 +1,7 @@
 #include "MGGrayFoxMission.h"
 #include "MGAnnexRules.h"
 #include "MGOpeningRules.h"
+#include "MGMachinegunKid.h"
 #include "MGShotmaker.h"
 #include "MGSecurityCamera.h"
 #include "MGEquipmentComponent.h"
@@ -57,12 +58,13 @@ void AMGGrayFoxMission::CreateAnnex(){
         Light->SetLightColor(FLinearColor(.78f,.88f,1.f));Light->SetCastShadows(false);
         Light->RegisterComponent();
     }
+    CreateUpperWing();
 }
 const AMGShotmaker* AMGGrayFoxMission::GetAnnexBoss() const {
     return IsValid(AnnexBoss)?AnnexBoss:nullptr;
 }
 bool AMGGrayFoxMission::IsAnnexBossActive() const {
-    return IsValid(AnnexBoss)&&AnnexBoss->IsEngaged();
+    return (IsValid(AnnexBoss)&&AnnexBoss->IsEngaged())||(IsValid(UpperBoss)&&UpperBoss->IsEngaged());
 }
 void AMGGrayFoxMission::RefreshAnnex(){
     using namespace Annex3;
@@ -89,6 +91,7 @@ void AMGGrayFoxMission::RefreshAnnex(){
     if(Has(AnnexProgress,Breach))Remove(AnnexPanel);
     if(Has(AnnexProgress,Uniform))Remove(AnnexUniform);
     if(LandingOpen(AnnexProgress))Remove(AnnexLandingGate);
+    RefreshUpperWing();
 }
 bool AMGGrayFoxMission::CameraHoldsAccess(int32 I) const {
     return AnnexCameras.IsValidIndex(I)&&IsValid(AnnexCameras[I])&&AnnexCameras[I]->HoldsAccess();
@@ -150,7 +153,7 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
         return true;
     case LandingBriefAction:
         if(!LandingOpen(AnnexProgress))return false;
-        Dialogue=TEXT("Upper-floor barracks ahead. Service access is not yet available in this test build.");
+        Dialogue=TEXT("Utility wing east. Recover roof equipment and inspect the power controls before the barracks.");
         DialogueTimeRemaining=6.f;
         return true;
     case Recover:
