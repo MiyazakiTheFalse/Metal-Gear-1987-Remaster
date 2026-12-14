@@ -138,6 +138,7 @@ bool AMGGrayFoxMission::CommitAnnex(uint32 Bit,AMGPlayerCharacter* Player){
         if(bOpeningCampaign){
             E->SetOpeningCards(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2));
             E->SetWadersOwned(bWadersOwned);
+            E->SetSilencerOwned(bSilencerOwned);
             E->SetGasMaskOwned(Opening::Has(OpeningProgress,Opening::GasMask));
             bUnwantedTransmitter=true;
             E->SetTransmitterOwned(true);

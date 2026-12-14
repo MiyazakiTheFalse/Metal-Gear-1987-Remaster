@@ -92,7 +92,7 @@
       "basis": "MSX equipment and later MGS aim/feedback",
       "acceptance": "Distinct resource, animation, obstruction and save tests; stun remains optional prototype",
       "status": "partial",
-      "evidence": "Existing physical opening pickup, recovery, resupply and firing slot migrated to stable HANDGUN ID; scalar legacy ammo saves preserved. Combat damage/KO and audio are still prototype; SMG, silencer and independent ammo pools pending. Optional SMG pickup in utility wing; independent rank-bounded ammo, additive checkpoint persistence and firing integration. Shared prototype damage/cue; sustained fire and silencer pending. Held SMG input repeat with cancellation on aim release, obstruction, empty ammo, menus or death; distinct synthesized handgun/SMG feedback registered. Prototype damage remains shared.",
+      "evidence": "Existing physical opening pickup, recovery, resupply and firing slot migrated to stable HANDGUN ID; scalar legacy ammo saves preserved. Combat damage/KO and audio are still prototype; SMG, silencer and independent ammo pools pending. Optional SMG pickup in utility wing; independent rank-bounded ammo, additive checkpoint persistence and firing integration. Shared prototype damage/cue; sustained fire and silencer pending. Held SMG input repeat with cancellation on aim release, obstruction, empty ammo, menus or death; distinct synthesized handgun/SMG feedback registered. Prototype damage remains shared. Optional persistent silencer cache before capture; equipped item affects handgun-only game perception noise and feedback, preserving movement noise, previous loud shot and unchanged visual/damage rules. Four Mercenaries reward migration pending.",
       "verification": "source_checked"
     },
     {
@@ -195,7 +195,7 @@
       "basis": "MSX encounter; bypass pending mobile evidence",
       "acceptance": "Individual coordinated actors; reward once; optionality explicit",
       "status": "partial",
-      "evidence": "Portable rules only",
+      "evidence": "Portable rules only Silencer functionality available via provisional store; four-guard encounter itself remains unimplemented.",
       "verification": "unverified"
     },
     {

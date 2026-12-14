@@ -140,6 +140,7 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
         UpdateMovementState();
     }
     CombatNoiseTimer = FMath::Max(0.f, CombatNoiseTimer - DeltaSeconds);
+    QuietShotTimer=FMath::Max(0.f,QuietShotTimer-DeltaSeconds);
     const bool bRepeatAllowed=Health>0.f&&Controller&&bAiming&&!bOpeningCinematic&&!Evasion.Running()&&!bCodecOpen&&
         Equipment&&Equipment->IsSmgEquipped()&&Equipment->GetSmgRounds()>0&&
         !Equipment->IsWeaponWindowOpen()&&!Equipment->IsItemWindowOpen()&&!IsAimObstructed();
@@ -449,10 +450,9 @@ void AMGPlayerCharacter::UpdateMovementState()
 float AMGPlayerCharacter::GetNoiseFactor() const
 {
     const float Speed = GetVelocity().Size2D();
-    if (Evasion.Running() || CombatNoiseTimer > 0.f) return 0.95f;
-    if (Speed < 15.f) return 0.f;
-    const float Base=bIsProne?.035f:bInCover?.10f:bIsCrouched?.08f:IsSprinting()?.95f:bAiming?.14f:.30f;
-    return Exterior::Noise(Base,true,bWading,bWadingProtected,false);
+    const float Base=Speed<15.f?0.f:bIsProne?.035f:bInCover?.10f:bIsCrouched?.08f:IsSprinting()?.95f:bAiming?.14f:.30f;
+    const float Movement=Speed<15.f?0.f:Exterior::Noise(Base,true,bWading,bWadingProtected,false);
+    return StealthFeedback::Noise(Movement,Evasion.Running(),CombatNoiseTimer>0.f,QuietShotTimer>0.f);
 }
 float AMGPlayerCharacter::GetVisibilityFactor() const
 {
@@ -482,14 +482,14 @@ float AMGPlayerCharacter::GetDisguiseVisibility(float Base,bool Calm,double Dist
 {
     const auto Here=GetActorLocation();
     const bool Ordinary=!bAiming && !bIsProne && !bIsCrouched && !bInCover &&
-        !IsSprinting() && CombatNoiseTimer<=0.f && GetVelocity().Size2D()>45.f;
+        !IsSprinting() && CombatNoiseTimer<=0.f && QuietShotTimer<=0.f && GetVelocity().Size2D()>45.f;
     return Wardrobe::Recognition(Base,Uniforms.Worn==Wardrobe::Maintenance,
         Wardrobe::Industrial(Here.X,Here.Y),Calm,Ordinary,Distance);
 }
 bool AMGPlayerCharacter::CanChangeUniform() const
 {
     if(!GetWorld() || Evasion.Running() || bAiming || bIsProne || bIsCrouched || bInCover || bSprinting ||
-       bCodecOpen || GetVelocity().Size2D()>15.f || CombatNoiseTimer>0.f ||
+       bCodecOpen || GetVelocity().Size2D()>15.f || CombatNoiseTimer>0.f || QuietShotTimer>0.f ||
        (Equipment && (Equipment->IsItemWindowOpen() || Equipment->IsWeaponWindowOpen())))return false;
     if(const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
         if(Mission->IsAnnexBossActive())return false;
@@ -890,8 +890,11 @@ void AMGPlayerCharacter::FireStun()
         return;
     }
     FireVisualTimer=.16f;
-    NotifyFeedback(bSmg?TEXT("SMG FIRED"):TEXT("HANDGUN FIRED"), bSmg?TEXT("smg_fire"):TEXT("handgun_fire"));
-    CombatNoiseTimer = bSmg?0.95f:0.55f;
+    const bool bQuiet=StealthFeedback::QuietShot(!bSmg,Equipment->IsItemEquipped(TEXT("SILENCER")));
+    NotifyFeedback(bSmg?TEXT("SMG FIRED"):bQuiet?TEXT("HANDGUN / QUIET SHOT"):TEXT("HANDGUN FIRED"),
+        bSmg?TEXT("smg_fire"):bQuiet?TEXT("quiet_shot"):TEXT("handgun_fire"));
+    if(bQuiet)QuietShotTimer=.55f;
+    else CombatNoiseTimer=FMath::Max(CombatNoiseTimer,bSmg?0.95f:0.55f);
     if(bHit&&MuzzleHit.GetActor())
         UGameplayStatics::ApplyDamage(MuzzleHit.GetActor(),100.f,Controller,this,UDamageType::StaticClass());
 }

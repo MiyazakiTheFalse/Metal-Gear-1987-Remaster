@@ -6,6 +6,7 @@
 #include "MGCombatRules.h"
 #include "MGSnakePerformance.h"
 #include "MGFireInputRules.h"
+#include "MGStealthFeedbackRules.h"
 #include "MGPlayerCharacter.generated.h"
 
 class USpringArmComponent;
@@ -146,6 +147,7 @@ private:
     float LastMeleeTime = -100.f;
     float MeleeVisualTimer = 0.f;
     float CombatNoiseTimer = 0.f;
+    float QuietShotTimer=0.f;
     int32 MeleeComboStep = 0;
 
     void MoveForward(float Value);

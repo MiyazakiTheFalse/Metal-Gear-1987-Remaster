@@ -247,6 +247,12 @@
       "type": "SoundWave",
       "extension": ".uasset",
       "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/quiet_shot",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
     }
   ],
   "optional": {
