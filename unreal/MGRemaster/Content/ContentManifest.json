@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "profile": "current playable source slice; not full campaign",
+  "required": [
+    {
+      "package": "/Game/Maps/OuterHeavenTest",
+      "type": "World",
+      "extension": ".umap"
+    },
+    {
+      "package": "/Game/Foundry/M_FieldSurface",
+      "type": "MaterialInterface",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/camera_warn",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/camera_alarm",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/camera_jam",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/boss_aim",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/boss_strike",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/boss_recover",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/boss_wide_aim",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/boss_wide_strike",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/boss_search",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/boss_reposition",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/boss_hit",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/boss_defeat",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/denied",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/select",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/menu",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/breach",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/rescue",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/stun",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/impact",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/whoosh",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/hurt",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/knock_metal",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/knock_wood",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Feedback/knock_concrete",
+      "type": "SoundWave",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Greybox/floor_090",
+      "type": "StaticMesh",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Greybox/wall_300",
+      "type": "StaticMesh",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Greybox/door_170",
+      "type": "StaticMesh",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Greybox/crate_120",
+      "type": "StaticMesh",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Greybox/cover_180",
+      "type": "StaticMesh",
+      "extension": ".uasset"
+    },
+    {
+      "package": "/Game/Greybox/console_100",
+      "type": "StaticMesh",
+      "extension": ".uasset"
+    }
+  ],
+  "optional": {
+    "shoot_gunner": "/Game/Bosses/ShootGunner (full skeletal pack or fallback)",
+    "snake": "Final skeletal model and animation graph pending",
+    "cinematics": "Final sequencer assets pending"
+  },
+  "source": "Original authored greybox OBJs, synthesized placeholder sounds and runtime generated scene. No original copyrighted game assets imported."
+}
