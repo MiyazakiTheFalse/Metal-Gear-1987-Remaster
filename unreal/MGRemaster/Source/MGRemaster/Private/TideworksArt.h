@@ -119,7 +119,7 @@ template<class B,class L> void Annex(B Box,L Light,bool Connected=false)
     }
     for(const auto& R : Tideworks::Blocks)
     {
-        if(R.Gate || R.X<1400 || (!Connected&&Gallery::Replaced(R)) || (Connected && (R.Y==1200 || R.X==5600 || R.X==5460))) continue;
+        if(R.Gate || R.X==5600 || R.X<1400 || (!Connected&&Gallery::Replaced(R)) || (Connected && (R.Y==1200 || R.X==5600 || R.X==5460))) continue;
         const Finish Tone=R.H<160 ? Zinc : (R.Y<0 ? Petrol : Iron);
         Box(Tone,R.X,R.Y,R.H*.5-100,R.W,R.D,R.H);
         Box(Black,R.X,R.Y,-91,R.W+2,R.D+2,18);
