@@ -9,6 +9,7 @@
 
 #include "MGGuardActor.h"
 #include "MGAnnexRules.h"
+#include "MGOpeningRules.h"
 #include "MGShotmaker.h"
 #include "MGSecurityCamera.h"
 #include "MGEquipmentComponent.h"
@@ -227,6 +228,7 @@ AMGGrayFoxMission::EOptionalItem AMGGrayFoxMission::FocusedItem(const AMGPlayerC
 FString AMGGrayFoxMission::InteractionPrompt(const AMGPlayerCharacter* Player) const
 {
     if (!Player || !bPlayerInitialised) return FString();
+    if(bOpeningActive)return OpeningPrompt(Player);
     const int32 AnnexAction=FocusedAnnex(Player);
     if(AnnexAction!=INDEX_NONE)return AnnexPrompt(AnnexAction);
     if ((Flags & MG_FOX_LEFT_PRISON) && FocusedStation(Player)==int32(UE_ARRAY_COUNT(Tideworks::Controls))-1)
@@ -276,8 +278,6 @@ void AMGGrayFoxMission::SpawnPerimeterGuards()
 void AMGGrayFoxMission::BeginPlay()
 {
     Super::BeginPlay();
-    CreateGreybox();
-    SpawnPerimeterGuards();
     if (const UMGGrayFoxSaveGame* Save = Cast<UMGGrayFoxSaveGame>(
         UGameplayStatics::LoadGameFromSlot(SaveSlot, 0)))
     {
@@ -291,9 +291,19 @@ void AMGGrayFoxMission::BeginPlay()
             && (!(F & MG_FOX_LEFT_PRISON) || (F & MG_FOX_EXIT_WALL_BREACHED));
         // Never trust legacy coordinates after a layout change. Completed
         // v1 saves stay complete. All other saves resume at a legal anchor.
-        const bool Legacy=Save->SchemaVersion==1;
+    const bool Legacy=Save->SchemaVersion==1;
         const uint32 R=Legacy ? ((F & MG_FOX_LEFT_PRISON) ?
             uint32(Tideworks::Intake|Tideworks::Relay|Tideworks::Quay) : 0u) : Save->ServiceFlags;
+        if(!Legacy&&Save->SchemaVersion==2&&Save->bOpeningCampaign&&Opening::Valid(Save->OpeningProgress)){
+            const bool PreCapture=F==0&&R==0&&Save->AnnexProgress==0;
+            if(PreCapture||((F&MG_FOX_CAPTURED)&&Opening::CanCapture(Save->OpeningProgress))){
+                bOpeningCampaign=true;
+                bOpeningRestored=PreCapture;
+                OpeningProgress=Save->OpeningProgress;
+                OpeningAmmo=Opening::Has(OpeningProgress,Opening::Weapon)?FMath::Clamp(Save->OpeningAmmo,0,8):0;
+                OpeningRations=Opening::Has(OpeningProgress,Opening::Ration)?FMath::Clamp(Save->OpeningRations,0,1):0;
+            }
+        }
         if (bValid && (Legacy || Save->SchemaVersion==2) && (F & MG_FOX_CAPTURED)
             && Tideworks::Valid(R) && (!(R & Tideworks::Intake) || (F & MG_FOX_EXIT_WALL_BREACHED))
             && (!(F & MG_FOX_LEFT_PRISON) || (R & Tideworks::Quay)))
@@ -331,6 +341,15 @@ void AMGGrayFoxMission::BeginPlay()
             bHasLoadedSave=true;
         }
     }
+    if(!bHasLoadedSave&&(bOpeningRestored||!GetWorld()->URL.HasOption(TEXT("RescuePractice")))){
+        bOpeningCampaign=bOpeningActive=true;
+        if(!bOpeningRestored){OpeningProgress=0;OpeningAmmo=OpeningRations=0;}
+        CreateOpening();
+        InitializePlayerIfReady();
+        return;
+    }
+    CreateGreybox();
+    SpawnPerimeterGuards();
     RestoreVisualState();
     RefreshService();
     RefreshAnnex();
@@ -361,6 +380,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     AMGPlayerCharacter* Player =
         Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
     if (!Player) return;
+    if(bOpeningActive){InitializeOpening(Player);return;}
     Player->SetActorLocation(bHasLoadedSave ? SavedPosition : CellStart,
                              false, nullptr, ETeleportType::TeleportPhysics);
     if (APlayerController* PC = Cast<APlayerController>(Player->GetController()))
@@ -372,6 +392,8 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
         Player->GetEquipment()->RestoreAnnexEquipment(SavedAnnexAmmo,SavedAnnexRations,
             Annex3::Has(AnnexProgress,Annex3::Card),
             Annex3::Has(AnnexProgress,Annex3::Charge)&&!Annex3::Has(AnnexProgress,Annex3::Breach),SavedChaff);
+    if(bOpeningCampaign&&Player->GetEquipment()&&Annex3::Has(AnnexProgress,Annex3::Gear))
+        Player->GetEquipment()->SetOpeningCards(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2));
     if(bSavedMaintenance && IsValid(UniformKit)){UniformKit->Destroy();UniformKit=nullptr;}
 
     if (!bHasLoadedSave)
@@ -382,16 +404,21 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     }
     else
     {
-        Dialogue = bReturningFromTransfer?TEXT("TRANSFER 047 / Returned to the quay."):AnnexProgress?TEXT("Security annex checkpoint restored."):TEXT("Prison checkpoint restored.");
+        Dialogue = GetWorld()->URL.HasOption(TEXT("FromOpeningCapture"))?TEXT("Equipment confiscated. Find a way out."):bReturningFromTransfer?TEXT("TRANSFER 047 / Returned to the quay."):AnnexProgress?TEXT("Security annex checkpoint restored."):TEXT("Prison checkpoint restored.");
         DialogueTimeRemaining = 3.f;
     }
 }
 
 void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
 {
+    if(bOpeningActive){SaveOpening(Player);return;}
     UMGGrayFoxSaveGame* Save = Cast<UMGGrayFoxSaveGame>(
         UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
     if (!Save) return;
+    Save->bOpeningCampaign=bOpeningCampaign;
+    Save->OpeningProgress=OpeningProgress;
+    Save->OpeningAmmo=OpeningAmmo;
+    Save->OpeningRations=OpeningRations;
     Save->AnnexProgress=AnnexProgress;
     Save->TransferReturnHealth=Player?Player->GetHealth():100.f;
     if(Annex3::Has(AnnexProgress,Annex3::Gear)&&Player&&Player->GetEquipment()){
@@ -492,6 +519,7 @@ void AMGGrayFoxMission::PersistUniform(AMGPlayerCharacter* Player)
 bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
 {
     if (!bPlayerInitialised || !Player) return false;
+    if(bOpeningActive)return InteractOpening(Player);
     const int32 AnnexAction=FocusedAnnex(Player);
     if(AnnexAction!=INDEX_NONE)return InteractAnnex(Player,AnnexAction);
     const auto Item=FocusedItem(Player);
@@ -633,6 +661,7 @@ uint32 AMGGrayFoxMission::GetHintLevel() const
 
 FString AMGGrayFoxMission::GetPhaseText() const
 {
+    if(bOpeningActive)return CurrentLocation.X<-7200?TEXT("OUTER HEAVEN / PERIMETER"):CurrentLocation.X<-5200?TEXT("SECURITY WING"):TEXT("TRANSFER CORRIDOR");
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>10020)return TEXT("UPPER-FLOOR SERVICE LANDING");
     if(CurrentLocation.X>=5600 && (Flags&MG_FOX_LEFT_PRISON))return TEXT("SECURITY ANNEX");
     switch (GetPacingPhase())
@@ -653,6 +682,7 @@ FString AMGGrayFoxMission::GetPhaseText() const
 
 FString AMGGrayFoxMission::GetObjectiveText() const
 {
+    if(bOpeningActive)return OpeningObjective();
     if (!(Flags & MG_FOX_FIRST_WALL_BREACHED))
         return TEXT("Search your cell for a way out.");
     if (!(Flags & MG_FOX_RESCUED))
@@ -697,6 +727,7 @@ FString AMGGrayFoxMission::GetObjectiveText() const
 
 FString AMGGrayFoxMission::GetPacingHint() const
 {
+    if(bOpeningActive)return IsOpeningIntro()?TEXT("E / X   Skip briefing"):TEXT("Observe patrols. Use cover and check supply consoles.");
     const uint32 Level = GetHintLevel();
     if (!Level) return FString();
     if (!(Flags & MG_FOX_FIRST_WALL_BREACHED))
@@ -731,6 +762,7 @@ FString AMGGrayFoxMission::GetPacingHint() const
 
 FString AMGGrayFoxMission::GetMissionLogText() const
 {
+    if(bOpeningActive)return Opening::Has(OpeningProgress,Opening::Intel)?TEXT("Prisoner intel: Gray Fox was moved to the secret cells."):TEXT("Operation Intrude N313: locate Gray Fox and investigate Outer Heaven.");
     if (!(Flags & MG_FOX_RESCUED)) return FString();
     if(CurrentLocation.X>=5600&&(Flags&MG_FOX_LEFT_PRISON)){
         const FString Lead=TransferOutcome?FString(UTF8_TO_TCHAR(Freight::Lead(TransferOutcome))):FString(TEXT("Gray Fox: locate the scientist. Transfer 047 optional."));
@@ -759,6 +791,8 @@ FString AMGGrayFoxMission::GetRecentDialogue() const
 
 FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
 {
+    if(bOpeningActive)return Channel==0?TEXT("SCHNEIDER: Supply consoles and numbered doors are worth checking."):
+        TEXT("BIG BOSS: Avoid patrols. Your mission is to locate Gray Fox.");
     // Remake-authored dialogue; Schneider knows architecture, not this prison layout.
     if((Flags&MG_FOX_LEFT_PRISON)&&CurrentLocation.X>=5600){
         if(Channel==0)return Annex3::Has(AnnexProgress,Annex3::Defeated)?
@@ -815,6 +849,11 @@ void AMGGrayFoxMission::Tick(float Dt)
     Super::Tick(Dt);
     InitializePlayerIfReady();
     if (!bPlayerInitialised) return;
+    if(bOpeningActive){
+        DialogueTimeRemaining=FMath::Max(0.f,DialogueTimeRemaining-Dt);
+        TickOpening(Dt,Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0)));
+        return;
+    }
     ElapsedSinceBeat += FMath::Max(0.f, Dt);
     DialogueTimeRemaining = FMath::Max(0.f, DialogueTimeRemaining - Dt);
     if (IsValid(FoxProxy))
@@ -861,5 +900,6 @@ void AMGGrayFoxMission::Tick(float Dt)
 void AMGGrayFoxMission::RestartMission()
 {
     UGameplayStatics::DeleteGameInSlot(SaveSlot, 0);
-    UGameplayStatics::OpenLevel(this, FName(*GetWorld()->GetName()));
+    UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,
+        bOpeningCampaign?TEXT(""):TEXT("RescuePractice"));
 }
