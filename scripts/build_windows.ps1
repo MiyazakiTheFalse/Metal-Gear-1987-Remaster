@@ -26,6 +26,8 @@ if ($LASTEXITCODE -ne 0) { throw "Beat contract validation failed: $LASTEXITCODE
 if ($LASTEXITCODE -ne 0) { throw "Area contract validation failed: $LASTEXITCODE" }
 & python (Join-Path $Repo 'tools\validate_design_register.py')
 if ($LASTEXITCODE -ne 0) { throw 'Design register validation failed' }
+& python (Join-Path $Repo 'tools\validate_campaign_balance.py')
+if ($LASTEXITCODE -ne 0) { throw 'Campaign dependency or reverse portal validation failed' }
 & cargo test --manifest-path $Manifest
 if ($LASTEXITCODE -ne 0) { throw 'Rust tests failed' }
 Write-Host 'Building Rust gameplay core...'
