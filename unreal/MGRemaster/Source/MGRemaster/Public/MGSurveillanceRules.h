@@ -1,0 +1,44 @@
+#pragma once
+#include <algorithm>
+#include <cmath>
+namespace Surveillance {
+struct Placement { const char* Id; int X,Y,Z; float Yaw,Phase; unsigned Needs; };
+inline constexpr Placement Cameras[]={
+    {"cctv.annex.card",8890,-880,155,135.f,0.f,3u},
+    {"cctv.annex.charge",9320,880,155,-135.f,3.0f,7u}
+};
+constexpr float Period=8.f, Arc=46.f, Range=650.f, HalfCone=21.f;
+constexpr float Warn=.28f, Confirm=1.f, JamTime=8.f, PulseTime=5.f;
+inline float Sweep(float t,float phase){
+    float u=std::fmod(std::max(0.f,t+phase),Period)/Period;
+    return Arc*(1.f-4.f*std::abs(u-.5f));
+}
+struct State{
+    float Suspicion=0,Disabled=0,Lost=0;
+    bool Confirmed=false;
+    unsigned Threat()const{
+        if(Confirmed)return Lost<1.f?3u:Lost<5.f?2u:1u;
+        return Suspicion>=Warn?1u:0u;
+    }
+    bool Jam(float time){if(!std::isfinite(time)||time<=0||Disabled>=time)return false;Disabled=time;return true;}
+    bool Step(float dt,bool visible){
+        if(!std::isfinite(dt)||dt<=0)return false;
+        dt=std::min(dt,.1f);
+        Disabled=std::max(0.f,Disabled-dt);
+        visible=visible&&Disabled<=0;
+        Suspicion=std::clamp(Suspicion+dt*(visible?0.9f:-.9f),0.f,1.f);
+        const bool raised=!Confirmed&&Suspicion>=Confirm;
+        if(raised)Confirmed=true;
+        if(Confirmed){
+            if(visible)Lost=0;
+            else Lost+=dt;
+            if(Lost>=8.f){Confirmed=false;Lost=0;Suspicion=0;}
+        }
+        return raised;
+    }
+    bool HoldsAccess()const{return Threat()==3||Threat()==2;}
+};
+inline bool InView(float dot,float distance,bool clear){
+    return clear&&distance>=75.f&&distance<=Range&&dot>=std::cos(HalfCone*.01745329252f);
+}
+}
