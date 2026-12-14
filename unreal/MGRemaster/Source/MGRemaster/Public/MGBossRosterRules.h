@@ -30,7 +30,7 @@ struct Input {
     bool HostagesSafe=false, ExposureClear=false, HazardClear=false;
     bool AllRequiredRescued=false, SourceSequenceVerified=false;
 };
-struct Cue { Action Kind=Action::None; unsigned Actor=0, Lane=0; };
+struct Cue { Action Kind=Action::None; unsigned Actor=0, Lane=0; Phase At=Phase::Observe; };
 struct State {
     Id Kind;
     Phase Current=Phase::Observe;
@@ -47,6 +47,7 @@ struct State {
         const auto s=Get(Kind);
         if((Kind==Id::CowardDuck&&Progress>=s.Goals)||!in.Engaged||!in.SafeRoute||(s.RequiresTool&&!in.ToolReady))return false;
         if(Kind==Id::TX55&&(!ValidSequence||!in.SourceSequenceVerified))return false;
+        if(Kind==Id::CowardDuck&&!in.HostagesSafe)return false;
         // TX-55 is an environmental security cycle, not a sentient actor.
         return in.Observed||Kind==Id::TX55;
     }
@@ -65,8 +66,9 @@ struct State {
         if(Current==Phase::Observe){
             if(!CanCommit(in))return {};
             Current=Phase::Telegraph;Left=s.Warn;Credited=false;
-            return {Cycle?s.Later:s.First,Actor,Lane};
+            return {Cycle?s.Later:s.First,Actor,Lane,Current};
         }
+        if(Current==Phase::Active&&(!in.SafeRoute||(Kind==Id::CowardDuck&&!in.HostagesSafe))){Current=Phase::Recover;Left=s.Recover;return {};}
         Left=std::max(0.f,Left-dt);
         if(Left>0)return {};
         switch(Current){
@@ -75,12 +77,21 @@ struct State {
             // cancel the damaging phase, retain a readable recovery window.
             if(!CanCommit(in)){Current=Phase::Recover;Left=s.Recover;return {};}
             Current=Phase::Active;Left=s.Active;
-            return {Cycle?s.Later:s.First,Actor,Lane};
+            return {Cycle?s.Later:s.First,Actor,Lane,Current};
         case Phase::Active:Current=Phase::Recover;Left=s.Recover;return {};
         case Phase::Recover:
-            Current=Phase::Reposition;Left=s.Move;Lane=(Lane+1)%3;
+            Current=Phase::Reposition;Left=s.Move;
+            // Distinct authored lane policies, not arbitrary pursuit of hidden transforms.
+            switch(Kind){
+            case Id::MachinegunKid:case Id::HindD:case Id::Tank:Lane=(Lane+1)%3;break;
+            case Id::Bulldozer:Lane=0;break;
+            case Id::FireTrooper:Lane=Lane==0?2:0;break;
+            case Id::CowardDuck:Lane=Lane==1?2:1;break;
+            case Id::TX55:Lane=(Lane+1)%3;break;
+            default:Lane=(Lane+2)%3;break;
+            }
             if(Kind==Id::Mercenaries||Kind==Id::BloodyBrad)NextActor();
-            return {Action::ChangeLane,Actor,Lane};
+            return {Action::ChangeLane,Actor,Lane,Current};
         case Phase::Reposition:
             ++Cycle;Current=Phase::Observe;return {};
         default:return {};
