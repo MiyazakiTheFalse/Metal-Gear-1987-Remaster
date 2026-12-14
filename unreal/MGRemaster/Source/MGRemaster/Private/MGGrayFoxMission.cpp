@@ -8,6 +8,9 @@
 #include "FoundrySuit.h"
 
 #include "MGGuardActor.h"
+#include "MGAnnexRules.h"
+#include "MGShotmaker.h"
+#include "MGEquipmentComponent.h"
 #include "MGGrayFoxSaveGame.h"
 #include "MGPlayerCharacter.h"
 #include "Components/StaticMeshComponent.h"
@@ -138,6 +141,11 @@ void AMGGrayFoxMission::CreateGreybox()
     for (const auto& B : Tideworks::Blocks)
     {
         if(Gallery::Replaced(B))continue;
+        if(B.X==5600 && B.Y==0){
+            for(int Side:{-1,1})
+                SpawnBlock(TEXT("Annex3Structure"),FVector(5600,Side*700,90),FVector(.4,10,3.8),true);
+            continue;
+        }
         auto* Block = SpawnBlock(B.Gate ? TEXT("Shutter") : TEXT("AnnexBlock"),
             FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
         if (B.X==Tideworks::DocketDesk.X && B.Y==Tideworks::DocketDesk.Y)DocketDesk=Block;
@@ -157,6 +165,7 @@ void AMGGrayFoxMission::CreateGreybox()
     ExitGlow->SetCastShadows(false);
     ExitGlow->RegisterComponent();
     Stations.SetNumZeroed(UE_ARRAY_COUNT(Tideworks::Controls));
+    CreateAnnex();
 }
 
 void AMGGrayFoxMission::RefreshService()
@@ -194,7 +203,6 @@ int32 AMGGrayFoxMission::FocusedStation(const AMGPlayerCharacter* Player) const
     for (int32 I=0; I<Stations.Num(); ++I)
     {
         const auto Bit=Tideworks::Controls[I].Bit;
-        if ((Flags & MG_FOX_LEFT_PRISON) && Bit) continue;
         if (!(ServiceFlags & Bit) && CanReach(Player,Stations[I],Bit?175.f:210.f)) return I;
     }
     return INDEX_NONE;
@@ -202,7 +210,7 @@ int32 AMGGrayFoxMission::FocusedStation(const AMGPlayerCharacter* Player) const
 
 AMGGrayFoxMission::EOptionalItem AMGGrayFoxMission::FocusedItem(const AMGPlayerCharacter* Player) const
 {
-    if((Flags&MG_FOX_EXIT_WALL_BREACHED)&&!(Flags&MG_FOX_LEFT_PRISON)){
+    if(Flags&MG_FOX_EXIT_WALL_BREACHED){
         if(Gallery::West(ServiceFlags) && Gallery::Inside(Player->GetActorLocation().X,Player->GetActorLocation().Y) &&
            !Player->HasMaintenanceUniform() && CanReach(Player,UniformLocker,180.f))return EOptionalItem::Uniform;
         if(!bCrewLine && Gallery::West(ServiceFlags) && CanReach(Player,Switchboard,174.f))return EOptionalItem::Line;
@@ -217,11 +225,10 @@ AMGGrayFoxMission::EOptionalItem AMGGrayFoxMission::FocusedItem(const AMGPlayerC
 FString AMGGrayFoxMission::InteractionPrompt(const AMGPlayerCharacter* Player) const
 {
     if (!Player || !bPlayerInitialised) return FString();
-    if (Flags & MG_FOX_LEFT_PRISON)
-    {
-        if (FocusedStation(Player)==INDEX_NONE) return FString();
+    const int32 AnnexAction=FocusedAnnex(Player);
+    if(AnnexAction!=INDEX_NONE)return AnnexPrompt(AnnexAction);
+    if ((Flags & MG_FOX_LEFT_PRISON) && FocusedStation(Player)==int32(UE_ARRAY_COUNT(Tideworks::Controls))-1)
         return TransferOutcome?TEXT("E / X   Replay Transfer 047 as Vale"):TEXT("E / X   Investigate Transfer 047 as Vale (optional)");
-    }
     const auto Item=FocusedItem(Player);
     if(Item==EOptionalItem::Line)return (ServiceFlags&Tideworks::Record)?TEXT("E / X   Ask the crew to hold the cab"):TEXT("E / X   Connect the crew line and open the passage");
     if(Item==EOptionalItem::WestDoor)return TEXT("Maintenance gallery   /   Tag III or quay record required");
@@ -298,15 +305,23 @@ void AMGGrayFoxMission::BeginPlay()
             }
             ServiceFlags=R;
             bSavedMaintenance=!Legacy && Save->bMaintenanceUniform && Gallery::West(R) && (F & MG_FOX_EXIT_WALL_BREACHED);
-            SavedUniform=bSavedMaintenance?Save->WornUniform:0;
+            if(!Legacy && (F&MG_FOX_LEFT_PRISON) && Annex3::Valid(Save->AnnexProgress)){
+                AnnexProgress=Save->AnnexProgress;
+                SavedAnnexAmmo=FMath::Clamp(Save->AnnexAmmo,0,8);
+                SavedAnnexRations=FMath::Clamp(Save->AnnexRations,0,1);
+            }
+            SavedUniform=Wardrobe::Valid(Save->WornUniform,bSavedMaintenance,Annex3::Has(AnnexProgress,Annex3::Uniform))
+                ?Save->WornUniform:0;
             bCrewLine=!Legacy && Save->bCrewLine && Gallery::ValidLine(R);
             const auto Spawn=Gallery::Resume(R,F,bCrewLine);
-            SavedPosition=FVector(Spawn.X,Spawn.Y,-11);
+            const auto AnnexAnchor=Annex3::Anchor(AnnexProgress);
+            SavedPosition=AnnexProgress?FVector(AnnexAnchor.X,AnnexAnchor.Y,-11):FVector(Spawn.X,Spawn.Y,-11);
             bHasLoadedSave=true;
         }
     }
     RestoreVisualState();
     RefreshService();
+    RefreshAnnex();
     if (IsValid(FoxProxy))
     {
         // Face the arrival side. Restores should never replay the reaction.
@@ -339,7 +354,11 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     if (APlayerController* PC = Cast<APlayerController>(Player->GetController()))
         PC->SetControlRotation(FRotator(-8.f, 0.f, 0.f));
     bPlayerInitialised = true;
-    Player->RestoreUniform(bSavedMaintenance,SavedUniform);
+    Player->RestoreUniform(bSavedMaintenance,SavedUniform,Annex3::Has(AnnexProgress,Annex3::Uniform));
+    if(Annex3::Has(AnnexProgress,Annex3::Gear)&&Player->GetEquipment())
+        Player->GetEquipment()->RestoreAnnexEquipment(SavedAnnexAmmo,SavedAnnexRations,
+            Annex3::Has(AnnexProgress,Annex3::Card),
+            Annex3::Has(AnnexProgress,Annex3::Charge)&&!Annex3::Has(AnnexProgress,Annex3::Breach));
     if(bSavedMaintenance && IsValid(UniformKit)){UniformKit->Destroy();UniformKit=nullptr;}
 
     if (!bHasLoadedSave)
@@ -350,7 +369,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     }
     else
     {
-        Dialogue = TEXT("Prison checkpoint restored.");
+        Dialogue = AnnexProgress?TEXT("Security annex checkpoint restored."):TEXT("Prison checkpoint restored.");
         DialogueTimeRemaining = 3.f;
     }
 }
@@ -360,6 +379,13 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
     UMGGrayFoxSaveGame* Save = Cast<UMGGrayFoxSaveGame>(
         UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
     if (!Save) return;
+    Save->AnnexProgress=AnnexProgress;
+    if(Annex3::Has(AnnexProgress,Annex3::Gear)&&Player&&Player->GetEquipment()){
+        SavedAnnexAmmo=FMath::Clamp(Player->GetEquipment()->GetStunRounds(),0,8);
+        SavedAnnexRations=FMath::Clamp(Player->GetEquipment()->GetRationCount(),0,1);
+    }
+    Save->AnnexAmmo=SavedAnnexAmmo;
+    Save->AnnexRations=SavedAnnexRations;
     Save->bMaintenanceUniform=Player?Player->HasMaintenanceUniform():bSavedMaintenance;
     Save->WornUniform=Player?Player->GetWornUniform():SavedUniform;
     Save->TransferOutcome=TransferOutcome;
@@ -409,7 +435,8 @@ bool AMGGrayFoxMission::ApplyAction(uint32 Action, AMGPlayerCharacter* Player)
         break;
     case MG_FOX_ESCAPE:
         RefreshService();
-        Dialogue = TEXT("PRISON ESCAPED — Gray Fox rescued. Checkpoint secured.");
+        RefreshAnnex();
+        Dialogue = TEXT("PRISON ESCAPED — Checkpoint secured. East access unlocked.");
         break;
     default: break;
     }
@@ -449,6 +476,8 @@ void AMGGrayFoxMission::PersistUniform(AMGPlayerCharacter* Player)
 bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
 {
     if (!bPlayerInitialised || !Player) return false;
+    const int32 AnnexAction=FocusedAnnex(Player);
+    if(AnnexAction!=INDEX_NONE)return InteractAnnex(Player,AnnexAction);
     const auto Item=FocusedItem(Player);
     if(Item==EOptionalItem::WestDoor||Item==EOptionalItem::EastDoor){
         Player->NotifyFeedback(InteractionPrompt(Player),TEXT("denied"));
@@ -530,7 +559,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
 
 bool AMGGrayFoxMission::HasEquipmentConfiscated() const
 {
-    return (Flags & MG_FOX_CONFISCATED) != 0;
+    return (Flags & MG_FOX_CONFISCATED) != 0 && !Annex3::Has(AnnexProgress,Annex3::Gear);
 }
 
 void AMGGrayFoxMission::UpdateGuardAlert()
@@ -584,6 +613,7 @@ uint32 AMGGrayFoxMission::GetHintLevel() const
 
 FString AMGGrayFoxMission::GetPhaseText() const
 {
+    if(CurrentLocation.X>=5600 && (Flags&MG_FOX_LEFT_PRISON))return TEXT("SECURITY ANNEX");
     switch (GetPacingPhase())
     {
     case 0: return TEXT("CAPTURE");
@@ -632,8 +662,15 @@ FString AMGGrayFoxMission::GetObjectiveText() const
         if (ServiceFlags & Tideworks::Tag) return TEXT("I archive   II lift   III centre or north gallery");
         return TEXT("I north for records or II south for the lift. No tag needed.");
     }
-    if (TransferOutcome) return TEXT("Transfer 047 complete. Scientist lead added to the log.");
-    return TEXT("Rescue complete. Optional scientist lead at the lift.");
+    if(CurrentLocation.X<5600)return TEXT("East to security annex. Transfer 047 remains optional.");
+    using namespace Annex3;
+    if(!Has(AnnexProgress,Gear))return TEXT("Find the confiscated equipment in the armoury.");
+    if(!Has(AnnexProgress,Defeated))return TEXT("Observe Shoot Gunner. Evade, then counterattack.");
+    if(!Has(AnnexProgress,Card))return TEXT("Recover security card 3.");
+    if(!Has(AnnexProgress,Charge))return TEXT("Search the security store for a breach charge.");
+    if(!Has(AnnexProgress,Breach))return TEXT("Find the repaired panel in the east wall.");
+    if(!Has(AnnexProgress,Uniform))return TEXT("Inspect the concealed equipment room.");
+    return TEXT("Enemy uniform recovered. Next sector pending.");
 }
 
 FString AMGGrayFoxMission::GetPacingHint() const
@@ -687,6 +724,14 @@ FString AMGGrayFoxMission::GetRecentDialogue() const
 FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
 {
     // Remake-authored dialogue; Schneider knows architecture, not this prison layout.
+    if((Flags&MG_FOX_LEFT_PRISON)&&CurrentLocation.X>=5600){
+        if(Channel==0)return Annex3::Has(AnnexProgress,Annex3::Defeated)?
+            TEXT("SCHNEIDER: Look for repair seams in the security store.\nSNAKE: I'll check the walls."):
+            TEXT("SCHNEIDER: Use the machinery as cover.\nSNAKE: I'll watch his movements.");
+        return Annex3::Has(AnnexProgress,Annex3::Gear)?
+            TEXT("BIG BOSS: Keep moving. Find the scientist.\nSNAKE: Understood."):
+            TEXT("BIG BOSS: Recover your equipment first.\nSNAKE: On my way.");
+    }
     if (Channel == 0)
     {
         if (!(Flags & MG_FOX_FIRST_WALL_BREACHED))
@@ -771,6 +816,7 @@ void AMGGrayFoxMission::Tick(float Dt)
     if (Player)
     {
         CurrentLocation=Player->GetActorLocation();
+        if(IsValid(AnnexBoss)&&AnnexBoss->IsDefeated()&&!Annex3::Has(AnnexProgress,Annex3::Defeated))CommitAnnex(Annex3::Defeated,Player);
         if ((Flags & MG_FOX_EXIT_WALL_BREACHED) && !(Flags & MG_FOX_LEFT_PRISON))
             CommitService(Gallery::Enter(ServiceFlags,CurrentLocation.X,CurrentLocation.Y),Player);
     }
