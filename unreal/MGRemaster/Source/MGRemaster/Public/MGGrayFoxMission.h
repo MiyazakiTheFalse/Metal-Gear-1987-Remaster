@@ -111,6 +111,8 @@ private:
     uint32 Flags = 0;
     bool bPlayerInitialised = false;
     bool bHasLoadedSave = false;
+    bool bReturningFromTransfer = false;
+    float TransferReturnHealth=100.f;
     bool bUnderAlert = false;
     float RescueSeconds = 0.f;
     float ElapsedSinceBeat = 0.f;
