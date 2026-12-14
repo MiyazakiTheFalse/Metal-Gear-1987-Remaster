@@ -10,6 +10,9 @@
 #include "FreightMode.generated.h"
 
 class USpringArmComponent;
+class UPointLightComponent;
+class UAudioComponent;
+class ACameraActor;
 class UStaticMeshComponent;
 
 UCLASS()
@@ -49,10 +52,28 @@ public:
     Freight::Link Link;
     Freight::Watch Shift;
     bool MapOpen=false;
+    Freight::ReplyShot Shot;
+    Freight::Sound Cue=Freight::Sound::Silent;
+    double CueTime=0;
+    int Lit=0;
     int32 PanelIndex=INDEX_NONE;
     Freight::Station Focus=Freight::Station::None;
 private:
     void BuildLink();
+    void BuildBoard();
+    void BeginReply(APlayerController* PC);
+    void FrameReply(APlayerController* PC,float Dt);
+    UPROPERTY() TObjectPtr<ACameraActor> Insert;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Foreman;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Hammers;
+    UPROPERTY() TObjectPtr<UPointLightComponent> KeyLight;
+    void PlayCue(Freight::Sound NewCue);
+    void UpdateBoard(float Dt);
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Tickets;
+    UPROPERTY() TArray<TObjectPtr<UPointLightComponent>> Lamps;
+    UPROPERTY() TArray<TObjectPtr<UAudioComponent>> Voices;
+    TArray<double> Lifetimes;
+    TArray<TArray<int16>> Chimes;
     void TickWatch(float Dt,APlayerController* PC);
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Staff;
     Freight::Gait StaffGait[3];
@@ -62,7 +83,7 @@ private:
     UPROPERTY() TMap<uint32,TObjectPtr<UStaticMeshComponent>> Barriers;
     UPROPERTY() TObjectPtr<UStaticMesh> Cube;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Cab;
-    UPROPERTY() TObjectPtr<class UPointLightComponent> Beacon;
+    UPROPERTY() TObjectPtr<UPointLightComponent> Beacon;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Door;
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Basket;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Receipt;

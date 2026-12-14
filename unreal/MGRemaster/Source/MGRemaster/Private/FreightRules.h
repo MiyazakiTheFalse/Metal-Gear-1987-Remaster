@@ -1,6 +1,7 @@
 #pragma once
 #include <cmath>
 #include "Tideworks.h"
+#include "FreightChime.h"
 
 // Standalone industrial encounter. Coordinates in cm, times in seconds.
 namespace Freight
@@ -25,11 +26,44 @@ struct Run
     Phase Stage=Phase::Waiting;
     double Cab=820, Hold=0;
     bool Bag=false, Copy=false, Read=false, Witness=false, Amnesty=false;
+    // The player can remember the old shift call across runs. Hearing it
+    // first unlocks a reminder, never permission to play it.
+    bool Learned=false, Answered=false;
+    int Notes=0;
+    double SinceNote=0;
+    double YardTime=0;
     int Resets=0;
     bool Crew=false;
     int Reports=0;
     bool Caller=false, Recognised=false;
     double Diversion=0, Idle=0;
+    Sound Play(Station S)
+    {
+        if(Open() || Answered)return Sound::Silent;
+        if(S==Station::Register && Read){
+            Learned=true;Line="In the margin   /   Home time. Three bars, one bar, two bars.";
+            return Sound::Lesson;
+        }
+        if(S!=Station::Dispatch && S!=Station::Return && S!=Station::Bell)return Sound::Silent;
+        SinceNote=0;
+        if(S==Station::Bell){
+            Notes=1;
+            Line="High bell. A second hammer moves inside the cab.";
+            return Sound::High;
+        }
+        if(S==Station::Dispatch){
+            Notes=Notes==1?2:0;
+            Line=Notes?"Foreman   /   Where did you hear that?":"Len   /   You start up high. The three-bar bell.";
+            return Sound::Low;
+        }
+        if(Notes!=2){
+            Notes=0;Line="Len   /   High, low, then that one. You missed a note.";return Sound::Middle;
+        }
+        Notes=3;Answered=true;Witness=true;Stage=Phase::Drawn;
+        Hold=0;Diversion=0;
+        Line="Len   /   My girl used to play the last two from the kitchen window.";
+        return Sound::Middle;
+    }
     void Signal()
     {
         if(!Caller||Open())return;
@@ -57,13 +91,20 @@ struct Run
     const char* Goal() const
     {
         switch(Stage){
-        case Phase::Waiting:return "Claim Dispatch. The moving cab can take it back.";
+        case Phase::Waiting:
+            if(Notes==1)return SinceNote<7.?"A hammer moved in the cab.":"Len   /   The low one is over at Dispatch. One bar.";
+            if(Notes==2)return SinceNote<7.?"Len is listening.":"Len   /   Two bars at Return. Finish it.";
+            if(Learned)return "Race from Dispatch or ring the home call on the three marked consoles.";
+            if(YardTime>12.)return "Len   /   They wrote the old call inside the register.";
+            return "Claim Dispatch or listen for the old shift call.";
         case Phase::Racing:return "Reach Return before the cab reaches Dispatch.";
 
         case Phase::Holding:
             if(Idle<12.)return "Get the foreman off Dispatch.";
             return Caller&&!Recognised ? "Use the shift caller or ring the bell." : "Try the bell by the crew landing.";
-        case Phase::Drawn:return Witness ? "Return brings Len down. Dispatch leaves him behind." : "Reclaim Dispatch while he answers the bell.";
+        case Phase::Drawn:
+            if(Answered)return "Hold the car for Len at Return, or leave him at Dispatch.";
+            return Witness ? "Return brings Len down. Dispatch leaves him behind." : "Reclaim Dispatch while he answers the bell.";
         case Phase::Released:
             if(!Bag)return "Collect the wire basket beyond the partition.";
             if(!Copy)return "Take the receipt from the basket clerk's desk.";
@@ -81,12 +122,13 @@ struct Run
                 Copy=true;Line="Received 09:00. Copy issued 00:11. Somebody heard every word.";
             }else if(S==Station::Exit && Copy){
                 Stage=Phase::Complete;
-                Line=Amnesty ? "Len   /   Leave the line open. I want to hear them answer." : "A piano plays over the empty channel. One bar, twice.";
+                Line=Amnesty ? "Len   /   That's my hook. I thought they would have taken it down." :
+                    "Five cards slide home. His is still hanging under the clock.";
             }else Line=Goal();
             return;
         }
         if(S==Station::Register){
-            Read=true;
+            Read=true;Learned=true;
             Line="Register   /   Six names. Five fares paid. The sixth is the foreman's.";
         }else if(S==Station::Dispatch && Stage==Phase::Waiting){
             if(Cab<820){Line="Wait for the cab to return to its starting mark.";return;}
@@ -101,6 +143,7 @@ struct Run
             Stage=Phase::Holding;Idle=0;Diversion=0;
             Line="Foreman   /   Fast. Try that again with me sitting on the controls.";
         }else if(S==Station::Bell && (Stage==Phase::Holding||Stage==Phase::Drawn)){
+            if(Answered)return;
             Witness=Read;Stage=Phase::Drawn;Hold=0;
             Line=Witness ? "Crew   /   Len, we saw the book. You can come home." : "Foreman   /   That's the late shift. Who's still down there?";
         }else if(S==Station::Return && Witness && Stage==Phase::Drawn){
@@ -114,6 +157,7 @@ struct Run
     void Step(double Dt)
     {
         if(Dt<=0 || !std::isfinite(Dt))return;
+        SinceNote+=Dt;YardTime+=Dt;
         if(Open()){
             if(Amnesty)Cab=std::fmin(820.,Cab+180*Dt);
             return;

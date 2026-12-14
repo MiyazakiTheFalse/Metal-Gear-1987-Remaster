@@ -1,6 +1,6 @@
 # Tideworks • The Foreman
 
-The PC FreightMode source connects the original pump hall, lift, yard and departure in one Unreal 5.7 world. The same pawn, camera and run state remain active. The project still boots into its existing mission. The connected mode starts fresh at intake, without touching mission saves. The browser route study is a separate layout tool.
+The PC FreightMode source connects the original pump hall, lift, yard and departure in one Unreal 5.7 world. The same pawn and run state persist through a brief optional camera cut. The project still boots into its existing mission. The connected mode starts fresh at intake, without touching mission saves. The browser route study is a separate layout tool.
 
 ## Launch
 
@@ -13,6 +13,21 @@ On a Windows development host with Unreal 5.7 and C++ build tools, run `./script
 | Swap shoulder | Q | Right stick click |
 | Use nearby station while facing it | E | Left face button |
 | Shift caller | F | Top face button |
+| Ring last hall panel or play a yard bell | R | D-pad left |
+| Replay the home call once learned | T | D-pad down |
+| Leave the cab shot | Move, look or Space | Either stick or A |
+
+## The home call
+
+[Watch the 5.8-second Blender shot study](art/Len-reply.mp4) or [listen to the six-card departure](audio/Sixth-light.wav). The study uses the procedural worker mesh and game bell synthesis. The cab is restaged for Blender. Dialogue is captioned. The Unreal mode runs its own live camera and never loads the video.
+
+Use the crew clock, quay log or yard register to hear three strikes. Captions pair each pitch with the marks on its console. In the yard, face **III Shift bell**, **I Dispatch**, then **II Return**, ringing each once. Take as long as you like. Starting again at III works after a mistake. The race remains available with the usual Use button. Remembering the tune works even if you skip the lesson.
+
+On the last strike the camera moves in as Len answers. Skipping leaves the answer intact and never chooses a departure. Use Return to bring him down or Dispatch to leave him behind once the cab clears. Listen for the sixth strike at roll call and watch the card rack.
+
+For a blind playtest, ask what the crew just taught, what Len did in response and who made it home. Repeat with sound muted and with the camera skipped. Check that the decision is clear before pressing Use.
+
+Run `bash tools/render_reply.sh` to rebuild the study and audio. Run `g++ -std=c++17 -O2 tools/test_sixth.cpp -o /tmp/sixth && /tmp/sixth` for standalone bell, skip and ending checks.
 
 ## First run
 

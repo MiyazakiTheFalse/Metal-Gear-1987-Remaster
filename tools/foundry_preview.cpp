@@ -59,6 +59,7 @@ int main(int argc,char** argv) {
         return 0;
     }
     Model body;
+    if(Mode=="foreman"){Suit(body,Petrol);return 0;}
     if(Mode=="pair" || Mode=="prisoner" || Mode=="alert" || Mode=="look"){
         if(Mode=="pair"){
             body.Y=-50;
