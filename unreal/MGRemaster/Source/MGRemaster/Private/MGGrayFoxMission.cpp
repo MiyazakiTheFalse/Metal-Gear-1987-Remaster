@@ -23,6 +23,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "UObject/ConstructorHelpers.h"
 #include "EngineUtils.h"
@@ -294,7 +295,7 @@ void AMGGrayFoxMission::BeginPlay()
             && (!(F & MG_FOX_LEFT_PRISON) || (F & MG_FOX_EXIT_WALL_BREACHED));
         // Never trust legacy coordinates after a layout change. Completed
         // v1 saves stay complete. All other saves resume at a legal anchor.
-    const bool Legacy=Save->SchemaVersion==1;
+        const bool Legacy=Save->SchemaVersion==1;
         const uint32 R=Legacy ? ((F & MG_FOX_LEFT_PRISON) ?
             uint32(Tideworks::Intake|Tideworks::Relay|Tideworks::Quay) : 0u) : Save->ServiceFlags;
         if(!Legacy&&Save->SchemaVersion==2&&Save->bOpeningCampaign&&Opening::Valid(Save->OpeningProgress)){
@@ -414,6 +415,10 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     }
     else
     {
+        if(GetWorld()->URL.HasOption(TEXT("FromOpeningCapture"))){
+            if(auto* PC=Cast<APlayerController>(Player->GetController()))
+                if(PC->PlayerCameraManager)PC->PlayerCameraManager->StartCameraFade(1.f,0.f,.8f,FLinearColor::Black,false,false);
+        }
         Dialogue = GetWorld()->URL.HasOption(TEXT("FromOpeningCapture"))?TEXT("Equipment confiscated. Find a way out."):bReturningFromTransfer?TEXT("TRANSFER 047 / Returned to the quay."):AnnexProgress?TEXT("Security annex checkpoint restored."):TEXT("Prison checkpoint restored.");
         DialogueTimeRemaining = 3.f;
     }
