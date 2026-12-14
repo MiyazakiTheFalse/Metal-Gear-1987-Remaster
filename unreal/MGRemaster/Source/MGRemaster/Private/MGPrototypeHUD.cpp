@@ -236,6 +236,9 @@ void AMGPrototypeHUD::DrawHUD()
         DrawRect(HudPanel, Margin, BoxY, BoxWidth, 52.f * UiScale);
         DrawText(TEXT("LB / ITEMS"), HudMuted, Margin + 8.f * UiScale,
                  BoxY + 5.f * UiScale, nullptr, 0.70f * UiScale, false);
+        if(!Equip->IsItemWindowOpen() && !Equip->IsWeaponWindowOpen())
+            DrawText(Player->GetWornUniform()==1?TEXT("UNIFORM / MAINT. COVERALLS"):TEXT("UNIFORM / FIELD FATIGUES"),
+                HudMuted,Margin+8.f*UiScale,BoxY-21.f*UiScale,nullptr,.69f*UiScale,false);
         DrawText(SlotLabel(Equip->GetItems(), Equip->GetEquippedItemIndex()), HudGreen,
                  Margin + 8.f * UiScale, BoxY + 27.f * UiScale,
                  nullptr, 0.82f * UiScale, false);
@@ -265,18 +268,42 @@ void AMGPrototypeHUD::DrawHUD()
             for (int32 Index = 0; Index < Entries.Num(); ++Index)
             {
                 const FMGEquipmentEntry& Entry = Entries[Index];
-                const bool bAvailable = Entry.bOwned &&
-                    (!Equip->IsConfiscated() || Entry.Id == FName(TEXT("NONE"))) &&
-                    (!Entry.bConsumable || Entry.Quantity > 0);
+                const bool bAvailable=Equip->IsAvailable(Entry);
                 const FString Text = FString::Printf(TEXT("%s %s%s"),
                     Index == Selection ? TEXT(">") : TEXT(" "),
                     *Entry.Label,
-                    bAvailable ? TEXT("") : TEXT(" [LOCKED]"));
+                    bAvailable ? ((Entry.Id==FName(TEXT("UNIFORM_FIELD")) && Player->GetWornUniform()==0) ||
+                                  (Entry.Id==FName(TEXT("UNIFORM_MAINT")) && Player->GetWornUniform()==1)
+                                  ? TEXT(" *") : TEXT("")) : TEXT(" [LOCKED]"));
                 DrawText(Text, !bAvailable ? HudRed :
                          (Index == Selection ? HudAmber : FLinearColor::White),
                          X + 8.f * UiScale,
                          Y + (40.f + Index * 31.f) * UiScale, nullptr, 0.75f * UiScale, false);
             }
+            if(!bWeapon && Entries.IsValidIndex(Selection)){
+                const auto Id=Entries[Selection].Id;
+                if(Id==FName(TEXT("UNIFORM_FIELD")) || Id==FName(TEXT("UNIFORM_MAINT"))){
+                    const bool Maintenance=Id==FName(TEXT("UNIFORM_MAINT"));
+                    const float InfoX=X+BoxWidth+8.f*UiScale;
+                    const float InfoW=FMath::Min(310.f*UiScale,Width-InfoX-Margin);
+                    if(InfoW>140.f*UiScale){
+                        DrawRect(HudPanel,InfoX,Y,InfoW,112.f*UiScale);
+                        DrawText(TEXT("UNIFORM"),HudGreen,InfoX+9*UiScale,Y+8*UiScale,nullptr,.86f*UiScale,false);
+                        DrawText(Maintenance?TEXT("Industrial cover / walk normally"):TEXT("Standard infiltration fatigues"),
+                            FLinearColor::White,InfoX+9*UiScale,Y+35*UiScale,nullptr,.72f*UiScale,false);
+                        DrawText(Maintenance?TEXT("Close inspection exposes you"):TEXT("No social disguise"),
+                            HudAmber,InfoX+9*UiScale,Y+58*UiScale,nullptr,.72f*UiScale,false);
+                        DrawText(TEXT("Release LB / TAB; Y to change"),HudMuted,InfoX+9*UiScale,Y+82*UiScale,nullptr,.72f*UiScale,false);
+                    }
+                }
+            }
+        }
+        if(Player->GetUniformChangeRemaining()>0.f){
+            const float W=240.f*UiScale, X=(Width-W)*.5f,Y=Height*.68f;
+            DrawRect(HudPanel,X,Y,W,48.f*UiScale);
+            DrawText(TEXT("CHANGING UNIFORM"),HudGreen,X+8*UiScale,Y+6*UiScale,nullptr,.8f*UiScale,false);
+            DrawBar(this,X+8*UiScale,Y+30*UiScale,W-16*UiScale,8*UiScale,
+                1.f-Player->GetUniformChangeRemaining()/Wardrobe::ChangeSeconds,HudGreen);
         }
 
         const FString Feedback = Equip->GetEquipmentFeedback();
