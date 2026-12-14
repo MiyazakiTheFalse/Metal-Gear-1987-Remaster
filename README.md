@@ -47,6 +47,16 @@ python tools/inspect_and_extract.py /path/to/Metal-Gear_J2ME_EN_v330.zip --outpu
 cd rust && cargo test && cargo build --release
 ```
 
+## Populate Content and launch the editor test
+
+On your UE5.7 Windows host, from the repository root:
+
+```powershell
+.\scripts\prepare_content.ps1 -UnrealRoot 'C:\Program Files\Epic Games\UE_5.7' -Launch
+```
+
+This imports and validates native `Content/` packages, opens `/Game/Maps/OuterHeavenTest` for Play-in-Editor, and preserves the runtime-generated map and existing art. See [Content instructions](unreal/MGRemaster/Content/README.md). The packaging script calls the same preparation step. Generated assets are prototype content; the actual editor execution has not been verified here.
+
 ## Windows packaging
 
 On a Windows machine with UE5.7, Rust MSVC, Visual Studio C++:
