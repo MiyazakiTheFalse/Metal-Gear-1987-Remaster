@@ -1537,6 +1537,92 @@
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
+    },
+    {
+      "id": "rescue.optional",
+      "kind": "interaction",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Reward voluntary exploration and restraint",
+      "trigger": "Unique unresolved prisoner; visible interaction range and no alert",
+      "action": "E/X rescue; intel subtitle and class feedback",
+      "visual": {
+        "foreshadow": "Visible prisoner or inventory item; contextual prompt",
+        "impact": "E/X rescue; intel subtitle and class feedback",
+        "aftermath": "HUD feedback and persisted state"
+      },
+      "audio": {
+        "origin": "Existing feedback cues",
+        "response": "Rescue/select/denial cue and caption",
+        "non_audio_equivalent": "Class and equipment HUD"
+      },
+      "timing": {
+        "start_event": "Unique unresolved prisoner; visible interaction range and no alert",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Resolve exactly one identity; update capacity and save",
+        "persistence": "Additive schema 2 fields; no repeated reward",
+        "ai_knowledge": "No through-wall knowledge; CCTV existing sight predicate"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Repeated use",
+        "Alert or interrupted approach"
+      ],
+      "verification": [
+        "Source rules and cap checks",
+        "UE capture and reload",
+        "Visibility and alarm recovery",
+        "Optional path without reward"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.transmitter",
+      "kind": "interaction",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Unexpected equipment discovery with fair local disadvantage",
+      "trigger": "Fresh campaign gear recovered",
+      "action": "Inspect item window; select transmitter and use to discard",
+      "visual": {
+        "foreshadow": "Visible prisoner or inventory item; contextual prompt",
+        "impact": "Inspect item window; select transmitter and use to discard",
+        "aftermath": "HUD feedback and persisted state"
+      },
+      "audio": {
+        "origin": "Existing feedback cues",
+        "response": "Rescue/select/denial cue and caption",
+        "non_audio_equivalent": "Class and equipment HUD"
+      },
+      "timing": {
+        "start_event": "Fresh campaign gear recovered",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Persist ownership; clear on discard; CCTV only responds to visible player",
+        "persistence": "Additive schema 2 fields; no repeated reward",
+        "ai_knowledge": "No through-wall knowledge; CCTV existing sight predicate"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Repeated use",
+        "Alert or interrupted approach"
+      ],
+      "verification": [
+        "Source rules and cap checks",
+        "UE capture and reload",
+        "Visibility and alarm recovery",
+        "Optional path without reward"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",
