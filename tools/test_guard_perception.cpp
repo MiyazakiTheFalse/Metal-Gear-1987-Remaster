@@ -35,6 +35,27 @@ int main(){
         auto crouch=Frame(hz,5,.08f,true);crouch.visibility=.36f;
         assert(Step(crouch).suspicion<Step(Frame(hz,5,.3f,true)).suspicion);
     }
+    for(float hz:{30.f,60.f,120.f}){
+        bool memory=false; float lost=0,remaining=0,dt=1/hz;
+        MgGuardResult warning{};warning.state=2;
+        assert(AdvanceAlert(warning,dt,memory,lost,remaining)==1);
+        MgGuardResult seen{};seen.state=3;seen.sees_player=1;seen.visual_threat=.7f;
+        assert(AdvanceAlert(seen,dt,memory,lost,remaining)==3 && memory);
+        MgGuardResult hidden{};hidden.hears_player=1;
+        unsigned prior=3;bool evasion=false,caution=false,normal=false;
+        for(int i=0;i<12*hz;++i){
+            unsigned state=AdvanceAlert(hidden,dt,memory,lost,remaining);
+            assert(state<=prior);prior=state;
+            evasion|=state==2;caution|=state==1;normal|=state==0;
+            if(i<int(.9f*hz))assert(state==3);
+        }
+        assert(evasion&&caution&&normal&&!memory&&remaining==0);
+        assert(AdvanceAlert(seen,dt,memory,lost,remaining)==3);
+        for(int i=0;i<2*hz;++i)AdvanceAlert(hidden,dt,memory,lost,remaining);
+        assert(lost>1.2f);
+        MgGuardResult reacquired{};reacquired.sees_player=1;reacquired.visual_threat=.2f;
+        assert(AdvanceAlert(reacquired,dt,memory,lost,remaining)==3 && lost==0);
+    }
     assert(!CanStrike(false,true,100)&&!CanStrike(true,false,100)&&!CanStrike(true,true,200));
     assert(CanStrike(true,true,100));
     assert(HearingRange(true,.95f)==4.f&&HearingRange(false,.3f)==11.f);
