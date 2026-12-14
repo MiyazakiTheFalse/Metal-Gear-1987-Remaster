@@ -1,6 +1,7 @@
 #include "MGGrayFoxMission.h"
 #include "MGAnnexRules.h"
 #include "MGShotmaker.h"
+#include "MGSecurityCamera.h"
 #include "MGEquipmentComponent.h"
 #include "MGPlayerCharacter.h"
 #include "MGFoundry.h"
@@ -57,6 +58,15 @@ bool AMGGrayFoxMission::IsAnnexBossActive() const {
 }
 void AMGGrayFoxMission::RefreshAnnex(){
     using namespace Annex3;
+    for(int32 I=0;I<int32(UE_ARRAY_COUNT(Surveillance::Cameras));++I){
+        const auto& P=Surveillance::Cameras[I];
+        if((AnnexProgress&P.Needs)!=P.Needs)continue;
+        if(!AnnexCameras.IsValidIndex(I))AnnexCameras.SetNumZeroed(I+1);
+        if(!IsValid(AnnexCameras[I])){
+            AnnexCameras[I]=GetWorld()->SpawnActor<AMGSecurityCamera>(FVector(P.X,P.Y,P.Z),FRotator(0,P.Yaw,0));
+            if(IsValid(AnnexCameras[I]))AnnexCameras[I]->Configure(I);
+        }
+    }
     auto Remove=[](AStaticMeshActor*& A){if(IsValid(A))A->Destroy();A=nullptr;};
     if(Flags&MG_FOX_LEFT_PRISON)Remove(AnnexEntry);
     if(Has(AnnexProgress,Gear)){
@@ -70,6 +80,9 @@ void AMGGrayFoxMission::RefreshAnnex(){
     if(Has(AnnexProgress,Charge))Remove(AnnexCharge);
     if(Has(AnnexProgress,Breach))Remove(AnnexPanel);
     if(Has(AnnexProgress,Uniform))Remove(AnnexUniform);
+}
+bool AMGGrayFoxMission::CameraHoldsAccess(int32 I) const {
+    return AnnexCameras.IsValidIndex(I)&&IsValid(AnnexCameras[I])&&AnnexCameras[I]->HoldsAccess();
 }
 int32 AMGGrayFoxMission::FocusedAnnex(const AMGPlayerCharacter* Player) const {
     using namespace Annex3;
@@ -88,8 +101,8 @@ FString AMGGrayFoxMission::AnnexPrompt(int32 A) const {
     switch(A){
     case Recover:return TEXT("E / X   Recover confiscated equipment");
     case Resupply:return TEXT("E / X   Check emergency ammunition reserve");
-    case TakeCard:return TEXT("E / X   Recover security card 3");
-    case TakeCharge:return TEXT("E / X   Take the breach charge");
+    case TakeCard:return CameraHoldsAccess(0)?TEXT("SECURITY LOCKDOWN / BREAK CONTACT"):TEXT("E / X   Recover security card 3");
+    case TakeCharge:return CameraHoldsAccess(1)?TEXT("SECURITY LOCKDOWN / BREAK CONTACT"):TEXT("E / X   Take the breach charge");
     case OpenPanel:return Annex3::Has(AnnexProgress,Annex3::Charge)?
         TEXT("E / X   Use charge on the repaired panel"):TEXT("Repaired panel / breach charge required");
     case TakeUniform:return TEXT("E / X   Recover the enemy uniform");
@@ -125,9 +138,11 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
         else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
         return true;
     case TakeCard:
+        if(CameraHoldsAccess(0)){Player->NotifyFeedback(TEXT("LOCKDOWN / EVADE AND WAIT"),TEXT("denied"));return true;}
         if(CommitAnnex(Card,Player))Player->NotifyFeedback(TEXT("CARD 3 / SECURITY STORE ACCESS"),TEXT("select"));
         return true;
     case TakeCharge:
+        if(CameraHoldsAccess(1)){Player->NotifyFeedback(TEXT("LOCKDOWN / EVADE AND WAIT"),TEXT("denied"));return true;}
         if(CommitAnnex(Charge,Player))Player->NotifyFeedback(TEXT("BREACH CHARGE / LOOK FOR ALTERED CONCRETE"),TEXT("select"));
         return true;
     case OpenPanel:
