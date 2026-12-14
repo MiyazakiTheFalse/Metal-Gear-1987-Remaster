@@ -1229,6 +1229,49 @@
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.service_landing",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Connect uniform discovery to a reversible preparation space",
+      "trigger": "Annex state 63",
+      "action": "Walk east, optionally replenish ammunition and read directory, return freely",
+      "visual": {
+        "foreshadow": "East gate",
+        "impact": "Lit landing and two consoles",
+        "aftermath": "Explicit test boundary"
+      },
+      "audio": {
+        "origin": "Existing inventory cue",
+        "response": "Reserve feedback and directory",
+        "non_audio_equivalent": "Objective and radar"
+      },
+      "timing": {
+        "start_event": "Uniform acquired",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "No new progression bit; bounded reserve",
+        "persistence": "Existing annex checkpoint",
+        "ai_knowledge": "No new threats"
+      },
+      "interruptions": [
+        "Reload",
+        "Backtrack",
+        "Repeat interaction"
+      ],
+      "verification": [
+        "Gate opens only at 63",
+        "Walk both directions",
+        "Reserve only when low",
+        "Reload and radar"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",
