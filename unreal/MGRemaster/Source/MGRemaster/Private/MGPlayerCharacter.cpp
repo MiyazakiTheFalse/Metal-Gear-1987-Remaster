@@ -1,5 +1,6 @@
 #include "MGPlayerCharacter.h"
 #include "MGExteriorRules.h"
+#include "MGRoofRules.h"
 #include "MGRescueRankRules.h"
 #include "MGFoundry.h"
 #include "MGGrayFoxMission.h"
@@ -145,6 +146,8 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
     BoxSettled=Cardboard::Settle(BoxSettled,DeltaSeconds,IsBoxActive()&&GetVelocity().Size2D()<8.f&&
         FMath::Abs(MoveForwardIntent)<.05f&&FMath::Abs(MoveRightIntent)<.05f);
     const auto WaterAt=GetActorLocation();
+    const float NewRoofLimit=Roof::SpeedLimit(Roof::Exposed(WaterAt.X,WaterAt.Y,WaterAt.Z),GetWorld()&&Roof::Gust(GetWorld()->GetTimeSeconds()));
+    if(NewRoofLimit!=RoofSpeedLimit){RoofSpeedLimit=NewRoofLimit;UpdateMovementState();}
     const bool Wet=Exterior::InWater(WaterAt.X,WaterAt.Y);
     const bool Waders=Equipment&&Equipment->IsWadersEquipped();
     if(Wet!=bWading||Waders!=bWadingProtected){
@@ -475,7 +478,7 @@ void AMGPlayerCharacter::UpdateMovementState()
     Movement->MaxAcceleration=Evasion.Running()?Combat::EvadeAcceleration:Combat::NormalAcceleration;
     const float Terrain=Exterior::Speed(bWading,bWadingProtected);
     if(Evasion.Running()){
-        Movement->MaxWalkSpeed=Movement->MaxWalkSpeedCrouched=Combat::EvadeSpeed*Terrain;
+        Movement->MaxWalkSpeed=Movement->MaxWalkSpeedCrouched=FMath::Min(Combat::EvadeSpeed*Terrain,RoofSpeedLimit);
         return;
     }
     Movement->MaxWalkSpeed = bIsProne ? 95.f :
@@ -485,6 +488,8 @@ void AMGPlayerCharacter::UpdateMovementState()
     Movement->MaxWalkSpeedCrouched = bIsProne ? 95.f : (bInCover ? 120.f : 170.f);
     Movement->MaxWalkSpeed*=Terrain;Movement->MaxWalkSpeedCrouched*=Terrain;
     if(IsBoxActive())Movement->MaxWalkSpeed=Movement->MaxWalkSpeedCrouched=85.f;
+    Movement->MaxWalkSpeed=FMath::Min(Movement->MaxWalkSpeed,RoofSpeedLimit);
+    Movement->MaxWalkSpeedCrouched=FMath::Min(Movement->MaxWalkSpeedCrouched,RoofSpeedLimit);
 }
 float AMGPlayerCharacter::GetNoiseFactor() const
 {

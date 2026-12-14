@@ -16,7 +16,7 @@
 #include "GameFramework/DamageType.h"
 #include "Kismet/GameplayStatics.h"
 namespace {
-enum Action { BlastPickup, InfraredPickup, PowerSwitch, ReserveCheck, ChutePickup, SmgPickup, SocialCheck, SocialSupply };
+enum Action { BlastPickup, InfraredPickup, PowerSwitch, ReserveCheck, ChutePickup, SmgPickup, SocialCheck, SocialSupply, RoofSupply };
 }
 void AMGGrayFoxMission::CreateUpperWing(){
     using namespace UpperWing;
@@ -48,16 +48,7 @@ void AMGGrayFoxMission::CreateUpperWing(){
     UpperHazard=SpawnBlock(TEXT("Annex3Gate"),FVector(13400,0,-96),FVector(6,6.8,.04),false);
     UpperBeam=SpawnBlock(TEXT("Annex3Gate"),FVector(13880,0,-12),FVector(.045,6.8,.045),false);
     if(IsValid(UpperBeam))UpperBeam->SetActorHiddenInGame(true);
-    // Roof staging is deliberately a reversible preview, not the Hind or parachute descent.
-    SpawnBlock(TEXT("Annex3Floor"),FVector(18400,0,-150),FVector(12,20,1),true);
-    for(int Y:{-990,990})
-        SpawnBlock(TEXT("Annex3Structure"),FVector(18400,Y,-48),FVector(12,.2,1.04),true);
-    SpawnBlock(TEXT("Annex3Structure"),FVector(19000,0,-48),FVector(.4,20,1.04),true);
-    // Flat non-colliding service strips distinguish the exposed deck and safe walkways.
-    for(int Y:{-365,365})
-        SpawnBlock(TEXT("Station"),FVector(18400,Y,-97),FVector(10,.22,.04),false);
-    for(int X:{18000,18400,18800})
-        SpawnBlock(TEXT("Annex3Gate"),FVector(X,0,-97),FVector(.16,6.8,.04),false);
+    CreateRoof();
     // Utility wing: wall-mounted conduit and cabinet faces, outside the route clearance envelope.
     for(int Y:{-960,960}){
         SpawnBlock(TEXT("Annex3Structure"),FVector(13000,Y,176),FVector(26,.12,.12),false);
@@ -99,6 +90,7 @@ void AMGGrayFoxMission::RefreshUpperWing(){
     if(Has(UpperProgress,KidDefeated))Remove(UpperExitGate);
     if(Has(UpperProgress,Parachute))Remove(UpperChute);
     if(Has(UpperProgress,Smg))Remove(UpperSmg);
+    RefreshRoof();
 }
 int32 AMGGrayFoxMission::FocusedUpper(const AMGPlayerCharacter* Player) const{
     if(!Player||!Annex3::LandingOpen(AnnexProgress))return INDEX_NONE;
@@ -107,6 +99,7 @@ int32 AMGGrayFoxMission::FocusedUpper(const AMGPlayerCharacter* Player) const{
         if(!SocialInspection.Open&&CanReach(Player,SocialGate,185))return SocialCheck;
         if(SocialInspection.Open&&At.Y>1500&&CanReach(Player,SocialReserve,185))return SocialSupply;
     }
+    if(UpperWing::RoofReady(UpperProgress)&&At.X>Roof::BridgeEnd&&CanReach(Player,RoofReserve,185))return RoofSupply;
     if(UpperWing::Prepared(UpperProgress)&&CanReach(Player,UpperSmg,185))return SmgPickup;
     if(CanReach(Player,UpperBlast,185))return BlastPickup;
     if(CanReach(Player,UpperInfrared,185))return InfraredPickup;
@@ -118,6 +111,7 @@ int32 AMGGrayFoxMission::FocusedUpper(const AMGPlayerCharacter* Player) const{
 FString AMGGrayFoxMission::UpperPrompt(int32 A) const{
     switch(A){
     case SocialCheck:return SocialInspection.Left>0.f?TEXT("INSPECTION / STAND STILL"):TEXT("E / X   Present uniform at service post");
+    case RoofSupply:return TEXT("E / X   Check roof ammunition reserve");
     case SocialSupply:return TEXT("E / X   Check service ammunition reserve");
     case SmgPickup:return TEXT("E / X   Take submachine gun (optional)");
     case BlastPickup:return TEXT("E / X   Take blast suit");
@@ -139,6 +133,11 @@ bool AMGGrayFoxMission::CommitUpper(uint32 Bit,AMGPlayerCharacter* Player){
 bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
     using namespace UpperWing;
     switch(A){
+    case RoofSupply:
+        if(!RoofReady(UpperProgress)||Player->GetActorLocation().X<=Roof::BridgeEnd||!CanReach(Player,RoofReserve,185))return false;
+        if(bUnderAlert){Player->NotifyFeedback(TEXT("ROOF RESERVE / CLEAR ALERT FIRST"),TEXT("denied"));return true;}
+        if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){SaveProgress(Player);Player->NotifyFeedback(TEXT("ROOF RESERVE / AMMUNITION REFILLED"),TEXT("select"));}
+        else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));return true;
     case SocialCheck:return InteractSocialPost(Player);
     case SocialSupply:
         if(!SocialInspection.Open||Player->GetActorLocation().Y<=1500||!CanReach(Player,SocialReserve,185))return false;
@@ -202,17 +201,7 @@ void AMGGrayFoxMission::TickUpperWing(float Dt,AMGPlayerCharacter* Player){
         Player->NotifyFeedback(TEXT("ELECTRICAL EXPOSURE / RETREAT"),TEXT("utility_shock"));
         UGameplayStatics::ApplyDamage(Player,8.f,nullptr,this,UDamageType::StaticClass());
     }
-    // A provisional rooftop exhaust hazard. Protective equipment must be equipped,
-    // never merely owned. The permanent side verges allow safe retreat with any kit.
-    if(Has(UpperProgress,KidDefeated)&&InRoofBlast(At.X,At.Y)&&UpperHazardCooldown<=0){
-        UpperHazardCooldown=.85f;
-        const bool Protected=Player->GetEquipment()&&Player->GetEquipment()->IsBlastSuitEquipped();
-        const float Damage=RoofExposureDamage(Protected);
-        if(Damage>0.f){
-            Player->NotifyFeedback(TEXT("HOT EXHAUST / EQUIP BLAST SUIT OR USE SIDE VERGE"),TEXT("camera_warn"));
-            UGameplayStatics::ApplyDamage(Player,Damage,nullptr,this,UDamageType::StaticClass());
-        }
-    }
+    TickRoof(Dt,Player);
     // The beam only delays the optional reserve; it never seals a player in the arena.
 }
 FString AMGGrayFoxMission::UpperObjective() const{
@@ -221,5 +210,5 @@ FString AMGGrayFoxMission::UpperObjective() const{
     if(!Has(UpperProgress,Infrared))return TEXT("Locate infrared goggles in the north store.");
     if(!Has(UpperProgress,KidDefeated))return TEXT("Cross the security wing. Defeat Machinegun Kid.");
     if(!Has(UpperProgress,Parachute))return TEXT("Recover the parachute beyond the arena.");
-    return TEXT("Inspect the exposed roof service deck. Hind and descent pending; return west freely.");
+    return TEXT("Cross either roof bridge to the lookout. Hind and descent pending; return west freely.");
 }

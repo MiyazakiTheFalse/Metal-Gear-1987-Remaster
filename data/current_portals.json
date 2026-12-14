@@ -21,7 +21,9 @@
     "annex3.service_return",
     "upper.service_loop",
     "upper.social_post",
-    "annex3.kennel"
+    "annex3.kennel",
+    "upper.roof_deck",
+    "upper.roof_lookout"
   ],
   "edges": [
     {
@@ -557,6 +559,58 @@
       ],
       "kind": "physical",
       "evidence": "Optional branch approach, source prototype; social internal shutter is transient and not a graph gate"
+    },
+    {
+      "id": "portal.roof.deck.out",
+      "from": "upper.roof_store",
+      "to": "upper.roof_deck",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 8
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Reversible source geometry; engine traversal unverified"
+    },
+    {
+      "id": "portal.roof.deck.back",
+      "from": "upper.roof_deck",
+      "to": "upper.roof_store",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 8
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Reversible source geometry; engine traversal unverified"
+    },
+    {
+      "id": "portal.roof.lookout.out",
+      "from": "upper.roof_deck",
+      "to": "upper.roof_lookout",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 16
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Reversible source geometry; engine traversal unverified"
+    },
+    {
+      "id": "portal.roof.lookout.back",
+      "from": "upper.roof_lookout",
+      "to": "upper.roof_deck",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 16
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Reversible source geometry; engine traversal unverified"
     }
   ],
   "mode_transitions": [

@@ -378,7 +378,7 @@
       "basis": "MSX roof + MGS cinematic traversal",
       "acceptance": "Safe preview, actual equipment effect, route and landing checkpoint",
       "status": "partial",
-      "evidence": "Reversible roof service deck after Kid; exposed exhaust zone with equip-dependent blast suit protection and safe side verges. Hind, wind, bridge, parachute descent and UE tests outstanding. docs/UPPER_WING_ROOF_PASS.md",
+      "evidence": "Roof deck, level-aware exhaust grace and suit protection, two reversible 7m bridges gated by parachute ownership, cyclical gust speed limit with clear signs, sheltered bypass, 18x20m lookout with cover and capped reserve, roof radar, original cues. Hind, fragile bridge collapse (not implemented), descent/landing and UE tests pending.",
       "verification": "source_checked"
     },
     {

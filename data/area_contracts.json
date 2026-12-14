@@ -1883,15 +1883,16 @@
       "arrival": {
         "entry": "Victory reward",
         "safe_observation": "Reversible approach and refuge",
-        "first_goal": "Parachute cache and future roof threshold",
+        "first_goal": "Parachute cache and reversible roof approach",
         "landmark": "Parachute cache and future roof threshold"
       },
       "topology": {
         "adjacency": [
-          "upper.barracks"
+          "upper.barracks",
+          "upper.roof_deck"
         ],
         "gates": [
-          "Defeat committed before store access; return west; no actual roof yet"
+          "Defeat committed before store access; return west; parachute unlocks bridge gates"
         ],
         "choices": [
           "Observe",
@@ -2773,6 +2774,161 @@
         "Patrol confinement",
         "No required item or ammunition",
         "Camera shoulders and checkpoint"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "upper.roof_deck",
+      "stage": "Roof approach",
+      "beat_ids": [
+        "upper.parachute"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "12 x 20m deck, exhaust in centre, permanent side verges; no irreversible drop",
+      "arrival": {
+        "entry": "Victory store east",
+        "safe_observation": "West approach and side verges",
+        "first_goal": "Equip suit or use side verge; recover parachute before bridge",
+        "landmark": "Exhaust markings and two bridge signs"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.roof_store",
+          "upper.roof_lookout"
+        ],
+        "gates": [
+          "Kid defeated; bridge gates require parachute ownership"
+        ],
+        "choices": [
+          "Protected centre",
+          "Safe verges",
+          "Return west"
+        ],
+        "camera_clearance": "UE pending"
+      },
+      "visual": {
+        "forewarning": "Exhaust sign and hazard stripes",
+        "reveal": "Dual crossings and lookout",
+        "spatial_readability": "Side verges and labelled gates"
+      },
+      "audio": {
+        "sources": [
+          "Original exhaust, wind and creak cues"
+        ],
+        "occlusion": "Positional mix pending",
+        "non_audio_equivalent": "Text and markings"
+      },
+      "risk": {
+        "safe_points": [
+          "Side verges"
+        ],
+        "exposure_windows": [
+          "Exhaust grace and retreat"
+        ],
+        "pressure": "Equip blast suit for protection; no mandatory damage"
+      },
+      "timing": {
+        "trigger": "Kid defeated",
+        "hint_policy": "Signs and codec hint",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Explicit hazard and counterplay",
+        "control_plan": "Existing item and movement controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Reload"
+        ],
+        "recovery": "West return"
+      },
+      "tests": [
+        "Both verges",
+        "Suit equipped vs owned",
+        "Same floor and grace",
+        "Legacy save"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "upper.roof_lookout",
+      "stage": "Bridge and lookout",
+      "beat_ids": [
+        "upper.parachute"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Two 7m long guarded crossings, 4m width; 18 x 20m lookout; closed descent",
+      "arrival": {
+        "entry": "Either bridge",
+        "safe_observation": "Deck before crossing",
+        "first_goal": "Choose exposed or sheltered crossing; inspect lookout",
+        "landmark": "Wind sign, cover and reserve"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.roof_deck"
+        ],
+        "gates": [
+          "Parachute owned; no further progression until Hind integrated"
+        ],
+        "choices": [
+          "Direct exposed crossing",
+          "Sheltered side crossing",
+          "Reverse travel"
+        ],
+        "camera_clearance": "Actual UE sweep pending"
+      },
+      "visual": {
+        "forewarning": "Live wind state at both ends",
+        "reveal": "Separate bridges and open lookout",
+        "spatial_readability": "Rail boundaries and labelled safe route"
+      },
+      "audio": {
+        "sources": [
+          "Original wind and bridge creak"
+        ],
+        "occlusion": "Final spatial sound pending",
+        "non_audio_equivalent": "Calm/gust signs and captions"
+      },
+      "risk": {
+        "safe_points": [
+          "Sheltered bridge",
+          "Lookout platform"
+        ],
+        "exposure_windows": [
+          "5s calm / 3s gust"
+        ],
+        "pressure": "Speed cap only, no drift or forced loss of control"
+      },
+      "timing": {
+        "trigger": "Parachute acquired",
+        "hint_policy": "Live signs",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Wind state and movement warning",
+        "control_plan": "Normal controls; no inversion"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Reload"
+        ],
+        "recovery": "Return via either bridge, existing store checkpoint"
+      },
+      "tests": [
+        "Both paths in both directions",
+        "No gear beyond parachute required",
+        "Speed cap restores on exit",
+        "No fall at seams",
+        "Actual camera and collision"
       ],
       "test_evidence": []
     }

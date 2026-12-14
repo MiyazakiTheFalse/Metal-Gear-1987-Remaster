@@ -1499,11 +1499,11 @@
       "kind": "traversal",
       "provenance": "remake_adaptation_pending_j2me",
       "intent": "Victory reward",
-      "trigger": "Defeat committed before store access; return west; no actual roof yet",
-      "action": "Parachute cache and future roof threshold",
+      "trigger": "Victory opens store and deck; parachute ownership opens both roof bridges",
+      "action": "Recover parachute and explore reversible roof routes; descent remains closed",
       "visual": {
         "foreshadow": "Authored approach and landmarks",
-        "impact": "Parachute cache and future roof threshold",
+        "impact": "Exhaust and wind counterplay; two physical bridges",
         "aftermath": "Committed state, forward access and reversible route where appropriate"
       },
       "audio": {
@@ -1519,7 +1519,7 @@
         "timing_status": "provisional_until_playtested"
       },
       "state": {
-        "transaction": "Defeat committed before store access; return west; no actual roof yet",
+        "transaction": "Victory opens store and deck; parachute ownership opens both roof bridges",
         "persistence": "Additive schema 2 checkpoint; no repeated reward",
         "ai_knowledge": "Observed evidence only; no target through cover"
       },

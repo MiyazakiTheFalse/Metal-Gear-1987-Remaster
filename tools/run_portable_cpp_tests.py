@@ -11,7 +11,7 @@ TESTS = ("test_annex_rules.cpp", "test_combat_rules.cpp",
          "test_boss_roster.cpp", "test_snake_performance.cpp",
          "test_opening_upper.cpp", "test_ventilation_rules.cpp",
          "test_bell_house.cpp", "test_bell_art.cpp", "test_exterior_rules.cpp",
-         "test_inventory_rules.cpp", "test_fire_input.cpp", "test_stealth_feedback.cpp", "test_mercenary_store.cpp", "test_cardboard.cpp", "test_binoculars.cpp", "test_personal_kit.cpp", "test_security_response.cpp", "test_dog_rules.cpp", "test_basement_return.cpp", "test_wardrobe.cpp", "test_social_stealth.cpp", "test_utility_rules.cpp", "test_kid_rules.cpp")
+         "test_inventory_rules.cpp", "test_fire_input.cpp", "test_stealth_feedback.cpp", "test_mercenary_store.cpp", "test_cardboard.cpp", "test_binoculars.cpp", "test_personal_kit.cpp", "test_security_response.cpp", "test_dog_rules.cpp", "test_basement_return.cpp", "test_wardrobe.cpp", "test_social_stealth.cpp", "test_utility_rules.cpp", "test_kid_rules.cpp", "test_roof_rules.cpp")
 
 
 def main():

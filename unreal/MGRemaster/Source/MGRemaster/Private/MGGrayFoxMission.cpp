@@ -754,7 +754,7 @@ FString AMGGrayFoxMission::GetPhaseText() const
         return TEXT("B1 / CLEAN-AIR VESTIBULE");
     }
     if(bOpeningActive)return CurrentLocation.X<-7200?TEXT("OUTER HEAVEN / PERIMETER"):CurrentLocation.X<-5200?TEXT("SECURITY WING"):TEXT("TRANSFER CORRIDOR");
-    if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>11420)return CurrentLocation.X>=16700?TEXT("ROOF EQUIPMENT STORE"):CurrentLocation.X>=14400?TEXT("MACHINEGUN KID / BARRACKS"):TEXT("UTILITY AND SECURITY WING");
+    if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>11420)return CurrentLocation.X>=Roof::BridgeEnd?TEXT("ROOF LOOKOUT"):CurrentLocation.X>=Roof::DeckStart?TEXT("ROOF SERVICE DECK"):CurrentLocation.X>=16700?TEXT("ROOF EQUIPMENT STORE"):CurrentLocation.X>=14400?TEXT("MACHINEGUN KID / BARRACKS"):TEXT("UTILITY AND SECURITY WING");
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>10020)return TEXT("UPPER-FLOOR SERVICE LANDING");
     if(CurrentLocation.X>=5600 && (Flags&MG_FOX_LEFT_PRISON))return TEXT("SECURITY ANNEX");
     switch (GetPacingPhase())
@@ -829,6 +829,7 @@ FString AMGGrayFoxMission::GetPacingHint() const
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>11420){
         if(CurrentLocation.X<14400)return TEXT("Power switch or side walkway. Equipment in both stores.");
         if(!UpperWing::Has(UpperProgress,UpperWing::KidDefeated))return TEXT("Avoid suppression. Counter during reload. Reserve west.");
+        if(CurrentLocation.X>=Roof::DeckStart)return TEXT("Suit or side verge for exhaust; use exposed or sheltered bridge. Return west freely.");
         return TEXT("Parachute store east. Return west at any time.");
     }
     const uint32 Level = GetHintLevel();

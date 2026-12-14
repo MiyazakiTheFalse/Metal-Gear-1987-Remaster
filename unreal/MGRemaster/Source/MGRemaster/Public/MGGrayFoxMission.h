@@ -5,6 +5,7 @@
 #include "MGBellHouseRules.h"
 #include "MGSocialStealthRules.h"
 #include "MGUtilityRules.h"
+#include "MGRoofRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -168,6 +169,16 @@ private:
     bool SocialEligible(const AMGPlayerCharacter* Player) const;
     bool InteractSocialPost(AMGPlayerCharacter* Player);
     SocialStealth::Inspection SocialInspection;
+    UPROPERTY(Transient) AStaticMeshActor* RoofBridgeGate=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* RoofShelterGate=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* RoofReserve=nullptr;
+    UPROPERTY(Transient) class UTextRenderComponent* RoofWindSign=nullptr;
+    UPROPERTY(Transient) class UTextRenderComponent* RoofWindReturnSign=nullptr;
+    Utility::Exposure RoofExposure;
+    bool bRoofExposed=false,bRoofGust=false;
+    void CreateRoof();
+    void RefreshRoof();
+    void TickRoof(float Dt,AMGPlayerCharacter* Player);
     void CreateUpperWing();
     void RefreshUpperWing();
     void TickUpperWing(float Dt,AMGPlayerCharacter* Player);
