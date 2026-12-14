@@ -1,5 +1,6 @@
 #include "MGSecurityCamera.h"
 #include "MGPlayerCharacter.h"
+#include "MGEquipmentComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"
@@ -55,11 +56,12 @@ void AMGSecurityCamera::Tick(float Dt){
     const bool Clear=!GetWorld()->LineTraceSingleByChannel(Hit,Origin,Target,ECC_Visibility,Query)||Hit.GetActor()==Player;
     const unsigned Before=State.Threat();
     bWatching=!IsDisabled()&&Surveillance::InView(Dot,Delta.Size2D(),Clear);
-    const bool Raised=State.Step(Dt,bWatching);
+    const bool Tracking=Player->GetEquipment()&&Player->GetEquipment()->HasTransmitter();
+    const bool Raised=State.Step(Dt,bWatching,Tracking);
     Lamp->SetLightColor(IsDisabled()?FLinearColor(.12,.38,1):Threat()>=2?FLinearColor(1,.045,.025):Threat()==1?FLinearColor(1,.55,.03):FLinearColor(.12,1,.35));
     if(Raised||(!Before&&Threat()==1)){
         const TCHAR* Cue=Raised?TEXT("/Game/Feedback/camera_alarm.camera_alarm"):TEXT("/Game/Feedback/camera_warn.camera_warn");
         if(auto* Sound=LoadObject<USoundBase>(nullptr,Cue))UGameplayStatics::PlaySoundAtLocation(this,Sound,Origin,.85f);
-        Player->NotifyFeedback(Raised?TEXT("CCTV ALERT / BREAK CONTACT"):TEXT("CCTV / BEING SCANNED"),NAME_None);
+        Player->NotifyFeedback(Raised?TEXT("CCTV ALERT / BREAK CONTACT"):(Tracking?TEXT("CCTV / UNUSUAL SIGNAL — CHECK EQUIPMENT"):TEXT("CCTV / BEING SCANNED")),NAME_None);
     }
 }
