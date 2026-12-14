@@ -1066,7 +1066,7 @@
       "provenance": "remake_adaptation_pending_j2me",
       "intent": "Readable attack and counterattack; original identity",
       "trigger": "Enter arena after gear flag",
-      "action": "Observe telegraph, evade or use cover; counter during recovery",
+      "action": "Observe opening telegraph, evade or take cover, counter during recovery. Later cycles shift firing angle during existing cooldown.",
       "visual": {
         "foreshadow": "Boss silhouette and cover",
         "impact": "Aim lock and recovery HUD",
@@ -1074,7 +1074,7 @@
       },
       "audio": {
         "origin": "Local world source or non-spatial inventory cue",
-        "response": "Distinct warning, shot, recovery and victory cues",
+        "response": "Original spatial aim, strike and recovery cues; dedicated cue rather than duplicated generic warning beep.",
         "non_audio_equivalent": "Readable motion, text, shape and state; no reliance on colour"
       },
       "timing": {
@@ -1085,7 +1085,7 @@
         "timing_status": "provisional_until_playtested"
       },
       "state": {
-        "transaction": "Three valid recovery hits in prototype; no extra guards; defeat flag persisted",
+        "transaction": "Three recovery-window hits; swept cooldown movement; victory committed once; no extra guards; unchanged gates and rewards.",
         "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
         "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
       },
@@ -1097,7 +1097,8 @@
       ],
       "verification": [
         "Retreat; zero ammo and resupply; missed shot; checkpoint; no through-wall damage",
-        "Both shoulders, controller and muted audio; 30/60/120 Hz"
+        "Both shoulders, controller and muted audio; 30/60/120 Hz",
+        "Test later cooldown reposition while Snake blocks path, cover from both firing angles, retreat and re-entry, and unchanged save flags."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
