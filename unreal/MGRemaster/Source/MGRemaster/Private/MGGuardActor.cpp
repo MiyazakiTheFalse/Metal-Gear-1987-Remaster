@@ -6,6 +6,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
+#include "Engine/StaticMesh.h"
+#include "GameFramework/DamageType.h"
 #include "Kismet/GameplayStatics.h"
 #include "UObject/ConstructorHelpers.h"
 #include "mg_legacy_core.h"
@@ -80,7 +82,7 @@ void AMGGuardActor::MoveToward(const FVector& Destination, float Speed, float De
 {
     const FVector Diff = (Destination - GetActorLocation()).GetSafeNormal2D();
     if (Diff.IsNearlyZero()) return;
-    const FVector Step = Diff * FMath::Min(Speed * DeltaSeconds, FVector::Dist2D(Destination, GetActorLocation()));
+    const FVector Step = Diff * FMath::Min(double(Speed) * double(DeltaSeconds), FVector::Dist2D(Destination, GetActorLocation()));
     SetActorLocation(GetActorLocation() + Step, true);
     SetActorRotation(FMath::RInterpTo(GetActorRotation(), Diff.Rotation(), DeltaSeconds, 6.f));
 }
