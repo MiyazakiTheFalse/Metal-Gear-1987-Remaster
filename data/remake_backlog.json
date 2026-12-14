@@ -119,9 +119,9 @@
       ],
       "basis": "MSX gas rooms; MGS environmental hazard readability",
       "acceptance": "Mask before entry; bounded exposure, safe retreat, save/equip test",
-      "status": "planned",
-      "evidence": "",
-      "verification": "unverified"
+      "status": "source_implemented",
+      "evidence": "B1 connected 18x12m ventilation branch, gas mask, optional isolation and ration, persistent opening bits and capture recovery. Compiled rule tests and 71 static states passed. Final fog/audio and UE validation pending. docs/B1_VENTILATION.md",
+      "verification": "source_checked"
     },
     {
       "id": "CHARGES",
@@ -180,8 +180,8 @@
       "basis": "MSX pre-capture route + MGS2 traversal",
       "acceptance": "Physical item placement before dependencies; optional rescue paths; return loop",
       "status": "partial",
-      "evidence": "Two gates, three patrols, optional intel",
-      "verification": "unverified"
+      "evidence": "Two gates, three patrols, optional intel; optional two-airlock chemical store, gas mask and ventilation isolation added; true floor structure and other rooms pending.",
+      "verification": "source_checked"
     },
     {
       "id": "MERC",
