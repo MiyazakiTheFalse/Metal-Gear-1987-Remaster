@@ -9,7 +9,7 @@ Statuses: planned, partial, blocked, source_implemented, engine_verified, done. 
 | BUILD | P0 | Compile current UE5.9 and fix actual errors | blocked | — |
 | SOURCE | P0 | Decode and compare supplied mobile edition | blocked | — |
 | INV | P1 | Generalise inventory, stable item IDs, capacity and capture snapshot | partial | — |
-| RANK | P1 | Prisoner rescue, four class levels, capacity and harm consequence | planned | INV |
+| RANK | P1 | Prisoner rescue, four class levels, capacity and harm consequence | partial | INV |
 | CARDS | P1 | Cards 1–8 and reusable numbered door actors | partial | INV |
 | WEAPONS | P1 | Handgun, SMG, silencer and original game weapon classes | planned | INV |
 | TOOLS | P1 | Cigarettes, binoculars and cardboard box | planned | INV |
@@ -22,7 +22,7 @@ Statuses: planned, partial, blocked, source_implemented, engine_verified, done. 
 | CAPTURE | P2 | Capture performance, confiscation and interrogation | partial | INV, EARLY |
 | PRISON | P2 | Weak wall sound, punch interaction and Gray Fox revelation | partial | — |
 | GUNNER | P2 | Reconcile Shoot Gunner gear recovery timing | partial | SOURCE, INV, WEAPONS |
-| TRACKER | P2 | Unwanted transmitter and discovery/discard | planned | INV |
+| TRACKER | P2 | Unwanted transmitter and discovery/discard | source_implemented | INV |
 | BASEMENT | P2 | Hidden passages, dogs and blast suit store | partial | FLOORS, CHARGES, DOGS |
 | DOGS | P2 | Guard dogs and distinct perception | planned | — |
 | SECURITY | P2 | Sleeping guards, communications, reinforcement and body discovery | partial | — |
