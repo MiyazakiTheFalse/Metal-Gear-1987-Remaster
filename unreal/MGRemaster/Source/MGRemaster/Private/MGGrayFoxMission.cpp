@@ -11,6 +11,7 @@
 #include "MGGuardActor.h"
 #include "MGAnnexRules.h"
 #include "MGOpeningRules.h"
+#include "MGExteriorRules.h"
 #include "MGVentilationRules.h"
 #include "MGUpperWingRules.h"
 #include "MGShotmaker.h"
@@ -324,6 +325,7 @@ void AMGGrayFoxMission::BeginPlay()
                 bOpeningCampaign=true;
                 bOpeningRestored=PreCapture;
                 OpeningProgress=Save->OpeningProgress;
+                bWadersOwned=Save->bWadersOwned;
                 OpeningAmmo=Opening::Has(OpeningProgress,Opening::Weapon)?FMath::Clamp(Save->OpeningAmmo,0,RescueRank::AmmoCap(Rescue.Class())):0;
                 OpeningRations=(Opening::Has(OpeningProgress,Opening::Ration)||Opening::Has(OpeningProgress,Opening::GasRation))?FMath::Clamp(Save->OpeningRations,0,RescueRank::RationCap(Rescue.Class())):0;
             }
@@ -372,7 +374,7 @@ void AMGGrayFoxMission::BeginPlay()
     }
     if(!bHasLoadedSave&&(ForceOpening||bOpeningRestored||!GetWorld()->URL.HasOption(TEXT("RescuePractice")))){
         bOpeningCampaign=bOpeningActive=true;
-        if(!bOpeningRestored){OpeningProgress=0;OpeningAmmo=OpeningRations=0;Rescue={};}
+        if(!bOpeningRestored){OpeningProgress=0;OpeningAmmo=OpeningRations=0;Rescue={};bWadersOwned=false;}
         CreateOpening();
         CreateRescuePrisoners(true);
         InitializePlayerIfReady();
@@ -427,6 +429,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
             Annex3::Has(AnnexProgress,Annex3::Charge)&&!Annex3::Has(AnnexProgress,Annex3::Breach),SavedChaff);
     if(Player->GetEquipment()){
         Player->GetEquipment()->SetTransmitterOwned(bUnwantedTransmitter);
+        Player->GetEquipment()->SetWadersOwned(Annex3::Has(AnnexProgress,Annex3::Gear)&&bWadersOwned);
         Player->GetEquipment()->SetGasMaskOwned(Annex3::Has(AnnexProgress,Annex3::Gear)&&Opening::Has(OpeningProgress,Opening::GasMask));
     }
     if(Player->GetEquipment())Player->GetEquipment()->SyncUpperItems(
@@ -462,6 +465,7 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
     if (!Save) return;
     Save->bOpeningCampaign=bOpeningCampaign;
     Save->OpeningProgress=OpeningProgress;
+    Save->bWadersOwned=bWadersOwned;
     Save->OpeningAmmo=OpeningAmmo;
     Save->OpeningRations=OpeningRations;
     Save->AnnexProgress=AnnexProgress;
@@ -723,6 +727,7 @@ uint32 AMGGrayFoxMission::GetHintLevel() const
 FString AMGGrayFoxMission::GetPhaseText() const
 {
     if(bOpeningActive&&CurrentLocation.Y>=1000)return BellPhase();
+    if(bOpeningActive&&CurrentLocation.X<-9600)return Exterior::InWater(CurrentLocation.X,CurrentLocation.Y)?TEXT("COAST / SHALLOW WATER"):TEXT("COAST / SUPPLY LORRIES");
     if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y)){
         if(Opening::Has(OpeningProgress,Opening::VentOff))return TEXT("B1 / CHEMICAL STORE — VENT ISOLATED");
         if(Ventilation::InGas(CurrentLocation.X,CurrentLocation.Y))return bGasWarning?TEXT("B1 / TOXIC AIR — MASK REQUIRED"):TEXT("B1 / TOXIC AIR — MASK ACTIVE");
