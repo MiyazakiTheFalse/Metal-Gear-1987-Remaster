@@ -42,5 +42,7 @@ public:
     UPROPERTY(SaveGame)
     int32 AnnexRations=1;
     UPROPERTY(SaveGame)
+    int32 AnnexChaff=2;
+    UPROPERTY(SaveGame)
     FVector CheckpointLocation = FVector(-950.f, 0.f, -11.f);
 };
