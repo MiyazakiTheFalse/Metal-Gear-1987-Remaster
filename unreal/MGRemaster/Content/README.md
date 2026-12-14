@@ -1,9 +1,9 @@
 # MGRemaster Unreal Content
 
-This directory is the project /Game mount. Run from the repository root on a Windows UE5.7 machine:
+This directory is the project /Game mount. Run from the repository root on a Windows UE5.9 machine:
 
 ```powershell
-.\scripts\prepare_content.ps1 -UnrealRoot 'C:\Program Files\Epic Games\UE_5.7' -Launch
+.\scripts\prepare_content.ps1 -UnrealRoot 'C:\Program Files\Epic Games\UE_5.9' -Launch
 ```
 
 The script compiles the project, produces original WAV inputs, imports the required 24 sound waves and six existing mesh modules, creates the Foundry material and a native OuterHeavenTest map, validates the actual files and asset classes (32 native packages), then opens that map in the editor. Press Play to run the current prison / Tideworks / annex slice. Existing valid assets are preserved. The test map is a blank native launch shell: the existing GameMode constructs the level and actors at runtime. Engine Entry remains the default to preserve existing transfer and checkpoint travel. Native .uasset/.umap files are created on the UE host; this repository commit is not a claim that they have already been generated. Final character rigs, authored cinematics, VO and the remaining boss arenas are not delivered by this process.
@@ -24,7 +24,7 @@ The same manifest is the single source of truth for all 32 existing required pac
 
 For targeted iteration (no launch), e.g.:
 ```powershell
-.\scripts\prepare_content.ps1 -UnrealRoot 'C:\Program Files\Epic Games\UE_5.7' -Module shoot_gunner_audio,player_audio
+.\scripts\prepare_content.ps1 -UnrealRoot 'C:\Program Files\Epic Games\UE_5.9' -Module shoot_gunner_audio,player_audio
 ```
 For a complete test/packaging use the existing full command with no module filter. Dependencies resolve in order, repeated dependencies are deduplicated, and missing/cyclic/duplicate definitions fail before compilation. Partial preparation does not delete or overwrite anything outside its selection and cannot be used with -Launch unless the closure is complete. The Windows package builder always calls full preparation. The preparation stamp records selected packages, byte lengths, module IDs and complete/partial status; the launcher checks every expected file.
 
@@ -37,7 +37,7 @@ python tools/content_catalog.py --require-complete
 python tools/content_catalog.py --modules shoot_gunner_audio
 python -m unittest discover -s tools -p 'test_content_catalog.py'
 ```
-These are source-level checks. Unreal package creation, loading and gameplay still require a real UE5.7 host.
+These are source-level checks. Unreal package creation, loading and gameplay still require a real UE5.9 host.
 
 ### Regression evidence (modularisation pass)
 - Local Python 3.13 execution of the four tests in `tools/test_content_catalog.py` passed. The resolver, manifest, tests and audio generator were reconstructed locally and verified against their Git blob SHAs (`bf51f2bd...`, `979f0fb6...`, `ad3fc3f2...`, `75bff86c...`).
