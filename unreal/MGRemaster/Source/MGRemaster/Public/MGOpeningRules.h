@@ -34,7 +34,7 @@ inline constexpr Block Blocks[]={
     {-5200,-600,40,800,380},{-5200,600,40,800,380},
     {-4700,-400,180,200,145},{-4700,400,180,200,145}
 };
-inline constexpr Point Guards[]={{-7930,-310},{-6560,650},{-4550,0}};
+inline constexpr Point Guards[]={{-7700,-310},{-6560,650},{-4550,0}};
 constexpr Point Anchor(unsigned s){
     return Gate2(s)?Point{-5480,-500}:Gate1(s)?Point{-6950,-540}:Start;
 }
