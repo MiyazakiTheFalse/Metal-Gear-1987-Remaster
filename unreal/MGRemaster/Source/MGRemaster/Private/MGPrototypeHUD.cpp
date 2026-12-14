@@ -274,7 +274,18 @@ void AMGPrototypeHUD::DrawHUD()
             DrawText(TEXT("SHOOT GUNNER"),HudAmber,X+10*UiScale,Y+6*UiScale,nullptr,.9f*UiScale,false);
             DrawBar(this,X+10*UiScale,Y+28*UiScale,W-20*UiScale,9*UiScale,Boss->LifeFraction(),HudRed);
             DrawText(Boss->PhaseText(),FLinearColor::White,X+10*UiScale,Y+45*UiScale,nullptr,.8f*UiScale,false);
+            if(Boss->IsTelegraphing()||Boss->IsRecovering())
+                DrawBar(this,X+10*UiScale,Y+65*UiScale,W-20*UiScale,3*UiScale,Boss->PhaseFraction(),Boss->IsTelegraphing()?HudRed:HudGreen);
             if(Boss->IsTelegraphing()){
+                // Project the actual locked game-space radius, not a decorative reticle.
+                for(int32 I=0;I<24;++I){
+                    const float A=2.f*PI*I/24.f,B=2.f*PI*(I+1)/24.f;
+                    FVector2D P,Q;
+                    const FVector Ground=Boss->GetAimGround();
+                    if(GetOwningPlayerController()->ProjectWorldLocationToScreen(Ground+FVector(FMath::Cos(A)*110.f,FMath::Sin(A)*110.f,0),P)&&
+                       GetOwningPlayerController()->ProjectWorldLocationToScreen(Ground+FVector(FMath::Cos(B)*110.f,FMath::Sin(B)*110.f,0),Q))
+                        DrawLine(P.X,P.Y,Q.X,Q.Y,HudRed,1.5f);
+                }
                 FVector2D Aim;
                 if(GetOwningPlayerController()->ProjectWorldLocationToScreen(Boss->GetAimPoint(),Aim))
                     DrawText(TEXT("!"),HudRed,Aim.X-5.f*UiScale,Aim.Y-15.f*UiScale,nullptr,1.5f*UiScale,false);
@@ -401,19 +412,24 @@ void AMGPrototypeHUD::DrawHUD()
                  nullptr, 0.66f * UiScale, false);
     }
 
-    if (Player->IsAiming())
+    if (Player->IsAiming()&&!Player->IsEvading())
     {
+        const bool Blocked=Player->IsAimObstructed();
+        const FLinearColor Reticle=Blocked?HudAmber:FLinearColor::White;
         const float X = Width * 0.5f;
         const float Y = Height * 0.5f;
-        DrawLine(X - 11.f, Y, X - 3.f, Y, FLinearColor::White, 1.f);
-        DrawLine(X + 3.f, Y, X + 11.f, Y, FLinearColor::White, 1.f);
-        DrawLine(X, Y - 11.f, X, Y - 3.f, FLinearColor::White, 1.f);
-        DrawLine(X, Y + 3.f, X, Y + 11.f, FLinearColor::White, 1.f);
+        DrawLine(X - 11.f, Y, X - 3.f, Y, Reticle, 1.f);
+        DrawLine(X + 3.f, Y, X + 11.f, Y, Reticle, 1.f);
+        DrawLine(X, Y - 11.f, X, Y - 3.f, Reticle, 1.f);
+        DrawLine(X, Y + 3.f, X, Y + 11.f, Reticle, 1.f);
+        if(Blocked)DrawText(TEXT("MUZZLE BLOCKED"),HudAmber,X+15.f,Y+12.f,nullptr,.74f*UiScale,false);
     }
+    if(Player->IsEvading()||Player->GetEvadeCooldown()>0.f)
+        DrawText(Player->IsEvading()?TEXT("EVASION"):TEXT("RECOVERING FOOTING"),HudMuted,Width*.5f-65*UiScale,Height-66*UiScale,nullptr,.74f*UiScale,false);
 
     const FString CoverHelp = Player->IsInCover() ?
         TEXT("WALL: F / A KNOCK   AIM + SLIDE: CORNER PEEK   MOVE AWAY: RELEASE") :
-        TEXT("E / X: BREACH / INTERACT   MOVE INTO WALL: COVER   F / A: MELEE");
+        TEXT("E / X: INTERACT   F / A: MELEE   SPACE / AIM+B: EVADE");
     DrawText(CoverHelp,
              HudMuted, Margin, Height - 27.f * UiScale, nullptr, 0.69f * UiScale, false);
 }
