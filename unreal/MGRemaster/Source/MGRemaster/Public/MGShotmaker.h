@@ -3,6 +3,7 @@
 #include "GameFramework/Actor.h"
 #include "MGAnnexRules.h"
 #include "MGCombatRules.h"
+#include "MGBossTactics.h"
 #include "MGShotmaker.generated.h"
 
 class UCapsuleComponent;
@@ -23,6 +24,7 @@ public:
     FVector GetAimPoint()const{return LockedPoint;}
     FVector GetAimGround()const{return LockedGround;}
     float PhaseFraction()const;
+    float AttackRadius()const{return AttackPlan.Radius;}
     bool IsRecovering()const{return Fight.State==Annex3::Phase::Recovering;}
     bool IsTelegraphing()const{return Fight.State==Annex3::Phase::Telegraphing;}
 private:
@@ -32,6 +34,9 @@ private:
     FVector LockedPoint=FVector::ZeroVector, LockedGround=FVector::ZeroVector;
     FVector LastObserved=FVector::ZeroVector;
     float PlannedY=0.f;
-    bool bHasObserved=false;
+    BossTactics::Memory Evidence;
+    BossTactics::Policy AttackPolicy;
+    BossTactics::Plan AttackPlan=BossTactics::Precision(Annex3::Telegraph);
+    bool bSearching=false;
     bool bEngaged=false;
 };
