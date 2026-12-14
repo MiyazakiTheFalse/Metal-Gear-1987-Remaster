@@ -4,6 +4,7 @@
 #include "GameFramework/Character.h"
 #include "MGWardrobeRules.h"
 #include "MGCombatRules.h"
+#include "MGSnakePerformance.h"
 #include "MGPlayerCharacter.generated.h"
 
 class USpringArmComponent;
@@ -46,6 +47,23 @@ public:
     bool IsWallKnocking() const { return WallKnockVisualTimer > 0.f; }
     UFUNCTION(BlueprintPure, Category="Stealth|Wall")
     float GetCoverShuffleDirection() const { return CoverShuffleDirection; }
+    // Animation Blueprint inputs; gameplay state remains authoritative.
+    UFUNCTION(BlueprintPure, Category="Snake|Performance")
+    FName GetPerformanceBeat() const {return FName(ANSI_TO_TCHAR(SnakePerformance::Name(Performance.State)));}
+    UFUNCTION(BlueprintPure, Category="Snake|Performance")
+    float GetPerformanceHeadYaw() const {return Performance.HeadYaw;}
+    UFUNCTION(BlueprintPure, Category="Snake|Performance")
+    float GetPerformanceLean() const {return Performance.Lean;}
+    UFUNCTION(BlueprintPure, Category="Snake|Performance")
+    float GetPerformanceRecoil() const {return FireVisualTimer/.16f;}
+    UFUNCTION(BlueprintPure, Category="Snake|Performance")
+    float GetPerformanceHurt() const {return HurtVisualTimer/.32f;}
+    UFUNCTION(BlueprintPure, Category="Snake|Performance")
+    FVector GetPerformanceLocalVelocity() const {return GetActorTransform().InverseTransformVectorNoScale(GetVelocity());}
+    UFUNCTION(BlueprintPure, Category="Snake|Performance")
+    bool IsPerformanceSeized() const;
+    UFUNCTION(BlueprintPure, Category="Snake|Performance")
+    uint8 GetPerformanceUniform() const {return GetWornUniform();}
     FString GetPostureText() const;
     bool TryEnterCover();
     void LeaveCover();
@@ -79,6 +97,8 @@ private:
     bool bHasFoundrySuit = false;
     bool bVisualSeized = true;
     float VisualTime = 0.f;
+    float FireVisualTimer=0.f,HurtVisualTimer=0.f;
+    SnakePerformance::Pose Performance{SnakePerformance::Beat::Observe,0,0,0};
     UPROPERTY(VisibleAnywhere, Category="Camera")
     USpringArmComponent* CameraBoom;
     UPROPERTY(VisibleAnywhere, Category="Camera")
