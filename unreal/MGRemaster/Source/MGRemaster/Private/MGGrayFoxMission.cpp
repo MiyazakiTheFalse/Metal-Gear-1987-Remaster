@@ -11,6 +11,7 @@
 #include "MGGuardActor.h"
 #include "MGAnnexRules.h"
 #include "MGOpeningRules.h"
+#include "MGVentilationRules.h"
 #include "MGUpperWingRules.h"
 #include "MGShotmaker.h"
 #include "MGSecurityCamera.h"
@@ -324,7 +325,7 @@ void AMGGrayFoxMission::BeginPlay()
                 bOpeningRestored=PreCapture;
                 OpeningProgress=Save->OpeningProgress;
                 OpeningAmmo=Opening::Has(OpeningProgress,Opening::Weapon)?FMath::Clamp(Save->OpeningAmmo,0,RescueRank::AmmoCap(Rescue.Class())):0;
-                OpeningRations=Opening::Has(OpeningProgress,Opening::Ration)?FMath::Clamp(Save->OpeningRations,0,RescueRank::RationCap(Rescue.Class())):0;
+                OpeningRations=(Opening::Has(OpeningProgress,Opening::Ration)||Opening::Has(OpeningProgress,Opening::GasRation))?FMath::Clamp(Save->OpeningRations,0,RescueRank::RationCap(Rescue.Class())):0;
             }
         }
         if (bValid && (Legacy || Save->SchemaVersion==2) && (F & MG_FOX_CAPTURED)
@@ -424,7 +425,10 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
         Player->GetEquipment()->RestoreAnnexEquipment(SavedAnnexAmmo,SavedAnnexRations,
             Annex3::Has(AnnexProgress,Annex3::Card),
             Annex3::Has(AnnexProgress,Annex3::Charge)&&!Annex3::Has(AnnexProgress,Annex3::Breach),SavedChaff);
-    if(Player->GetEquipment())Player->GetEquipment()->SetTransmitterOwned(bUnwantedTransmitter);
+    if(Player->GetEquipment()){
+        Player->GetEquipment()->SetTransmitterOwned(bUnwantedTransmitter);
+        Player->GetEquipment()->SetGasMaskOwned(Annex3::Has(AnnexProgress,Annex3::Gear)&&Opening::Has(OpeningProgress,Opening::GasMask));
+    }
     if(Player->GetEquipment())Player->GetEquipment()->SyncUpperItems(
         UpperWing::Has(UpperProgress,UpperWing::Blast),UpperWing::Has(UpperProgress,UpperWing::Infrared),
         UpperWing::Has(UpperProgress,UpperWing::Parachute));
@@ -718,6 +722,7 @@ uint32 AMGGrayFoxMission::GetHintLevel() const
 
 FString AMGGrayFoxMission::GetPhaseText() const
 {
+    if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y))return TEXT("B1 / VENTILATION AND CHEMICAL STORE");
     if(bOpeningActive)return CurrentLocation.X<-7200?TEXT("OUTER HEAVEN / PERIMETER"):CurrentLocation.X<-5200?TEXT("SECURITY WING"):TEXT("TRANSFER CORRIDOR");
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>11420)return CurrentLocation.X>=16700?TEXT("ROOF EQUIPMENT STORE"):CurrentLocation.X>=14400?TEXT("MACHINEGUN KID / BARRACKS"):TEXT("UTILITY AND SECURITY WING");
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>10020)return TEXT("UPPER-FLOOR SERVICE LANDING");
@@ -787,6 +792,7 @@ FString AMGGrayFoxMission::GetObjectiveText() const
 
 FString AMGGrayFoxMission::GetPacingHint() const
 {
+    if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y))return Opening::Has(OpeningProgress,Opening::VentOff)?TEXT("Ventilation isolated. Both exits lead back to security."):TEXT("Gas mask equipped protects you. Both airlocks remain open.");
     if(bOpeningActive)return IsOpeningIntro()?TEXT("E / X   Skip briefing"):TEXT("Observe patrols. Use cover and check supply consoles.");
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>11420){
         if(CurrentLocation.X<14400)return TEXT("Power switch or side walkway. Equipment in both stores.");
