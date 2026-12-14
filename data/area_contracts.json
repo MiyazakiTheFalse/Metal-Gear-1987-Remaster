@@ -429,7 +429,8 @@
         "adjacency": [
           "tideworks.pumps",
           "tideworks.gallery",
-          "freight.sorting"
+          "freight.sorting",
+          "annex3.armoury after completed rescue"
         ],
         "gates": [
           "Cross into the quay then use the lift"
@@ -955,6 +956,409 @@
         "Take the vest once and reload the rescue slot",
         "Call for a clue, request direct help, then interrupt with movement and interaction"
       ]
+    },
+    {
+      "id": "annex3.armoury",
+      "stage": "Preparation",
+      "beat_ids": [
+        "annex3.entry",
+        "annex3.recovery"
+      ],
+      "provenance": "original_extension_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Coordinates reflect current remake source only. Preserve original causality; no engine sign-off.",
+      "arrival": {
+        "entry": "Quay east gate / 5600,0",
+        "safe_observation": "Armoury central lane, no new guard or CCTV",
+        "first_goal": "Recover equipment",
+        "landmark": "Armoury cache (6100,-560)"
+      },
+      "topology": {
+        "adjacency": [
+          "tideworks.quay",
+          "annex3.shoot_gunner"
+        ],
+        "gates": [
+          "Rescue completed",
+          "Gear recovery opens arena gate"
+        ],
+        "choices": [
+          "Return to quay",
+          "Recover gear",
+          "Emergency reserve"
+        ],
+        "camera_clearance": "Both shoulders and actual UE capsule/trace tests required"
+      },
+      "visual": {
+        "forewarning": "Armoury cache (6100,-560)",
+        "reveal": "Recover equipment",
+        "spatial_readability": "Clear route, gate and cover silhouettes; no colour-only dependency"
+      },
+      "audio": {
+        "sources": [
+          "Local mechanical cues",
+          "Context-specific threat and interaction sounds"
+        ],
+        "occlusion": "Physical geometry; actual mix and cue playback pending",
+        "non_audio_equivalent": "Caption and visible state"
+      },
+      "risk": {
+        "safe_points": [
+          "Armoury central lane, no new guard or CCTV"
+        ],
+        "exposure_windows": [
+          "Observe approach and test all relevant sweep/attack phases"
+        ],
+        "pressure": "No mandatory combat during current armoury prototype; redesign for source in-arena recovery"
+      },
+      "timing": {
+        "trigger": "Quay east gate / 5600,0",
+        "hint_policy": "Contextual observation first; optional manual codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Threat and interaction captions",
+        "control_plan": "Keyboard E/X gamepad; remappable later"
+      },
+      "failure": {
+        "interrupts": [
+          "Death",
+          "Reload",
+          "Reverse travel",
+          "Missed resource"
+        ],
+        "recovery": "Last committed checkpoint; return to previous unlocked district; no irreversible resource lock"
+      },
+      "tests": [
+        "All legal prerequisite states",
+        "Forward and reverse route; no pickup through wall",
+        "Safe observation and recovery; controller and both shoulders",
+        "Save/load including optional Vale"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "annex3.shoot_gunner",
+      "stage": "Combat milestone",
+      "beat_ids": [
+        "annex3.shoot_gunner"
+      ],
+      "provenance": "original_extension_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Coordinates reflect current remake source only. Preserve original causality; no engine sign-off.",
+      "arrival": {
+        "entry": "Arena gate / 6800,0",
+        "safe_observation": "Cover outside boss view; verify camera clearance",
+        "first_goal": "Learn pattern and counterattack",
+        "landmark": "Boss (8000,0)"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.armoury",
+          "annex3.card_store"
+        ],
+        "gates": [
+          "Gear acquired",
+          "Victory opens east gate"
+        ],
+        "choices": [
+          "Retreat to reserve",
+          "Cover or evade then counter"
+        ],
+        "camera_clearance": "Both shoulders and actual UE capsule/trace tests required"
+      },
+      "visual": {
+        "forewarning": "Boss (8000,0)",
+        "reveal": "Learn pattern and counterattack",
+        "spatial_readability": "Clear route, gate and cover silhouettes; no colour-only dependency"
+      },
+      "audio": {
+        "sources": [
+          "Local mechanical cues",
+          "Context-specific threat and interaction sounds"
+        ],
+        "occlusion": "Physical geometry; actual mix and cue playback pending",
+        "non_audio_equivalent": "Caption and visible state"
+      },
+      "risk": {
+        "safe_points": [
+          "Cover outside boss view; verify camera clearance"
+        ],
+        "exposure_windows": [
+          "Observe approach and test all relevant sweep/attack phases"
+        ],
+        "pressure": "One boss; no additional ordinary guard or CCTV"
+      },
+      "timing": {
+        "trigger": "Arena gate / 6800,0",
+        "hint_policy": "Contextual observation first; optional manual codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Threat and interaction captions",
+        "control_plan": "Keyboard E/X gamepad; remappable later"
+      },
+      "failure": {
+        "interrupts": [
+          "Death",
+          "Reload",
+          "Reverse travel",
+          "Missed resource"
+        ],
+        "recovery": "Last committed checkpoint; return to previous unlocked district; no irreversible resource lock"
+      },
+      "tests": [
+        "All legal prerequisite states",
+        "Forward and reverse route; no pickup through wall",
+        "Safe observation and recovery; controller and both shoulders",
+        "Save/load including optional Vale"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "annex3.card_store",
+      "stage": "Surveillance introduction",
+      "beat_ids": [
+        "annex3.card_camera"
+      ],
+      "provenance": "original_extension_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Coordinates reflect current remake source only. Preserve original causality; no engine sign-off.",
+      "arrival": {
+        "entry": "Victory gate / 8500,0",
+        "safe_observation": "Central aperture and jamb",
+        "first_goal": "Retrieve Card 3",
+        "landmark": "Cache (8750,-560); camera (8890,-958,155)"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.shoot_gunner",
+          "annex3.charge_store"
+        ],
+        "gates": [
+          "Boss defeated",
+          "Card 3 opens current prototype gate"
+        ],
+        "choices": [
+          "Time sweep",
+          "Occlusion",
+          "Optional chaff or disruption"
+        ],
+        "camera_clearance": "Both shoulders and actual UE capsule/trace tests required"
+      },
+      "visual": {
+        "forewarning": "Cache (8750,-560); camera (8890,-958,155)",
+        "reveal": "Retrieve Card 3",
+        "spatial_readability": "Clear route, gate and cover silhouettes; no colour-only dependency"
+      },
+      "audio": {
+        "sources": [
+          "Local mechanical cues",
+          "Context-specific threat and interaction sounds"
+        ],
+        "occlusion": "Physical geometry; actual mix and cue playback pending",
+        "non_audio_equivalent": "Caption and visible state"
+      },
+      "risk": {
+        "safe_points": [
+          "Central aperture and jamb"
+        ],
+        "exposure_windows": [
+          "Observe approach and test all relevant sweep/attack phases"
+        ],
+        "pressure": "Camera local alarm; no spawned patrol; all 32 phases source grid checked"
+      },
+      "timing": {
+        "trigger": "Victory gate / 8500,0",
+        "hint_policy": "Contextual observation first; optional manual codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Threat and interaction captions",
+        "control_plan": "Keyboard E/X gamepad; remappable later"
+      },
+      "failure": {
+        "interrupts": [
+          "Death",
+          "Reload",
+          "Reverse travel",
+          "Missed resource"
+        ],
+        "recovery": "Last committed checkpoint; return to previous unlocked district; no irreversible resource lock"
+      },
+      "tests": [
+        "All legal prerequisite states",
+        "Forward and reverse route; no pickup through wall",
+        "Safe observation and recovery; controller and both shoulders",
+        "Save/load including optional Vale"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "annex3.charge_store",
+      "stage": "Surveillance mastery",
+      "beat_ids": [
+        "annex3.charge_camera"
+      ],
+      "provenance": "original_extension_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Coordinates reflect current remake source only. Preserve original causality; no engine sign-off.",
+      "arrival": {
+        "entry": "Card gate / 8950,0",
+        "safe_observation": "Central bulkhead",
+        "first_goal": "Retrieve charge; identify repaired panel",
+        "landmark": "Cache (9160,650); camera (9320,958,155)"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.card_store",
+          "annex3.uniform_room"
+        ],
+        "gates": [
+          "Card 3",
+          "Charge required for panel"
+        ],
+        "choices": [
+          "Time sweep",
+          "Occlusion",
+          "Optional disruption"
+        ],
+        "camera_clearance": "Both shoulders and actual UE capsule/trace tests required"
+      },
+      "visual": {
+        "forewarning": "Cache (9160,650); camera (9320,958,155)",
+        "reveal": "Retrieve charge; identify repaired panel",
+        "spatial_readability": "Clear route, gate and cover silhouettes; no colour-only dependency"
+      },
+      "audio": {
+        "sources": [
+          "Local mechanical cues",
+          "Context-specific threat and interaction sounds"
+        ],
+        "occlusion": "Physical geometry; actual mix and cue playback pending",
+        "non_audio_equivalent": "Caption and visible state"
+      },
+      "risk": {
+        "safe_points": [
+          "Central bulkhead"
+        ],
+        "exposure_windows": [
+          "Observe approach and test all relevant sweep/attack phases"
+        ],
+        "pressure": "Second camera only; local denial recoverable"
+      },
+      "timing": {
+        "trigger": "Card gate / 8950,0",
+        "hint_policy": "Contextual observation first; optional manual codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Threat and interaction captions",
+        "control_plan": "Keyboard E/X gamepad; remappable later"
+      },
+      "failure": {
+        "interrupts": [
+          "Death",
+          "Reload",
+          "Reverse travel",
+          "Missed resource"
+        ],
+        "recovery": "Last committed checkpoint; return to previous unlocked district; no irreversible resource lock"
+      },
+      "tests": [
+        "All legal prerequisite states",
+        "Forward and reverse route; no pickup through wall",
+        "Safe observation and recovery; controller and both shoulders",
+        "Save/load including optional Vale"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "annex3.uniform_room",
+      "stage": "Discovery reward",
+      "beat_ids": [
+        "annex3.hidden_uniform"
+      ],
+      "provenance": "original_extension_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Coordinates reflect current remake source only. Preserve original causality; no engine sign-off.",
+      "arrival": {
+        "entry": "Repaired panel / 9400,-600",
+        "safe_observation": "Concealed room, no camera",
+        "first_goal": "Acquire uniform and return",
+        "landmark": "Cache (9750,-560)"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.charge_store"
+        ],
+        "gates": [
+          "Breach charge used"
+        ],
+        "choices": [
+          "Inspect room",
+          "Change in privacy",
+          "Return to quay"
+        ],
+        "camera_clearance": "Both shoulders and actual UE capsule/trace tests required"
+      },
+      "visual": {
+        "forewarning": "Cache (9750,-560)",
+        "reveal": "Acquire uniform and return",
+        "spatial_readability": "Clear route, gate and cover silhouettes; no colour-only dependency"
+      },
+      "audio": {
+        "sources": [
+          "Local mechanical cues",
+          "Context-specific threat and interaction sounds"
+        ],
+        "occlusion": "Physical geometry; actual mix and cue playback pending",
+        "non_audio_equivalent": "Caption and visible state"
+      },
+      "risk": {
+        "safe_points": [
+          "Concealed room, no camera"
+        ],
+        "exposure_windows": [
+          "Observe approach and test all relevant sweep/attack phases"
+        ],
+        "pressure": "Quiet reward; original identity gate not yet present"
+      },
+      "timing": {
+        "trigger": "Repaired panel / 9400,-600",
+        "hint_policy": "Contextual observation first; optional manual codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Threat and interaction captions",
+        "control_plan": "Keyboard E/X gamepad; remappable later"
+      },
+      "failure": {
+        "interrupts": [
+          "Death",
+          "Reload",
+          "Reverse travel",
+          "Missed resource"
+        ],
+        "recovery": "Last committed checkpoint; return to previous unlocked district; no irreversible resource lock"
+      },
+      "tests": [
+        "All legal prerequisite states",
+        "Forward and reverse route; no pickup through wall",
+        "Safe observation and recovery; controller and both shoulders",
+        "Save/load including optional Vale"
+      ],
+      "test_evidence": []
     }
   ]
 }
