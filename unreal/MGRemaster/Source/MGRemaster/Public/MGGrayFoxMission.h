@@ -10,6 +10,7 @@ class AMGSecurityCamera;
 class UStaticMesh;
 class UPointLightComponent;
 class ACameraActor;
+class AMGMachinegunKid;
 
 /**
  * Self-contained, provisional Gray Fox prison greybox.
@@ -44,6 +45,8 @@ public:
     bool IsOpeningIntro() const {return bOpeningActive&&IntroRemaining>0.f;}
     uint32 GetOpeningProgress() const {return OpeningProgress;}
     FString GetOpeningIntroText() const;
+    uint32 GetUpperProgress() const {return UpperProgress;}
+    const AMGMachinegunKid* GetMachinegunKid() const;
     uint32 GetAnnexProgress() const { return AnnexProgress; }
     const AMGShotmaker* GetAnnexBoss() const;
     bool IsAnnexBossActive() const;
@@ -67,6 +70,27 @@ private:
     FString OpeningPrompt(const AMGPlayerCharacter* Player) const;
     FString OpeningObjective() const;
     bool SaveOpening(AMGPlayerCharacter* Player,bool Capture=false);
+    uint32 UpperProgress=0;
+    float UpperHazardCooldown=0.f;
+    UPROPERTY(Transient) AStaticMeshActor* UpperEntry=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* UpperArenaGate=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* UpperExitGate=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* UpperBlast=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* UpperInfrared=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* UpperPower=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* UpperReserve=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* UpperChute=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* UpperHazard=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* UpperBeam=nullptr;
+    UPROPERTY(Transient) AMGMachinegunKid* UpperBoss=nullptr;
+    void CreateUpperWing();
+    void RefreshUpperWing();
+    void TickUpperWing(float Dt,AMGPlayerCharacter* Player);
+    int32 FocusedUpper(const AMGPlayerCharacter* Player) const;
+    FString UpperPrompt(int32 Action) const;
+    bool InteractUpper(AMGPlayerCharacter* Player,int32 Action);
+    bool CommitUpper(uint32 Bit,AMGPlayerCharacter* Player);
+    FString UpperObjective() const;
     uint32 AnnexProgress=0;
     int32 SavedAnnexAmmo=8, SavedAnnexRations=1, SavedChaff=2;
     UPROPERTY(Transient) TArray<AMGSecurityCamera*> AnnexCameras;
