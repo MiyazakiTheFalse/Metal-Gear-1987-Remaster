@@ -962,7 +962,8 @@
       "stage": "Preparation",
       "beat_ids": [
         "annex3.entry",
-        "annex3.recovery"
+        "annex3.recovery",
+        "annex3.transmitter"
       ],
       "provenance": "original_extension_pending_j2me",
       "verification_status": "unverified",
@@ -1123,7 +1124,8 @@
       "id": "annex3.card_store",
       "stage": "Surveillance introduction",
       "beat_ids": [
-        "annex3.card_camera"
+        "annex3.card_camera",
+        "annex3.transmitter"
       ],
       "provenance": "original_extension_pending_j2me",
       "verification_status": "unverified",
@@ -1204,7 +1206,8 @@
       "id": "annex3.charge_store",
       "stage": "Surveillance mastery",
       "beat_ids": [
-        "annex3.charge_camera"
+        "annex3.charge_camera",
+        "annex3.transmitter"
       ],
       "provenance": "original_extension_pending_j2me",
       "verification_status": "unverified",
@@ -1442,7 +1445,8 @@
       "id": "opening.perimeter",
       "stage": "Insertion",
       "beat_ids": [
-        "opening.briefing_and_yard"
+        "opening.briefing_and_yard",
+        "rescue.optional"
       ],
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "unverified",
@@ -1522,7 +1526,8 @@
       "id": "opening.security",
       "stage": "Security exploration",
       "beat_ids": [
-        "opening.security_wing"
+        "opening.security_wing",
+        "rescue.optional"
       ],
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "unverified",
@@ -1602,7 +1607,8 @@
       "id": "opening.transfer",
       "stage": "Authored capture",
       "beat_ids": [
-        "opening.capture"
+        "opening.capture",
+        "rescue.optional"
       ],
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "unverified",
@@ -1682,7 +1688,8 @@
       "id": "upper.utility",
       "stage": "Utility and security wing",
       "beat_ids": [
-        "upper.preparation"
+        "upper.preparation",
+        "rescue.optional"
       ],
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "unverified",
