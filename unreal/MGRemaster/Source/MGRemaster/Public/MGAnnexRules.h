@@ -30,6 +30,13 @@ inline constexpr Block Blocks[]={
 inline constexpr Point Entry{5600,0}, Armoury{6100,-560}, Boss{8000,0}, CardBox{8750,-560},
     ChargeBox{9160,650}, WeakPanel{9400,-600}, UniformBox{9750,-560};
 constexpr float Telegraph=1.15f, Recovery=2.4f, Cooldown=.85f;
+// Preserve the original opening cycle. Later cycles vary rhythm and position,
+// never shortening the initial warning. Values are provisional Normal tuning.
+constexpr float TelegraphFor(unsigned hits){return hits==0?Telegraph:hits==1?1.25f:1.35f;}
+constexpr float RecoveryFor(unsigned hits){return hits==0?Recovery:hits==1?2.15f:1.9f;}
+constexpr float CooldownFor(unsigned hits){return hits==0?Cooldown:hits==1?1.5f:1.65f;}
+constexpr int RepositionY(unsigned hits){return hits==0?0:hits==1?-180:180;}
+constexpr float RepositionSpeed=240.f;
 enum class Phase { Ready, Telegraphing, Recovering, Cooling, Defeated };
 enum class Event { None, Aim, Strike };
 struct Encounter {
@@ -43,14 +50,14 @@ struct Encounter {
         if(!engaged){State=Phase::Ready;Left=0;HitThisWindow=false;return Event::None;}
         if(State==Phase::Ready){
             if(!visible)return Event::None;
-            State=Phase::Telegraphing;Left=Telegraph;return Event::Aim;
+            State=Phase::Telegraphing;Left=TelegraphFor(Hits);return Event::Aim;
         }
         Left-=dt;
         if(Left>0)return Event::None;
         if(State==Phase::Telegraphing){
-            State=Phase::Recovering;Left=Recovery;HitThisWindow=false;return Event::Strike;
+            State=Phase::Recovering;Left=RecoveryFor(Hits);HitThisWindow=false;return Event::Strike;
         }
-        if(State==Phase::Recovering){State=Phase::Cooling;Left=Cooldown;}
+        if(State==Phase::Recovering){State=Phase::Cooling;Left=CooldownFor(Hits);}
         else if(State==Phase::Cooling){State=Phase::Ready;Left=0;}
         return Event::None;
     }
