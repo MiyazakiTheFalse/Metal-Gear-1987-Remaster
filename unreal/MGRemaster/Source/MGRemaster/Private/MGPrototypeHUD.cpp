@@ -121,10 +121,11 @@ void AMGPrototypeHUD::DrawHUD()
         DrawRect(FLinearColor(0.05f, 0.13f, 0.13f, 1.f), X0, Y0, RW, RH);
         // The inset follows the current district. Omit contacts beyond its
         // bounds rather than pinning every distant actor to the right edge.
-        const bool Annex=Player->GetActorLocation().X>1400.;
-        const float Left=Annex ? 1400.f : -1250.f;
-        const float Span=Annex ? 4200.f : 2650.f;
-        const float Half=Annex ? 1600.f : 500.f;
+        const bool Security=Player->GetActorLocation().X>=5600.;
+        const bool Annex=Player->GetActorLocation().X>1400.&&!Security;
+        const float Left=Security?5600.f:Annex?1400.f:-1250.f;
+        const float Span=Security?4400.f:Annex?4200.f:2650.f;
+        const float Half=Security?1000.f:Annex?1600.f:500.f;
         const float CentreY=Annex?-360.f:0.f;
         auto Plot=[&](float X,float Y,float W,float D,FLinearColor Color)
         {
@@ -134,8 +135,21 @@ void AMGPrototypeHUD::DrawHUD()
             DrawRect(Color,X0+(X-Left)*RW/Span-A*.5f,Y0+(Y-CentreY+Half)*RH/(2*Half)-B*.5f,A,B);
         };
         const uint32 State=Mission ? Mission->GetServiceFlags() : 0;
-        for (const auto& R : Tideworks::Blocks)
-            if (!Gallery::Replaced(R)&&!(State&R.Gate)) Plot(R.X,R.Y,R.W,R.D,R.Gate?HudAmber:HudMuted);
+        const uint32 Progress=Mission?Mission->GetAnnexProgress():0;
+        if(Security){
+            for(const auto& B:Annex3::Blocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
+            if(!Annex3::Has(Progress,Annex3::Gear))Plot(6800,0,48,400,HudAmber);
+            if(!Annex3::Has(Progress,Annex3::Defeated))Plot(8500,0,48,400,HudAmber);
+            if(!Annex3::Has(Progress,Annex3::Card))Plot(8950,0,48,400,HudAmber);
+            if(!Annex3::Has(Progress,Annex3::Breach))Plot(9400,-600,40,200,HudAmber);
+        }else{
+            for(const auto& R:Tideworks::Blocks)
+                if(R.X!=5600&&!Gallery::Replaced(R)&&!(State&R.Gate))Plot(R.X,R.Y,R.W,R.D,R.Gate?HudAmber:HudMuted);
+            if(Annex){
+                Plot(5600,-700,40,1000,HudMuted);Plot(5600,700,40,1000,HudMuted);
+                if(!Mission||!(Mission->GetMissionFlags()&32u))Plot(5600,0,48,400,HudAmber);
+            }
+        }
         if(Annex){
             for(const auto& B:Gallery::Walls)Plot(B.X,B.Y,B.W,B.D,HudMuted);
             if(!Gallery::West(State))Plot(2680,-1200,280,40,HudAmber);
@@ -143,7 +157,7 @@ void AMGPrototypeHUD::DrawHUD()
             if(Gallery::West(State)&&Mission&&!Mission->HasCrewLine())
                 Plot(Gallery::Desk.X,Gallery::Desk.Y,115,115,HudAmber);
         }
-        if (!Annex)
+        if (!Annex&&!Security)
             for (int X : {-300,470,1400})
                 for (int S : {-1,1}) Plot(X,S*322,40,355,HudMuted);
         for (const auto& C : Tideworks::Controls)
@@ -153,6 +167,7 @@ void AMGPrototypeHUD::DrawHUD()
             Plot(P.X,P.Y,Size*UiScale*Span/RW,Size*UiScale*2*Half/RH,Tint);
         };
         MarkPoint(Player->GetActorLocation(), HudGreen, 7.f);
+        if(Security&&Mission){const auto* Boss=Mission->GetAnnexBoss();if(Boss&&!Boss->IsDefeated())MarkPoint(Boss->GetActorLocation(),HudRed,6.f);}
         for (TActorIterator<AMGGuardActor> Guard(GetWorld()); Guard; ++Guard)
             if (!Guard->IsIncapacitated())
             {
