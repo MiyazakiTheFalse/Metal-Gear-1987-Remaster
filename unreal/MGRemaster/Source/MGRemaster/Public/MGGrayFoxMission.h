@@ -58,6 +58,9 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* AnnexPanel=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* AnnexUniform=nullptr;
     UPROPERTY(Transient) AMGShotmaker* AnnexBoss=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* AnnexLandingGate=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* AnnexLandingReserve=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* AnnexLandingBrief=nullptr;
     void CreateAnnex();
     void RefreshAnnex();
     int32 FocusedAnnex(const AMGPlayerCharacter* Player) const;
