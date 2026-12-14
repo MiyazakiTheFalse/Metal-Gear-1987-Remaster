@@ -975,6 +975,258 @@
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.entry",
+      "kind": "transition",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Keep rescue milestone intact and make east continuation clear",
+      "trigger": "Completed lift; approach eastern gate",
+      "action": "Walk through; optional Vale remains at lift",
+      "visual": {
+        "foreshadow": "Distinct door and east passage",
+        "impact": "Gate opens visibly",
+        "aftermath": "Quay stays accessible"
+      },
+      "audio": {
+        "origin": "Local world source or non-spatial inventory cue",
+        "response": "Door motor and release caption",
+        "non_audio_equivalent": "Readable motion, text, shape and state; no reliance on colour"
+      },
+      "timing": {
+        "start_event": "Completed lift; approach eastern gate",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "No change to existing rescue flags; gate derived from rescue state",
+        "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
+        "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Reverse traversal",
+        "Rapid input",
+        "Codec or equipment menu"
+      ],
+      "verification": [
+        "Save before/after lift; no early entry; return and replay Vale",
+        "Both shoulders, controller and muted audio; 30/60/120 Hz"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.recovery",
+      "kind": "equipment",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Restore preparedness without erasing capture stakes",
+      "trigger": "Reach armoury after rescue",
+      "action": "Interact E/X; recover prototype kit; reserve if low",
+      "visual": {
+        "foreshadow": "Recognisable equipment cache",
+        "impact": "Inventory and quantities update",
+        "aftermath": "Empty/used feedback; retreat to reserve"
+      },
+      "audio": {
+        "origin": "Local world source or non-spatial inventory cue",
+        "response": "Case latch and equipment cue",
+        "non_audio_equivalent": "Readable motion, text, shape and state; no reliance on colour"
+      },
+      "timing": {
+        "start_event": "Reach armoury after rescue",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Gear flag once; current prototype fixed kit; source capture snapshot pending",
+        "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
+        "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Reverse traversal",
+        "Rapid input",
+        "Codec or equipment menu"
+      ],
+      "verification": [
+        "Empty inventory; refill; save; no duplicate; record in-arena recovery fidelity gap",
+        "Both shoulders, controller and muted audio; 30/60/120 Hz"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.shoot_gunner",
+      "kind": "boss",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Readable attack and counterattack; original identity",
+      "trigger": "Enter arena after gear flag",
+      "action": "Observe telegraph, evade or use cover; counter during recovery",
+      "visual": {
+        "foreshadow": "Boss silhouette and cover",
+        "impact": "Aim lock and recovery HUD",
+        "aftermath": "Victory gate and cleared arena"
+      },
+      "audio": {
+        "origin": "Local world source or non-spatial inventory cue",
+        "response": "Distinct warning, shot, recovery and victory cues",
+        "non_audio_equivalent": "Readable motion, text, shape and state; no reliance on colour"
+      },
+      "timing": {
+        "start_event": "Enter arena after gear flag",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Three valid recovery hits in prototype; no extra guards; defeat flag persisted",
+        "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
+        "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Reverse traversal",
+        "Rapid input",
+        "Codec or equipment menu"
+      ],
+      "verification": [
+        "Retreat; zero ammo and resupply; missed shot; checkpoint; no through-wall damage",
+        "Both shoulders, controller and muted audio; 30/60/120 Hz"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.card_camera",
+      "kind": "surveillance",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Teach timing and local security",
+      "trigger": "Boss defeated; camera activates",
+      "action": "Observe sweep; cross, hide, chaff or prototype disruption; retrieve Card 3",
+      "visual": {
+        "foreshadow": "Mount at (8890,-958,155); observe from victory aperture",
+        "impact": "Warning, alarm and denial",
+        "aftermath": "Recovery opens interaction; gate state committed on pickup"
+      },
+      "audio": {
+        "origin": "Local world source or non-spatial inventory cue",
+        "response": "Servo candidate, local warning/alarm, caption and radar",
+        "non_audio_equivalent": "Readable motion, text, shape and state; no reliance on colour"
+      },
+      "timing": {
+        "start_event": "Boss defeated; camera activates",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "CCTV own contact memory; no global immunity; Card 3 one-time; explicit card interaction pending",
+        "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
+        "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Reverse traversal",
+        "Rapid input",
+        "Codec or equipment menu"
+      ],
+      "verification": [
+        "All 32 phases zero resources; detection then recovery; chaff; old save; no boss overlap",
+        "Both shoulders, controller and muted audio; 30/60/120 Hz"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.charge_camera",
+      "kind": "surveillance",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Apply learned surveillance without mandatory resources",
+      "trigger": "Card 3 acquired; second camera activates",
+      "action": "Observe opposite sweep; cross or disrupt; retrieve charge",
+      "visual": {
+        "foreshadow": "Mount (9320,958,155); observe from central gate",
+        "impact": "Warning and local cache lock",
+        "aftermath": "Charge pickup and retreat"
+      },
+      "audio": {
+        "origin": "Local world source or non-spatial inventory cue",
+        "response": "Same vocabulary; offset motion and local warning",
+        "non_audio_equivalent": "Readable motion, text, shape and state; no reliance on colour"
+      },
+      "timing": {
+        "start_event": "Card 3 acquired; second camera activates",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Charge once; independent camera state; alarm recoverable",
+        "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
+        "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Reverse traversal",
+        "Rapid input",
+        "Codec or equipment menu"
+      ],
+      "verification": [
+        "All 32 phases; no chaff; retreat; no permanent denial",
+        "Both shoulders, controller and muted audio; 30/60/120 Hz"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.hidden_uniform",
+      "kind": "equipment",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Reward finding concealed room, prepare for later identity gate",
+      "trigger": "Card 3 plus breach charge",
+      "action": "Inspect repaired panel; use charge, acquire uniform, select and change in privacy",
+      "visual": {
+        "foreshadow": "Seam and altered concrete; folded uniform",
+        "impact": "Panel opens; inventory and worn appearance update",
+        "aftermath": "Return through breach; no universal disguise"
+      },
+      "audio": {
+        "origin": "Local world source or non-spatial inventory cue",
+        "response": "Breach, pickup and cloth cue candidate",
+        "non_audio_equivalent": "Readable motion, text, shape and state; no reliance on colour"
+      },
+      "timing": {
+        "start_event": "Card 3 plus breach charge",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Charge consumed once; separate uniform ownership; pending change discarded on reload",
+        "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
+        "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Reverse traversal",
+        "Rapid input",
+        "Codec or equipment menu"
+      ],
+      "verification": [
+        "No charge denial; reverse; no duplicate; save/restore; later B2 gate pending",
+        "Both shoulders, controller and muted audio; 30/60/120 Hz"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",
