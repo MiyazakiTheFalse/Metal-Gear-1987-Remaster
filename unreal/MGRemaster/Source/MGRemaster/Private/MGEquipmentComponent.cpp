@@ -20,7 +20,8 @@ void UMGEquipmentComponent::BeginPlay()
         {FName(TEXT("UNIFORM_MAINT")), TEXT("MAINT. COVERALLS"), 0, false, false},
         {FName(TEXT("UNIFORM_ENEMY")), TEXT("ENEMY UNIFORM"), 0, false, false},
         {FName(TEXT("CARD3")), TEXT("CARD 3"), 0, false, false},
-        {FName(TEXT("CHARGE")), TEXT("BREACH CHARGE"), 0, false, true}
+        {FName(TEXT("CHARGE")), TEXT("BREACH CHARGE"), 0, false, true},
+        {FName(TEXT("CHAFF")), TEXT("CHAFF"), 0, false, true}
     };
     // A captured Snake cannot use pre-capture weapons or items. Test entries are
     // deliberately marked provisional rather than claims about J2ME inventory.
@@ -76,11 +77,12 @@ void UMGEquipmentComponent::SyncAnnexItems(bool Card,bool Charge)
     }
     if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
 }
-void UMGEquipmentComponent::RestoreAnnexEquipment(int32 Ammo,int32 Rations,bool Card,bool Charge)
+void UMGEquipmentComponent::RestoreAnnexEquipment(int32 Ammo,int32 Rations,bool Card,bool Charge,int32 Chaff)
 {
     SetConfiscated(false);
     for(auto& E:Weapons)if(E.Id==FName(TEXT("STUN"))){E.bOwned=true;E.Quantity=FMath::Clamp(Ammo,0,8);}
     for(auto& E:Items)if(E.Id==FName(TEXT("RATION"))){E.bOwned=true;E.Quantity=FMath::Clamp(Rations,0,1);}
+    for(auto& E:Items)if(E.Id==FName(TEXT("CHAFF"))){E.bOwned=true;E.Quantity=FMath::Clamp(Chaff,0,2);}
     SyncAnnexItems(Card,Charge);
 }
 bool UMGEquipmentComponent::ResupplyAnnex()
@@ -93,6 +95,19 @@ int32 UMGEquipmentComponent::GetRationCount() const
 {
     for(const auto& E:Items)if(E.Id==FName(TEXT("RATION")))return E.Quantity;
     return 0;
+}
+int32 UMGEquipmentComponent::GetChaffCount() const
+{
+    for(const auto& E:Items)if(E.Id==FName(TEXT("CHAFF")))return E.Quantity;
+    return 0;
+}
+bool UMGEquipmentComponent::ConsumeChaff()
+{
+    if(bConfiscated||!Items.IsValidIndex(EquippedItem))return false;
+    auto& E=Items[EquippedItem];
+    if(E.Id!=FName(TEXT("CHAFF"))||!IsAvailable(E))return false;
+    if(--E.Quantity==0)EquippedItem=0;
+    return true;
 }
 void UMGEquipmentComponent::OpenWeaponWindow()
 {
