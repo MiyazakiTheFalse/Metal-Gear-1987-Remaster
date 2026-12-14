@@ -3,6 +3,7 @@
 param(
  [Parameter(Mandatory=$true)][string]$UnrealRoot,
  [switch]$SkipRustBuild,
+ [string[]]$Module,
  [switch]$Launch
 )
 $ErrorActionPreference = 'Stop'
@@ -13,26 +14,49 @@ $Build = Join-Path $UnrealRoot 'Engine\Build\BatchFiles\Build.bat'
 $Stamp = Join-Path $Repo 'unreal\MGRemaster\Saved\ContentPreparation.json'
 foreach ($File in @($Project,$Editor,$Build)) { if (!(Test-Path $File)) { throw "Missing: $File" } }
 if (!(Get-Command python -ErrorAction SilentlyContinue)) { throw 'Python is required' }
+$PlanArgs = @((Join-Path $Repo 'tools\content_catalog.py'))
+if ($Module) { $PlanArgs += @('--modules', ($Module -join ',')) }
+if ($Launch) { $PlanArgs += '--require-complete' }
+$PlanJson = & python @PlanArgs
+if ($LASTEXITCODE -ne 0) { throw 'Invalid content dependency plan' }
+$Plan = $PlanJson | ConvertFrom-Json
 if (!$SkipRustBuild) {
  if (!(Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'Rust cargo is required' }
  & cargo build --release --manifest-path (Join-Path $Repo 'rust\Cargo.toml')
  if ($LASTEXITCODE -ne 0) { throw 'Rust build failed' }
 }
-& python (Join-Path $Repo 'tools\validate_asset_dimensions.py')
-if ($LASTEXITCODE -ne 0) { throw 'Asset dimension validation failed' }
-& python (Join-Path $Repo 'tools\generate_surveillance_audio.py')
-if ($LASTEXITCODE -ne 0) { throw 'WAV generation failed' }
+if ($Plan.modules.kind -contains 'mesh') {
+ & python (Join-Path $Repo 'tools\validate_asset_dimensions.py')
+ if ($LASTEXITCODE -ne 0) { throw 'Asset dimension validation failed' }
+}
+$Audio = @($Plan.required | Where-Object { $_.type -eq 'SoundWave' } | ForEach-Object { ($_.package -split '/')[-1] })
+if ($Audio.Count -gt 0) {
+ & python (Join-Path $Repo 'tools\generate_surveillance_audio.py') --names @Audio
+ if ($LASTEXITCODE -ne 0) { throw 'WAV generation failed' }
+}
 & $Build MGRemasterEditor Win64 Development "-Project=$Project" -WaitMutex
 if ($LASTEXITCODE -ne 0) { throw 'Unreal editor compilation failed' }
 if (Test-Path $Stamp) { Remove-Item $Stamp }
 $Script = Join-Path $Repo 'tools\prepare_unreal_content.py'
 # Full editor mode is needed for LevelEditorSubsystem's map creation.
 $Arguments = @(('"' + $Project + '"'), '-unattended', '-nop4', '-nosplash', '-NoSound', ('-ExecutePythonScript="' + $Script + '"'))
-$Proc = Start-Process -FilePath $Editor -ArgumentList $Arguments -Wait -PassThru
+$PreviousModules = $env:MG_CONTENT_MODULES
+try {
+ $env:MG_CONTENT_MODULES = $Module -join ','
+ $Proc = Start-Process -FilePath $Editor -ArgumentList $Arguments -Wait -PassThru
+} finally {
+ $env:MG_CONTENT_MODULES = $PreviousModules
+}
 if ($Proc.ExitCode -ne 0 -or !(Test-Path $Stamp)) { throw 'Native content preparation failed; check Unreal Saved/Logs.' }
 $Result = Get-Content $Stamp -Raw | ConvertFrom-Json
-$Expected = (Get-Content (Join-Path $Repo 'unreal\MGRemaster\Content\ContentManifest.json') -Raw | ConvertFrom-Json).required
-if ($Result.validated.Count -ne $Expected.Count) { throw 'Incomplete native content preparation' }
+$Expected = @($Plan.required)
+if ($Result.validated.Count -ne $Expected.Count -or $Result.complete -ne $Plan.complete) { throw 'Incomplete native content preparation' }
+foreach ($Row in $Expected) {
+ $Record = @($Result.validated | Where-Object { $_.package -eq $Row.package -and $_.module -eq $Row.module })
+ $File = Join-Path (Split-Path $Project) ('Content/' + $Row.package.Substring(6) + $Row.extension)
+ if ($Record.Count -ne 1 -or !(Test-Path -LiteralPath $File -PathType Leaf)) { throw "Missing native package: $($Row.package)" }
+ if ($Record[0].bytes -le 0 -or (Get-Item -LiteralPath $File).Length -ne $Record[0].bytes) { throw "Native package changed: $File" }
+}
 Write-Host "Validated $($Result.validated.Count) native Unreal packages."
 if ($Launch) {
  Start-Process -FilePath $Editor -ArgumentList @(('"' + $Project + '"'), '/Game/Maps/OuterHeavenTest')
