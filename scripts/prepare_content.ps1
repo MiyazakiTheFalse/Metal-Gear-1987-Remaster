@@ -21,9 +21,10 @@ $PlanJson = & python @PlanArgs
 if ($LASTEXITCODE -ne 0) { throw 'Invalid content dependency plan' }
 $Plan = $PlanJson | ConvertFrom-Json
 if (!$SkipRustBuild) {
- if (!(Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'Rust cargo is required' }
- & cargo build --release --manifest-path (Join-Path $Repo 'rust\Cargo.toml')
- if ($LASTEXITCODE -ne 0) { throw 'Rust build failed' }
+ & (Join-Path $Repo 'scripts\build_rust_windows.ps1')
+} else {
+ $RustLib = Join-Path $Repo 'rust\target\x86_64-pc-windows-msvc\release\mg_legacy_core.lib'
+ if (!(Test-Path -LiteralPath $RustLib -PathType Leaf)) { throw 'SkipRustBuild requires the explicit Windows x64 Rust library.' }
 }
 if ($Plan.modules.kind -contains 'mesh') {
  & python (Join-Path $Repo 'tools\validate_asset_dimensions.py')
@@ -35,7 +36,7 @@ if ($Audio.Count -gt 0) {
  if ($LASTEXITCODE -ne 0) { throw 'WAV generation failed' }
 }
 & $Build MGRemasterEditor Win64 Development "-Project=$Project" -WaitMutex
-if ($LASTEXITCODE -ne 0) { throw 'Unreal editor compilation failed' }
+if ($LASTEXITCODE -ne 0) { throw 'Unreal editor compilation failed. See %LOCALAPPDATA%\UnrealBuildTool\Log.txt or scripts/diagnose_editor_build.ps1.' }
 if (Test-Path $Stamp) { Remove-Item $Stamp }
 $Script = Join-Path $Repo 'tools\prepare_unreal_content.py'
 # Full editor mode is needed for LevelEditorSubsystem's map creation.
