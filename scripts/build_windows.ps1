@@ -28,6 +28,8 @@ if ($LASTEXITCODE -ne 0) { throw "Area contract validation failed: $LASTEXITCODE
 if ($LASTEXITCODE -ne 0) { throw 'Design register validation failed' }
 & python (Join-Path $Repo 'tools\validate_campaign_balance.py')
 if ($LASTEXITCODE -ne 0) { throw 'Campaign dependency or reverse portal validation failed' }
+& python (Join-Path $Repo 'tools\validate_ventilation_layout.py')
+if ($LASTEXITCODE -ne 0) { throw 'Ventilation layout regression failed' }
 & python (Join-Path $Repo 'tools\validate_remake_backlog.py')
 if ($LASTEXITCODE -ne 0) { throw 'Remake delivery tracker validation failed' }
 & cargo test --manifest-path $Manifest
