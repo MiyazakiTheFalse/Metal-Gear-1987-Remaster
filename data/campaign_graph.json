@@ -1,0 +1,465 @@
+{
+  "version": 1,
+  "source_policy": "Comparative MSX2 macro topology, not verified J2ME rooms. Order is a proposed production route, not exhaustive original walkthrough. Current coordinates stay in existing contracts; future anchors remain TBD.",
+  "references": [
+    "https://metalgear.konami.net/manual/mc1/mg1_msx/pc/en/page08.html",
+    "https://metalgear.konami.net/manual/mc1/mg1_msx/pc/en/page10.html",
+    "https://metalgear.konami.net/manual/mc1/mg1_msx/pc/en/page11.html",
+    "https://thesnakesoup.org/metal-gear-msx-walkthrough/",
+    "https://gamefaqs.gamespot.com/msx/578853-metal-gear/faqs/65155"
+  ],
+  "stages": [
+    {
+      "id": "s01",
+      "zone": "Insertion / B1 exterior and 1F",
+      "intent": "Learn observation, acquire first equipment",
+      "requires": [],
+      "awards": [
+        "card1",
+        "gas_mask",
+        "handgun"
+      ],
+      "layout": "Truck yard / perimeter; patrol timing, optional truck searches",
+      "recovery": "Safe landing approach; return to trucks",
+      "status": "Design only",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s02",
+      "zone": "B1 upper floors 3F / 2F",
+      "intent": "Learn CCTV, hazards, prisoners, numbered doors",
+      "requires": [
+        "s01"
+      ],
+      "awards": [
+        "card2",
+        "box",
+        "remote_missile",
+        "plastic",
+        "grenade_launcher"
+      ],
+      "layout": "Elevator hub; camera lesson, gas, power control, optional four-guard encounter",
+      "recovery": "Lift landings; revisit stores with new cards",
+      "status": "Design only",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s03",
+      "zone": "B1 1F return / capture",
+      "intent": "Establish stakes and confiscation",
+      "requires": [
+        "s02"
+      ],
+      "awards": [
+        "smg",
+        "captured"
+      ],
+      "layout": "Return loop; rescue cells; capture at authored story gate, not random detection",
+      "recovery": "Pre-capture save; snapshot owned gear",
+      "status": "Design only",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s04",
+      "zone": "B1 secret cells / Gray Fox",
+      "intent": "Discovery and rescue",
+      "requires": [
+        "s03"
+      ],
+      "awards": [
+        "fox",
+        "escaped_cell"
+      ],
+      "layout": "Existing cell pair, breach and dialogue; no added CCTV",
+      "recovery": "Existing prison checkpoints",
+      "status": "Source prototype",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s05",
+      "zone": "Tideworks / quay",
+      "intent": "Stealth autonomy and service escape",
+      "requires": [
+        "s04"
+      ],
+      "awards": [
+        "quay"
+      ],
+      "layout": "Existing three routes, gallery and lift; optional Vale 047",
+      "recovery": "All three paths; archive detour; return access",
+      "status": "Source prototype",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s06",
+      "zone": "B1 B1 security / Shoot Gunner",
+      "intent": "Recover equipment under pressure, discover unwanted transmitter",
+      "requires": [
+        "s05"
+      ],
+      "awards": [
+        "gear_recovered",
+        "boss_shoot",
+        "card3"
+      ],
+      "layout": "Existing annex adaptation; reconcile source boss-before-recovery and Card 2 use",
+      "recovery": "Safe preparation and retry; no required optional Vale/chaff",
+      "status": "Source prototype; redesign required",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s07",
+      "zone": "B1 basement stores / hidden passages",
+      "intent": "Earn blast suit and uniform",
+      "requires": [
+        "s06"
+      ],
+      "awards": [
+        "blast_suit",
+        "enemy_uniform"
+      ],
+      "layout": "Existing charge/hidden uniform; expand source-anchored loop, dogs, supplies",
+      "recovery": "Return to armoury/lift; no finite charge softlock",
+      "status": "Source prototype; incomplete",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s08",
+      "zone": "B1 B2 / 2F",
+      "intent": "Combine sensors, power, prisoner rescue and Machinegun Kid",
+      "requires": [
+        "s07"
+      ],
+      "awards": [
+        "thermal",
+        "parachute",
+        "boss_kid"
+      ],
+      "layout": "Electric floor and tripwire puzzles; cover encounter",
+      "recovery": "Elevator hub; revisit lower stores",
+      "status": "Design only",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s09",
+      "zone": "B1 roof and return",
+      "intent": "Traversal mastery and Hind D",
+      "requires": [
+        "s08"
+      ],
+      "awards": [
+        "mine_detector",
+        "card4",
+        "boss_hind"
+      ],
+      "layout": "Wind, bridges, rooftop supplies; parachute connects exterior",
+      "recovery": "Roof refuge; landing route; no one-way inventory trap",
+      "status": "Design only",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s10",
+      "zone": "Desert I / B2 entrance",
+      "intent": "Prepare for vehicle encounter and identity gate",
+      "requires": [
+        "s09"
+      ],
+      "awards": [
+        "boss_tank",
+        "b2_access"
+      ],
+      "layout": "Mine detector; Tank; uniform opens only the appropriate gate",
+      "recovery": "Truck resupply; return to B1",
+      "status": "Design only",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s11",
+      "zone": "B2 1F / roof",
+      "intent": "Drainage, Bulldozer, increased security",
+      "requires": [
+        "s10"
+      ],
+      "awards": [
+        "card5",
+        "boss_dozer"
+      ],
+      "layout": "Cover, drainage, moving sensors and rooftop stores",
+      "recovery": "Lift hub and safe resource reserve",
+      "status": "Design only",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s12",
+      "zone": "B2 B1 / 2F",
+      "intent": "Impostor, Fire Trooper, Madnar and resistance",
+      "requires": [
+        "s11"
+      ],
+      "awards": [
+        "card6",
+        "card7",
+        "rocket",
+        "compass",
+        "antidote",
+        "flashlight",
+        "madnar_request",
+        "boss_fire",
+        "boss_brad"
+      ],
+      "layout": "False lead; rescue information; linked resistance support",
+      "recovery": "Lift and surface exits; optional return loops",
+      "status": "Design only",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s13",
+      "zone": "B1 return / underground link",
+      "intent": "Rescue Ellen; earn Madnar's cooperation",
+      "requires": [
+        "s12"
+      ],
+      "awards": [
+        "ellen",
+        "body_armour",
+        "sabotage_intel"
+      ],
+      "layout": "Card 6 opens prior inaccessible cells; dark passage returns to B2",
+      "recovery": "Permanent return shortcut; repeatable essential intel",
+      "status": "Design only",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s14",
+      "zone": "Desert II / B3 preliminary visit",
+      "intent": "Question misleading orders; obtain diving equipment",
+      "requires": [
+        "s13"
+      ],
+      "awards": [
+        "oxygen"
+      ],
+      "layout": "Compass route, false orders, hazardous descent; distinct laser turrets",
+      "recovery": "Return to B2; no final lock",
+      "status": "Design only",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s15",
+      "zone": "B2 flooded sector",
+      "intent": "Protect prisoners from Coward Duck",
+      "requires": [
+        "s14"
+      ],
+      "awards": [
+        "card8",
+        "escape_intel",
+        "boss_duck"
+      ],
+      "layout": "Oxygen route, power control, hostage rescue; precision",
+      "recovery": "Resupply before and after; recovery from failed rescue",
+      "status": "Design only",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s16",
+      "zone": "B3 final descent / TX-55",
+      "intent": "Apply intelligence to sabotage",
+      "requires": [
+        "s15"
+      ],
+      "awards": [
+        "tx55_disabled"
+      ],
+      "layout": "Card 8, final prisoner reveal, gas/energy hazards; staged sabotage",
+      "recovery": "Commit before timed escape; verify sequence and reserves",
+      "status": "Design only",
+      "source_room": null,
+      "verification": "Unverified"
+    },
+    {
+      "id": "s17",
+      "zone": "Final confrontation / escape",
+      "intent": "Resolve betrayal and escape",
+      "requires": [
+        "s16"
+      ],
+      "awards": [
+        "escaped"
+      ],
+      "layout": "Big Boss, timed exit with earlier prisoner intelligence; epilogue",
+      "recovery": "Checkpoint before irreversible countdown; retry fair",
+      "status": "Design only",
+      "source_room": null,
+      "verification": "Unverified"
+    }
+  ],
+  "connections": [
+    {
+      "from": "s01",
+      "to": "s02",
+      "type": "campaign",
+      "requires": "s01",
+      "return_policy": "return via unlocked hub; verify source"
+    },
+    {
+      "from": "s02",
+      "to": "s03",
+      "type": "campaign",
+      "requires": "s02",
+      "return_policy": "checkpoint / story boundary"
+    },
+    {
+      "from": "s03",
+      "to": "s04",
+      "type": "campaign",
+      "requires": "s03",
+      "return_policy": "return via unlocked hub; verify source"
+    },
+    {
+      "from": "s04",
+      "to": "s05",
+      "type": "campaign",
+      "requires": "s04",
+      "return_policy": "return via unlocked hub; verify source"
+    },
+    {
+      "from": "s05",
+      "to": "s06",
+      "type": "campaign",
+      "requires": "s05",
+      "return_policy": "return via unlocked hub; verify source"
+    },
+    {
+      "from": "s06",
+      "to": "s07",
+      "type": "campaign",
+      "requires": "s06",
+      "return_policy": "return via unlocked hub; verify source"
+    },
+    {
+      "from": "s07",
+      "to": "s08",
+      "type": "campaign",
+      "requires": "s07",
+      "return_policy": "return via unlocked hub; verify source"
+    },
+    {
+      "from": "s08",
+      "to": "s09",
+      "type": "campaign",
+      "requires": "s08",
+      "return_policy": "return via unlocked hub; verify source"
+    },
+    {
+      "from": "s09",
+      "to": "s10",
+      "type": "campaign",
+      "requires": "s09",
+      "return_policy": "return via unlocked hub; verify source"
+    },
+    {
+      "from": "s10",
+      "to": "s11",
+      "type": "campaign",
+      "requires": "s10",
+      "return_policy": "return via unlocked hub; verify source"
+    },
+    {
+      "from": "s11",
+      "to": "s12",
+      "type": "campaign",
+      "requires": "s11",
+      "return_policy": "return via unlocked hub; verify source"
+    },
+    {
+      "from": "s12",
+      "to": "s13",
+      "type": "campaign",
+      "requires": "s12",
+      "return_policy": "return via unlocked hub; verify source"
+    },
+    {
+      "from": "s13",
+      "to": "s14",
+      "type": "campaign",
+      "requires": "s13",
+      "return_policy": "return via unlocked hub; verify source"
+    },
+    {
+      "from": "s14",
+      "to": "s15",
+      "type": "campaign",
+      "requires": "s14",
+      "return_policy": "return via unlocked hub; verify source"
+    },
+    {
+      "from": "s15",
+      "to": "s16",
+      "type": "campaign",
+      "requires": "s15",
+      "return_policy": "checkpoint / story boundary"
+    },
+    {
+      "from": "s16",
+      "to": "s17",
+      "type": "campaign",
+      "requires": "s16",
+      "return_policy": "checkpoint / story boundary"
+    },
+    {
+      "from": "s05",
+      "to": "s05",
+      "type": "optional_interlude",
+      "requires": "quay",
+      "return_policy": "Vale 047 returns to quay, independent of mandatory tokens"
+    },
+    {
+      "from": "s12",
+      "to": "s07",
+      "type": "backtrack",
+      "requires": "card6",
+      "return_policy": "Ellen and previously locked stores"
+    },
+    {
+      "from": "s13",
+      "to": "s12",
+      "type": "shortcut",
+      "requires": "ellen",
+      "return_policy": "underground link"
+    },
+    {
+      "from": "s14",
+      "to": "s15",
+      "type": "backtrack",
+      "requires": "oxygen",
+      "return_policy": "return to B2 flooded sector"
+    },
+    {
+      "from": "s15",
+      "to": "s14",
+      "type": "return",
+      "requires": "card8",
+      "return_policy": "final B3 entry"
+    }
+  ],
+  "deferred": [
+    "Exact J2ME room IDs, cardinal orientation, guard counts, item placements, original flags, numbers and boss behaviour.",
+    "No new chapter can be considered ready until room-by-room contracts and legal paths are authored."
+  ]
+}
