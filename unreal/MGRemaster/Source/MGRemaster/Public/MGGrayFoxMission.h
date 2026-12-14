@@ -45,6 +45,7 @@ public:
     void RestartMission();
     void StartNewCampaign();
     bool ResolvePrisoner(AMGRescuePrisoner* Prisoner,AMGPlayerCharacter* Player,bool Harm);
+    bool DiscardTransmitter(AMGPlayerCharacter* Player);
     unsigned GetRescueClass() const {return Rescue.Class();}
     unsigned GetRescueCount() const {return RescueRank::Count(Rescue.Rescued);}
     bool IsOpening() const {return bOpeningActive;}
@@ -61,6 +62,7 @@ private:
     bool bOpeningCampaign=false,bOpeningActive=false,bOpeningRestored=false;
     bool bCheckpointReadOnly=false;
     RescueRank::State Rescue;
+    bool bUnwantedTransmitter=false;
     UPROPERTY(Transient) TArray<AMGRescuePrisoner*> RescuePrisoners;
     void CreateRescuePrisoners(bool OpeningZone);
     AMGRescuePrisoner* FocusedRescue(const AMGPlayerCharacter* Player) const;
