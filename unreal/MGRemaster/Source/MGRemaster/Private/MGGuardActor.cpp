@@ -274,7 +274,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
         Eye,Player->GetActorLocation(),ECC_Visibility,AcousticQuery);
     const float Noise=Player->GetNoiseFactor();
     Frame.hearing_range_m = GuardPerception::HearingRange(bAcousticBlocked,Noise);
-    Frame.visibility = Player->GetVisibilityFactor();
+    Frame.visibility = Player->GetDisguiseVisibility(Player->GetVisibilityFactor(),AwarenessState==0,Distance);
     Frame.noise = GuardPerception::HearingNoise(bAcousticBlocked,Noise);
     Frame.suspicion = Suspicion;
     Frame.delta_seconds = DeltaSeconds;
