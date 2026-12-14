@@ -1,4 +1,4 @@
-# Doctrine 023 — Boss character production and performance
+# Doctrine 023 — Character production and performance
 Binding under 013, 017 and 022. The [full roster performance contracts](../data/boss_performance_contracts.json) specify model, motion, sound, performance and phase binding for all eleven encounters. Distinguish source evidence from authored performance choices. Human mercenaries are humans, machines do not need human personalities, and disability or an invented illness is not a cheap weakness. No voice cloning, extracted franchise asset or implied licensing. Original/permission-cleared art only.
 
 ## Asset pipeline
@@ -11,3 +11,6 @@ Keep existing actor, capsule, AI, arena, rewards and procedural fallback. Option
 
 ## Approval gate
 Inspect face at gameplay and close-up distances; silhouette from front/side/back; foot contact, skin/cloth deformation, clipping, gear attachment, movement start/stop and camera clearance. Capture each phase with and without audio at 720p and 1080p on defined hardware. Confirm warning/commit/recovery frames, accessibility, consistent positional audio, no repeated line spam, collision/pose agreement, defeat persistence and skip-safe narrative. No final status without imported assets, engine captures and packaged playtest. User recognition test: identify encounter from silhouette, motion or sound separately; provisional target at least 80% correct among acquainted testers, record actual results. Current contracts are briefs; no final 3D models, authored clips, recorded voices or sound mix yet.
+
+## Solid Snake
+[Solid Snake performance contract](SOLID_SNAKE_PERFORMANCE.md) governs the protagonist with the same care as the roster. Early-career 1995 identity, not Old Snake. An authored presentation layer now feeds the existing procedural model and exposes Blueprint-readable pose inputs for the final rig. Character identity never overrides player agency or silently changes damage, stealth or movement. The engine-neutral test passed locally; imported final rig, cinematic animation and VO remain pending.
