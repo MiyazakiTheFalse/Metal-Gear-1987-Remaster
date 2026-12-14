@@ -12,7 +12,7 @@
 #include "mg_legacy_core.h"
 
 namespace {
-enum Action { Recover=0, Resupply, TakeCard, TakeCharge, OpenPanel, TakeUniform };
+enum Action { Recover=0, Resupply, TakeCard, TakeCharge, OpenPanel, TakeUniform, LandingReserveAction, LandingBriefAction };
 }
 void AMGGrayFoxMission::CreateAnnex(){
     // One contiguous Snake level. No level reload, actor substitution or separate demo.
@@ -24,6 +24,11 @@ void AMGGrayFoxMission::CreateAnnex(){
         if(A)A->Tags.Add(TEXT("MG_Breachable")); // don't attach cover to removable doors
         return A;
     };
+    // Continuous, reversible staging landing; gate opens only on existing uniform milestone.
+    SpawnBlock(TEXT("Annex3Floor"),FVector(10700,-500,-150),FVector(14,10,1),true);
+    for(const auto& B:Annex3::LandingBlocks)
+        SpawnBlock(TEXT("Annex3Structure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
+    AnnexLandingGate=Gate(Annex3::LandingGate.X,Annex3::LandingGate.Y,400);
     AnnexEntry=Gate(5600,0,400);
     AnnexArenaGate=Gate(6800,0,400);
     AnnexVictoryGate=Gate(8500,0,400);
@@ -39,10 +44,12 @@ void AMGGrayFoxMission::CreateAnnex(){
     AnnexCard=Cache(Annex3::CardBox,TEXT("Annex3Card"),3);
     AnnexCharge=Cache(Annex3::ChargeBox,TEXT("Annex3Charge"),2);
     AnnexUniform=Cache(Annex3::UniformBox,TEXT("Annex3Uniform"),3);
+    AnnexLandingReserve=Cache(Annex3::LandingReserve,TEXT("Annex3Reserve"),1);
+    AnnexLandingBrief=Cache(Annex3::LandingBrief,TEXT("Annex3Brief"),2);
     // Provisional scene lighting. Lamps reinforce decision points and cover.
     for(const FVector P:{FVector(5900,0,215),FVector(6300,-470,215),FVector(7100,0,215),
         FVector(7850,0,215),FVector(8300,0,215),FVector(8750,-450,215),
-        FVector(9160,200,215),FVector(9750,-550,215)}){
+        FVector(9160,200,215),FVector(9750,-550,215),FVector(10300,-560,215),FVector(11000,-500,215)}){
         auto* Light=NewObject<UPointLightComponent>(this);
         Light->SetWorldLocation(P);Light->SetIntensityUnits(ELightUnits::Lumens);
         Light->SetIntensity(6200);Light->SetAttenuationRadius(1000);
@@ -80,6 +87,7 @@ void AMGGrayFoxMission::RefreshAnnex(){
     if(Has(AnnexProgress,Charge))Remove(AnnexCharge);
     if(Has(AnnexProgress,Breach))Remove(AnnexPanel);
     if(Has(AnnexProgress,Uniform))Remove(AnnexUniform);
+    if(LandingOpen(AnnexProgress))Remove(AnnexLandingGate);
 }
 bool AMGGrayFoxMission::CameraHoldsAccess(int32 I) const {
     return AnnexCameras.IsValidIndex(I)&&IsValid(AnnexCameras[I])&&AnnexCameras[I]->HoldsAccess();
@@ -87,6 +95,8 @@ bool AMGGrayFoxMission::CameraHoldsAccess(int32 I) const {
 int32 AMGGrayFoxMission::FocusedAnnex(const AMGPlayerCharacter* Player) const {
     using namespace Annex3;
     if(!Player||!bPlayerInitialised||!(Flags&MG_FOX_LEFT_PRISON))return INDEX_NONE;
+    if(LandingOpen(AnnexProgress)&&CanReach(Player,AnnexLandingReserve,190))return LandingReserveAction;
+    if(LandingOpen(AnnexProgress)&&CanReach(Player,AnnexLandingBrief,190))return LandingBriefAction;
     if(CanReach(Player,AnnexArmoury,190)){
         if(!Has(AnnexProgress,Gear))return Recover;
         if(!Has(AnnexProgress,Defeated))return Resupply;
@@ -99,6 +109,8 @@ int32 AMGGrayFoxMission::FocusedAnnex(const AMGPlayerCharacter* Player) const {
 }
 FString AMGGrayFoxMission::AnnexPrompt(int32 A) const {
     switch(A){
+    case LandingReserveAction:return TEXT("E / X   Check ammunition reserve");
+    case LandingBriefAction:return TEXT("E / X   Read upper-floor service directory");
     case Recover:return TEXT("E / X   Recover confiscated equipment");
     case Resupply:return TEXT("E / X   Check emergency ammunition reserve");
     case TakeCard:return CameraHoldsAccess(0)?TEXT("SECURITY LOCKDOWN / BREAK CONTACT"):TEXT("E / X   Recover security card 3");
@@ -125,6 +137,18 @@ bool AMGGrayFoxMission::CommitAnnex(uint32 Bit,AMGPlayerCharacter* Player){
 bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
     using namespace Annex3;
     switch(A){
+    case LandingReserveAction:
+        if(!LandingOpen(AnnexProgress))return false;
+        if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){
+            SaveProgress(Player);
+            Player->NotifyFeedback(TEXT("RESERVE / 8 STUN ROUNDS"),TEXT("select"));
+        }else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
+        return true;
+    case LandingBriefAction:
+        if(!LandingOpen(AnnexProgress))return false;
+        Dialogue=TEXT("Upper-floor barracks ahead. Service access is not yet available in this test build.");
+        DialogueTimeRemaining=6.f;
+        return true;
     case Recover:
         if(CommitAnnex(Gear,Player))
             Player->NotifyFeedback(TEXT("EQUIPMENT RECOVERED / RB WEAPONS, AIM AND FIRE"),TEXT("rescue"));
