@@ -27,21 +27,25 @@ def import_and_check():
         raise RuntimeError("Asset import requires centimetre-sized OBJ coordinates")
 
     jobs = []
+    pending = []
     for entry in data["assets"]:
         path = SOURCE_DIR / (entry["id"] + ".obj")
         if not path.exists():
             raise RuntimeError("Missing source mesh: " + str(path))
+        if unreal.EditorAssetLibrary.does_asset_exist(DEST + "/" + entry["id"]):
+            jobs.append((entry, None))
+            continue
         task = unreal.AssetImportTask()
         task.filename = str(path)
         task.destination_path = DEST
         task.automated = True
-        task.replace_existing = True
+        task.replace_existing = False
         task.save = True
         jobs.append((entry, task))
+        pending.append(task)
 
-    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(
-        [task for _, task in jobs]
-    )
+    if pending:
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(pending)
     failures = []
     for entry, task in jobs:
         asset_path = DEST + "/" + entry["id"]
