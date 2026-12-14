@@ -112,7 +112,9 @@ void AMGGrayFoxMission::CreateGreybox()
                FVector(1.8f, 0.9f, 0.75f), true);
     SpawnBlock(TEXT("AnnexBlock"),FVector(3880,-1550,-150),FVector(30,7,1),true);
     for(const auto& B:Gallery::Walls){
-        auto* Part=SpawnBlock(TEXT("AnnexBlock"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
+        const bool bLocker=B.X==4700 && B.Y==-1790;
+        auto* Part=SpawnBlock(bLocker?TEXT("UniformLocker"):TEXT("AnnexBlock"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
+        if(bLocker)UniformLocker=Part;
         if(B.X==Gallery::Desk.X && B.Y==Gallery::Desk.Y)Switchboard=Part;
     }
     auto AddDoor=[this](const Tideworks::Rect& D){
@@ -198,6 +200,8 @@ int32 AMGGrayFoxMission::FocusedStation(const AMGPlayerCharacter* Player) const
 AMGGrayFoxMission::EOptionalItem AMGGrayFoxMission::FocusedItem(const AMGPlayerCharacter* Player) const
 {
     if((Flags&MG_FOX_EXIT_WALL_BREACHED)&&!(Flags&MG_FOX_LEFT_PRISON)){
+        if(Gallery::Inside(Player->GetActorLocation().X,Player->GetActorLocation().Y) &&
+           !Player->HasMaintenanceUniform() && CanReach(Player,UniformLocker,180.f))return EOptionalItem::Uniform;
         if(!bCrewLine && Gallery::West(ServiceFlags) && CanReach(Player,Switchboard,174.f))return EOptionalItem::Line;
         if(CanReach(Player,GalleryWest,186.f))return EOptionalItem::WestDoor;
         if(CanReach(Player,GalleryEast,186.f))return EOptionalItem::EastDoor;
@@ -220,6 +224,7 @@ FString AMGGrayFoxMission::InteractionPrompt(const AMGPlayerCharacter* Player) c
     if(Item==EOptionalItem::WestDoor)return TEXT("Maintenance gallery   /   Tag III or quay record required");
     if(Item==EOptionalItem::EastDoor)return Gallery::Inside(CurrentLocation.X,CurrentLocation.Y)
         ?TEXT("Connect the reels at the gallery switchboard"):TEXT("Recover the quay record to open this passage");
+    if(Item==EOptionalItem::Uniform)return TEXT("E / X   Inspect crew issue locker");
     if(Item==EOptionalItem::Seal)return TEXT("E / X   Copy seal 047 (optional)");
     if(Item==EOptionalItem::Tag)return TEXT("E / X   Take spare tag for centre shutter III");
     if (!(Flags & MG_FOX_FIRST_WALL_BREACHED) && CanReach(Player,WeakWall,240.f))
@@ -289,6 +294,8 @@ void AMGGrayFoxMission::BeginPlay()
                 bHeardTape=TransferOutcome!=0 && Save->bHeardTape;
             }
             ServiceFlags=R;
+            bSavedMaintenance=!Legacy && Save->bMaintenanceUniform && Gallery::West(R) && (F & MG_FOX_EXIT_WALL_BREACHED);
+            SavedUniform=bSavedMaintenance?Save->WornUniform:0;
             bCrewLine=!Legacy && Save->bCrewLine && Gallery::ValidLine(R);
             const auto Spawn=Gallery::Resume(R,F,bCrewLine);
             SavedPosition=FVector(Spawn.X,Spawn.Y,-11);
@@ -329,6 +336,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     if (APlayerController* PC = Cast<APlayerController>(Player->GetController()))
         PC->SetControlRotation(FRotator(-8.f, 0.f, 0.f));
     bPlayerInitialised = true;
+    Player->RestoreUniform(bSavedMaintenance,SavedUniform);
 
     if (!bHasLoadedSave)
     {
@@ -348,6 +356,8 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
     UMGGrayFoxSaveGame* Save = Cast<UMGGrayFoxSaveGame>(
         UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
     if (!Save) return;
+    Save->bMaintenanceUniform=Player?Player->HasMaintenanceUniform():bSavedMaintenance;
+    Save->WornUniform=Player?Player->GetWornUniform():SavedUniform;
     Save->TransferOutcome=TransferOutcome;
     Save->bCopiedSeal=bCopiedSeal;
     Save->bHeardTape=bHeardTape;
@@ -428,6 +438,10 @@ bool AMGGrayFoxMission::CanReach(
     return !bBlocked || Hit.GetActor() == Target;
 }
 
+void AMGGrayFoxMission::PersistUniform(AMGPlayerCharacter* Player)
+{
+    if(bPlayerInitialised && Player)SaveProgress(Player);
+}
 bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
 {
     if (!bPlayerInitialised || !Player) return false;
@@ -442,6 +456,13 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
         RefreshService();
         SaveProgress(Player);
         Player->NotifyFeedback(TEXT("Crew   /   047 was empty. Both doors open. We'll hold the cab for three seconds."),TEXT("select"));
+        return true;
+    }
+    if(Item==EOptionalItem::Uniform){
+        if(Player->AcquireMaintenanceUniform()){
+            SaveProgress(Player);
+            Player->NotifyFeedback(TEXT("MAINT. COVERALLS / LB ITEMS, SELECT, Y TO CHANGE"),TEXT("select"));
+        }
         return true;
     }
     if(Item==EOptionalItem::Seal){
