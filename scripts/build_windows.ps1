@@ -30,6 +30,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Design register validation failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Campaign dependency or reverse portal validation failed' }
 & python (Join-Path $Repo 'tools\validate_ventilation_layout.py')
 if ($LASTEXITCODE -ne 0) { throw 'Ventilation layout regression failed' }
+& python (Join-Path $Repo 'tools\validate_exterior_layout.py')
+if ($LASTEXITCODE -ne 0) { throw 'Exterior layout regression failed' }
 & python (Join-Path $Repo 'tools\validate_bell_house.py')
 if ($LASTEXITCODE -ne 0) { throw 'Bell House layout regression failed' }
 & python (Join-Path $Repo 'tools\validate_remake_backlog.py')
