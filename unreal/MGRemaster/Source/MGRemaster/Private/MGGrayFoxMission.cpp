@@ -633,6 +633,7 @@ uint32 AMGGrayFoxMission::GetHintLevel() const
 
 FString AMGGrayFoxMission::GetPhaseText() const
 {
+    if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>10020)return TEXT("UPPER-FLOOR SERVICE LANDING");
     if(CurrentLocation.X>=5600 && (Flags&MG_FOX_LEFT_PRISON))return TEXT("SECURITY ANNEX");
     switch (GetPacingPhase())
     {
@@ -690,7 +691,8 @@ FString AMGGrayFoxMission::GetObjectiveText() const
     if(!Has(AnnexProgress,Charge))return TEXT("Search the security store for a breach charge.");
     if(!Has(AnnexProgress,Breach))return TEXT("Find the repaired panel in the east wall.");
     if(!Has(AnnexProgress,Uniform))return TEXT("Inspect the concealed equipment room.");
-    return TEXT("Enemy uniform recovered. Next sector pending.");
+    return CurrentLocation.X>10020?TEXT("Current test route complete. Inspect directory, resupply or return west."):
+        TEXT("Enemy uniform recovered. Continue east to the service landing.");
 }
 
 FString AMGGrayFoxMission::GetPacingHint() const
@@ -706,6 +708,16 @@ FString AMGGrayFoxMission::GetPacingHint() const
     if (!(Flags & MG_FOX_EXIT_WALL_BREACHED))
         return Level == 1 ? TEXT("Old work and new repairs might meet again.")
                           : TEXT("Investigate the unusual section of the next barrier.");
+    if((Flags&MG_FOX_LEFT_PRISON)&&CurrentLocation.X>=5600){
+        using namespace Annex3;
+        if(!Has(AnnexProgress,Gear))return TEXT("Find the armoury console.");
+        if(!Has(AnnexProgress,Defeated))return TEXT("Use the recovery window. Retreat west for ammunition.");
+        if(!Has(AnnexProgress,Card))return TEXT("Observe the camera sweep near Card 3.");
+        if(!Has(AnnexProgress,Charge))return TEXT("The next store holds the charge.");
+        if(!Has(AnnexProgress,Breach))return TEXT("Look for altered concrete in the east wall.");
+        if(!Has(AnnexProgress,Uniform))return TEXT("Inspect the concealed cache.");
+        return CurrentLocation.X>10020?TEXT("Return west at any time. Upper-floor encounter is not yet connected."):TEXT("The service landing is through the east door.");
+    }
     if (Gallery::Inside(CurrentLocation.X,CurrentLocation.Y))
         return bCrewLine?TEXT("The crew can back up the register entry."):TEXT("Find the two reels beneath three amber strips.");
     if (CurrentLocation.X<1400) return TEXT("Pass the screen and head through the striped arch.");
