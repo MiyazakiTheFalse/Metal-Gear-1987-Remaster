@@ -283,13 +283,14 @@ void AMGGrayFoxMission::BeginPlay()
 {
     Super::BeginPlay();
     bool ForceOpening=GetWorld()->URL.HasOption(TEXT("NewCampaign"));
-    const UMGGrayFoxSaveGame* Existing=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
+    UMGGrayFoxSaveGame* Existing=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
     if(ForceOpening&&UGameplayStatics::DoesSaveGameExist(SaveSlot,0)){
-        const FString Backup=TEXT("GrayFoxBackup_")+FDateTime::UtcNow().ToString(TEXT("%Y%m%d_%H%M%S_%s"));
+        const FString Backup=TEXT("GrayFoxBackup_")+FGuid::NewGuid().ToString(EGuidFormats::Digits);
         // Never replace a checkpoint unless we have first copied it successfully.
-        if(!Existing||!UGameplayStatics::SaveGameToSlot(const_cast<UMGGrayFoxSaveGame*>(Existing),Backup,0)){
+        if(!Existing||!UGameplayStatics::SaveGameToSlot(Existing,Backup,0)){
             UE_LOG(LogTemp,Error,TEXT("New campaign aborted: unable to back up existing checkpoint"));
             ForceOpening=false;
+            bCheckpointReadOnly=true;
         }
     }
     if(Existing&&!ForceOpening){
@@ -435,6 +436,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
 
 void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
 {
+    if(bCheckpointReadOnly)return;
     if(bOpeningActive){SaveOpening(Player);return;}
     UMGGrayFoxSaveGame* Save = Cast<UMGGrayFoxSaveGame>(
         UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
@@ -710,6 +712,7 @@ FString AMGGrayFoxMission::GetPhaseText() const
 
 FString AMGGrayFoxMission::GetObjectiveText() const
 {
+    if(bCheckpointReadOnly)return TEXT("Checkpoint backup failed. Back up the save manually before restarting.");
     if(bOpeningActive)return OpeningObjective();
     if (!(Flags & MG_FOX_FIRST_WALL_BREACHED))
         return TEXT("Search your cell for a way out.");
@@ -825,6 +828,12 @@ FString AMGGrayFoxMission::GetRecentDialogue() const
 
 FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
 {
+    if(!bOpeningActive&&CurrentLocation.X>11420){
+        if(Channel==0)return TEXT("SCHNEIDER: The security floor can be isolated. Use the goggles to see the beam.");
+        return UpperWing::Has(UpperProgress,UpperWing::KidDefeated)?
+            TEXT("BIG BOSS: Recover the parachute. You will need it on the roof."):
+            TEXT("BIG BOSS: Watch his movement. He cannot keep firing while he reloads.");
+    }
     if(bOpeningActive)return Channel==0?TEXT("SCHNEIDER: Supply consoles and numbered doors are worth checking."):
         TEXT("BIG BOSS: Avoid patrols. Your mission is to locate Gray Fox.");
     // Remake-authored dialogue; Schneider knows architecture, not this prison layout.
