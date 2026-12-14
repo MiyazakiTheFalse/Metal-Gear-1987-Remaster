@@ -5,6 +5,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
 #include "UObject/ConstructorHelpers.h"
 
 AMGShotmaker::AMGShotmaker(){
@@ -38,18 +39,23 @@ void AMGShotmaker::Tick(float Dt){
     FCollisionQueryParams Query(SCENE_QUERY_STAT(ShotmakerLOS),false,this);
     FHitResult Hit;
     const bool Visible=!GetWorld()->LineTraceSingleByChannel(Hit,Eye,Target,ECC_Visibility,Query)||Hit.GetActor()==Player;
+    const auto PlayCue=[this,Eye](const TCHAR* Ref){
+        if(auto* Sound=LoadObject<USoundBase>(nullptr,Ref))UGameplayStatics::PlaySoundAtLocation(this,Sound,Eye,.85f);
+    };
     const auto Event=Fight.Step(Dt,bEngaged,Visible);
     if(Event==Annex3::Event::Aim){
+        PlayCue(TEXT("/Game/Feedback/boss_aim.boss_aim"));
         LockedPoint=At;
         SetActorRotation((At-GetActorLocation()).GetSafeNormal2D().Rotation());
         Player->NotifyFeedback(TEXT("SHOOT GUNNER / AIMING — MOVE OR TAKE COVER"),TEXT("denied"));
     }else if(Event==Annex3::Event::Strike){
+        PlayCue(TEXT("/Game/Feedback/boss_strike.boss_strike"));
         // Fixed target region; no tracking through walls or after a dodge.
         if(Annex3::CanStrike(Visible,FVector::Dist2D(At,LockedPoint))){
             UGameplayStatics::ApplyDamage(Player,22.f,nullptr,this,UDamageType::StaticClass());
             if(Player->GetHealth()<=0)return;
         }
-        Player->NotifyFeedback(TEXT("SHOOT GUNNER / RECOVERING — COUNTERATTACK"),TEXT("select"));
+        Player->NotifyFeedback(TEXT("SHOOT GUNNER / RECOVERING — COUNTERATTACK"),TEXT("boss_recover"));
     }
     MGFoundry::Pose(Body,Fight.State==Annex3::Phase::Telegraphing?14.f:
         Fight.State==Annex3::Phase::Recovering?-9.f:0.f,0.f);
