@@ -217,6 +217,18 @@
       "type": "SoundWave",
       "extension": ".uasset",
       "module": "machinegun_kid_audio"
+    },
+    {
+      "package": "/Game/Feedback/water_splash",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/water_soft",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
     }
   ],
   "optional": {
