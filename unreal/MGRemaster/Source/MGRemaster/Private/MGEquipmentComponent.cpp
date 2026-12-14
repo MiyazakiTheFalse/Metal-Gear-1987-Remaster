@@ -13,7 +13,8 @@ void UMGEquipmentComponent::BeginPlay()
     Super::BeginPlay();
     Weapons = {
         {FName(TEXT("NONE")), TEXT("NO WEAPON"), 0, true, false},
-        {FName(TEXT("HANDGUN")), TEXT("HANDGUN"), 8, true, false}
+        {FName(TEXT("HANDGUN")), TEXT("HANDGUN"), 8, true, false},
+        {FName(TEXT("SMG")), TEXT("SUBMACHINE GUN"), 0, false, false}
     };
     Items = {
         {FName(TEXT("NONE")), TEXT("NO ITEM"), 0, true, false},
@@ -98,6 +99,7 @@ int32 UMGEquipmentComponent::GetRationCapacity() const{return RescueRank::Ration
 void UMGEquipmentComponent::SetRescueClass(unsigned Rank){
     RescueClass=FMath::Clamp(Rank,1u,4u);
     for(auto& E:Weapons)if(E.Id==FName(TEXT("HANDGUN")))E.Quantity=FMath::Clamp(E.Quantity,0,GetAmmoCapacity());
+    for(auto& E:Weapons)if(E.Id==FName(TEXT("SMG")))E.Quantity=FMath::Clamp(E.Quantity,0,GetSmgCapacity());
     for(auto& E:Items)if(E.Id==FName(TEXT("RATION")))E.Quantity=FMath::Clamp(E.Quantity,0,GetRationCapacity());
 }
 void UMGEquipmentComponent::SetConfiscated(bool bSeized)
@@ -311,7 +313,7 @@ bool UMGEquipmentComponent::AwardWeapon(FName Id, int32 Ammo)
         if (E.Id == Id && Id != FName(TEXT("NONE")))
         {
             const int32 Next=InventoryRules::AddClamped(E.Quantity,Ammo,
-                Id==FName(TEXT("HANDGUN"))?GetAmmoCapacity():999);
+                Id==FName(TEXT("HANDGUN"))?GetAmmoCapacity():Id==FName(TEXT("SMG"))?GetSmgCapacity():999);
             if(E.bOwned&&Next<=E.Quantity)return false;
             E.bOwned=true; E.Quantity=Next; return true;
         }
@@ -336,4 +338,24 @@ bool UMGEquipmentComponent::HasKeycard(int32 Number) const
 bool UMGEquipmentComponent::IsItemEquipped(FName Id) const
 {
     return Items.IsValidIndex(EquippedItem)&&Items[EquippedItem].Id==Id&&IsAvailable(Items[EquippedItem]);
+}
+
+int32 UMGEquipmentComponent::GetSmgCapacity() const { return GetAmmoCapacity()*2; }
+int32 UMGEquipmentComponent::GetSmgRounds() const {
+    for(const auto& E:Weapons)if(E.Id==FName(TEXT("SMG")))return E.Quantity;
+    return 0;
+}
+void UMGEquipmentComponent::RestoreSmg(bool Owned,int32 Ammo){
+    for(auto& E:Weapons)if(E.Id==FName(TEXT("SMG"))){
+        E.bOwned=Owned;E.Quantity=Owned?FMath::Clamp(Ammo,0,GetSmgCapacity()):0;
+    }
+    if(Weapons.IsValidIndex(EquippedWeapon)&&!IsAvailable(Weapons[EquippedWeapon]))EquippedWeapon=0;
+}
+bool UMGEquipmentComponent::IsSmgEquipped() const{
+    return !bConfiscated&&Weapons.IsValidIndex(EquippedWeapon)&&
+        Weapons[EquippedWeapon].Id==FName(TEXT("SMG"))&&IsAvailable(Weapons[EquippedWeapon]);
+}
+bool UMGEquipmentComponent::ConsumeSmgRound(){
+    if(!IsSmgEquipped()||Weapons[EquippedWeapon].Quantity<=0)return false;
+    --Weapons[EquippedWeapon].Quantity;return true;
 }

@@ -125,6 +125,8 @@ private:
     FString OpeningObjective() const;
     bool SaveOpening(AMGPlayerCharacter* Player,bool Capture=false);
     uint32 UpperProgress=0;
+    int32 SavedSmgAmmo=0;
+    UPROPERTY(Transient) AStaticMeshActor* UpperSmg=nullptr;
     float UpperHazardCooldown=0.f,UpperBeamAlert=0.f;
     FVector UpperPrevious=FVector::ZeroVector;
     bool bUpperPrevious=false;

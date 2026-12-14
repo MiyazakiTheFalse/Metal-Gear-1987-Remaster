@@ -349,7 +349,10 @@ void AMGGrayFoxMission::BeginPlay()
                 SavedAnnexAmmo=FMath::Clamp(Save->AnnexAmmo,0,RescueRank::AmmoCap(Rescue.Class()));
                 SavedAnnexRations=FMath::Clamp(Save->AnnexRations,0,RescueRank::RationCap(Rescue.Class()));
                 SavedChaff=FMath::Clamp(Save->AnnexChaff,0,2);
-                if(Annex3::LandingOpen(AnnexProgress)&&UpperWing::Valid(Save->UpperProgress))UpperProgress=Save->UpperProgress;
+                if(Annex3::LandingOpen(AnnexProgress)&&UpperWing::Valid(Save->UpperProgress)){
+                    UpperProgress=Save->UpperProgress;
+                    SavedSmgAmmo=UpperWing::Has(UpperProgress,UpperWing::Smg)?FMath::Clamp(Save->SmgAmmo,0,2*RescueRank::AmmoCap(Rescue.Class())):0;
+                }
             }
             SavedUniform=Wardrobe::Valid(Save->WornUniform,bSavedMaintenance,Annex3::Has(AnnexProgress,Annex3::Uniform))
                 ?Save->WornUniform:0;
@@ -437,6 +440,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
         UpperWing::Has(UpperProgress,UpperWing::Parachute));
     if(bOpeningCampaign&&Player->GetEquipment()&&Annex3::Has(AnnexProgress,Annex3::Gear))
         Player->GetEquipment()->SetOpeningCards(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2));
+    if(Player->GetEquipment())Player->GetEquipment()->RestoreSmg(UpperWing::Has(UpperProgress,UpperWing::Smg),SavedSmgAmmo);
     if(bSavedMaintenance && IsValid(UniformKit)){UniformKit->Destroy();UniformKit=nullptr;}
 
     if (!bHasLoadedSave)
@@ -479,6 +483,8 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
         SavedAnnexRations=FMath::Clamp(Player->GetEquipment()->GetRationCount(),0,RescueRank::RationCap(Rescue.Class()));
         SavedChaff=FMath::Clamp(Player->GetEquipment()->GetChaffCount(),0,2);
     }
+    if(Player&&Player->GetEquipment()&&UpperWing::Has(UpperProgress,UpperWing::Smg))SavedSmgAmmo=Player->GetEquipment()->GetSmgRounds();
+    Save->SmgAmmo=SavedSmgAmmo;
     Save->AnnexAmmo=SavedAnnexAmmo;
     Save->AnnexRations=SavedAnnexRations;
     Save->AnnexChaff=SavedChaff;
@@ -650,7 +656,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
             SaveProgress(Player);
             const auto* Saved=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
             if (!Saved || !Freight::CompletedRescue(Saved->SchemaVersion,Saved->MissionFlags,Saved->ServiceFlags)
-                || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
+                || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->SmgAmmo!=SavedSmgAmmo || Saved->UpperProgress!=UpperProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
             {
                 Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));
                 return true;

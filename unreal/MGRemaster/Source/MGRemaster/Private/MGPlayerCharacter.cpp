@@ -861,7 +861,7 @@ void AMGPlayerCharacter::FireStun()
         NotifyFeedback(TEXT("HOLD AIM BEFORE FIRING"), TEXT("denied"));
         return;
     }
-    if (!Equipment || !Equipment->IsHandgunEquipped())
+    if (!Equipment || (!Equipment->IsHandgunEquipped()&&!Equipment->IsSmgEquipped()))
     {
         NotifyFeedback(Equipment && Equipment->IsConfiscated() ?
             TEXT("WEAPONS CONFISCATED") : TEXT("NO WEAPON EQUIPPED"), TEXT("denied"));
@@ -870,14 +870,15 @@ void AMGPlayerCharacter::FireStun()
     FHitResult MuzzleHit;bool bBlocked=false;
     const bool bHit=ResolveAim(MuzzleHit,bBlocked);
     if(bBlocked){NotifyFeedback(TEXT("MUZZLE BLOCKED — REPOSITION"),TEXT("denied"));return;}
-    if (!Equipment->ConsumeHandgunRound())
+    const bool bSmg=Equipment->IsSmgEquipped();
+    if (!(bSmg?Equipment->ConsumeSmgRound():Equipment->ConsumeHandgunRound()))
     {
         NotifyFeedback(TEXT("OUT OF AMMUNITION"), TEXT("denied"));
         return;
     }
     FireVisualTimer=.16f;
-    NotifyFeedback(TEXT("HANDGUN FIRED"), TEXT("stun"));
-    CombatNoiseTimer = 0.55f;
+    NotifyFeedback(bSmg?TEXT("SMG FIRED"):TEXT("HANDGUN FIRED"), TEXT("stun"));
+    CombatNoiseTimer = bSmg?0.95f:0.55f;
     if(bHit&&MuzzleHit.GetActor())
         UGameplayStatics::ApplyDamage(MuzzleHit.GetActor(),100.f,Controller,this,UDamageType::StaticClass());
 }

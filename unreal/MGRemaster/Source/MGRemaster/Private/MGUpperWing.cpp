@@ -5,6 +5,7 @@
 #include "MGPlayerCharacter.h"
 #include "MGEquipmentComponent.h"
 #include "MGFoundry.h"
+#include "MGEquipmentPickup.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMeshActor.h"
@@ -12,7 +13,7 @@
 #include "GameFramework/DamageType.h"
 #include "Kismet/GameplayStatics.h"
 namespace {
-enum Action { BlastPickup, InfraredPickup, PowerSwitch, ReserveCheck, ChutePickup };
+enum Action { BlastPickup, InfraredPickup, PowerSwitch, ReserveCheck, ChutePickup, SmgPickup };
 }
 void AMGGrayFoxMission::CreateUpperWing(){
     using namespace UpperWing;
@@ -30,6 +31,13 @@ void AMGGrayFoxMission::CreateUpperWing(){
         if(A){A->Tags.Add(TEXT("MG_Breachable"));MGFoundry::DressConsole(A->GetStaticMeshComponent(),Marks,false);}
         return A;
     };
+    // Optional specialist reserve opposite the handgun supply, before the boss.
+    if(auto* P=GetWorld()->SpawnActor<AMGEquipmentPickup>(FVector(SmgBox.X,SmgBox.Y,-38),FRotator::ZeroRotator)){
+        P->EquipmentId=TEXT("SMG");P->bWeapon=true;P->Quantity=12;
+        P->GetStaticMeshComponent()->SetWorldScale3D(FVector(.7,.7,1.24));
+        MGFoundry::DressBlock(P->GetStaticMeshComponent(),TEXT("Station"));
+        MGFoundry::DressConsole(P->GetStaticMeshComponent(),2,false);UpperSmg=P;
+    }
     UpperBlast=Cache(BlastBox,1);UpperInfrared=Cache(IRBox,2);
     UpperPower=Cache(Switch,3);UpperReserve=Cache(Reserve,1);UpperChute=Cache(ChuteBox,3);
     UpperHazard=SpawnBlock(TEXT("Annex3Gate"),FVector(13400,0,-96),FVector(6,6.8,.04),false);
@@ -81,9 +89,11 @@ void AMGGrayFoxMission::RefreshUpperWing(){
     }
     if(Has(UpperProgress,KidDefeated))Remove(UpperExitGate);
     if(Has(UpperProgress,Parachute))Remove(UpperChute);
+    if(Has(UpperProgress,Smg))Remove(UpperSmg);
 }
 int32 AMGGrayFoxMission::FocusedUpper(const AMGPlayerCharacter* Player) const{
     if(!Player||!Annex3::LandingOpen(AnnexProgress))return INDEX_NONE;
+    if(UpperWing::Prepared(UpperProgress)&&CanReach(Player,UpperSmg,185))return SmgPickup;
     if(CanReach(Player,UpperBlast,185))return BlastPickup;
     if(CanReach(Player,UpperInfrared,185))return InfraredPickup;
     if(CanReach(Player,UpperPower,185))return PowerSwitch;
@@ -93,6 +103,7 @@ int32 AMGGrayFoxMission::FocusedUpper(const AMGPlayerCharacter* Player) const{
 }
 FString AMGGrayFoxMission::UpperPrompt(int32 A) const{
     switch(A){
+    case SmgPickup:return TEXT("E / X   Take submachine gun (optional)");
     case BlastPickup:return TEXT("E / X   Take blast suit");
     case InfraredPickup:return TEXT("E / X   Take infrared goggles");
     case PowerSwitch:return UpperWing::Has(UpperProgress,UpperWing::PowerOff)?TEXT("Power isolated"):TEXT("E / X   Isolate electrical security");
@@ -112,6 +123,12 @@ bool AMGGrayFoxMission::CommitUpper(uint32 Bit,AMGPlayerCharacter* Player){
 bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
     using namespace UpperWing;
     switch(A){
+    case SmgPickup:
+        if(auto* P=Cast<AMGEquipmentPickup>(UpperSmg)){
+            if(Prepared(UpperProgress)&&P->TryAward(Player->GetEquipment())&&CommitUpper(Smg,Player))
+                Player->NotifyFeedback(TEXT("SMG / INDEPENDENT AMMUNITION"),TEXT("select"));
+        }
+        return true;
     case BlastPickup:
         if(CommitUpper(Blast,Player))Player->NotifyFeedback(TEXT("BLAST SUIT / ROOF EQUIPMENT"),TEXT("select"));
         return true;

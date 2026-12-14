@@ -50,6 +50,9 @@ public:
     uint32 OpeningProgress=0;
     UPROPERTY(SaveGame)
     uint32 UpperProgress=0;
+    // Additive schema-2 field; ownership is validated by UpperProgress.
+    UPROPERTY(SaveGame)
+    int32 SmgAmmo=0;
     UPROPERTY(SaveGame)
     uint32 RescuedPrisoners=0;
     UPROPERTY(SaveGame)

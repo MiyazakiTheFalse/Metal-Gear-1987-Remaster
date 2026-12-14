@@ -3,15 +3,15 @@
 #include <cmath>
 // Provisional connected 3D layout; not asserted as original J2ME coordinates.
 namespace UpperWing {
-enum Bit : unsigned { Blast=1, Infrared=2, PowerOff=4, KidDefeated=8, Parachute=16 };
+enum Bit : unsigned { Blast=1, Infrared=2, PowerOff=4, KidDefeated=8, Parachute=16, Smg=32 };
 constexpr bool Has(unsigned s,Bit b){return (s&b)!=0;}
 constexpr bool Prepared(unsigned s){return Has(s,Blast)&&Has(s,Infrared);}
-constexpr bool Valid(unsigned s){return !(s&~31u)&&(!Has(s,KidDefeated)||Prepared(s))&&(!Has(s,Parachute)||Has(s,KidDefeated));}
+constexpr bool Valid(unsigned s){return !(s&~63u)&&(!Has(s,KidDefeated)||Prepared(s))&&(!Has(s,Parachute)||Has(s,KidDefeated))&&(!Has(s,Smg)||Prepared(s));}
 constexpr unsigned Next(unsigned s,Bit b){const auto n=s|unsigned(b);return Valid(s)&&Valid(n)?n:s;}
 struct Point{int X,Y;};
 struct Block{int X,Y,W,D,H;};
 inline constexpr Point BlastBox{12150,-700}, IRBox{12200,670}, Switch{12700,670},
-    Reserve{14000,-680}, Kid{15900,0}, ChuteBox{17100,620};
+    Reserve{14000,-680}, Kid{15900,0}, ChuteBox{17100,620}, SmgBox{14100,710};
 inline constexpr int MinX=11400, MaxX=17800;
 inline constexpr Block Blocks[]={
     {14600,-1000,6400,40,380},{14600,1000,6400,40,380},

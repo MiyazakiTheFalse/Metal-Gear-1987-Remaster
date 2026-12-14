@@ -76,6 +76,11 @@ public:
     void CloseItemWindow();
     void SelectionPrevious();
     void SelectionNext();
+    int32 GetSmgCapacity() const;
+    int32 GetSmgRounds() const;
+    void RestoreSmg(bool Owned,int32 Ammo);
+    bool IsSmgEquipped() const;
+    bool ConsumeSmgRound();
     bool IsHandgunEquipped() const;
     bool ConsumeHandgunRound();
     bool IsStunEquipped() const { return IsHandgunEquipped(); } // legacy source adapter
