@@ -1,6 +1,8 @@
 #include "MGGrayFoxMission.h"
 #include "MGUpperWingRules.h"
 #include "MGSocialStealthRules.h"
+#include "MGUtilityRules.h"
+#include "Components/TextRenderComponent.h"
 #include "MGAnnexRules.h"
 #include "MGMachinegunKid.h"
 #include "MGPlayerCharacter.h"
@@ -27,6 +29,7 @@ void AMGGrayFoxMission::CreateUpperWing(){
     };
     UpperEntry=Gate(11400,-500);
     CreateSocialPost();
+    CreateUtilityPassage();
     UpperArenaGate=Gate(14400,0);UpperExitGate=Gate(16700,0);
     auto Cache=[this](Point P,int Marks){
         auto* A=SpawnBlock(TEXT("Station"),FVector(P.X,P.Y,-38),FVector(.7,.7,1.24),true);
@@ -79,6 +82,7 @@ void AMGGrayFoxMission::RefreshUpperWing(){
     if(!Annex3::LandingOpen(AnnexProgress))return;
     Remove(UpperEntry);
     RefreshSocialPost();
+    RefreshUtilityPassage();
     if(Has(UpperProgress,Blast))Remove(UpperBlast);
     if(Has(UpperProgress,Infrared))Remove(UpperInfrared);
     if(Has(UpperProgress,PowerOff)){
@@ -175,17 +179,25 @@ void AMGGrayFoxMission::TickUpperWing(float Dt,AMGPlayerCharacter* Player){
     TickSocialPost(Dt,Player);
     const auto At=Player->GetActorLocation();
     const bool Powered=!Has(UpperProgress,PowerOff);
+    const double PreviousClock=UtilityClock;
+    UtilityClock+=FMath::Max(0.f,Dt);
+    const bool BeamLive=Powered&&Utility::BeamLive(UtilityClock);
     UpperBeamAlert=Powered?FMath::Max(0.f,UpperBeamAlert-Dt):0.f;
-    if(Powered&&bUpperPrevious&&CrossesBeam(UpperPrevious.X,UpperPrevious.Y,At.X,At.Y)){
+    if(bUpperPrevious&&Utility::Trip(UpperPrevious.X,UpperPrevious.Y,UpperPrevious.Z,At.X,At.Y,At.Z,PreviousClock,UtilityClock,Powered)){
         UpperBeamAlert=4.f;
         Player->NotifyFeedback(TEXT("SECURITY BEAM / SUPPLY LOCK FOR 4 SECONDS"),TEXT("camera_warn"));
     }
     UpperPrevious=At;bUpperPrevious=true;
-    if(IsValid(UpperBeam))UpperBeam->SetActorHiddenInGame(!Powered||!Player->GetEquipment()||!Player->GetEquipment()->IsInfraredEquipped());
+    if(IsValid(UpperBeam))UpperBeam->SetActorHiddenInGame(!BeamLive||!Player->GetEquipment()||!Player->GetEquipment()->IsInfraredEquipped());
+    if(IsValid(UtilityStatus)){
+        const FText Label=FText::FromString(!Powered?TEXT("POWER ISOLATED"):BeamLive?TEXT("BEAM LIVE / WAIT OR USE SIDE LANE"):TEXT("BEAM CLEAR / CROSS"));
+        if(!UtilityStatus->Text.EqualTo(Label))UtilityStatus->SetText(Label);
+    }
     UpperHazardCooldown=FMath::Max(0.f,UpperHazardCooldown-Dt);
-    if(Powered&&InHazard(At.X,At.Y)&&UpperHazardCooldown<=0){
-        UpperHazardCooldown=.85f;
-        Player->NotifyFeedback(TEXT("LIVE FLOOR / MOVE TO SIDE WALKWAY OR ISOLATE POWER"),TEXT("camera_alarm"));
+    const bool OnLiveFloor=Powered&&Utility::Floor(At.X,At.Y,At.Z);
+    if(OnLiveFloor&&!UtilityExposure.Inside)Player->NotifyFeedback(TEXT("LIVE FLOOR / STEP OFF OR ISOLATE POWER"),TEXT("utility_warning"));
+    if(UtilityExposure.Step(Dt,OnLiveFloor)){
+        Player->NotifyFeedback(TEXT("ELECTRICAL EXPOSURE / RETREAT"),TEXT("utility_shock"));
         UGameplayStatics::ApplyDamage(Player,8.f,nullptr,this,UDamageType::StaticClass());
     }
     // A provisional rooftop exhaust hazard. Protective equipment must be equipped,

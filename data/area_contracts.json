@@ -1717,27 +1717,31 @@
         "adjacency": [
           "annex3.service_landing",
           "upper.barracks",
-          "upper.social_post"
+          "upper.social_post",
+          "upper.service_loop"
         ],
         "gates": [
           "Uniform opens east wing; side walks or power isolation; beam hold expires"
         ],
         "choices": [
-          "Observe",
-          "Proceed",
-          "Return if before capture"
+          "Permanent side lanes",
+          "Timed infrared crossing",
+          "Persistent power isolation",
+          "Patrolled service loop",
+          "Retreat"
         ],
         "camera_clearance": "UE capsule, both shoulders and line trace required"
       },
       "visual": {
-        "forewarning": "Room geometry and readable gate",
+        "forewarning": "Live-floor sign, side lane markers and beam status text",
         "reveal": "Blast suit, infrared, electrical switch and reserve",
         "spatial_readability": "Radar, caption, cover silhouette"
       },
       "audio": {
         "sources": [
           "Local feedback",
-          "Distinct boss cues where applicable"
+          "Distinct boss cues where applicable",
+          "Original electrical warning and exposure cues"
         ],
         "occlusion": "Real UE validation pending",
         "non_audio_equivalent": "HUD and readable motion"
@@ -1752,7 +1756,7 @@
         "pressure": "Uniform opens east wing; side walks or power isolation; beam hold expires"
       },
       "timing": {
-        "trigger": "Uniform opens east wing; side walks or power isolation; beam hold expires",
+        "trigger": "6-second beam cycle; floor grace and repeat exposure; persistent power isolation",
         "hint_policy": "Repeatable contextual objective",
         "lock_seconds": 0
       },
@@ -1774,7 +1778,10 @@
         "Proximity and facing",
         "Reverse path",
         "Save/load",
-        "No duplicate pickups"
+        "No duplicate pickups",
+        "Active/clear beam at crossing instant, reverse and long-frame crossing",
+        "Floor threshold, grace, exit and power isolation",
+        "No-resource side route; optional loop patrol cannot leave branch"
       ],
       "test_evidence": []
     },
@@ -2682,6 +2689,85 @@
         "Downed sentry cannot authorize",
         "Return and reload",
         "Mandatory utility route unchanged"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "upper.service_loop",
+      "stage": "Optional utility bypass",
+      "beat_ids": [
+        "upper.preparation",
+        "stealth.guard_sound_investigation"
+      ],
+      "provenance": "remake_addition_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "14 x 9m reversible service passage; one bounded patrol; no bypass of barracks progression",
+      "arrival": {
+        "entry": "North wall openings x12900–13200 and x13800–14100",
+        "safe_observation": "Main corridor outside patrol sensing bounds",
+        "first_goal": "Observe patrol, choose alternate route or main side lane",
+        "landmark": "Service loop signage and cool lighting"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.utility"
+        ],
+        "gates": [
+          "Existing utility access only"
+        ],
+        "choices": [
+          "Main lane",
+          "Patrolled loop",
+          "Reverse exit"
+        ],
+        "camera_clearance": "UE validation pending"
+      },
+      "visual": {
+        "forewarning": "Entry sign",
+        "reveal": "Patrol and storage cover",
+        "spatial_readability": "Clear centre lane and two exits"
+      },
+      "audio": {
+        "sources": [
+          "Existing guard and footstep feedback"
+        ],
+        "occlusion": "World trace; patrol sensing confined to loop",
+        "non_audio_equivalent": "Visible patrol and alert captions"
+      },
+      "risk": {
+        "safe_points": [
+          "Main utility corridor"
+        ],
+        "exposure_windows": [
+          "Patrol turns and cover"
+        ],
+        "pressure": "One bounded guard, no additional wave"
+      },
+      "timing": {
+        "trigger": "Utility unlocked",
+        "hint_policy": "Signs",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Existing guard indicators",
+        "control_plan": "Standard movement"
+      },
+      "failure": {
+        "interrupts": [
+          "Alert",
+          "Reload",
+          "Retreat"
+        ],
+        "recovery": "Either exit; no lock"
+      },
+      "tests": [
+        "Observe and bypass",
+        "Both directions",
+        "Patrol confinement",
+        "No required item or ammunition",
+        "Camera shoulders and checkpoint"
       ],
       "test_evidence": []
     }

@@ -322,8 +322,8 @@
       "basis": "MSX electrical and laser rooms + MGS2 Big Shell",
       "acceptance": "Patrol/alternate path, equipment use, readable reset and resupply",
       "status": "partial",
-      "evidence": "Flat wing, floor, beam, power switch; non-colliding wall conduit and cabinet dressing, roof-facing continuation. Engine art and audio pending.",
-      "verification": "unverified"
+      "evidence": "Timed infrared beam (crossing-time phase and floor height), readable live/clear state, electrical floor entry grace and repeat exposure, persistent isolation, side markings and optional reversible north service loop with bounded patrol, two original cues, portal/area contracts. UE, final audio/visuals and source provenance pending.",
+      "verification": "source_checked"
     },
     {
       "id": "KID",

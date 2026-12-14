@@ -23,6 +23,7 @@ public:
     void ConfigureMercenary(int32 Index);
     void ConfigureOpeningSecurity(bool Resting);
     void ConfigureSocialSentry();
+    void ConfigureUtilityPatrol();
     bool IsSocialSentry() const{return bSocialSentry;}
     bool CanInspectUniform() const{return bSocialSentry&&!bIncapacitated&&!bCombatMemory&&AwarenessState<=1&&StaggerSeconds<=0.f;}
     bool IsResting() const{return bResting;}
@@ -60,7 +61,7 @@ private:
     FVector LastStridePosition=FVector::ZeroVector;
     int32 RoundIndex=INDEX_NONE;
     int32 MercenaryIndex=INDEX_NONE;
-    bool bSocialSentry=false;
+    bool bSocialSentry=false,bUtilityPatrol=false;
     bool bSecurityEnabled=false,bResting=false,bReserve=false,bBodyReported=false;
     float BodyScanTimer=0.f,RestCueTimer=0.f,WakeDelay=0.f;
     SecurityResponse::Report RadioReport;

@@ -4,6 +4,7 @@
 #include "MGRescueRankRules.h"
 #include "MGBellHouseRules.h"
 #include "MGSocialStealthRules.h"
+#include "MGUtilityRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -141,6 +142,12 @@ private:
     float UpperHazardCooldown=0.f,UpperBeamAlert=0.f;
     FVector UpperPrevious=FVector::ZeroVector;
     bool bUpperPrevious=false;
+    double UtilityClock=0.;
+    Utility::Exposure UtilityExposure;
+    UPROPERTY(Transient) class UTextRenderComponent* UtilityStatus=nullptr;
+    UPROPERTY(Transient) class AMGGuardActor* UtilityPatrol=nullptr;
+    void CreateUtilityPassage();
+    void RefreshUtilityPassage();
     UPROPERTY(Transient) AStaticMeshActor* UpperEntry=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* UpperArenaGate=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* UpperExitGate=nullptr;

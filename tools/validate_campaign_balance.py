@@ -52,7 +52,8 @@ def validate():
                         for bit,room in ((1,"annex3.shoot_gunner"),(2,"annex3.card_store"),(4,"annex3.charge_store"),(16,"annex3.uniform_room"),(32,"annex3.service_landing")):
                             assert (room in reached)==bool(a&bit)
                         assert ("annex3.service_return" in reached)==bool(a&32)
-                        assert ("upper.utility" in reached)==bool(a&32)
+                        for room in ("upper.utility","upper.service_loop","upper.social_post","annex3.kennel"):
+                            assert (room in reached)==bool(a&32)
                         assert ("upper.barracks" in reached)==bool(a&32 and u&3==3)
                         assert ("upper.roof_store" in reached)==bool(a&32 and u&8)
                         for room in reached:assert p["rooms"][0] in reach(p,room,m,s,a,crew,u)

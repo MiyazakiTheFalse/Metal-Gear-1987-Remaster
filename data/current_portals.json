@@ -18,7 +18,10 @@
     "upper.utility",
     "upper.barracks",
     "upper.roof_store",
-    "annex3.service_return"
+    "annex3.service_return",
+    "upper.service_loop",
+    "upper.social_post",
+    "annex3.kennel"
   ],
   "edges": [
     {
@@ -482,6 +485,78 @@
       ],
       "kind": "physical",
       "evidence": "Two physical hatches unlocked by existing uniform milestone; source only"
+    },
+    {
+      "id": "portal.upper.service_loop.out",
+      "from": "upper.utility",
+      "to": "upper.service_loop",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional branch approach, source prototype; social internal shutter is transient and not a graph gate"
+    },
+    {
+      "id": "portal.upper.service_loop.back",
+      "from": "upper.service_loop",
+      "to": "upper.utility",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional branch approach, source prototype; social internal shutter is transient and not a graph gate"
+    },
+    {
+      "id": "portal.upper.social_post.out",
+      "from": "upper.utility",
+      "to": "upper.social_post",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional branch approach, source prototype; social internal shutter is transient and not a graph gate"
+    },
+    {
+      "id": "portal.upper.social_post.back",
+      "from": "upper.social_post",
+      "to": "upper.utility",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional branch approach, source prototype; social internal shutter is transient and not a graph gate"
+    },
+    {
+      "id": "portal.annex3.kennel.out",
+      "from": "annex3.service_landing",
+      "to": "annex3.kennel",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional branch approach, source prototype; social internal shutter is transient and not a graph gate"
+    },
+    {
+      "id": "portal.annex3.kennel.back",
+      "from": "annex3.kennel",
+      "to": "annex3.service_landing",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional branch approach, source prototype; social internal shutter is transient and not a graph gate"
     }
   ],
   "mode_transitions": [
