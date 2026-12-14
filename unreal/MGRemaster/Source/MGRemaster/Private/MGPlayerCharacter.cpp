@@ -132,6 +132,18 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
             Mission->PersistUniform(this);
         NotifyFeedback(Uniforms.Worn==Wardrobe::Enemy?TEXT("ENEMY UNIFORM EQUIPPED"):Uniforms.Worn==Wardrobe::Maintenance?TEXT("MAINTENANCE COVERALLS EQUIPPED"):TEXT("FIELD FATIGUES EQUIPPED"),TEXT("select"));
     }
+    VisualTime+=DeltaSeconds;
+    FireVisualTimer=FMath::Max(0.f,FireVisualTimer-DeltaSeconds);
+    HurtVisualTimer=FMath::Max(0.f,HurtVisualTimer-DeltaSeconds);
+    SnakePerformance::Input Acting;
+    Acting.Speed=float(GetVelocity().Size2D());
+    Acting.ViewYaw=Controller?float(FMath::FindDeltaAngleDegrees(GetActorRotation().Yaw,Controller->GetControlRotation().Yaw)):0.f;
+    Acting.Clock=VisualTime;Acting.Recoil=FireVisualTimer/.16f;Acting.Hurt=HurtVisualTimer/.32f;
+    Acting.Down=Health<=0;Acting.Evading=Evasion.Running();Acting.Prone=bIsProne;
+    Acting.Cover=bInCover;Acting.Crouch=bIsCrouched;Acting.Aim=bAiming;Acting.Sprint=IsSprinting();
+    Acting.Peek=IsCornerPeeking();Acting.Knock=IsWallKnocking();Acting.Melee=MeleeVisualTimer>0.f;
+    Acting.Radio=bCodecOpen;Acting.Change=Uniforms.Remaining>0.f;
+    Performance=SnakePerformance::Resolve(Acting);
     if (GetMesh())
     {
         const bool bHasRig = GetMesh()->GetSkeletalMeshAsset() != nullptr;
@@ -145,11 +157,7 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
         }
         if (!bHasRig && bHasFoundrySuit)
         {
-            VisualTime += DeltaSeconds;
-            const float Breath = FMath::Sin(VisualTime * 1.65f);
-            const float Motion = FMath::Clamp(float(GetVelocity().Size2D()) / 350.f, 0.f, 1.f);
-            const float Lean = bIsProne ? 0.f : (bIsCrouched ? 12.f : 2.f) + 5.f * Motion + .55f * Breath;
-            MGFoundry::Pose(PrototypeBody, Lean, -.75f * Lean);
+            MGFoundry::Pose(PrototypeBody,Performance.Lean,Performance.Bow,Performance.HeadYaw);
         }
         PrototypeBody->SetHiddenInGame(bHasRig, true);
         PrototypeBody->SetVisibility(!bHasFoundrySuit, false);
@@ -498,6 +506,8 @@ void AMGPlayerCharacter::RestartRescue()
 }
 
 
+bool AMGPlayerCharacter::IsPerformanceSeized() const {return !Equipment||Equipment->IsConfiscated();}
+
 FString AMGPlayerCharacter::GetPostureText() const
 {
     if (Evasion.Running()) return TEXT("EVADING");
@@ -802,6 +812,7 @@ void AMGPlayerCharacter::FireStun()
         NotifyFeedback(TEXT("OUT OF AMMUNITION"), TEXT("denied"));
         return;
     }
+    FireVisualTimer=.16f;
     NotifyFeedback(TEXT("STUN ROUND FIRED"), TEXT("stun"));
     CombatNoiseTimer = 0.55f;
     if(bHit&&MuzzleHit.GetActor())
@@ -976,6 +987,7 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
         ConsumeMovementInputVector();
         UpdateMovementState();
     }
+    HurtVisualTimer=.32f;
     Health = FMath::Max(0.f, Health - Amount);
     NotifyFeedback(Health <= 0.f ? TEXT("SNAKE DOWN — RELOADING CHECKPOINT")
                                   : TEXT("INJURED — TAKE COVER"), TEXT("hurt"));
