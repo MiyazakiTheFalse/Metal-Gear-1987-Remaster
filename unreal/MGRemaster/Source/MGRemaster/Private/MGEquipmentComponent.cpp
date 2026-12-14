@@ -28,7 +28,8 @@ void UMGEquipmentComponent::BeginPlay()
         {FName(TEXT("INFRARED")), TEXT("INFRARED GOGGLES"), 0, false, false},
         {FName(TEXT("PARACHUTE")), TEXT("PARACHUTE"), 0, false, false},
         {FName(TEXT("TRANSMITTER")), TEXT("UNKNOWN TRANSMITTER"), 0, false, false},
-        {FName(TEXT("GAS_MASK")), TEXT("GAS MASK"), 0, false, false}
+        {FName(TEXT("GAS_MASK")), TEXT("GAS MASK"), 0, false, false},
+        {FName(TEXT("WADERS")), TEXT("WADERS"), 0, false, false}
     };
     // A captured Snake cannot use pre-capture weapons or items. Test entries are
     // deliberately marked provisional rather than claims about J2ME inventory.
@@ -48,6 +49,13 @@ void UMGEquipmentComponent::SetFeedback(const FString& Message)
     FeedbackSeconds = 2.6f;
 }
 
+void UMGEquipmentComponent::SetWadersOwned(bool Owned){
+    for(auto& E:Items)if(E.Id==FName(TEXT("WADERS")))E.bOwned=Owned;
+    if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
+}
+bool UMGEquipmentComponent::IsWadersEquipped() const{
+    return Items.IsValidIndex(EquippedItem)&&Items[EquippedItem].Id==FName(TEXT("WADERS"))&&IsAvailable(Items[EquippedItem]);
+}
 void UMGEquipmentComponent::SetGasMaskOwned(bool Owned){
     for(auto& E:Items)if(E.Id==FName(TEXT("GAS_MASK")))E.bOwned=Owned;
     if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
