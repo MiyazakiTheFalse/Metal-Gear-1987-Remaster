@@ -342,6 +342,7 @@ void AMGGrayFoxMission::BeginPlay()
             bSavedMaintenance=!Legacy && Save->bMaintenanceUniform && Gallery::West(R) && (F & MG_FOX_EXIT_WALL_BREACHED);
             if(!Legacy && (F&MG_FOX_LEFT_PRISON) && Annex3::Valid(Save->AnnexProgress)){
                 AnnexProgress=Save->AnnexProgress;
+                bUnwantedTransmitter=Annex3::Has(AnnexProgress,Annex3::Gear)&&Save->bUnwantedTransmitter;
                 SavedAnnexAmmo=FMath::Clamp(Save->AnnexAmmo,0,RescueRank::AmmoCap(Rescue.Class()));
                 SavedAnnexRations=FMath::Clamp(Save->AnnexRations,0,RescueRank::RationCap(Rescue.Class()));
                 SavedChaff=FMath::Clamp(Save->AnnexChaff,0,2);
@@ -422,6 +423,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
         Player->GetEquipment()->RestoreAnnexEquipment(SavedAnnexAmmo,SavedAnnexRations,
             Annex3::Has(AnnexProgress,Annex3::Card),
             Annex3::Has(AnnexProgress,Annex3::Charge)&&!Annex3::Has(AnnexProgress,Annex3::Breach),SavedChaff);
+    if(Player->GetEquipment())Player->GetEquipment()->SetTransmitterOwned(bUnwantedTransmitter);
     if(Player->GetEquipment())Player->GetEquipment()->SyncUpperItems(
         UpperWing::Has(UpperProgress,UpperWing::Blast),UpperWing::Has(UpperProgress,UpperWing::Infrared),
         UpperWing::Has(UpperProgress,UpperWing::Parachute));
@@ -461,6 +463,7 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
     Save->UpperProgress=UpperProgress;
     Save->RescuedPrisoners=Rescue.Rescued;
     Save->HarmedPrisoners=Rescue.Harmed;
+    Save->bUnwantedTransmitter=bUnwantedTransmitter;
     Save->TransferReturnHealth=Player?Player->GetHealth():100.f;
     if(Annex3::Has(AnnexProgress,Annex3::Gear)&&Player&&Player->GetEquipment()){
         SavedAnnexAmmo=FMath::Clamp(Player->GetEquipment()->GetStunRounds(),0,RescueRank::AmmoCap(Rescue.Class()));
@@ -553,6 +556,13 @@ bool AMGGrayFoxMission::CanReach(
     return !bBlocked || Hit.GetActor() == Target;
 }
 
+bool AMGGrayFoxMission::DiscardTransmitter(AMGPlayerCharacter* Player){
+    if(bCheckpointReadOnly||!bUnwantedTransmitter||!Player||!Player->GetEquipment()||
+       !Player->GetEquipment()->HasTransmitter())return false;
+    bUnwantedTransmitter=false;Player->GetEquipment()->SetTransmitterOwned(false);
+    SaveProgress(Player);
+    return true;
+}
 void AMGGrayFoxMission::PersistUniform(AMGPlayerCharacter* Player)
 {
     if(bPlayerInitialised && Player)SaveProgress(Player);
