@@ -42,12 +42,24 @@ void AMGShotmaker::Tick(float Dt){
     const auto PlayCue=[this,Eye](const TCHAR* Ref){
         if(auto* Sound=LoadObject<USoundBase>(nullptr,Ref))UGameplayStatics::PlaySoundAtLocation(this,Sound,Eye,.85f);
     };
+    // Reuse the existing recovery state rather than rebuild the encounter.
+    // Shift only in the non-attacking cooldown; swept movement cannot cross cover.
+    if(bEngaged && Fight.State==Annex3::Phase::Cooling && Fight.Hits>0){
+        const FVector Here=GetActorLocation();
+        const FVector Next(Annex3::Boss.X,Annex3::RepositionY(Fight.Hits),Here.Z);
+        const FVector Offset=Next-Here;
+        if(Offset.Size2D()>5.){
+            const FVector Move=Offset.GetSafeNormal2D()*FMath::Min(Offset.Size2D(),double(Annex3::RepositionSpeed*FMath::Max(0.f,Dt)));
+            SetActorLocation(Here+Move,true);
+            SetActorRotation(Move.Rotation());
+        }
+    }
     const auto Event=Fight.Step(Dt,bEngaged,Visible);
     if(Event==Annex3::Event::Aim){
         PlayCue(TEXT("/Game/Feedback/boss_aim.boss_aim"));
         LockedPoint=At;
         SetActorRotation((At-GetActorLocation()).GetSafeNormal2D().Rotation());
-        Player->NotifyFeedback(TEXT("SHOOT GUNNER / AIMING — MOVE OR TAKE COVER"),TEXT("denied"));
+        Player->NotifyFeedback(Fight.Hits==0?TEXT("SHOOT GUNNER / AIM LOCKED — MOVE OR TAKE COVER"):TEXT("SHOOT GUNNER / NEW FIRING ANGLE — EVADE"),NAME_None);
     }else if(Event==Annex3::Event::Strike){
         PlayCue(TEXT("/Game/Feedback/boss_strike.boss_strike"));
         // Fixed target region; no tracking through walls or after a dodge.
@@ -55,7 +67,8 @@ void AMGShotmaker::Tick(float Dt){
             UGameplayStatics::ApplyDamage(Player,22.f,nullptr,this,UDamageType::StaticClass());
             if(Player->GetHealth()<=0)return;
         }
-        Player->NotifyFeedback(TEXT("SHOOT GUNNER / RECOVERING — COUNTERATTACK"),TEXT("boss_recover"));
+        PlayCue(TEXT("/Game/Feedback/boss_recover.boss_recover"));
+        Player->NotifyFeedback(TEXT("SHOOT GUNNER / RECOVERING — COUNTERATTACK"),NAME_None);
     }
     MGFoundry::Pose(Body,Fight.State==Annex3::Phase::Telegraphing?14.f:
         Fight.State==Annex3::Phase::Recovering?-9.f:0.f,0.f);
@@ -78,7 +91,7 @@ FString AMGShotmaker::PhaseText()const{
     switch(Fight.State){
     case Phase::Telegraphing:return TEXT("! AIM LOCKED — EVADE");
     case Phase::Recovering:return Fight.HitThisWindow?TEXT("HIT CONFIRMED — TAKE COVER"):TEXT("RECOVERY — FIRE");
-    case Phase::Cooling:return TEXT("REPOSITION");
+    case Phase::Cooling:return Fight.Hits>0?TEXT("GUNNER REPOSITIONING — OBSERVE"):TEXT("REPOSITION");
     case Phase::Defeated:return TEXT("DEFEATED");
     default:return TEXT("OBSERVE THE PATTERN");
     }
