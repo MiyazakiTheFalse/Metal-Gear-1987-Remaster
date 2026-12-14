@@ -32,4 +32,20 @@ inline float HearingRange(bool occluded,float noise){
 }
 inline float HearingNoise(bool occluded,float noise){return occluded?noise*.45f:noise;}
 inline bool CanStrike(bool sight,bool facing,float distance){return sight&&facing&&distance<145.f;}
+// After confirmed contact, hold alert briefly, search, then patrol on caution.
+// Reacquiring a credible sighting during evasion restarts the alert.
+inline uint32_t AdvanceAlert(const MgGuardResult& r,float dt,bool& memory,float& lost,float& remaining){
+    dt=std::isfinite(dt)?std::max(0.f,dt):0.f;
+    if((r.state==3 && r.sees_player) || (memory && lost<6.2f && r.visual_threat>=.12f)){
+        memory=true;lost=0.f;remaining=0.f;return 3;
+    }
+    if(memory){
+        lost+=dt;remaining=std::max(0.f,11.2f-lost);
+        if(lost<1.2f)return 3;
+        if(lost<6.2f)return 2;
+        if(lost<11.2f)return std::max(1u,r.state==2?1u:r.state);
+        memory=false;remaining=0.f;
+    }
+    return r.state==2?1u:r.state;
+}
 }
