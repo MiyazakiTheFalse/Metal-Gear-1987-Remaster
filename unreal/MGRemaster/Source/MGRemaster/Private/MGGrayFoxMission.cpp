@@ -538,7 +538,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
             SaveProgress(Player);
             const auto* Saved=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
             if (!Saved || !Freight::CompletedRescue(Saved->SchemaVersion,Saved->MissionFlags,Saved->ServiceFlags)
-                || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine)
+                || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress)
             {
                 Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));
                 return true;
@@ -700,6 +700,10 @@ FString AMGGrayFoxMission::GetPacingHint() const
 FString AMGGrayFoxMission::GetMissionLogText() const
 {
     if (!(Flags & MG_FOX_RESCUED)) return FString();
+    if(CurrentLocation.X>=5600&&(Flags&MG_FOX_LEFT_PRISON)){
+        const FString Lead=TransferOutcome?FString(UTF8_TO_TCHAR(Freight::Lead(TransferOutcome))):FString(TEXT("Gray Fox: locate the scientist. Transfer 047 optional."));
+        return GetObjectiveText()+TEXT(" / ")+Lead;
+    }
     if (TransferOutcome){
         const FString Lead(UTF8_TO_TCHAR(Freight::Lead(TransferOutcome)));
         return bHeardTape?Lead+TEXT("    Tape cut from 9 min to 11 sec."):Lead;
