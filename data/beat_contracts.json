@@ -1714,6 +1714,49 @@
         "tools/test_bell_art.cpp",
         "tools/validate_bell_house.py"
       ]
+    },
+    {
+      "id": "opening.coastal_approach",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Teach observation and equipment choice before entering the guarded yard",
+      "trigger": "Briefing complete",
+      "action": "Choose dry road or shallows; inspect two lorries and optional waders",
+      "visual": {
+        "foreshadow": "Coast reveal and numbered lorries; marked shallows",
+        "impact": "Water surface, road strip and distinct vehicle silhouettes",
+        "aftermath": "Building 1 sign at shared yard entry"
+      },
+      "audio": {
+        "origin": "Original synthesized soft and loud splashes",
+        "response": "Movement-cadenced positional splash; actual guard noise factor",
+        "non_audio_equivalent": "Equipment and terrain HUD, physical signs"
+      },
+      "timing": {
+        "start_event": "Enter water or inspect cargo",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Waders ownership committed once, rollback on failed save",
+        "persistence": "Additive schema 2; no changes to card or capture gates",
+        "ai_knowledge": "Existing guard perception; no invisibility or combat noise reduction"
+      },
+      "interruptions": [
+        "Leave water",
+        "Unequip waders",
+        "Reload",
+        "Backtrack"
+      ],
+      "verification": [
+        "64 noise combinations and boundary checks",
+        "Four static clearance scenarios",
+        "Engine splash, camera, collision and patrol response"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked"
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",
