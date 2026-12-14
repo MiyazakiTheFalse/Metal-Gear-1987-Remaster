@@ -17,7 +17,10 @@ void UMGEquipmentComponent::BeginPlay()
         {FName(TEXT("RATION")), TEXT("RATION [TEST]"), 1, true, true},
         {FName(TEXT("CARD1")), TEXT("KEYCARD 1 [TEST]"), 0, false, false},
         {FName(TEXT("UNIFORM_FIELD")), TEXT("FIELD FATIGUES"), 0, true, false},
-        {FName(TEXT("UNIFORM_MAINT")), TEXT("MAINT. COVERALLS"), 0, false, false}
+        {FName(TEXT("UNIFORM_MAINT")), TEXT("MAINT. COVERALLS"), 0, false, false},
+        {FName(TEXT("UNIFORM_ENEMY")), TEXT("ENEMY UNIFORM"), 0, false, false},
+        {FName(TEXT("CARD3")), TEXT("CARD 3"), 0, false, false},
+        {FName(TEXT("CHARGE")), TEXT("BREACH CHARGE"), 0, false, true}
     };
     // A captured Snake cannot use pre-capture weapons or items. Test entries are
     // deliberately marked provisional rather than claims about J2ME inventory.
@@ -52,7 +55,7 @@ void UMGEquipmentComponent::SetConfiscated(bool bSeized)
 }
 bool UMGEquipmentComponent::IsAvailable(const FMGEquipmentEntry& Entry) const
 {
-    const bool bClothing=Entry.Id==FName(TEXT("UNIFORM_FIELD")) || Entry.Id==FName(TEXT("UNIFORM_MAINT"));
+    const bool bClothing=Entry.Id==FName(TEXT("UNIFORM_FIELD")) || Entry.Id==FName(TEXT("UNIFORM_MAINT")) || Entry.Id==FName(TEXT("UNIFORM_ENEMY"));
     return Entry.bOwned && (Entry.Id == FName(TEXT("NONE")) || bClothing || !bConfiscated)
            && (!Entry.bConsumable || Entry.Quantity > 0);
 }
@@ -60,6 +63,36 @@ bool UMGEquipmentComponent::IsAvailable(const FMGEquipmentEntry& Entry) const
 void UMGEquipmentComponent::SetMaintenanceOwned(bool bOwned)
 {
     for(auto& Entry:Items) if(Entry.Id==FName(TEXT("UNIFORM_MAINT"))) Entry.bOwned=bOwned;
+}
+void UMGEquipmentComponent::SetEnemyOwned(bool bOwned)
+{
+    for(auto& E:Items)if(E.Id==FName(TEXT("UNIFORM_ENEMY")))E.bOwned=bOwned;
+}
+void UMGEquipmentComponent::SyncAnnexItems(bool Card,bool Charge)
+{
+    for(auto& E:Items){
+        if(E.Id==FName(TEXT("CARD3"))){E.bOwned=Card;E.Quantity=0;}
+        if(E.Id==FName(TEXT("CHARGE"))){E.bOwned=Charge;E.Quantity=Charge?1:0;}
+    }
+    if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
+}
+void UMGEquipmentComponent::RestoreAnnexEquipment(int32 Ammo,int32 Rations,bool Card,bool Charge)
+{
+    SetConfiscated(false);
+    for(auto& E:Weapons)if(E.Id==FName(TEXT("STUN"))){E.bOwned=true;E.Quantity=FMath::Clamp(Ammo,0,8);}
+    for(auto& E:Items)if(E.Id==FName(TEXT("RATION"))){E.bOwned=true;E.Quantity=FMath::Clamp(Rations,0,1);}
+    SyncAnnexItems(Card,Charge);
+}
+bool UMGEquipmentComponent::ResupplyAnnex()
+{
+    if(bConfiscated || GetStunRounds()>=5)return false;
+    for(auto& E:Weapons)if(E.Id==FName(TEXT("STUN"))){E.Quantity=8;return true;}
+    return false;
+}
+int32 UMGEquipmentComponent::GetRationCount() const
+{
+    for(const auto& E:Items)if(E.Id==FName(TEXT("RATION")))return E.Quantity;
+    return 0;
 }
 void UMGEquipmentComponent::OpenWeaponWindow()
 {
