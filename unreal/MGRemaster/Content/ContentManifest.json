@@ -253,6 +253,12 @@
       "type": "SoundWave",
       "extension": ".uasset",
       "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/mercenary_signal",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
     }
   ],
   "optional": {

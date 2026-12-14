@@ -1,5 +1,8 @@
 #include "MGGuardActor.h"
 #include "MGFoundry.h"
+#include "MGMercenaryRules.h"
+#include "EngineUtils.h"
+#include "Sound/SoundBase.h"
 
 #include "MGPlayerCharacter.h"
 #include "Components/CapsuleComponent.h"
@@ -80,9 +83,10 @@ void AMGGuardActor::HearWallKnock(const FVector& SoundLocation, const FVector& W
 
 void AMGGuardActor::MoveToward(const FVector& Destination, float Speed, float DeltaSeconds)
 {
-    const FVector Diff = (Destination - GetActorLocation()).GetSafeNormal2D();
+    const FVector Goal=IsMercenary()?FVector(MercenaryStore::X(Destination.X),MercenaryStore::Y(Destination.Y),GetActorLocation().Z):Destination;
+    const FVector Diff = (Goal - GetActorLocation()).GetSafeNormal2D();
     if (Diff.IsNearlyZero()) return;
-    const FVector Step = Diff * FMath::Min(double(Speed) * double(DeltaSeconds), FVector::Dist2D(Destination, GetActorLocation()));
+    const FVector Step = Diff * FMath::Min(double(Speed) * double(DeltaSeconds), FVector::Dist2D(Goal, GetActorLocation()));
     SetActorLocation(GetActorLocation() + Step, true);
     SetActorRotation(FMath::RInterpTo(GetActorRotation(), Diff.Rotation(), DeltaSeconds, 6.f));
 }
@@ -179,6 +183,24 @@ float AMGGuardActor::TakeDamage(float DamageAmount, const FDamageEvent& DamageEv
     return Accepted;
 }
 
+void AMGGuardActor::ConfigureMercenary(int32 Index){
+    MercenaryIndex=FMath::Clamp(Index,0,3);
+    Tags.Add(TEXT("MG_Mercenary"));
+    Tags.Add(FName(*FString::Printf(TEXT("Mercenary_%d"),MercenaryIndex+1)));
+    bPatrolForward=(Index%2)==0;
+}
+
+void AMGGuardActor::ReceiveMercenaryCall(const FVector& Evidence){
+    if(!IsMercenary()||bIncapacitated||AwarenessState>=2||DistractionPhase!=EDistractionPhase::None)return;
+    DistractionLocation=FVector(MercenaryStore::X(Evidence.X),MercenaryStore::Y(Evidence.Y),GetActorLocation().Z);
+    ReturnToPatrol=PatrolOrigin;
+    DistractionPhase=EDistractionPhase::React;
+    DistractionTimer=.65f;
+    InvestigationStuckTimer=0.f;
+    Suspicion=FMath::Max(Suspicion,.24f);
+    AwarenessState=FMath::Max(AwarenessState,1u);
+}
+
 void AMGGuardActor::AssignRound(int32 Index)
 {
     if(Index<0||Index>=RescueRounds::Count)return;
@@ -240,6 +262,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
         LastStridePosition=GetActorLocation();
         MGFoundry::Stride(ProxyBody,*Walking);
     }
+    MercenaryCallCooldown=FMath::Max(0.f,MercenaryCallCooldown-DeltaSeconds);
     StaggerSeconds = FMath::Max(0.f, StaggerSeconds - DeltaSeconds);
     AttackCooldown = FMath::Max(0.f, AttackCooldown - DeltaSeconds);
     FootstepInvestigationCooldown=FMath::Max(0.f,FootstepInvestigationCooldown-DeltaSeconds);
@@ -314,6 +337,18 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     // turning a corner; genuine lost contact leads to evasion, then caution.
     AwarenessState=GuardPerception::AdvanceAlert(Result,DeltaSeconds,
         bCombatMemory,LostSightSeconds,RecoveryRemaining);
+    // A local, confirmed observation creates a bounded game-world signal.
+    // Receivers investigate a coarse area rather than inheriting confirmed alert.
+    if(IsMercenary()&&Result.sees_player&&AwarenessState==3&&PreviousAwareness!=3&&MercenaryCallCooldown<=0.f){
+        MercenaryCallCooldown=5.f;
+        const FVector Evidence(FMath::GridSnap(LastKnownPlayerPosition.X,200.),FMath::GridSnap(LastKnownPlayerPosition.Y,200.),GetActorLocation().Z);
+        for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It)
+            if(*It!=this&&It->IsMercenary()&&FVector::Dist2D(GetActorLocation(),It->GetActorLocation())<1400.)
+                It->ReceiveMercenaryCall(Evidence);
+        if(auto* Sound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Feedback/mercenary_signal.mercenary_signal")))
+            UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorLocation());
+        const_cast<AMGPlayerCharacter*>(Player)->NotifyFeedback(TEXT("SECURITY TEAM / SIGNAL"),NAME_None);
+    }
     // Strong visual evidence supersedes a footstep/knock distraction.
     if((AwarenessState==3 && PreviousAwareness!=3) ||
        (Result.sees_player && Result.state>=2)){
@@ -328,7 +363,12 @@ void AMGGuardActor::Tick(float DeltaSeconds)
         GetActorLocation(),Player->GetActorLocation(),ECC_Visibility,Params) ||
         StrikeHit.GetActor()==Player;
     const bool bFacingStrike=FVector::DotProduct(Forward.GetSafeNormal2D(),ToPlayer.GetSafeNormal2D())>.57f;
-    const bool bCanStrike=AwarenessState==3 && StaggerSeconds<=0.f &&
+    bool bTeamTurn=true;
+    if(IsMercenary()){
+        for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It)
+            if(*It!=this&&It->IsMercenary()&&!It->IsIncapacitated()&&It->IsWindingUpAttack()){bTeamTurn=false;break;}
+    }
+    const bool bCanStrike=bTeamTurn&&AwarenessState==3 && StaggerSeconds<=0.f &&
         AttackCooldown<=0.f && GuardPerception::CanStrike(bHasLineOfSight&&bClearStrike,bFacingStrike,Distance);
     if(!bCanStrike) AttackWindup=0.f;
     else if(AttackWindup<=0.f) AttackWindup=.35f;
@@ -353,8 +393,11 @@ void AMGGuardActor::Tick(float DeltaSeconds)
         const FVector Direction = (LastKnownPlayerPosition - GetActorLocation()).GetSafeNormal2D();
         if (!Direction.IsNearlyZero())
         {
-            SetActorLocation(GetActorLocation() + Direction * 185.f * DeltaSeconds, true);
-            SetActorRotation(Direction.Rotation());
+            if(IsMercenary())MoveToward(LastKnownPlayerPosition,185.f,DeltaSeconds);
+            else{
+                SetActorLocation(GetActorLocation() + Direction * 185.f * DeltaSeconds, true);
+                SetActorRotation(Direction.Rotation());
+            }
         }
     }
     else if (AwarenessState > 0)
@@ -382,8 +425,11 @@ void AMGGuardActor::Tick(float DeltaSeconds)
         else
         {
             const FVector Step = Diff.GetSafeNormal2D();
-            SetActorLocation(GetActorLocation() + Step * 90.f * DeltaSeconds, true);
-            SetActorRotation(Step.Rotation());
+            if(IsMercenary())MoveToward(Point,90.f,DeltaSeconds);
+            else{
+                SetActorLocation(GetActorLocation() + Step * 90.f * DeltaSeconds, true);
+                SetActorRotation(Step.Rotation());
+            }
         }
     }
 

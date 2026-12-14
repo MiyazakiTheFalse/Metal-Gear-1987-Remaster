@@ -11,7 +11,7 @@ TESTS = ("test_annex_rules.cpp", "test_combat_rules.cpp",
          "test_boss_roster.cpp", "test_snake_performance.cpp",
          "test_opening_upper.cpp", "test_ventilation_rules.cpp",
          "test_bell_house.cpp", "test_bell_art.cpp", "test_exterior_rules.cpp",
-         "test_inventory_rules.cpp", "test_fire_input.cpp", "test_stealth_feedback.cpp")
+         "test_inventory_rules.cpp", "test_fire_input.cpp", "test_stealth_feedback.cpp", "test_mercenary_store.cpp")
 
 
 def main():

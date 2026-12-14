@@ -25,7 +25,7 @@ inline constexpr Point Start{-9300,0}, Pistol{-8650,-560}, FirstCard{-7800,550},
 inline constexpr int MinX=-9600, MaxX=-3600, Half=2300;
 inline constexpr int CentreY=100;
 inline constexpr Block Blocks[]={
-    {-8250,-1000,2700,40,380},{-6250,-1000,500,40,380},{-4650,-1000,2100,40,380},
+    {-8250,-1000,2700,40,380},{-6250,-1000,500,40,380},{-4975,-1000,1450,40,380},{-3725,-1000,250,40,380},
     // Return passage, lift, and the two stairs. The two new through routes
     // have their own physical shutters with the same card prerequisites.
     {-9150,1000,900,40,380},{-7650,1000,1300,40,380},{-6300,1000,600,40,380},

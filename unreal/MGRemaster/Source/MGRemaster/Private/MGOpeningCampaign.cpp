@@ -65,15 +65,7 @@ void AMGGrayFoxMission::CreateOpening(){
             else MGFoundry::DressConsole(A->GetStaticMeshComponent(),I==CardOne?1:I==CardTwo?2:3,false);
         }
     }
-    // Interim optional security store reward; replace with four-guard reward
-    // only after that encounter has an integrated and tested physical route.
-    if(auto* Pickup=GetWorld()->SpawnActor<AMGEquipmentPickup>(FVector(-6900,-740,-38),FRotator::ZeroRotator)){
-        Pickup->EquipmentId=TEXT("SILENCER");Pickup->Quantity=1;
-        Pickup->GetStaticMeshComponent()->SetWorldScale3D(FVector(.7,.7,1.24));
-        MGFoundry::DressBlock(Pickup->GetStaticMeshComponent(),TEXT("Station"));
-        MGFoundry::DressConsole(Pickup->GetStaticMeshComponent(),2,false);
-        OpeningSilencer=Pickup;
-    }
+    CreateMercenaryStore();
     // Keep the first cinematic/observation refuge outside all patrol perception ranges.
     for(const auto& G:Guards)
         GetWorld()->SpawnActor<AMGGuardActor>(FVector(G.X,G.Y,-11),FRotator(0,0,0));
@@ -158,6 +150,7 @@ void AMGGrayFoxMission::TickOpening(float Dt,AMGPlayerCharacter* Player){
     if(!IsOpeningIntro()){
         TickServiceCar(Dt,Player);
         TickOpeningVentilation(Dt,Player);
+        TickMercenaryStore(Player);
     }
     if(IntroRemaining>0.f){
         const float Before=IntroRemaining;
@@ -182,7 +175,8 @@ FString AMGGrayFoxMission::OpeningPrompt(const AMGPlayerCharacter* Player) const
     if(Vent!=INDEX_NONE)return VentilationPrompt(Vent);
     const auto Use=FocusedBellHouse(Player);
     if(Use!=EBellUse::None)return BellPrompt(Use);
-    if(!bSilencerOwned&&Opening::Gate1(OpeningProgress)&&CanReach(Player,OpeningSilencer,185.f))return TEXT("E / X   Take silencer (optional)");
+    if(!bSilencerOwned&&Opening::Gate2(OpeningProgress)&&CanReach(Player,OpeningSilencer,185.f))
+        return bMercenariesDefeated?TEXT("E / X   Take silencer (optional)"):TEXT("SECURE STORE / FOUR GUARDS REMAIN");
     switch(FocusedOpening(Player)){
     case PickupPistol:return TEXT("E / X   Recover handgun");
     case CardOne:return TEXT("E / X   Take Card 1");
@@ -222,6 +216,7 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
     Save->OpeningProgress=OpeningProgress;
     Save->bWadersOwned=bWadersOwned;
     Save->bSilencerOwned=bSilencerOwned;
+    Save->bMercenariesDefeated=bMercenariesDefeated;
     Save->RescuedPrisoners=Rescue.Rescued;
     Save->HarmedPrisoners=Rescue.Harmed;
     Save->OpeningAmmo=OpeningAmmo;
@@ -239,7 +234,8 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
     if(Vent!=INDEX_NONE)return InteractVentilation(Player,Vent);
     const auto Use=FocusedBellHouse(Player);
     if(Use!=EBellUse::None)return InteractBellHouse(Player,Use);
-    if(!bSilencerOwned&&Opening::Gate1(OpeningProgress)&&CanReach(Player,OpeningSilencer,185.f)){
+    if(!bSilencerOwned&&Opening::Gate2(OpeningProgress)&&CanReach(Player,OpeningSilencer,185.f)){
+        if(!bMercenariesDefeated){Player->NotifyFeedback(TEXT("SECURE STORE / CLEAR FOUR GUARDS OR BYPASS"),TEXT("denied"));return true;}
         if(auto* Pickup=Cast<AMGEquipmentPickup>(OpeningSilencer)){
             if(Pickup->TryAward(Player->GetEquipment())){
                 bSilencerOwned=true;

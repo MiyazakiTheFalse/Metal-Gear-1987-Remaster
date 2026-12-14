@@ -2347,6 +2347,89 @@
         "tools/test_exterior_rules.cpp",
         "tools/validate_exterior_layout.py"
       ]
+    },
+    {
+      "id": "opening.mercenary_store",
+      "stage": "opening",
+      "beat_ids": [
+        "opening.security_wing",
+        "stealth.guard_sound_investigation"
+      ],
+      "provenance": "remake_addition_comparative_msx2_pending_target_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_greybox",
+      "constraints": "Optional after Card 2; no mandatory gate depends on it; no duplicate silencer",
+      "test_evidence": [],
+      "arrival": {
+        "entry": "South branch of transfer corridor",
+        "safe_observation": "Behind entrance baffle; corridor bypass",
+        "first_goal": "Read optional store label and decide whether to enter",
+        "landmark": "Training store sign and shelving"
+      },
+      "topology": {
+        "adjacency": [
+          "Opening transfer corridor"
+        ],
+        "gates": [
+          "Existing Card 2 gate to district; reward requires all four incapacitated"
+        ],
+        "choices": [
+          "Ignore branch",
+          "Observe and enter",
+          "Retreat and resupply"
+        ],
+        "camera_clearance": "Measure in UE"
+      },
+      "visual": {
+        "forewarning": "Sign and baffle",
+        "reveal": "Four individual guards and reward station",
+        "spatial_readability": "Shelf silhouettes and clear labels"
+      },
+      "audio": {
+        "sources": [
+          "Local signal cue",
+          "Existing guard feedback"
+        ],
+        "occlusion": "Sight and movement use existing collision; spatial mix pending",
+        "non_audio_equivalent": "Signal HUD caption and reward denial"
+      },
+      "risk": {
+        "safe_points": [
+          "Main corridor outside room"
+        ],
+        "exposure_windows": [
+          "Observe separated posts and existing guard windup"
+        ],
+        "pressure": "Four finite actors; no forced encounter"
+      },
+      "timing": {
+        "trigger": "Player approach and actual guard observation",
+        "hint_policy": "Optional interaction prompt",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Signal and reward captions",
+        "control_plan": "Existing aim, interact, movement and retreat"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Death",
+          "Reload",
+          "Capture",
+          "Missing actor spawn"
+        ],
+        "recovery": "Return corridor and existing reserve; failed actor spawn cannot grant reward"
+      },
+      "tests": [
+        "Bypass all guards",
+        "Defeat four",
+        "Reload before and after victory",
+        "Collect once",
+        "Legacy silencer ownership",
+        "Both shoulders and low-resolution"
+      ]
     }
   ]
 }

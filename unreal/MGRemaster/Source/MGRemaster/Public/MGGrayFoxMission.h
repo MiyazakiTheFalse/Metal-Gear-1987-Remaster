@@ -72,6 +72,10 @@ private:
     bool bWadersOwned=false;
     bool bSilencerOwned=false;
     UPROPERTY(Transient) AStaticMeshActor* OpeningSilencer=nullptr;
+    bool bMercenariesDefeated=false;
+    UPROPERTY(Transient) TArray<class AMGGuardActor*> Mercenaries;
+    void CreateMercenaryStore();
+    void TickMercenaryStore(AMGPlayerCharacter* Player);
     UPROPERTY(Transient) AStaticMeshActor* ExteriorWaders=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* ExteriorManifest=nullptr;
     void CreateExterior();

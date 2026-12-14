@@ -19,6 +19,8 @@ public:
                              AController* EventInstigator, AActor* DamageCauser) override;
 
     void AssignRound(int32 Index);
+    void ConfigureMercenary(int32 Index);
+    bool IsMercenary() const {return MercenaryIndex!=INDEX_NONE;}
     bool IsIncapacitated() const { return bIncapacitated; }
     uint32 GetAwarenessState() const { return AwarenessState; }
     float GetSuspicion() const { return Suspicion; }
@@ -50,6 +52,9 @@ private:
     TSharedPtr<Freight::Gait> Walking;
     FVector LastStridePosition=FVector::ZeroVector;
     int32 RoundIndex=INDEX_NONE;
+    int32 MercenaryIndex=INDEX_NONE;
+    float MercenaryCallCooldown=0.f;
+    void ReceiveMercenaryCall(const FVector& Evidence);
     int32 NextStop=0;
     float PauseLeft=0.f;
     float BlockedTime=0.f;
