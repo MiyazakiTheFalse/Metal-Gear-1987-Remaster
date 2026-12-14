@@ -279,9 +279,9 @@
       "depends": [],
       "basis": "MSX dogs + MGS1 kennel",
       "acceptance": "Readable pursuit, nonlethal avoidance, no through-wall detection",
-      "status": "planned",
-      "evidence": "",
-      "verification": "unverified"
+      "status": "partial",
+      "evidence": "Optional post-uniform kennel branch with distinct local dog actor, abstract proximity/movement evidence and real occlusion, warning/recovery and bounded pursuit, read-only maintenance log, no mandatory gate, original mesh/cues. Handler relationship, rig and UE verification pending.",
+      "verification": "source_checked"
     },
     {
       "id": "SECURITY",

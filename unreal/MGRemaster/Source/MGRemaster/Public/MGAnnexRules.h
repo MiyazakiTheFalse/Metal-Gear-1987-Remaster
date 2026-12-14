@@ -32,7 +32,7 @@ inline constexpr Point Entry{5600,0}, Armoury{6100,-560}, Boss{8000,0}, CardBox{
 // New provisional landing, attached to the existing east wall without changing the arena.
 inline constexpr Point LandingGate{10000,-560}, LandingReserve{10900,-720}, LandingBrief{11200,-420};
 inline constexpr Block LandingBlocks[]={
-    {10700,-1000,1400,40,380},{10700,0,1400,40,380},{11400,-850,40,300,380},{11400,-150,40,300,380},
+    {10700,-1000,1400,40,380},{10200,0,400,40,380},{11050,0,700,40,380},{11400,-850,40,300,380},{11400,-150,40,300,380},
     {10500,-180,220,160,130},{10900,-180,160,180,160}
 };
 constexpr bool LandingOpen(unsigned s){return Valid(s)&&Has(s,Uniform);}

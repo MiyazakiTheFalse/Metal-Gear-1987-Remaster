@@ -307,6 +307,24 @@
       "type": "SoundWave",
       "extension": ".uasset",
       "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/dog_warning",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/dog_lunge",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Greybox/kennel_dog_proxy",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "geometry"
     }
   ],
   "optional": {

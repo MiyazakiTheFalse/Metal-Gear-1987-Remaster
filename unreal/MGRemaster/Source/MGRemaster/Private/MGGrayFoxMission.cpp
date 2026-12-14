@@ -9,6 +9,7 @@
 #include "FoundrySuit.h"
 
 #include "MGGuardActor.h"
+#include "MGGuardDog.h"
 #include "MGAnnexRules.h"
 #include "MGOpeningRules.h"
 #include "MGExteriorRules.h"
@@ -696,6 +697,7 @@ void AMGGrayFoxMission::UpdateGuardAlert()
 {
     bUnderAlert = false;
     if (!GetWorld()) return;
+    for(TActorIterator<AMGGuardDog> It(GetWorld());It;++It)if(It->Threat()>=3){bUnderAlert=true;return;}
     for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)if(It->Threat()>=3){bUnderAlert=true;return;}
     for (TActorIterator<AMGGuardActor> It(GetWorld()); It; ++It)
         if (It->GetAwarenessState() >= 3 && !It->IsIncapacitated())

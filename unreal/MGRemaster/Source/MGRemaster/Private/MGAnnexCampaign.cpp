@@ -4,6 +4,8 @@
 #include "MGMachinegunKid.h"
 #include "MGShotmaker.h"
 #include "MGSecurityCamera.h"
+#include "MGGuardDog.h"
+#include "Components/TextRenderComponent.h"
 #include "MGEquipmentComponent.h"
 #include "MGPlayerCharacter.h"
 #include "MGFoundry.h"
@@ -14,7 +16,7 @@
 #include "mg_legacy_core.h"
 
 namespace {
-enum Action { Recover=0, Resupply, TakeCard, TakeCharge, OpenPanel, TakeUniform, LandingReserveAction, LandingBriefAction };
+enum Action { Recover=0, Resupply, TakeCard, TakeCharge, OpenPanel, TakeUniform, LandingReserveAction, LandingBriefAction, KennelLogAction };
 }
 void AMGGrayFoxMission::CreateAnnex(){
     // One contiguous Snake level. No level reload, actor substitution or separate demo.
@@ -61,6 +63,7 @@ void AMGGrayFoxMission::CreateAnnex(){
         Light->SetLightColor(FLinearColor(.78f,.88f,1.f));Light->SetCastShadows(false);
         Light->RegisterComponent();
     }
+    CreateKennel();
     CreateUpperWing();
 }
 const AMGShotmaker* AMGGrayFoxMission::GetAnnexBoss() const {
@@ -93,7 +96,10 @@ void AMGGrayFoxMission::RefreshAnnex(){
     if(Has(AnnexProgress,Charge))Remove(AnnexCharge);
     if(Has(AnnexProgress,Breach))Remove(AnnexPanel);
     if(Has(AnnexProgress,Uniform))Remove(AnnexUniform);
-    if(LandingOpen(AnnexProgress))Remove(AnnexLandingGate);
+    if(LandingOpen(AnnexProgress)){
+        Remove(AnnexLandingGate);
+        if(!IsValid(KennelDog))KennelDog=GetWorld()->SpawnActor<AMGGuardDog>(FVector(10450,820,-58),FRotator::ZeroRotator);
+    }
     RefreshUpperWing();
     if(LandingOpen(AnnexProgress))CreateRescuePrisoners(false);
 }
@@ -103,6 +109,7 @@ bool AMGGrayFoxMission::CameraHoldsAccess(int32 I) const {
 int32 AMGGrayFoxMission::FocusedAnnex(const AMGPlayerCharacter* Player) const {
     using namespace Annex3;
     if(!Player||!bPlayerInitialised||!(Flags&MG_FOX_LEFT_PRISON))return INDEX_NONE;
+    if(LandingOpen(AnnexProgress)&&Player->GetActorLocation().Y>40&&CanReach(Player,KennelDirectory,180))return KennelLogAction;
     if(LandingOpen(AnnexProgress)&&CanReach(Player,AnnexLandingReserve,190))return LandingReserveAction;
     if(LandingOpen(AnnexProgress)&&CanReach(Player,AnnexLandingBrief,190))return LandingBriefAction;
     if(CanReach(Player,AnnexArmoury,190)){
@@ -117,6 +124,7 @@ int32 AMGGrayFoxMission::FocusedAnnex(const AMGPlayerCharacter* Player) const {
 }
 FString AMGGrayFoxMission::AnnexPrompt(int32 A) const {
     switch(A){
+    case KennelLogAction:return TEXT("E / X   Read handler's maintenance log (optional)");
     case LandingReserveAction:return TEXT("E / X   Check ammunition reserve");
     case LandingBriefAction:return TEXT("E / X   Read upper-floor service directory");
     case Recover:return TEXT("E / X   Recover confiscated equipment");
@@ -158,6 +166,10 @@ bool AMGGrayFoxMission::CommitAnnex(uint32 Bit,AMGPlayerCharacter* Player){
 bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
     using namespace Annex3;
     switch(A){
+    case KennelLogAction:
+        if(!LandingOpen(AnnexProgress)||Player->GetActorLocation().Y<=40||!CanReach(Player,KennelDirectory,180))return false;
+        Dialogue=TEXT("HANDLER LOG: Utility switch isolates floor AND beam. Roof exhaust: use the blast suit or stay on the side verges.");
+        DialogueTimeRemaining=8.f;return true;
     case LandingReserveAction:
         if(!LandingOpen(AnnexProgress))return false;
         if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){

@@ -1373,7 +1373,7 @@
       "provenance": "original_extension_pending_j2me",
       "verification_status": "unverified",
       "implementation_status": "source_prototype",
-      "constraints": "14 x 10 m provisional landing; east wing now connected in source.",
+      "constraints": "14 x 10 m provisional landing; east wing now connected in source. Optional southern kennel; main landing remains outside dog evidence and movement bounds.",
       "arrival": {
         "entry": "East gate (10000,-560)",
         "safe_observation": "Clear landing",
@@ -1383,7 +1383,8 @@
       "topology": {
         "adjacency": [
           "annex3.uniform_room",
-          "upper.utility"
+          "upper.utility",
+          "annex3.kennel"
         ],
         "gates": [
           "Uniform acquisition"
@@ -2430,6 +2431,87 @@
         "Legacy silencer ownership",
         "Both shoulders and low-resolution"
       ]
+    },
+    {
+      "id": "annex3.kennel",
+      "stage": "Optional preparation branch after uniform",
+      "beat_ids": [
+        "annex3.service_landing",
+        "stealth.guard_sound_investigation"
+      ],
+      "provenance": "remake_addition_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "12 x 12.5m side room, one dog, no required gate or reward",
+      "arrival": {
+        "entry": "Southern opening x10400–10700",
+        "safe_observation": "Main landing y<0",
+        "first_goal": "Observe the dog and choose whether to read the log",
+        "landmark": "Kennel sign and handler console"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.service_landing"
+        ],
+        "gates": [
+          "Existing uniform acquisition; no additional gate"
+        ],
+        "choices": [
+          "Bypass kennel",
+          "Observe then cross quietly",
+          "Retreat to landing"
+        ],
+        "camera_clearance": "UE verification pending"
+      },
+      "visual": {
+        "forewarning": "Sign and visible dog",
+        "reveal": "Distinct dog proxy and labelled log",
+        "spatial_readability": "Wide open apron and return opening"
+      },
+      "audio": {
+        "sources": [
+          "Original warning and contact cues"
+        ],
+        "occlusion": "Evidence requires clear world trace; final spatial mix pending",
+        "non_audio_equivalent": "DOG caption and warning feedback"
+      },
+      "risk": {
+        "safe_points": [
+          "Main landing outside kennel"
+        ],
+        "exposure_windows": [
+          "Patrol movement and warning recovery"
+        ],
+        "pressure": "One finite actor confined to room; no waves"
+      },
+      "timing": {
+        "trigger": "Uniform acquired, local credible evidence only",
+        "hint_policy": "Optional handler log",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "DOG and explicit retreat text",
+        "control_plan": "Existing movement and interaction"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Damage",
+          "Reload"
+        ],
+        "recovery": "Exit through same opening; no permanent gate"
+      },
+      "tests": [
+        "Bypass without gear",
+        "Quiet and loud approaches",
+        "Box and uniform do not defeat close evidence",
+        "Wall and floor occlusion",
+        "Retreat during warning",
+        "Recovery at 30/60/120Hz",
+        "Reload and both shoulders"
+      ],
+      "test_evidence": []
     }
   ]
 }

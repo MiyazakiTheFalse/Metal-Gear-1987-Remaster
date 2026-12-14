@@ -5,6 +5,7 @@
 #include "MGEquipmentComponent.h"
 #include "MGGrayFoxMission.h"
 #include "MGGuardActor.h"
+#include "MGGuardDog.h"
 #include "MGShotmaker.h"
 #include "MGSecurityCamera.h"
 #include "MGAnnexRules.h"
@@ -118,6 +119,10 @@ void AMGPrototypeHUD::DrawHUD()
         const int32 Local=int32(It->Threat());
         if(Local>MaxThreat){MaxThreat=Local;Recovery=0.f;MaxSuspicion=0.f;}
         if(Local==MaxThreat){Recovery=FMath::Max(Recovery,It->Recovery());MaxSuspicion=FMath::Max(MaxSuspicion,It->Suspicion());}
+    }
+    for(TActorIterator<AMGGuardDog> It(GetWorld());It;++It){
+        const int32 Local=int32(It->Threat());
+        if(Local>MaxThreat){MaxThreat=Local;Recovery=0.f;MaxSuspicion=1.f;}
     }
     const float RadarSize = 170.f * UiScale;
     const float RadarX = Width - Margin - RadarSize;
@@ -298,6 +303,17 @@ void AMGPrototypeHUD::DrawHUD()
         }
     }
 
+    if(APlayerController* PC=GetOwningPlayerController()){
+        FVector Eye;FRotator Rot;PC->GetPlayerViewPoint(Eye,Rot);
+        for(TActorIterator<AMGGuardDog> It(GetWorld());It;++It){
+            if(It->IsDown()||FVector::Dist2D(It->GetActorLocation(),Player->GetActorLocation())>1200.)continue;
+            const FVector Head=It->GetActorLocation()+FVector(0,0,65);
+            FCollisionQueryParams Q(SCENE_QUERY_STAT(MGDogHUD),false,Player);Q.AddIgnoredActor(*It);
+            FVector2D Screen;
+            if(GetWorld()->LineTraceTestByChannel(Eye,Head,ECC_Visibility,Q)||!PC->ProjectWorldLocationToScreen(Head,Screen)||Screen.X<Margin||Screen.X>Width-Margin||Screen.Y<Margin||Screen.Y>Height-Margin)continue;
+            DrawText(It->IsWarning()?TEXT("! DOG"):TEXT("DOG"),It->IsWarning()?HudRed:HudMuted,Screen.X,Screen.Y,nullptr,.8f*UiScale,false);
+        }
+    }
     if (Mission)
     {
         DrawRect(HudPanel, Margin, Margin + 113.f * UiScale,
