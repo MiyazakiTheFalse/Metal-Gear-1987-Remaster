@@ -55,6 +55,8 @@ public:
     UPROPERTY(SaveGame)
     uint32 HarmedPrisoners=0;
     UPROPERTY(SaveGame)
+    bool bUnwantedTransmitter=false;
+    UPROPERTY(SaveGame)
     int32 OpeningAmmo=0;
     UPROPERTY(SaveGame)
     int32 OpeningRations=0;
