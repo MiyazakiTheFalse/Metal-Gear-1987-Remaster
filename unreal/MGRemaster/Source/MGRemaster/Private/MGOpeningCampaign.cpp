@@ -109,7 +109,7 @@ void AMGGrayFoxMission::FinishOpeningIntro(AMGPlayerCharacter* Player){
     DialogueTimeRemaining=6.f;
 }
 void AMGGrayFoxMission::TickOpening(float Dt,AMGPlayerCharacter* Player){
-    if(!Player)return;
+    if(!Player||Player->GetHealth()<=0)return;
     CurrentLocation=Player->GetActorLocation();
     UpdateGuardAlert();
     if(IntroRemaining>0.f){
