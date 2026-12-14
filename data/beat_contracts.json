@@ -1272,6 +1272,271 @@
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
+    },
+    {
+      "id": "opening.briefing_and_yard",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Insertion",
+      "trigger": "Three guard zones; optional ration; no equipment before pickups",
+      "action": "Safe refuge, supply consoles, Card 1, ration",
+      "visual": {
+        "foreshadow": "Authored approach and landmarks",
+        "impact": "Safe refuge, supply consoles, Card 1, ration",
+        "aftermath": "Committed state, forward access and reversible route where appropriate"
+      },
+      "audio": {
+        "origin": "Existing feedback and local boss cues",
+        "response": "Phase captions and contextual sound; original voice pending",
+        "non_audio_equivalent": "HUD prompts and visible gate/actor state"
+      },
+      "timing": {
+        "start_event": "Insertion",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 12,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "forced_lock_justification": "12-second safe briefing; E/X skip at any time; existing pawn view and inputs restored; first patrol outside perception range.",
+      "state": {
+        "transaction": "Three guard zones; optional ration; no equipment before pickups",
+        "persistence": "Additive schema 2 checkpoint; no repeated reward",
+        "ai_knowledge": "Observed evidence only; no target through cover"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Skip or repeat input",
+        "Backtrack",
+        "Missing resources"
+      ],
+      "verification": [
+        "All legal states",
+        "Forward and reverse route",
+        "Keyboard/controller and both shoulders",
+        "Audio muted and save reload"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "opening.security_wing",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Security exploration",
+      "trigger": "Weapon and Card 1 open gate; Card 2 opens east transfer; retreat west",
+      "action": "Card 2 and optional prisoner intel",
+      "visual": {
+        "foreshadow": "Authored approach and landmarks",
+        "impact": "Card 2 and optional prisoner intel",
+        "aftermath": "Committed state, forward access and reversible route where appropriate"
+      },
+      "audio": {
+        "origin": "Existing feedback and local boss cues",
+        "response": "Phase captions and contextual sound; original voice pending",
+        "non_audio_equivalent": "HUD prompts and visible gate/actor state"
+      },
+      "timing": {
+        "start_event": "Security exploration",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Weapon and Card 1 open gate; Card 2 opens east transfer; retreat west",
+        "persistence": "Additive schema 2 checkpoint; no repeated reward",
+        "ai_knowledge": "Observed evidence only; no target through cover"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Skip or repeat input",
+        "Backtrack",
+        "Missing resources"
+      ],
+      "verification": [
+        "All legal states",
+        "Forward and reverse route",
+        "Keyboard/controller and both shoulders",
+        "Audio muted and save reload"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "opening.capture",
+      "kind": "narrative",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Authored capture",
+      "trigger": "No capture by arbitrary detection; snapshot then travel",
+      "action": "Transfer terminal",
+      "visual": {
+        "foreshadow": "Authored approach and landmarks",
+        "impact": "Transfer terminal",
+        "aftermath": "Committed state, forward access and reversible route where appropriate"
+      },
+      "audio": {
+        "origin": "Existing feedback and local boss cues",
+        "response": "Phase captions and contextual sound; original voice pending",
+        "non_audio_equivalent": "HUD prompts and visible gate/actor state"
+      },
+      "timing": {
+        "start_event": "Authored capture",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "No capture by arbitrary detection; snapshot then travel",
+        "persistence": "Additive schema 2 checkpoint; no repeated reward",
+        "ai_knowledge": "Observed evidence only; no target through cover"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Skip or repeat input",
+        "Backtrack",
+        "Missing resources"
+      ],
+      "verification": [
+        "All legal states",
+        "Forward and reverse route",
+        "Keyboard/controller and both shoulders",
+        "Audio muted and save reload"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "upper.preparation",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Utility and security wing",
+      "trigger": "Uniform opens east wing; side walks or power isolation; beam hold expires",
+      "action": "Blast suit, infrared, electrical switch and reserve",
+      "visual": {
+        "foreshadow": "Authored approach and landmarks",
+        "impact": "Blast suit, infrared, electrical switch and reserve",
+        "aftermath": "Committed state, forward access and reversible route where appropriate"
+      },
+      "audio": {
+        "origin": "Existing feedback and local boss cues",
+        "response": "Phase captions and contextual sound; original voice pending",
+        "non_audio_equivalent": "HUD prompts and visible gate/actor state"
+      },
+      "timing": {
+        "start_event": "Utility and security wing",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Uniform opens east wing; side walks or power isolation; beam hold expires",
+        "persistence": "Additive schema 2 checkpoint; no repeated reward",
+        "ai_knowledge": "Observed evidence only; no target through cover"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Skip or repeat input",
+        "Backtrack",
+        "Missing resources"
+      ],
+      "verification": [
+        "All legal states",
+        "Forward and reverse route",
+        "Keyboard/controller and both shoulders",
+        "Audio muted and save reload"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "upper.machinegun_kid",
+      "kind": "boss",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Machinegun Kid",
+      "trigger": "Requires blast suit and infrared ownership; retreat west to reserve",
+      "action": "Four recovery hits, warning and suppression",
+      "visual": {
+        "foreshadow": "Authored approach and landmarks",
+        "impact": "Four recovery hits, warning and suppression",
+        "aftermath": "Committed state, forward access and reversible route where appropriate"
+      },
+      "audio": {
+        "origin": "Existing feedback and local boss cues",
+        "response": "Phase captions and contextual sound; original voice pending",
+        "non_audio_equivalent": "HUD prompts and visible gate/actor state"
+      },
+      "timing": {
+        "start_event": "Machinegun Kid",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Requires blast suit and infrared ownership; retreat west to reserve",
+        "persistence": "Additive schema 2 checkpoint; no repeated reward",
+        "ai_knowledge": "Observed evidence only; no target through cover"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Skip or repeat input",
+        "Backtrack",
+        "Missing resources"
+      ],
+      "verification": [
+        "All legal states",
+        "Forward and reverse route",
+        "Keyboard/controller and both shoulders",
+        "Audio muted and save reload"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "upper.parachute",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Victory reward",
+      "trigger": "Defeat committed before store access; return west; no actual roof yet",
+      "action": "Parachute cache and future roof threshold",
+      "visual": {
+        "foreshadow": "Authored approach and landmarks",
+        "impact": "Parachute cache and future roof threshold",
+        "aftermath": "Committed state, forward access and reversible route where appropriate"
+      },
+      "audio": {
+        "origin": "Existing feedback and local boss cues",
+        "response": "Phase captions and contextual sound; original voice pending",
+        "non_audio_equivalent": "HUD prompts and visible gate/actor state"
+      },
+      "timing": {
+        "start_event": "Victory reward",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Defeat committed before store access; return west; no actual roof yet",
+        "persistence": "Additive schema 2 checkpoint; no repeated reward",
+        "ai_knowledge": "Observed evidence only; no target through cover"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Skip or repeat input",
+        "Backtrack",
+        "Missing resources"
+      ],
+      "verification": [
+        "All legal states",
+        "Forward and reverse route",
+        "Keyboard/controller and both shoulders",
+        "Audio muted and save reload"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",
