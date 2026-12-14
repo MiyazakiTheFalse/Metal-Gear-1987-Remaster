@@ -1299,7 +1299,8 @@
       },
       "topology": {
         "adjacency": [
-          "annex3.charge_store"
+          "annex3.charge_store",
+          "annex3.service_landing"
         ],
         "gates": [
           "Breach charge used"
@@ -1357,6 +1358,82 @@
         "Forward and reverse route; no pickup through wall",
         "Safe observation and recovery; controller and both shoulders",
         "Save/load including optional Vale"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "annex3.service_landing",
+      "stage": "Preparation before future barracks",
+      "beat_ids": [
+        "annex3.service_landing"
+      ],
+      "provenance": "original_extension_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "14x10m provisional space; no connected boss yet.",
+      "arrival": {
+        "entry": "East gate (10000,-560)",
+        "safe_observation": "Clear landing",
+        "first_goal": "Read directory or resupply",
+        "landmark": "Two consoles"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.uniform_room"
+        ],
+        "gates": [
+          "Uniform acquisition"
+        ],
+        "choices": [
+          "Resupply",
+          "Read directory",
+          "Return west"
+        ],
+        "camera_clearance": "UE test required"
+      },
+      "visual": {
+        "forewarning": "East gate",
+        "reveal": "Lit landing",
+        "spatial_readability": "Labels and radar"
+      },
+      "audio": {
+        "sources": [
+          "Inventory cues"
+        ],
+        "occlusion": "No new hostile audio",
+        "non_audio_equivalent": "Text"
+      },
+      "risk": {
+        "safe_points": [
+          "Landing"
+        ],
+        "exposure_windows": [
+          "No new encounter"
+        ],
+        "pressure": "Recovery"
+      },
+      "timing": {
+        "trigger": "Uniform acquired",
+        "hint_policy": "Contextual hint",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Directory and reserve",
+        "control_plan": "E / X"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse travel"
+        ],
+        "recovery": "Existing milestone anchor and west route"
+      },
+      "tests": [
+        "Gate legal states",
+        "Both directions",
+        "Reserve and repeat interactions",
+        "Reload and radar"
       ],
       "test_evidence": []
     }
