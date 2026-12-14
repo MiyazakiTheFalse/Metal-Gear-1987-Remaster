@@ -6,10 +6,10 @@ This directory is the project /Game mount. Run from the repository root on a Win
 .\scripts\prepare_content.ps1 -UnrealRoot 'C:\Program Files\Epic Games\UE_5.9' -Launch
 ```
 
-The script compiles the project, produces original WAV inputs, imports the required 24 sound waves and six existing mesh modules, creates the Foundry material and a native OuterHeavenTest map, validates the actual files and asset classes (32 native packages), then opens that map in the editor. Press Play to run the current prison / Tideworks / annex slice. Existing valid assets are preserved. The test map is a blank native launch shell: the existing GameMode constructs the level and actors at runtime. Engine Entry remains the default to preserve existing transfer and checkpoint travel. Native .uasset/.umap files are created on the UE host; this repository commit is not a claim that they have already been generated. Final character rigs, authored cinematics, VO and the remaining boss arenas are not delivered by this process.
+The script compiles the project, produces original WAV inputs, imports the required 28 sound waves and six existing mesh modules, creates the Foundry material and a native OuterHeavenTest map, validates the actual files and asset classes (36 native packages), then opens that map in the editor. Press Play to run the current fresh-game opening through Machinegun Kid, or resume an existing checkpoint. Existing valid assets are preserved. The test map is a blank native launch shell: the existing GameMode constructs the level and actors at runtime. Engine Entry remains the default to preserve existing transfer and checkpoint travel. Native .uasset/.umap files are created on the UE host; this repository commit is not a claim that they have already been generated. Final character rigs, authored cinematics, VO and the remaining boss arenas are not delivered by this process.
 
 ## Independent modules
-The same manifest is the single source of truth for all 32 existing required packages. No native path was moved or renamed: /Game/Foundry, /Game/Greybox, /Game/Feedback, /Game/Bosses and /Game/Maps remain compatible with existing runtime references and artist replacements.
+The same manifest is the single source of truth for all 36 currently required packages (32 previous plus four new cues). No native path was moved or renamed: /Game/Foundry, /Game/Greybox, /Game/Feedback, /Game/Bosses and /Game/Maps remain compatible with existing runtime references and artist replacements.
 
 | Module | Contents | Existing native path |
 | --- | --- | --- |
@@ -20,7 +20,8 @@ The same manifest is the single source of truth for all 32 existing required pac
 | mission_audio | Rescue and breach | /Game/Feedback |
 | surveillance_audio | CCTV cues | /Game/Feedback |
 | shoot_gunner_audio | Nine encounter-specific cues | /Game/Feedback |
-| test_map | Native launch shell, depends on all seven asset modules | /Game/Maps |
+| machinegun_kid_audio | Four warning, burst, reload and defeat cues | /Game/Feedback |
+| test_map | Native launch shell, depends on all eight asset modules | /Game/Maps |
 
 For targeted iteration (no launch), e.g.:
 ```powershell
