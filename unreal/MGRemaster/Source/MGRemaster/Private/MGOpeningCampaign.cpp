@@ -55,10 +55,12 @@ void AMGGrayFoxMission::CreateOpening(){
         L->SetLightColor(X<-7800?FLinearColor(.66f,.82f,1.f):FLinearColor(.92f,.88f,.74f));
         L->RegisterComponent();
     }
+    CreateOpeningVentilation();
     RefreshOpening();
 }
 void AMGGrayFoxMission::RefreshOpening(){
     auto Remove=[](AStaticMeshActor*& A){if(IsValid(A))A->Destroy();A=nullptr;};
+    RefreshOpeningVentilation();
     if(Opening::Gate1(OpeningProgress))Remove(OpeningGate1);
     if(Opening::Gate2(OpeningProgress))Remove(OpeningGate2);
     for(int32 I=0;I<CapturePoint;++I)
@@ -72,6 +74,7 @@ void AMGGrayFoxMission::InitializeOpening(AMGPlayerCharacter* Player){
     if(auto* E=Player->GetEquipment())
         E->RestoreOpeningInventory(Has(OpeningProgress,Weapon),Has(OpeningProgress,Card1),
             Has(OpeningProgress,Card2),OpeningAmmo,OpeningRations);
+    if(Player->GetEquipment())Player->GetEquipment()->SetGasMaskOwned(Has(OpeningProgress,GasMask));
     bPlayerInitialised=true;
     auto* PC=Cast<APlayerController>(Player->GetController());
     if(PC)PC->SetControlRotation(FRotator(-8,0,0));
@@ -112,6 +115,7 @@ void AMGGrayFoxMission::TickOpening(float Dt,AMGPlayerCharacter* Player){
     if(!Player||Player->GetHealth()<=0)return;
     CurrentLocation=Player->GetActorLocation();
     UpdateGuardAlert();
+    if(!IsOpeningIntro())TickOpeningVentilation(Dt,Player);
     if(IntroRemaining>0.f){
         const float Before=IntroRemaining;
         IntroRemaining=FMath::Max(0.f,IntroRemaining-FMath::Max(0.f,Dt));
@@ -129,6 +133,8 @@ int32 AMGGrayFoxMission::FocusedOpening(const AMGPlayerCharacter* Player) const 
 }
 FString AMGGrayFoxMission::OpeningPrompt(const AMGPlayerCharacter* Player) const {
     if(IsOpeningIntro())return TEXT("E / X   Skip briefing");
+    const int32 Vent=FocusedVentilation(Player);
+    if(Vent!=INDEX_NONE)return VentilationPrompt(Vent);
     switch(FocusedOpening(Player)){
     case PickupPistol:return TEXT("E / X   Recover test stun pistol");
     case CardOne:return TEXT("E / X   Take Card 1");
@@ -169,6 +175,8 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
 bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
     if(!Player||Player->GetHealth()<=0)return false;
     if(IsOpeningIntro()){FinishOpeningIntro(Player);return true;}
+    const int32 Vent=FocusedVentilation(Player);
+    if(Vent!=INDEX_NONE)return InteractVentilation(Player,Vent);
     const int32 I=FocusedOpening(Player);
     if(I==INDEX_NONE)return false;
     if(I==CapturePoint){
