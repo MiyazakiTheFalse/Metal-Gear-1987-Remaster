@@ -12,7 +12,7 @@ constexpr unsigned Palette[] = {
     0x356da0,0xb97957,0x774634,0x292322,0x344638,0x1e3952,0x995a49,0x643735,0x42372b
 };
 
-template<class B> void Panel(B Box, int Index)
+template<class B> void Panel(B& Box, int Index)
 {
     Box(Iron,0,0,90,39,289,380);
     for(int S : {-1,1})
@@ -45,7 +45,7 @@ template<class B> void Panel(B Box, int Index)
     }
 }
 
-template<class B> void Bunk(B Box)
+template<class B> void Bunk(B& Box)
 {
     for(int S : {-1,1})
     {
@@ -64,7 +64,7 @@ template<class B> void Bunk(B Box)
         Box(Linen,X,0,24,2,88,19);
 }
 
-template<class B,class L> void Hall(B Box,L Light)
+template<class B,class L> void Hall(B& Box,L Light)
 {
     Box(Black,75,0,-104,2650,1000,5);
     Box(Black,75,0,285,2650,1000,10);
