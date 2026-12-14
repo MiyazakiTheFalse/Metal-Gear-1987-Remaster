@@ -6,6 +6,7 @@
 class AStaticMeshActor;
 class AMGPlayerCharacter;
 class AMGShotmaker;
+class AMGSecurityCamera;
 class UStaticMesh;
 class UPointLightComponent;
 
@@ -44,7 +45,9 @@ public:
 
 private:
     uint32 AnnexProgress=0;
-    int32 SavedAnnexAmmo=8, SavedAnnexRations=1;
+    int32 SavedAnnexAmmo=8, SavedAnnexRations=1, SavedChaff=2;
+    UPROPERTY(Transient) TArray<AMGSecurityCamera*> AnnexCameras;
+    bool CameraHoldsAccess(int32 Index) const;
     UPROPERTY(Transient) AStaticMeshActor* AnnexEntry=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* AnnexArmoury=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* AnnexArenaGate=nullptr;
