@@ -118,8 +118,10 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
         return true;
     case Resupply:
         RefreshAnnex();
-        if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex())
+        if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){
+            SaveProgress(Player);
             Player->NotifyFeedback(TEXT("EMERGENCY AMMO REFILLED / 8"),TEXT("select"));
+        }
         else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
         return true;
     case TakeCard:
