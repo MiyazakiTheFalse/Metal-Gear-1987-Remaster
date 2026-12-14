@@ -4,6 +4,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/World.h"
+#include "GameFramework/DamageType.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 #include "UObject/ConstructorHelpers.h"
@@ -39,13 +40,15 @@ void AMGShotmaker::Tick(float Dt){
     FCollisionQueryParams Query(SCENE_QUERY_STAT(ShotmakerLOS),false,this);
     FHitResult Hit;
     const bool Visible=!GetWorld()->LineTraceSingleByChannel(Hit,Eye,Target,ECC_Visibility,Query)||Hit.GetActor()==Player;
-    if(bEngaged&&Visible){LastObserved=Target;bHasObserved=true;}
+    if(!bEngaged){Evidence.Reset();bSearching=false;}
+    else if(Visible){LastObserved=Target;Evidence.Observe();bSearching=false;}
+    else Evidence.Lose(Dt);
     const auto PlayCue=[this,Eye](const TCHAR* Ref){
         if(auto* Sound=LoadObject<USoundBase>(nullptr,Ref))UGameplayStatics::PlaySoundAtLocation(this,Sound,Eye,.85f);
     };
     // Reuse the existing recovery state rather than rebuild the encounter.
     // Shift only in the non-attacking cooldown; swept movement cannot cross cover.
-    if(bEngaged && Fight.State==Annex3::Phase::Cooling && Fight.Hits>0){
+    if(bEngaged && ((Fight.State==Annex3::Phase::Cooling && Fight.Hits>0)||bSearching)){
         const FVector Here=GetActorLocation();
         const FVector Next(Annex3::Boss.X,PlannedY,Here.Z);
         const FVector Offset=Next-Here;
@@ -55,18 +58,24 @@ void AMGShotmaker::Tick(float Dt){
             SetActorRotation(Move.Rotation());
         }
     }
+    if(bEngaged&&Fight.State==Annex3::Phase::Ready&&Evidence.BeginSearch()){
+        PlannedY=GetActorLocation().Y<=0?180.f:-180.f;
+        bSearching=true;
+    }
+    if(bSearching&&(!Evidence.Known||FMath::Abs(GetActorLocation().Y-PlannedY)<5.f))bSearching=false;
     const auto Before=Fight.State;
-    const auto Event=Fight.Step(Dt,bEngaged,Visible);
+    if(Before==Annex3::Phase::Ready)AttackPlan=AttackPolicy.Select(Annex3::TelegraphFor(Fight.Hits));
+    const auto Event=Fight.Step(Dt,bEngaged,Visible&&!bSearching,AttackPlan.Warning-Annex3::TelegraphFor(Fight.Hits));
     if(Before!=Annex3::Phase::Cooling&&Fight.State==Annex3::Phase::Cooling&&Fight.Hits>0){
         // Choose among already-authored safe firing positions using only observed evidence.
         PlannedY=float(Annex3::RepositionY(Fight.Hits));
-        if(bHasObserved){
+        if(Evidence.Known){
             auto Score=[&](float Y){
                 FHitResult CoverHit;
                 const FVector Origin(Annex3::Boss.X,Y,Eye.Z);
                 const bool Clear=!GetWorld()->LineTraceSingleByChannel(CoverHit,Origin,LastObserved,ECC_Visibility,Query)
                     || CoverHit.GetActor()==Player;
-                return (Clear?500.:0.)+FMath::Abs(Y-GetActorLocation().Y);
+                return BossTactics::NodeScore(Clear,float(FMath::Abs(Y-GetActorLocation().Y)),FMath::Abs(Y-GetActorLocation().Y)>30.f);
             };
             if(Score(-PlannedY)>Score(PlannedY))PlannedY=-PlannedY;
         }
@@ -76,12 +85,14 @@ void AMGShotmaker::Tick(float Dt){
         LockedPoint=At;
         LockedGround=At-FVector(0,0,Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-2.f);
         SetActorRotation((At-GetActorLocation()).GetSafeNormal2D().Rotation());
-        Player->NotifyFeedback(Fight.Hits==0?TEXT("SHOOT GUNNER / AIM LOCKED — MOVE OR TAKE COVER"):TEXT("SHOOT GUNNER / NEW FIRING ANGLE — EVADE"),NAME_None);
+        Player->NotifyFeedback(AttackPlan.Style==BossTactics::Attack::Area?TEXT("SHOOT GUNNER / WIDE SWEEP — CLEAR THE MARKED ZONE"):TEXT("SHOOT GUNNER / AIM LOCKED — MOVE OR TAKE COVER"),NAME_None);
     }else if(Event==Annex3::Event::Strike){
         PlayCue(TEXT("/Game/Feedback/boss_strike.boss_strike"));
         // Fixed target region; no tracking through walls or after a dodge.
-        if(Annex3::CanStrike(Visible,FVector::Dist2D(At,LockedPoint))){
-            UGameplayStatics::ApplyDamage(Player,22.f,nullptr,this,UDamageType::StaticClass());
+        const bool Connected=BossTactics::CanStrike(Visible,FVector::Dist2D(At,LockedPoint),AttackPlan.Radius);
+        AttackPolicy.Record(AttackPlan.Style,Connected);
+        if(Connected){
+            UGameplayStatics::ApplyDamage(Player,AttackPlan.Damage,nullptr,this,UDamageType::StaticClass());
             if(Player->GetHealth()<=0)return;
         }
         PlayCue(TEXT("/Game/Feedback/boss_recover.boss_recover"));
@@ -105,7 +116,7 @@ float AMGShotmaker::TakeDamage(float Amount,const FDamageEvent& Event,AControlle
 }
 float AMGShotmaker::PhaseFraction()const{
     using Annex3::Phase;
-    if(Fight.State==Phase::Telegraphing)return FMath::Clamp(Fight.Left/Annex3::TelegraphFor(Fight.Hits),0.f,1.f);
+    if(Fight.State==Phase::Telegraphing)return FMath::Clamp(Fight.Left/AttackPlan.Warning,0.f,1.f);
     if(Fight.State==Phase::Recovering){
         // A confirmed hit increments Hits; this recovery began on the previous cycle.
         const unsigned Cycle=Fight.HitThisWindow&&Fight.Hits?Fight.Hits-1:Fight.Hits;
@@ -116,10 +127,10 @@ float AMGShotmaker::PhaseFraction()const{
 FString AMGShotmaker::PhaseText()const{
     using Annex3::Phase;
     switch(Fight.State){
-    case Phase::Telegraphing:return TEXT("! AIM LOCKED — EVADE");
+    case Phase::Telegraphing:return AttackPlan.Style==BossTactics::Attack::Area?TEXT("! WIDE SWEEP — EVADE"):TEXT("! AIM LOCKED — EVADE");
     case Phase::Recovering:return Fight.HitThisWindow?TEXT("HIT CONFIRMED — TAKE COVER"):TEXT("RECOVERY — FIRE");
     case Phase::Cooling:return Fight.Hits>0?TEXT("GUNNER REPOSITIONING — OBSERVE"):TEXT("REPOSITION");
     case Phase::Defeated:return TEXT("DEFEATED");
-    default:return TEXT("OBSERVE THE PATTERN");
+    default:return bSearching?TEXT("GUNNER CHECKING LAST KNOWN POSITION"):TEXT("OBSERVE THE PATTERN");
     }
 }
