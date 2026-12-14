@@ -34,6 +34,13 @@ public:
     bool bMaintenanceUniform=false;
     UPROPERTY(SaveGame)
     uint8 WornUniform=0;
+    // Optional additive fields in schema 2. Old saves default to the quay.
+    UPROPERTY(SaveGame)
+    uint32 AnnexProgress=0;
+    UPROPERTY(SaveGame)
+    int32 AnnexAmmo=8;
+    UPROPERTY(SaveGame)
+    int32 AnnexRations=1;
     UPROPERTY(SaveGame)
     FVector CheckpointLocation = FVector(-950.f, 0.f, -11.f);
 };
