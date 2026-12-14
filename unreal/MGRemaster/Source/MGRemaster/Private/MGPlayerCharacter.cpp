@@ -272,8 +272,20 @@ void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
         Input->BindAction("Codec", IE_Pressed, this, &AMGPlayerCharacter::ToggleCodec);
     CodecBinding.bExecuteWhenPaused = true;
 }
+void AMGPlayerCharacter::SetOpeningCinematic(bool Active)
+{
+    if(bOpeningCinematic==Active)return;
+    bOpeningCinematic=Active;
+    if(Controller){Controller->SetIgnoreMoveInput(Active);Controller->SetIgnoreLookInput(Active);}
+    if(Active){
+        GetCharacterMovement()->StopMovementImmediately();
+        ConsumeMovementInputVector();
+        MoveForwardIntent=MoveRightIntent=0.f;
+    }
+}
 void AMGPlayerCharacter::MoveForward(float Value)
 {
+    if(bOpeningCinematic)return;
     MoveForwardIntent=Value;
     if(Evasion.Running())return;
     if (Controller && !FMath::IsNearlyZero(Value))
@@ -300,6 +312,7 @@ void AMGPlayerCharacter::MoveForward(float Value)
 }
 void AMGPlayerCharacter::MoveRight(float Value)
 {
+    if(bOpeningCinematic)return;
     MoveRightIntent=Value;
     if(Evasion.Running())return;
     if (Controller && !FMath::IsNearlyZero(Value))
@@ -336,6 +349,7 @@ void AMGPlayerCharacter::LookUpRate(float Value)
 
 void AMGPlayerCharacter::AimStart()
 {
+    if(bOpeningCinematic)return;
     bAiming = true;
     bSprinting = false;
     UpdateMovementState();
@@ -343,6 +357,7 @@ void AMGPlayerCharacter::AimStart()
 void AMGPlayerCharacter::AimStop() { bAiming = false; UpdateMovementState(); }
 void AMGPlayerCharacter::SprintStart()
 {
+    if(bOpeningCinematic)return;
     if(Evasion.Running())return;
     if (!bAiming && !bIsCrouched && !bIsProne)
     {
@@ -354,6 +369,7 @@ void AMGPlayerCharacter::SprintStart()
 void AMGPlayerCharacter::SprintStop() { bSprinting = false; UpdateMovementState(); }
 void AMGPlayerCharacter::CrouchToggle()
 {
+    if(bOpeningCinematic)return;
     // Existing B / Ctrl crouch input becomes a contextual evade when aiming.
     if(bAiming){StartEvade();return;}
     if(Evasion.Running())return;
@@ -368,6 +384,7 @@ void AMGPlayerCharacter::CrouchToggle()
 }
 void AMGPlayerCharacter::ShoulderSwap()
 {
+    if(bOpeningCinematic)return;
     // While manually receiving a transceiver contact, Q / right-stick press
     // changes the station. Snake keeps movement/camera control.
     if (bCodecOpen)
@@ -610,6 +627,7 @@ bool AMGPlayerCharacter::ExitProneSafely()
 }
 void AMGPlayerCharacter::ToggleProne()
 {
+    if(bOpeningCinematic)return;
     if(Evasion.Running())return;
     if (bIsProne) { ExitProneSafely(); return; }
     if (bPendingProne) return;
@@ -738,6 +756,7 @@ void AMGPlayerCharacter::KnockOnWall()
 
 void AMGPlayerCharacter::ToggleCover()
 {
+    if(bOpeningCinematic)return;
     if(Evasion.Running())return;
     if (bInCover)
     {
@@ -752,6 +771,7 @@ void AMGPlayerCharacter::ToggleCover()
 
 void AMGPlayerCharacter::StartEvade()
 {
+    if(bOpeningCinematic)return;
     if(!Controller||Health<=0.f||Evasion.Running()||Evasion.Cooldown>0.f||
        !GetCharacterMovement()->IsMovingOnGround()||bCodecOpen||
        (Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen())))return;
@@ -797,6 +817,7 @@ bool AMGPlayerCharacter::IsAimObstructed() const
 }
 void AMGPlayerCharacter::FireStun()
 {
+    if(bOpeningCinematic)return;
     if (!GetWorld() || !Controller || Evasion.Running() || bCodecOpen ||
         (Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen()))) return;
     if (!bAiming)
@@ -840,6 +861,7 @@ void AMGPlayerCharacter::NotifyFeedback(const FString& Message, FName CueName)
 }
 void AMGPlayerCharacter::WeaponWindowStart()
 {
+    if(bOpeningCinematic)return;
     if(Evasion.Running())return;
     if (bCodecOpen) return;
     if (Equipment)
@@ -863,6 +885,7 @@ void AMGPlayerCharacter::WeaponWindowStop()
 }
 void AMGPlayerCharacter::ItemWindowStart()
 {
+    if(bOpeningCinematic)return;
     if(Evasion.Running())return;
     if (bCodecOpen) return;
     if (Equipment)
@@ -896,6 +919,7 @@ void AMGPlayerCharacter::SelectionNext()
 }
 void AMGPlayerCharacter::UseItem()
 {
+    if(bOpeningCinematic)return;
     if(Evasion.Running())return;
     if(Equipment && !Equipment->IsItemWindowOpen() && !Equipment->IsWeaponWindowOpen()){
         const auto& Items=Equipment->GetItems();
@@ -933,6 +957,7 @@ void AMGPlayerCharacter::UseItem()
 }
 void AMGPlayerCharacter::MeleeAttack()
 {
+    if(bOpeningCinematic)return;
     if(Evasion.Running())return;
     if (!GetWorld() || !Controller) return;
     if (bInCover) { KnockOnWall(); return; }
@@ -1038,6 +1063,7 @@ void AMGPlayerCharacter::ApplyMenuTimeState()
 
 void AMGPlayerCharacter::ToggleCodec()
 {
+    if(bOpeningCinematic)return;
     if(Evasion.Running())return;
     if (!GetWorld()) return;
     if (bCodecOpen)
