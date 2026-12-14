@@ -9,6 +9,7 @@
 #include "MGSecurityCamera.h"
 #include "MGAnnexRules.h"
 #include "MGOpeningRules.h"
+#include "MGExteriorRules.h"
 #include "MGVentilationRules.h"
 #include "MGUpperWingRules.h"
 #include "MGMachinegunKid.h"
@@ -149,9 +150,9 @@ void AMGPrototypeHUD::DrawHUD()
         const bool UpperZone=!OpeningZone&&Player->GetActorLocation().X>11420.;
         const bool Security=!OpeningZone&&!UpperZone&&Player->GetActorLocation().X>=5600.;
         const bool Annex=!UpperZone&&!OpeningZone&&Player->GetActorLocation().X>1400.&&!Security;
-        const float Left=Loft?-8300.f:UpperZone?float(UpperWing::MinX):OpeningZone?float(Opening::MinX):Security?5600.f:Annex?1400.f:-1250.f;
+        const float Left=Loft?-8300.f:UpperZone?float(UpperWing::MinX):OpeningZone?float(Exterior::MinX):Security?5600.f:Annex?1400.f:-1250.f;
         const bool Landing=Player->GetActorLocation().X>10020.f||(Mission&&Annex3::LandingOpen(Mission->GetAnnexProgress()));
-        const float Span=Loft?4550.f:UpperZone?float(UpperWing::MaxX-UpperWing::MinX):OpeningZone?float(Opening::MaxX-Opening::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
+        const float Span=Loft?4550.f:UpperZone?float(UpperWing::MaxX-UpperWing::MinX):OpeningZone?float(Opening::MaxX-Exterior::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
         const float Half=Loft?1420.f:UpperZone?1000.f:OpeningZone?float(Opening::Half):Security?1000.f:Annex?1600.f:500.f;
         const float CentreY=Loft?2300.f:OpeningZone?float(Opening::CentreY):Annex?-360.f:0.f;
         auto Plot=[&](float X,float Y,float W,float D,FLinearColor Color)
@@ -192,6 +193,8 @@ void AMGPrototypeHUD::DrawHUD()
                 for(const auto& B:BellHouse::GroundWalls)Structure(B);
                 if(!BellHouse::YardOpen(S))Closed(BellHouse::YardGate);
                 for(const auto& B:Opening::Blocks)Structure(B);
+                Plot(-10350,-400,1300,1000,FLinearColor(.18f,.38f,.50f,1.f));
+                for(const auto& B:Exterior::Blocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
                 for(const auto& B:Ventilation::Blocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
                 if(!Opening::Has(S,Opening::VentOff))Plot(-6200,-1770,1760,860,HudAmber);
                 if(!Opening::Has(S,Opening::GasMask))Plot(Ventilation::Mask.X,Ventilation::Mask.Y,80,80,HudGreen);
