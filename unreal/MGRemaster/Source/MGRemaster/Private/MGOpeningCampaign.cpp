@@ -117,7 +117,7 @@ void AMGGrayFoxMission::FinishOpeningIntro(AMGPlayerCharacter* Player){
     OpeningCamera=nullptr;
     OpeningProgress=Opening::Acquire(OpeningProgress,Opening::Brief);
     if(!SaveOpening(Player))Player->NotifyFeedback(TEXT("CHECKPOINT NOT SAVED / RETRY AT NEXT PICKUP"),TEXT("denied"));
-    Dialogue=TEXT("BIG BOSS: Avoid patrols. Find equipment in the yard.");
+    Dialogue=TEXT("BIG BOSS: Follow the shore to Building 1. Watch the road patrol; check the supply lorries.");
     DialogueTimeRemaining=6.f;
 }
 void AMGGrayFoxMission::TickOpening(float Dt,AMGPlayerCharacter* Player){
