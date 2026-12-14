@@ -38,3 +38,9 @@ python tools/content_catalog.py --modules shoot_gunner_audio
 python -m unittest discover -s tools -p 'test_content_catalog.py'
 ```
 These are source-level checks. Unreal package creation, loading and gameplay still require a real UE5.7 host.
+
+### Regression evidence (modularisation pass)
+- Local Python 3.13 execution of the four tests in `tools/test_content_catalog.py` passed. The resolver, manifest, tests and audio generator were reconstructed locally and verified against their Git blob SHAs (`bf51f2bd...`, `979f0fb6...`, `ad3fc3f2...`, `75bff86c...`).
+- Full profile retains all 32 previously registered native paths. Partial Shoot Gunner/player sound selection excludes unrelated packages; requesting a launch with an incomplete dependency closure fails. Invalid dependency, cycle, duplicate asset path, wrong type and incomplete package profile fail.
+- All 24 generated WAVs were checked as non-empty 48 kHz, mono, 16-bit PCM. Their SHA-256 hashes match the previous full generator (blob `db6e5e78...`) byte for byte. Two independently selected cues also match their full-build output byte for byte.
+- No runtime C++ classes, original gameplay files, map placements, mission flags, save schemas, existing native paths or import source meshes were removed or changed in this modularisation pass. Unreal Editor and PowerShell are unavailable in the local validation environment; native package generation, Windows launch and gameplay remain unverified. No binary native assets were fabricated.
