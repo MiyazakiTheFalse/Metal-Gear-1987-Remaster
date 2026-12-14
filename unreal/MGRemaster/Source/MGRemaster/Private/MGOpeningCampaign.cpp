@@ -202,7 +202,12 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
     auto* E=Player->GetEquipment();
     if(!E)return false;
     if(I==PickupPistol&&!E->AwardWeapon(TEXT("STUN"),8))return false;
-    if(I==PickupFood&&!E->AwardItem(TEXT("RATION"),1))return false;
+    if(I==PickupFood){
+        if(E->GetRationCount()>=E->GetRationCapacity()){
+            Player->NotifyFeedback(TEXT("RATION CAPACITY FULL / CACHE LEFT IN PLACE"),TEXT("denied"));return true;
+        }
+        if(!E->AwardItem(TEXT("RATION"),1))return false;
+    }
     OpeningProgress=Next;
     E->SetOpeningCards(Opening::Has(Next,Opening::Card1),Opening::Has(Next,Opening::Card2));
     if(I==RescuePrisoner){
