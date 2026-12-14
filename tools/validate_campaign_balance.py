@@ -6,12 +6,12 @@ def load(name):
     return json.loads((ROOT/"data"/name).read_text(encoding="utf-8"))
 def valid_service(s):
     return (not s&~1 or s&2) and (not s&16 or s&8) and (not s&32 or s&1) and (not s&128 or s&52) and (not s&64 or s&128)
-def allows(rule,m,s,a,crew):
-    return all((v & rule.get(k,0))==rule.get(k,0) for k,v in (("mission",m),("service",s),("annex",a))) and (not rule.get("crew") or crew)
-def reach(p,start,m,s,a,crew):
+def allows(rule,m,s,a,crew,u=0):
+    return all((v & rule.get(k,0))==rule.get(k,0) for k,v in (("mission",m),("service",s),("annex",a),("upper",u))) and (not rule.get("crew") or crew)
+def reach(p,start,m,s,a,crew,u=0):
     seen={start}
     while True:
-        expanded=seen|{e["to"] for e in p["edges"] if e["from"] in seen and any(allows(r,m,s,a,crew) for r in e["any"])}
+        expanded=seen|{e["to"] for e in p["edges"] if e["from"] in seen and any(allows(r,m,s,a,crew,u) for r in e["any"])}
         if expanded==seen:return seen
         seen=expanded
 def validate():
@@ -43,14 +43,19 @@ def validate():
             for a in ((0,1,3,7,15,31,63) if m&32 else (0,)):
                 for crew in (False,True):
                     if crew and not ((s&64 or s&3==3) and s&96):continue
-                    reached=reach(p,p["rooms"][0],m,s,a,crew)
-                    if m&16:assert "tideworks.pumps" in reached
-                    if s&52:assert "tideworks.quay" in reached
-                    assert ("annex3.armoury" in reached)==bool(m&32)
-                    for bit,room in ((1,"annex3.shoot_gunner"),(2,"annex3.card_store"),(4,"annex3.charge_store"),(16,"annex3.uniform_room"),(32,"annex3.service_landing")):
-                        assert (room in reached)==bool(a&bit)
-                    for room in reached:assert p["rooms"][0] in reach(p,room,m,s,a,crew)
-                    count+=1
+                    for u in (range(32) if a==63 else (0,)):
+                        if (u&8 and u&3!=3) or (u&16 and not u&8):continue
+                        reached=reach(p,p["rooms"][0],m,s,a,crew,u)
+                        if m&16:assert "tideworks.pumps" in reached
+                        if s&52:assert "tideworks.quay" in reached
+                        assert ("annex3.armoury" in reached)==bool(m&32)
+                        for bit,room in ((1,"annex3.shoot_gunner"),(2,"annex3.card_store"),(4,"annex3.charge_store"),(16,"annex3.uniform_room"),(32,"annex3.service_landing")):
+                            assert (room in reached)==bool(a&bit)
+                        assert ("upper.utility" in reached)==bool(a&32)
+                        assert ("upper.barracks" in reached)==bool(a&32 and u&3==3)
+                        assert ("upper.roof_store" in reached)==bool(a&32 and u&8)
+                        for room in reached:assert p["rooms"][0] in reach(p,room,m,s,a,crew,u)
+                        count+=1
     return count
 if __name__=="__main__":
     print(f"Campaign design gate passed: {validate()} legal coarse states; NOT engine-tested.")
