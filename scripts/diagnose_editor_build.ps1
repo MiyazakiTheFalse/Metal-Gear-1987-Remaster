@@ -1,6 +1,6 @@
 # Capture the first real compiler diagnostic without changing target settings or assets.
 [CmdletBinding()]
-param([Parameter(Mandatory=$true)][string]$UnrealRoot)
+param([Parameter(Mandatory=$true)][string]$UnrealRoot, [switch]$SkipRustBuild)
 $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Project = Join-Path $Repo 'unreal\MGRemaster\MGRemaster.uproject'
@@ -17,6 +17,10 @@ if ((Get-Command git -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $
     $Meta += "Working tree status: $(& git -C $Repo status --porcelain)"
 }
 $Meta | Set-Content -LiteralPath $Log -Encoding UTF8
+if (!$SkipRustBuild) {
+    & (Join-Path $Repo 'scripts\build_rust_windows.ps1')
+}
+# Explicitly capture Unity/PCH issues in a second build only if needed; first use standard configuration.
 # Native tools sometimes write warnings to stderr; preserve them and use actual exit code.
 $OldPreference = $ErrorActionPreference
 try {
@@ -30,8 +34,8 @@ try {
 "Exit code: $Result" | Add-Content -LiteralPath $Log
 Write-Host "Full build log: $Log"
 if ($Result -ne 0) {
-    $Matches = Select-String -LiteralPath $Log -Pattern 'fatal error|error C\d+|error LNK\d+|error MSB\d+|error CS\d+|Error:|Unable to|Exception:' -Context 4,8 | Select-Object -First 5
-    $Matches | Out-Host
+    $Diagnostics = Select-String -LiteralPath $Log -Pattern 'fatal error|error C\d+|error LNK\d+|error MSB\d+|error CS\d+|Error:|Unable to|Exception:' -Context 4,8 | Select-Object -First 5
+    $Diagnostics | Out-Host
     Write-Host 'Send the full log or first diagnostic with its source location. Upgrade notices alone are not a root cause.'
 }
 exit $Result
