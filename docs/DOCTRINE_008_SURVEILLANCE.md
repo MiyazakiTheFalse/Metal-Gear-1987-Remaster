@@ -38,3 +38,6 @@ Industrial pan/tilt silhouette, physical lens, housing and bracket; green scanni
 - Normal difficulty: use first-time and experienced players, measure alerts, observed sweep, tool usage, recoveries and whether failures were understood. Never certify based on geometry or rule-level tests alone.
 
 Current status: source implementation, not UE compiled or packaged. Exact J2ME placement ledger remains blocked by edition-specific room/event verification. This document is binding for future rooms, not a claim that the entire campaign has already been designed.
+
+## Executed source-level placement audit
+A 40 cm time-expanded grid, 0.25 s steps, 160 cm/s movement, 35 cm clearance and sampled 3D ray occlusion against authored boxes found a route to within 140 cm of each cache and back at all 32 starting phases (32/32 for Card 3; 32/32 for charge). Card challenge round-trip 18.5–23.25 s, charge 11–16.75 s. No optional items used; no sampled cone exposure. These are approximate search results, not engine navigation or an actual player-time target. The camera assets are procedural; original synthesized warning, alarm, jamming and boss cues now have a build/import pipeline, but neither audio playback/mix nor rendered quality is verified. The Windows packager refuses missing required cue assets.
