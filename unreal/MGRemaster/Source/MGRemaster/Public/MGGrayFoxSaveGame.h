@@ -43,6 +43,15 @@ public:
     int32 AnnexRations=1;
     UPROPERTY(SaveGame)
     int32 AnnexChaff=2;
+    // Additive opening fields; legacy/practice saves default false.
+    UPROPERTY(SaveGame)
+    bool bOpeningCampaign=false;
+    UPROPERTY(SaveGame)
+    uint32 OpeningProgress=0;
+    UPROPERTY(SaveGame)
+    int32 OpeningAmmo=0;
+    UPROPERTY(SaveGame)
+    int32 OpeningRations=0;
     // Snapshot used only for an explicit return from optional Transfer 047.
     UPROPERTY(SaveGame)
     float TransferReturnHealth=100.f;
