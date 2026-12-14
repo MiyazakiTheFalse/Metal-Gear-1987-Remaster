@@ -6,6 +6,7 @@
 #include "MGGrayFoxMission.h"
 #include "MGGuardActor.h"
 #include "MGShotmaker.h"
+#include "MGSecurityCamera.h"
 #include "MGAnnexRules.h"
 #include "MGPlayerCharacter.h"
 #include "Engine/Canvas.h"
@@ -85,6 +86,11 @@ void AMGPrototypeHUD::DrawHUD()
         bAttackWarning|=Guard->IsWindingUpAttack();
     }
 
+    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It){
+        const int32 Local=int32(It->Threat());
+        if(Local>MaxThreat){MaxThreat=Local;Recovery=0.f;MaxSuspicion=0.f;}
+        if(Local==MaxThreat){Recovery=FMath::Max(Recovery,It->Recovery());MaxSuspicion=FMath::Max(MaxSuspicion,It->Suspicion());}
+    }
     const float RadarSize = 170.f * UiScale;
     const float RadarX = Width - Margin - RadarSize;
     const float RadarY = Margin;
@@ -104,6 +110,11 @@ void AMGPrototypeHUD::DrawHUD()
         DrawBar(this, RadarX + 12.f * UiScale, RadarY + 99.f * UiScale,
                 RadarSize - 24.f * UiScale, 8.f * UiScale,
                 MaxSuspicion, ThreatColor);
+    }
+    else if(Player->GetChaffRadarSeconds()>0.f){
+        DrawText(TEXT("CHAFF / JAMMED"),HudAmber,RadarX+9*UiScale,RadarY+16*UiScale,nullptr,.85f*UiScale,false);
+        DrawText(FString::Printf(TEXT("SIGNAL IN %02d"),FMath::CeilToInt(Player->GetChaffRadarSeconds())),HudMuted,RadarX+9*UiScale,RadarY+55*UiScale,nullptr,.76f*UiScale,false);
+        DrawBar(this,RadarX+12*UiScale,RadarY+99*UiScale,RadarSize-24*UiScale,8*UiScale,Player->GetChaffRadarSeconds()/Surveillance::JamTime,HudAmber);
     }
     else
     {
@@ -166,6 +177,18 @@ void AMGPrototypeHUD::DrawHUD()
         {
             Plot(P.X,P.Y,Size*UiScale*Span/RW,Size*UiScale*2*Half/RH,Tint);
         };
+        for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It){
+            const FVector P=It->GetActorLocation();
+            if(P.X<Left||P.X>Left+Span)continue;
+            const FLinearColor Tint=It->IsDisabled()?HudMuted:HudAmber;
+            MarkPoint(P,Tint,5.f);
+            if(It->IsDisabled())continue;
+            const FVector D=It->Direction().GetSafeNormal2D();
+            for(int Side:{-1,1}){
+                const FVector End=P+D.RotateAngleAxis(Side*Surveillance::HalfCone,FVector::UpVector)*Surveillance::Range;
+                for(int S=1;S<=6;++S)MarkPoint(FMath::Lerp(P,End,S/6.f),Tint,1.6f);
+            }
+        }
         MarkPoint(Player->GetActorLocation(), HudGreen, 7.f);
         if(Security&&Mission){const auto* Boss=Mission->GetAnnexBoss();if(Boss&&!Boss->IsDefeated())MarkPoint(Boss->GetActorLocation(),HudRed,6.f);}
         for (TActorIterator<AMGGuardActor> Guard(GetWorld()); Guard; ++Guard)
@@ -301,9 +324,10 @@ void AMGPrototypeHUD::DrawHUD()
             {
                 const FMGEquipmentEntry& Entry = Entries[Index];
                 const bool bAvailable=Equip->IsAvailable(Entry);
-                const FString Text = FString::Printf(TEXT("%s %s%s"),
+                const FString Quantity=Entry.bConsumable&&Entry.bOwned?FString::Printf(TEXT(" x%d"),Entry.Quantity):FString();
+                const FString Text = FString::Printf(TEXT("%s %s%s%s"),
                     Index == Selection ? TEXT(">") : TEXT(" "),
-                    *Entry.Label,
+                    *Entry.Label,*Quantity,
                     bAvailable ? ((Entry.Id==FName(TEXT("UNIFORM_FIELD")) && Player->GetWornUniform()==0) ||
                                   (Entry.Id==FName(TEXT("UNIFORM_MAINT")) && Player->GetWornUniform()==1) ||
                                   (Entry.Id==FName(TEXT("UNIFORM_ENEMY")) && Player->GetWornUniform()==2)
