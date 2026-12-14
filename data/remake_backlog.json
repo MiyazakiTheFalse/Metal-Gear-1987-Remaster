@@ -50,8 +50,8 @@
       "basis": "MSX inventory + MGS equipment windows",
       "acceptance": "No duplicate or missing item across capture/reload/transfer; caps and empty-state tested",
       "status": "partial",
-      "evidence": "Existing equipment component; partial snapshot",
-      "verification": "unverified"
+      "evidence": "Rank-aware stun/ration capacities, actual reserve refill, compatible capture and checkpoint clamps; generic inventory/weapon migration remains.",
+      "verification": "source_checked"
     },
     {
       "id": "RANK",
@@ -63,9 +63,9 @@
       ],
       "basis": "MSX five-rescue progression; MGSV optional rescue routes",
       "acceptance": "Distinct rescue IDs, class 1–4, health/capacity reflect rank; repeat/rescue/harm/reload tested",
-      "status": "planned",
-      "evidence": "",
-      "verification": "unverified"
+      "status": "partial",
+      "evidence": "Five distinct optional sites and persistent rescue/harm masks; class 2 reachable; life and capacity implemented. Class 3/4 require later prisoners; full rescue performance and UE tests pending. See docs/RESCUE_AND_TRANSMITTER.md.",
+      "verification": "source_checked"
     },
     {
       "id": "CARDS",
@@ -251,9 +251,9 @@
       ],
       "basis": "MSX equipment recovery surprise; MGS systemic alert",
       "acceptance": "Persistent unwanted item, bounded local security effect, remove once, no omniscient pursuit",
-      "status": "planned",
-      "evidence": "",
-      "verification": "unverified"
+      "status": "source_implemented",
+      "evidence": "Fresh campaign armoury adds unwanted transmitter; visible CCTV suspicion +25%, discard via equipped item; legacy saves unchanged. Portable tests passed, UE unverified. See docs/RESCUE_AND_TRANSMITTER.md.",
+      "verification": "source_checked"
     },
     {
       "id": "BASEMENT",
