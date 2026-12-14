@@ -30,3 +30,5 @@ Each future room has a unique ID, floor, source reference, entry/exit portals, g
 
 ## Release gates
 Dependency reachability with zero optional tools, explicit required resource suppliers, backward route after each permanent unlock, recoverable loss, source room evidence, no duplicate rewards and no impossible legacy state. A graph path is not proof of collision, interaction or combat success. Before shipping run every required and optional route on packaged build, including a blind first-time test.
+
+[Opening to Machinegun Kid](OPENING_TO_MACHINEGUN_KID.md) specifies the missing true opening, introductory cinematic and the s07–s08 bridge. The newly connected service landing extends the existing source slice without claiming the full bridge or introduction is implemented.
