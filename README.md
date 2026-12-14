@@ -6,7 +6,7 @@
 
 PC-first, Switch-targeted modern 3D remake of the supplied Connect2Media **J2ME Metal Gear v3.3.0** edition. The direction is free-camera MGS4/MGSV-style movement, stealth and aiming, while faithfully reconstructing the original game's locations and mission progression.
 
-> **Current status: source-only vertical slice.** The UE5 project has **not** been compiled or packaged in the available environment. There is no playable Windows .exe or Switch build yet. A UE-capable build host is needed to produce PC playtest packages; testers will not need the editor.
+> **Current status: source-only vertical slice.** The first external UE5.9 compile failed (exit code 6); a successful engine compile or package has **not** been confirmed. There is no playable Windows .exe or Switch build yet. A UE-capable build host is needed to produce PC playtest packages; testers will not need the editor.
 
 ## Implemented in source
 
@@ -43,6 +43,7 @@ Every player-facing beat must be designed as **one synchronized audiovisual, int
 python -m unittest discover -s tools -p 'test_*.py'
 python tools/validate_beat_contracts.py
 python tools/validate_area_contracts.py
+python tools/run_portable_cpp_tests.py # from a C++ compiler-enabled shell
 python tools/inspect_and_extract.py /path/to/Metal-Gear_J2ME_EN_v330.zip --output content
 cd rust && cargo test && cargo build --release
 ```
