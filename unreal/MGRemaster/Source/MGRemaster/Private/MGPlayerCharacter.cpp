@@ -143,7 +143,12 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
     Acting.Cover=bInCover;Acting.Crouch=bIsCrouched;Acting.Aim=bAiming;Acting.Sprint=IsSprinting();
     Acting.Peek=IsCornerPeeking();Acting.Knock=IsWallKnocking();Acting.Melee=MeleeVisualTimer>0.f;
     Acting.Radio=bCodecOpen;Acting.Change=Uniforms.Remaining>0.f;
-    Performance=SnakePerformance::Resolve(Acting);
+    const auto TargetPerformance=SnakePerformance::Resolve(Acting);
+    Performance.State=TargetPerformance.State;
+    const bool Snap=Acting.Prone||Acting.Down;
+    Performance.Lean=Snap?TargetPerformance.Lean:FMath::FInterpTo(Performance.Lean,TargetPerformance.Lean,DeltaSeconds,14.f);
+    Performance.Bow=Snap?TargetPerformance.Bow:FMath::FInterpTo(Performance.Bow,TargetPerformance.Bow,DeltaSeconds,14.f);
+    Performance.HeadYaw=Snap||Acting.Aim?TargetPerformance.HeadYaw:FMath::FInterpTo(Performance.HeadYaw,TargetPerformance.HeadYaw,DeltaSeconds,10.f);
     if (GetMesh())
     {
         const bool bHasRig = GetMesh()->GetSkeletalMeshAsset() != nullptr;
