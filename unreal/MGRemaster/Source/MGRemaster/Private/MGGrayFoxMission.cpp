@@ -1,4 +1,5 @@
 #include "MGGrayFoxMission.h"
+#include "MGRescuePrisoner.h"
 #include "MGFoundry.h"
 #include "Tideworks.h"
 #include "FreightRules.h"
@@ -230,6 +231,8 @@ AMGGrayFoxMission::EOptionalItem AMGGrayFoxMission::FocusedItem(const AMGPlayerC
 FString AMGGrayFoxMission::InteractionPrompt(const AMGPlayerCharacter* Player) const
 {
     if (!Player || !bPlayerInitialised) return FString();
+    if(bOpeningActive&&IsOpeningIntro())return OpeningPrompt(Player);
+    if(FocusedRescue(Player))return TEXT("E / X   Rescue prisoner / optional intelligence");
     if(bOpeningActive)return OpeningPrompt(Player);
     const int32 UpperAction=FocusedUpper(Player);
     if(UpperAction!=INDEX_NONE)return UpperPrompt(UpperAction);
@@ -308,14 +311,20 @@ void AMGGrayFoxMission::BeginPlay()
         const bool Legacy=Save->SchemaVersion==1;
         const uint32 R=Legacy ? ((F & MG_FOX_LEFT_PRISON) ?
             uint32(Tideworks::Intake|Tideworks::Relay|Tideworks::Quay) : 0u) : Save->ServiceFlags;
+        if(!ForceOpening&&!Legacy&&Save->SchemaVersion==2){
+            const unsigned Allowed=(F==0)?RescueRank::OpeningMask:
+                (Annex3::LandingOpen(Save->AnnexProgress)?RescueRank::KnownMask:RescueRank::OpeningMask);
+            Rescue.Rescued=Save->RescuedPrisoners&Allowed;
+            Rescue.Harmed=Save->HarmedPrisoners&Allowed&~Rescue.Rescued;
+        }
         if(!Legacy&&Save->SchemaVersion==2&&Save->bOpeningCampaign&&Opening::Valid(Save->OpeningProgress)){
             const bool PreCapture=F==0&&R==0&&Save->AnnexProgress==0&&Save->UpperProgress==0;
             if(PreCapture||((F&MG_FOX_CAPTURED)&&Opening::CanCapture(Save->OpeningProgress))){
                 bOpeningCampaign=true;
                 bOpeningRestored=PreCapture;
                 OpeningProgress=Save->OpeningProgress;
-                OpeningAmmo=Opening::Has(OpeningProgress,Opening::Weapon)?FMath::Clamp(Save->OpeningAmmo,0,8):0;
-                OpeningRations=Opening::Has(OpeningProgress,Opening::Ration)?FMath::Clamp(Save->OpeningRations,0,1):0;
+                OpeningAmmo=Opening::Has(OpeningProgress,Opening::Weapon)?FMath::Clamp(Save->OpeningAmmo,0,RescueRank::AmmoCap(Rescue.Class())):0;
+                OpeningRations=Opening::Has(OpeningProgress,Opening::Ration)?FMath::Clamp(Save->OpeningRations,0,RescueRank::RationCap(Rescue.Class())):0;
             }
         }
         if (bValid && (Legacy || Save->SchemaVersion==2) && (F & MG_FOX_CAPTURED)
@@ -333,8 +342,8 @@ void AMGGrayFoxMission::BeginPlay()
             bSavedMaintenance=!Legacy && Save->bMaintenanceUniform && Gallery::West(R) && (F & MG_FOX_EXIT_WALL_BREACHED);
             if(!Legacy && (F&MG_FOX_LEFT_PRISON) && Annex3::Valid(Save->AnnexProgress)){
                 AnnexProgress=Save->AnnexProgress;
-                SavedAnnexAmmo=FMath::Clamp(Save->AnnexAmmo,0,8);
-                SavedAnnexRations=FMath::Clamp(Save->AnnexRations,0,1);
+                SavedAnnexAmmo=FMath::Clamp(Save->AnnexAmmo,0,RescueRank::AmmoCap(Rescue.Class()));
+                SavedAnnexRations=FMath::Clamp(Save->AnnexRations,0,RescueRank::RationCap(Rescue.Class()));
                 SavedChaff=FMath::Clamp(Save->AnnexChaff,0,2);
                 if(Annex3::LandingOpen(AnnexProgress)&&UpperWing::Valid(Save->UpperProgress))UpperProgress=Save->UpperProgress;
             }
@@ -363,6 +372,7 @@ void AMGGrayFoxMission::BeginPlay()
         bOpeningCampaign=bOpeningActive=true;
         if(!bOpeningRestored){OpeningProgress=0;OpeningAmmo=OpeningRations=0;}
         CreateOpening();
+        CreateRescuePrisoners(true);
         InitializePlayerIfReady();
         return;
     }
@@ -371,6 +381,7 @@ void AMGGrayFoxMission::BeginPlay()
     RestoreVisualState();
     RefreshService();
     RefreshAnnex();
+    CreateRescuePrisoners(false);
     if (IsValid(FoxProxy))
     {
         // Face the arrival side. Restores should never replay the reaction.
@@ -398,6 +409,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     AMGPlayerCharacter* Player =
         Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
     if (!Player) return;
+    RestoreRescueRank(Player);
     if(bOpeningActive){InitializeOpening(Player);return;}
     Player->SetActorLocation(bHasLoadedSave ? SavedPosition : CellStart,
                              false, nullptr, ETeleportType::TeleportPhysics);
@@ -447,10 +459,12 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
     Save->OpeningRations=OpeningRations;
     Save->AnnexProgress=AnnexProgress;
     Save->UpperProgress=UpperProgress;
+    Save->RescuedPrisoners=Rescue.Rescued;
+    Save->HarmedPrisoners=Rescue.Harmed;
     Save->TransferReturnHealth=Player?Player->GetHealth():100.f;
     if(Annex3::Has(AnnexProgress,Annex3::Gear)&&Player&&Player->GetEquipment()){
-        SavedAnnexAmmo=FMath::Clamp(Player->GetEquipment()->GetStunRounds(),0,8);
-        SavedAnnexRations=FMath::Clamp(Player->GetEquipment()->GetRationCount(),0,1);
+        SavedAnnexAmmo=FMath::Clamp(Player->GetEquipment()->GetStunRounds(),0,RescueRank::AmmoCap(Rescue.Class()));
+        SavedAnnexRations=FMath::Clamp(Player->GetEquipment()->GetRationCount(),0,RescueRank::RationCap(Rescue.Class()));
         SavedChaff=FMath::Clamp(Player->GetEquipment()->GetChaffCount(),0,2);
     }
     Save->AnnexAmmo=SavedAnnexAmmo;
@@ -547,6 +561,8 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
 {
     if (!bPlayerInitialised || !Player) return false;
     if(bCheckpointReadOnly){Player->NotifyFeedback(TEXT("CHECKPOINT PROTECTED / BACKUP REQUIRED"),TEXT("denied"));return true;}
+    if(bOpeningActive&&IsOpeningIntro())return InteractOpening(Player);
+    if(auto* Prisoner=FocusedRescue(Player))return ResolvePrisoner(Prisoner,Player,false);
     if(bOpeningActive)return InteractOpening(Player);
     const int32 UpperAction=FocusedUpper(Player);
     if(UpperAction!=INDEX_NONE)return InteractUpper(Player,UpperAction);
