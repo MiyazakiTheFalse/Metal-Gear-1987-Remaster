@@ -546,6 +546,7 @@ void AMGGrayFoxMission::PersistUniform(AMGPlayerCharacter* Player)
 bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
 {
     if (!bPlayerInitialised || !Player) return false;
+    if(bCheckpointReadOnly){Player->NotifyFeedback(TEXT("CHECKPOINT PROTECTED / BACKUP REQUIRED"),TEXT("denied"));return true;}
     if(bOpeningActive)return InteractOpening(Player);
     const int32 UpperAction=FocusedUpper(Player);
     if(UpperAction!=INDEX_NONE)return InteractUpper(Player,UpperAction);
@@ -947,6 +948,7 @@ void AMGGrayFoxMission::StartNewCampaign()
 }
 void AMGGrayFoxMission::RestartMission()
 {
+    if(bCheckpointReadOnly)return;
     UGameplayStatics::DeleteGameInSlot(SaveSlot, 0);
     UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,
         bOpeningCampaign?TEXT(""):TEXT("RescuePractice"));
