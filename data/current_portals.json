@@ -17,7 +17,8 @@
     "annex3.service_landing",
     "upper.utility",
     "upper.barracks",
-    "upper.roof_store"
+    "upper.roof_store",
+    "annex3.service_return"
   ],
   "edges": [
     {
@@ -433,6 +434,54 @@
       ],
       "kind": "physical",
       "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.basement_return.west.out",
+      "from": "annex3.card_store",
+      "to": "annex3.service_return",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Two physical hatches unlocked by existing uniform milestone; source only"
+    },
+    {
+      "id": "portal.basement_return.west.back",
+      "from": "annex3.service_return",
+      "to": "annex3.card_store",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Two physical hatches unlocked by existing uniform milestone; source only"
+    },
+    {
+      "id": "portal.basement_return.east.out",
+      "from": "annex3.uniform_room",
+      "to": "annex3.service_return",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Two physical hatches unlocked by existing uniform milestone; source only"
+    },
+    {
+      "id": "portal.basement_return.east.back",
+      "from": "annex3.service_return",
+      "to": "annex3.uniform_room",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Two physical hatches unlocked by existing uniform milestone; source only"
     }
   ],
   "mode_transitions": [

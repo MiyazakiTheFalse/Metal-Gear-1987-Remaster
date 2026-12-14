@@ -386,6 +386,34 @@
         "resources_spent": null,
         "wrong_turns": null
       }
+    },
+    {
+      "id": "bt.basement_service_return",
+      "type": "tactical",
+      "from": "annex3.uniform_room",
+      "to": "annex3.card_store",
+      "trigger": "Uniform acquired",
+      "reward": "Alternate sheltered return avoiding charge store",
+      "change": "Both hatches persist through existing milestone; no AI reset",
+      "signpost": "Service return directional signs",
+      "return_path": "Same passage in reverse or original charge store",
+      "status": "Source implemented; engine pending",
+      "tests": [
+        "Both directions",
+        "Zero consumables",
+        "No premature access",
+        "Existing alert persists",
+        "Reload",
+        "Compare timing and exposure"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
     }
   ]
 }

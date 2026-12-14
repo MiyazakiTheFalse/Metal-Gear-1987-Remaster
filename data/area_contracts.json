@@ -1140,7 +1140,8 @@
       "topology": {
         "adjacency": [
           "annex3.shoot_gunner",
-          "annex3.charge_store"
+          "annex3.charge_store",
+          "annex3.service_return"
         ],
         "gates": [
           "Boss defeated",
@@ -1303,7 +1304,8 @@
       "topology": {
         "adjacency": [
           "annex3.charge_store",
-          "annex3.service_landing"
+          "annex3.service_landing",
+          "annex3.service_return"
         ],
         "gates": [
           "Breach charge used"
@@ -2510,6 +2512,88 @@
         "Retreat during warning",
         "Recovery at 30/60/120Hz",
         "Reload and both shoulders"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "annex3.service_return",
+      "stage": "Optional post-uniform return",
+      "beat_ids": [
+        "annex3.hidden_uniform",
+        "annex3.card_camera"
+      ],
+      "provenance": "remake_addition_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "15 x 4.8m service loop; two 2m hatches; both unlock only after uniform; no progression bypass",
+      "arrival": {
+        "entry": "Either service hatch",
+        "safe_observation": "Centre behind offset baffles",
+        "first_goal": "Choose west card store or east uniform room",
+        "landmark": "Return diagram and directional signs"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.card_store",
+          "annex3.uniform_room"
+        ],
+        "gates": [
+          "Existing Uniform milestone"
+        ],
+        "choices": [
+          "Original security route",
+          "Sheltered service return",
+          "Read optional diagram"
+        ],
+        "camera_clearance": "Measure at both bends in UE"
+      },
+      "visual": {
+        "forewarning": "Labelled closed hatches",
+        "reveal": "Service lighting and two turns",
+        "spatial_readability": "East/west destination labels"
+      },
+      "audio": {
+        "sources": [
+          "Existing footstep and interaction cues"
+        ],
+        "occlusion": "Solid baffles; audio mix pending",
+        "non_audio_equivalent": "Signs and optional diagram"
+      },
+      "risk": {
+        "safe_points": [
+          "Interior behind baffles"
+        ],
+        "exposure_windows": [
+          "Exits into existing security rooms"
+        ],
+        "pressure": "No added patrols or camera; existing alert unchanged"
+      },
+      "timing": {
+        "trigger": "Uniform acquired",
+        "hint_policy": "Optional read and directional signs",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Labels and diagram",
+        "control_plan": "Standard movement and E / X"
+      },
+      "failure": {
+        "interrupts": [
+          "Alert",
+          "Reload",
+          "Retreat"
+        ],
+        "recovery": "Two reversible exits; original route always remains"
+      },
+      "tests": [
+        "All legal milestone states",
+        "Both directions",
+        "Zero consumables",
+        "No premature uniform access",
+        "CCTV occlusion and retained alarm",
+        "Camera and crouch clearances",
+        "Reload"
       ],
       "test_evidence": []
     }

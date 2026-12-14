@@ -1,5 +1,6 @@
 #include "MGGrayFoxMission.h"
 #include "MGAnnexRules.h"
+#include "MGBasementRules.h"
 #include "MGOpeningRules.h"
 #include "MGMachinegunKid.h"
 #include "MGShotmaker.h"
@@ -16,7 +17,7 @@
 #include "mg_legacy_core.h"
 
 namespace {
-enum Action { Recover=0, Resupply, TakeCard, TakeCharge, OpenPanel, TakeUniform, LandingReserveAction, LandingBriefAction, KennelLogAction };
+enum Action { Recover=0, Resupply, TakeCard, TakeCharge, OpenPanel, TakeUniform, LandingReserveAction, LandingBriefAction, KennelLogAction, BasementLogAction };
 }
 void AMGGrayFoxMission::CreateAnnex(){
     // One contiguous Snake level. No level reload, actor substitution or separate demo.
@@ -63,6 +64,7 @@ void AMGGrayFoxMission::CreateAnnex(){
         Light->SetLightColor(FLinearColor(.78f,.88f,1.f));Light->SetCastShadows(false);
         Light->RegisterComponent();
     }
+    CreateBasementReturn();
     CreateKennel();
     CreateUpperWing();
 }
@@ -100,6 +102,7 @@ void AMGGrayFoxMission::RefreshAnnex(){
         Remove(AnnexLandingGate);
         if(!IsValid(KennelDog))KennelDog=GetWorld()->SpawnActor<AMGGuardDog>(FVector(10450,820,-58),FRotator::ZeroRotator);
     }
+    RefreshBasementReturn();
     RefreshUpperWing();
     if(LandingOpen(AnnexProgress))CreateRescuePrisoners(false);
 }
@@ -109,6 +112,7 @@ bool AMGGrayFoxMission::CameraHoldsAccess(int32 I) const {
 int32 AMGGrayFoxMission::FocusedAnnex(const AMGPlayerCharacter* Player) const {
     using namespace Annex3;
     if(!Player||!bPlayerInitialised||!(Flags&MG_FOX_LEFT_PRISON))return INDEX_NONE;
+    if(BasementReturn::Open(AnnexProgress)&&BasementReturn::Inside(Player->GetActorLocation().X,Player->GetActorLocation().Y,Player->GetActorLocation().Z)&&CanReach(Player,BasementDirectory,180.f))return BasementLogAction;
     if(LandingOpen(AnnexProgress)&&Player->GetActorLocation().Y>40&&CanReach(Player,KennelDirectory,180))return KennelLogAction;
     if(LandingOpen(AnnexProgress)&&CanReach(Player,AnnexLandingReserve,190))return LandingReserveAction;
     if(LandingOpen(AnnexProgress)&&CanReach(Player,AnnexLandingBrief,190))return LandingBriefAction;
@@ -124,6 +128,7 @@ int32 AMGGrayFoxMission::FocusedAnnex(const AMGPlayerCharacter* Player) const {
 }
 FString AMGGrayFoxMission::AnnexPrompt(int32 A) const {
     switch(A){
+    case BasementLogAction:return TEXT("E / X   Read service return diagram (optional)");
     case KennelLogAction:return TEXT("E / X   Read handler's maintenance log (optional)");
     case LandingReserveAction:return TEXT("E / X   Check ammunition reserve");
     case LandingBriefAction:return TEXT("E / X   Read upper-floor service directory");
@@ -166,6 +171,10 @@ bool AMGGrayFoxMission::CommitAnnex(uint32 Bit,AMGPlayerCharacter* Player){
 bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
     using namespace Annex3;
     switch(A){
+    case BasementLogAction:
+        if(!BasementReturn::Open(AnnexProgress)||!BasementReturn::Inside(Player->GetActorLocation().X,Player->GetActorLocation().Y,Player->GetActorLocation().Z)||!CanReach(Player,BasementDirectory,180.f))return false;
+        Dialogue=TEXT("SERVICE DIAGRAM: West hatch returns to Card 3 store; east hatch to uniform cache. Power controls and reserve are beyond the east landing.");
+        DialogueTimeRemaining=8.f;return true;
     case KennelLogAction:
         if(!LandingOpen(AnnexProgress)||Player->GetActorLocation().Y<=40||!CanReach(Player,KennelDirectory,180))return false;
         Dialogue=TEXT("HANDLER LOG: Utility switch isolates floor AND beam. Roof exhaust: use the blast suit or stay on the side verges.");
@@ -207,7 +216,7 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
         else{Player->LeaveCover();Player->NotifyFeedback(TEXT("CONCEALED EQUIPMENT ROOM OPEN"),TEXT("breach"));}
         return true;
     case TakeUniform:
-        if(CommitAnnex(Uniform,Player))Player->NotifyFeedback(TEXT("ENEMY UNIFORM / LB ITEMS, SELECT, Y TO CHANGE"),TEXT("rescue"));
+        if(CommitAnnex(Uniform,Player))Player->NotifyFeedback(TEXT("ENEMY UNIFORM / SERVICE RETURN HATCHES OPEN"),TEXT("rescue"));
         return true;
     default:return false;
     }

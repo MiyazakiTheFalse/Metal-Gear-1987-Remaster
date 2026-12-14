@@ -179,6 +179,11 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* KennelDirectory=nullptr;
     UPROPERTY(Transient) class AMGGuardDog* KennelDog=nullptr;
     void CreateKennel();
+    UPROPERTY(Transient) AStaticMeshActor* BasementWestGate=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* BasementEastGate=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* BasementDirectory=nullptr;
+    void CreateBasementReturn();
+    void RefreshBasementReturn();
     void CreateAnnex();
     void RefreshAnnex();
     int32 FocusedAnnex(const AMGPlayerCharacter* Player) const;
