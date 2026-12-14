@@ -1,6 +1,9 @@
 #include "MGGrayFoxMission.h"
 #include "MGFoundry.h"
 #include "Tideworks.h"
+#include "FreightRules.h"
+#include "RescueRounds.h"
+#include "Components/PointLightComponent.h"
 #include "FoundrySuit.h"
 
 #include "MGGuardActor.h"
@@ -110,12 +113,22 @@ void AMGGrayFoxMission::CreateGreybox()
     {
         auto* Block = SpawnBlock(B.Gate ? TEXT("Shutter") : TEXT("AnnexBlock"),
             FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
+        if (B.X==Tideworks::DocketDesk.X && B.Y==Tideworks::DocketDesk.Y)DocketDesk=Block;
+        if (B.X==Tideworks::TagLocker.X && B.Y==Tideworks::TagLocker.Y)TagLocker=Block;
         if (B.Gate && Block)
         {
             Block->Tags.Add(TEXT("MG_Breachable"));
             Shutters.Add(B.Gate,Block);
         }
     }
+    ExitGlow=NewObject<UPointLightComponent>(this);
+    ExitGlow->SetWorldLocation(FVector(387,-72,67));
+    ExitGlow->SetIntensityUnits(ELightUnits::Lumens);
+    ExitGlow->SetIntensity(0);
+    ExitGlow->SetLightColor(FLinearColor(.25f,.85f,1.f));
+    ExitGlow->SetAttenuationRadius(292);
+    ExitGlow->SetCastShadows(false);
+    ExitGlow->RegisterComponent();
     Stations.SetNumZeroed(UE_ARRAY_COUNT(Tideworks::Controls));
 }
 
@@ -147,16 +160,34 @@ void AMGGrayFoxMission::RefreshService()
 
 int32 AMGGrayFoxMission::FocusedStation(const AMGPlayerCharacter* Player) const
 {
-    if (!Player || !bPlayerInitialised || (Flags & MG_FOX_LEFT_PRISON)) return INDEX_NONE;
+    if (!Player || !bPlayerInitialised) return INDEX_NONE;
     for (int32 I=0; I<Stations.Num(); ++I)
-        if (!(ServiceFlags & Tideworks::Controls[I].Bit) && CanReach(Player,Stations[I],175.f))
-            return I;
+    {
+        const auto Bit=Tideworks::Controls[I].Bit;
+        if ((Flags & MG_FOX_LEFT_PRISON) && Bit) continue;
+        if (!(ServiceFlags & Bit) && CanReach(Player,Stations[I],Bit?175.f:210.f)) return I;
+    }
     return INDEX_NONE;
+}
+
+AMGGrayFoxMission::EOptionalItem AMGGrayFoxMission::FocusedItem(const AMGPlayerCharacter* Player) const
+{
+    if(RescueRounds::CanReadSeal(Flags,bCopiedSeal)&&CanReach(Player,DocketDesk,176.f))return EOptionalItem::Seal;
+    if(RescueRounds::CanTakeTag(Flags,ServiceFlags)&&CanReach(Player,TagLocker,152.f))return EOptionalItem::Tag;
+    return EOptionalItem::None;
 }
 
 FString AMGGrayFoxMission::InteractionPrompt(const AMGPlayerCharacter* Player) const
 {
-    if (!Player || !bPlayerInitialised || (Flags & MG_FOX_LEFT_PRISON)) return FString();
+    if (!Player || !bPlayerInitialised) return FString();
+    if (Flags & MG_FOX_LEFT_PRISON)
+    {
+        if (FocusedStation(Player)==INDEX_NONE) return FString();
+        return TransferOutcome?TEXT("E / X   Replay Transfer 047 as Vale"):TEXT("E / X   Investigate Transfer 047 as Vale (optional)");
+    }
+    const auto Item=FocusedItem(Player);
+    if(Item==EOptionalItem::Seal)return TEXT("E / X   Copy seal 047 (optional)");
+    if(Item==EOptionalItem::Tag)return TEXT("E / X   Take spare tag for centre shutter III");
     if (!(Flags & MG_FOX_FIRST_WALL_BREACHED) && CanReach(Player,WeakWall,240.f))
         return TEXT("E / X   Inspect the seam");
     if ((Flags & MG_FOX_FIRST_WALL_BREACHED) && !(Flags & MG_FOX_RESCUED) && CanReach(Player,FoxProxy,210.f))
@@ -179,13 +210,12 @@ void AMGGrayFoxMission::CommitService(uint32 Next,AMGPlayerCharacter* Player)
 
 void AMGGrayFoxMission::SpawnPerimeterGuards()
 {
-    GetWorld()->SpawnActor<AMGGuardActor>(FVector(2980,-851,-11),FRotator(0,180,0));
-    // Existing hostile patrols outside confinement. No surprise wave on rescue.
-    if (!GetWorld()) return;
-    GetWorld()->SpawnActor<AMGGuardActor>(FVector(840.f, 360.f, -11.f),
-                                           FRotator(0.f, 180.f, 0.f));
-    GetWorld()->SpawnActor<AMGGuardActor>(FVector(1120.f, -340.f, -11.f),
-                                           FRotator(0.f, 180.f, 0.f));
+    if(!GetWorld())return;
+    for(int32 I=0;I<RescueRounds::Count;++I){
+        const auto& Start=RescueRounds::Rounds[I].Stops[0];
+        if(auto* Worker=GetWorld()->SpawnActor<AMGGuardActor>(FVector(Start.X,Start.Y,-11),FRotator(0,Start.Yaw,0)))
+            Worker->AssignRound(I);
+    }
 }
 
 void AMGGrayFoxMission::BeginPlay()
@@ -214,6 +244,9 @@ void AMGGrayFoxMission::BeginPlay()
             && (!(F & MG_FOX_LEFT_PRISON) || (R & Tideworks::Quay)))
         {
             Flags=F;
+            bCopiedSeal=!Legacy && (F & MG_FOX_FIRST_WALL_BREACHED) && Save->bCopiedSeal;
+            if (Freight::CompletedRescue(Save->SchemaVersion,F,R) && Save->TransferOutcome<=3)
+                TransferOutcome=Save->TransferOutcome;
             ServiceFlags=R;
             const auto Spawn=Tideworks::Anchor(R,F);
             SavedPosition=FVector(Spawn.X,Spawn.Y,-11);
@@ -273,7 +306,8 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
     UMGGrayFoxSaveGame* Save = Cast<UMGGrayFoxSaveGame>(
         UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
     if (!Save) return;
-    Save->SchemaVersion = 1;
+    Save->TransferOutcome=TransferOutcome;
+    Save->bCopiedSeal=bCopiedSeal;
     Save->SchemaVersion=2;
     Save->ServiceFlags=ServiceFlags;
     Save->MissionFlags = Flags;
@@ -353,6 +387,18 @@ bool AMGGrayFoxMission::CanReach(
 bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
 {
     if (!bPlayerInitialised || !Player) return false;
+    const auto Item=FocusedItem(Player);
+    if(Item==EOptionalItem::Seal){
+        bCopiedSeal=true;
+        SaveProgress(Player);
+        Player->NotifyFeedback(TEXT("047   /   22:50   SEALED EMPTY   /   Signed L.   Copy retained"),TEXT("select"));
+        return true;
+    }
+    if(Item==EOptionalItem::Tag){
+        CommitService(ServiceFlags|Tideworks::Tag,Player);
+        Player->NotifyFeedback(TEXT("Service tag   /   Three bars open the centre shutter"),TEXT("select"));
+        return true;
+    }
     if ((Flags & MG_FOX_FIRST_WALL_BREACHED) == 0
         && CanReach(Player, WeakWall, 240.f))
         return ApplyAction(MG_FOX_BREACH_FIRST_WALL, Player);
@@ -374,7 +420,20 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
         if (!C.Bit)
         {
             if (!(Flags & MG_FOX_EXIT_WALL_BREACHED)) return false;
-            return ApplyAction(MG_FOX_ESCAPE,Player);
+            if (!(Flags & MG_FOX_LEFT_PRISON)) return ApplyAction(MG_FOX_ESCAPE,Player);
+            // A second interaction explicitly opts into the playable cutaway.
+            // Upgrade a legacy checkpoint here, before leaving the mission world.
+            SaveProgress(Player);
+            const auto* Saved=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
+            if (!Saved || !Freight::CompletedRescue(Saved->SchemaVersion,Saved->MissionFlags,Saved->ServiceFlags)
+                || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal)
+            {
+                Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));
+                return true;
+            }
+            UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,
+                TEXT("game=/Script/MGRemaster.FreightMode?YardOnly?FromRescue"));
+            return true;
         }
         CommitService(ServiceFlags|C.Bit,Player);
         Player->NotifyFeedback(UTF8_TO_TCHAR(C.Result),TEXT("select"));
@@ -476,7 +535,8 @@ FString AMGGrayFoxMission::GetObjectiveText() const
         if (ServiceFlags & Tideworks::Tag) return TEXT("Use override III or open either side route.");
         return TEXT("Open relay I north or vent line II south.");
     }
-    return TEXT("Gray Fox rescued. You have escaped the prison.");
+    if (TransferOutcome) return TEXT("Transfer 047 complete. Scientist lead added to the log.");
+    return TEXT("Rescue complete. Optional scientist lead at the lift.");
 }
 
 FString AMGGrayFoxMission::GetPacingHint() const
@@ -504,7 +564,10 @@ FString AMGGrayFoxMission::GetPacingHint() const
 FString AMGGrayFoxMission::GetMissionLogText() const
 {
     if (!(Flags & MG_FOX_RESCUED)) return FString();
-    if (ServiceFlags & Tideworks::Record) return TEXT("SHIFT RECORD  /  The last crew took the lift during the flood.");
+    if (TransferOutcome) return FString(UTF8_TO_TCHAR(Freight::Lead(TransferOutcome)));
+    if (Flags & MG_FOX_LEFT_PRISON) return TEXT("The scientist's equipment is listed on 047. Use the lift again to follow Vale's account.");
+    if (bCopiedSeal) return TEXT("Scientist lead   /   047 sealed empty at 22:50. Compare the copy with the freight register.");
+    if (ServiceFlags & Tideworks::Record) return TEXT("047   /   Car sealed empty at 22:50. A second docket lists the scientist's equipment.");
     if (ServiceFlags & Tideworks::Intake) return TEXT("I   North relay     II   Vent + wheel     III   Service tag     /     Lift at south-east end");
     // Temporary paraphrase; not a verbatim line from the licensed J2ME script.
     return TEXT("GRAY FOX INTEL: Metal Gear is real. Seek the scientist who designed it. "
@@ -576,6 +639,10 @@ void AMGGrayFoxMission::Tick(float Dt)
         const Foundry::Posture Stance = Foundry::Recovery(RescueSeconds);
         const float Breath = .85f * FMath::Sin(GetWorld()->GetTimeSeconds() * 2.1f);
         MGFoundry::Pose(FoxProxy->GetStaticMeshComponent(),float(Stance.Lean) + Breath, float(Stance.Bow));
+    }
+    if(ExitGlow){
+        const float Fade=FMath::SmoothStep(0.f,1.35f,RescueSeconds);
+        ExitGlow->SetIntensity((Flags&MG_FOX_EXIT_WALL_BREACHED)?180.f:Fade*1250.f);
     }
     UpdateGuardAlert();
     AMGPlayerCharacter* Player =

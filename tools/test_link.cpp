@@ -158,7 +158,7 @@ int main(){
                 Wait(5);assert(R.Stage==Phase::Racing);
             }
             R.Use(Station::Return);Wait(5);R.Signal();
-            if(Early){assert(R.Stage==Phase::Holding);R.Use(Station::Bell);}
+            if(Early){assert(R.Stage==Phase::Holding);R.Use(Station::Intercom);}
             assert(R.Stage==Phase::Drawn);Wait(3);
             R.Use(Station::Dispatch);assert(R.Open());
         }

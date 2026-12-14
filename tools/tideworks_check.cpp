@@ -1,5 +1,6 @@
 // Standalone validation of the exact tables consumed by the runtime.
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/TideworksArt.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Private/RescueRounds.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -105,9 +106,41 @@ int main(int argc,char**)
     assert(Enter(0,1540)==Intake && Enter(Intake,4300)==Intake);
     assert(!Valid(Wheel|Intake) && !Valid(Override|Intake) && !Valid(Record|Intake));
     assert(!Solid(5180,800,Relay|Intake|Quay));
-    for(int fps:{30,60,120})
-        for(auto patrol:{Point{840,360},Point{1120,-340},Point{2980,-851}})
-            for(int frame=0;frame<=4*fps;++frame)
-                assert(!Solid(patrol.X-180+90*frame/fps,patrol.Y,0));
+    // Both the first approach and the alternative tag pickup must be usable
+    // before the pump hall. The seal is reachable from the first open room.
+    assert(Flood(0,3)[Index(40,-280)]<0);
+    assert(Flood(0,7)[Index(40,-280)]>=0);
+    assert(Flood(0,15)[Index(940,100)]<0);
+    assert(Flood(0,31)[Index(940,100)]>=0);
+    assert(RescueRounds::CanReadSeal(7,false)&&!RescueRounds::CanReadSeal(7,true));
+    assert(!RescueRounds::CanReadSeal(3,false)&&!RescueRounds::CanReadSeal(63,false));
+    assert(RescueRounds::CanTakeTag(31,0)&&!RescueRounds::CanTakeTag(31,Tag));
+    assert(!RescueRounds::CanTakeTag(15,0)&&!RescueRounds::CanTakeTag(63,0));
+    int Samples=0;
+    for(auto Round:RescueRounds::Rounds){
+        double Period=0;
+        for(int I=0;I<Round.Count;++I){
+            const auto A=Round.Stops[I],B=Round.Stops[(I+1)%Round.Count];
+            const double Seconds=std::hypot(A.X-B.X,A.Y-B.Y)/Round.Speed;
+            Period+=Seconds+A.Pause;
+            for(int Hz:{30,60,120}){
+                const int N=int(std::ceil(Seconds*Hz));
+                for(int T=0;T<=N;++T){
+                    int X=A.X+(B.X-A.X)*T/N,Y=A.Y+(B.Y-A.Y)*T/N;
+                    if(Solid(X,Y,0))std::fprintf(stderr,"round blocked %d %d\n",X,Y);
+                    assert(!Solid(X,Y,0));
+                    assert(X>=750);
+                    for(auto Point:{Anchor(0,31),Anchor(Intake,31),Anchor(Relay|Intake,31),
+                            Anchor(Vent|Intake,31),Anchor(Override|Intake|Tag,31),
+                            Anchor(Wheel|Vent|Intake,31),Anchor(Quay|Relay|Intake,31),
+                            Anchor(Record|Quay|Relay|Intake,31),Anchor(0,63)})
+                        if(std::hypot(X-Point.X,Y-Point.Y)<=100){std::fprintf(stderr,"checkpoint %d %d near %d %d\n",Point.X,Point.Y,X,Y);assert(false);}
+                    ++Samples;
+                }
+            }
+        }
+        std::printf("Round %d stops, %.1f seconds at clear walking speed\n",Round.Count,Period);
+    }
+    std::printf("%d patrol samples clear of fixtures and checkpoints\n",Samples);
     std::printf("%d valid states, %d fixed details, %d lights. Routes and anchors OK.\n",states,boxes,lights);
 }

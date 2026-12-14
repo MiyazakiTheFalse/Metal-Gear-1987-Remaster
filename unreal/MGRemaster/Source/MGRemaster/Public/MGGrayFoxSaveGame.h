@@ -19,5 +19,11 @@ public:
     uint32 MissionFlags = 0;
 
     UPROPERTY(SaveGame)
+    uint32 TransferOutcome = 0;
+
+    UPROPERTY(SaveGame)
+    bool bCopiedSeal = false;
+
+    UPROPERTY(SaveGame)
     FVector CheckpointLocation = FVector(-950.f, 0.f, -11.f);
 };

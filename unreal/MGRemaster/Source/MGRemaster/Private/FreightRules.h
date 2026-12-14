@@ -1,74 +1,98 @@
 #pragma once
 #include <cmath>
 #include "Tideworks.h"
-#include "FreightChime.h"
+#include "FreightManifest.h"
 
 // Standalone industrial encounter. Coordinates in cm, times in seconds.
 namespace Freight
 {
-enum class Station { Dispatch, Return, Bell, Register, Basket, Receipt, Exit, None };
+enum class Station { Dispatch, Return, Intercom, Register, Basket, Receipt, Exit, None };
 enum class Phase { Waiting, Racing, Holding, Drawn, Released, Complete };
 struct Point { int X,Y; const char* Name; };
 inline constexpr Point Posts[]={{1350,-820,"DISPATCH"},{1350,820,"RETURN"},
-    {380,670,"SHIFT BELL"},{380,-670,"REGISTER"},{2260,-680,"BASKET"},{2260,680,"RECEIPT"},{2460,0,"OUTBOUND"}};
+    {380,670,"INTERCOM"},{380,-670,"REGISTER"},{2260,-680,"BASKET"},{2260,680,"RECEIPT"},{2460,0,"OUTBOUND"}};
 // Separate raw mouse displacement from rate-based analogue movement.
 inline double Axis(double Raw)
 {
     if(!std::isfinite(Raw)||std::abs(Raw)<=.16)return 0;
     return std::copysign(std::fmin(1.,(std::abs(Raw)-.16)/.84),Raw);
 }
+inline bool CompletedRescue(unsigned Schema,unsigned Mission,unsigned Service)
+{
+    return Schema==2 && Mission==63 && Tideworks::Valid(Service) && (Service&Tideworks::Quay);
+}
+// Persist only confirmed outcomes. Missing or unknown values have no effect.
+inline const char* Lead(unsigned Outcome)
+{
+    switch(Outcome){
+    case 1:return "047   /   Scientist's equipment routed to Annex 3. Destination unverified.";
+    case 2:return "047   /   Len confirms the scientist's equipment went to Annex 3, east intake.";
+    case 3:return "047   /   Len confirms Annex 3, east intake. Control changed the transfer after sealing.";
+    default:return "";
+    }
+}
 inline bool HasManifest(unsigned Schema,unsigned Mission,unsigned Service)
 {
-    return Schema==2 && Mission==63 && Tideworks::Valid(Service) && (Service&Tideworks::Record);
+    return CompletedRescue(Schema,Mission,Service) && (Service&Tideworks::Record);
 }
 struct Run
 {
     Phase Stage=Phase::Waiting;
     double Cab=820, Hold=0;
     bool Bag=false, Copy=false, Read=false, Witness=false, Amnesty=false;
-    // The player can remember the old shift call across runs. Hearing it
-    // first unlocks a reminder, never permission to play it.
-    bool Learned=false, Answered=false;
-    int Notes=0;
-    double SinceNote=0;
+    bool Log=false, Register=false, Challenged=false, BluffUsed=false, BluffLive=false, BluffWorked=false;
+    double Outbound=0;
     double YardTime=0;
     int Resets=0;
     bool Crew=false;
     int Reports=0;
     bool Caller=false, Recognised=false;
     double Diversion=0, Idle=0;
-    Sound Play(Station S)
-    {
-        if(Open() || Answered)return Sound::Silent;
-        if(S==Station::Register && Read){
-            Learned=true;Line="In the margin   /   Home time. Three bars, one bar, two bars.";
-            return Sound::Lesson;
-        }
-        if(S!=Station::Dispatch && S!=Station::Return && S!=Station::Bell)return Sound::Silent;
-        SinceNote=0;
-        if(S==Station::Bell){
-            Notes=1;
-            Line="High bell. A second hammer moves inside the cab.";
-            return Sound::High;
-        }
-        if(S==Station::Dispatch){
-            Notes=Notes==1?2:0;
-            Line=Notes?"Foreman   /   Where did you hear that?":"Len   /   You start up high. The three-bar bell.";
-            return Sound::Low;
-        }
-        if(Notes!=2){
-            Notes=0;Line="Len   /   High, low, then that one. You missed a note.";return Sound::Middle;
-        }
-        Notes=3;Answered=true;Witness=true;Stage=Phase::Drawn;
-        Hold=0;Diversion=0;
-        Line="Len   /   My girl used to play the last two from the kitchen window.";
-        return Sound::Middle;
+    bool YardOnly=false;
+    unsigned Outcome()const{
+        return Stage!=Phase::Complete?0:!Amnesty?1:Challenged?3:2;
+    }
+    bool CanCheckSeal()const{
+        return YardOnly && Register && !Log && !Crew && Stage==Phase::Waiting;
+    }
+    bool Proof() const {return Register && (Log||Crew);}
+    bool CanChallenge() const {
+        return Proof() && !Witness && Stage!=Phase::Racing && !Open();
+    }
+    bool CanBluff() const {return Register && !BluffUsed && Stage==Phase::Waiting;}
+    void Bluff(){
+        if(!CanBluff())return;
+        BluffUsed=BluffLive=true;
+        Stage=Phase::Drawn;Hold=Diversion=0;
+        Line="Vale   /   Dispatch here. Collect passenger 047 at Return.    Len   /   On my way.";
+    }
+    double Window()const{
+        return std::fmax(0.,(BluffLive?10.:5.)-Hold);
+    }
+    const char* File()const{
+        if(Copy)return "047    Rescue tape   09:00 recorded / 00:11 issued    Sender   Control";
+        if(Challenged)return "047    Len confirms Control added VALE after the car was sealed.";
+        if(Witness||Open())return "047    VALE filed 13 Nov 23:40. Rescue briefing 14 Nov 03:10.";
+        if(Proof())return Log?"047    Quay logged EMPTY. Register lists VALE. Confront Len at Intercom.":
+            "047    Crew signed out an empty car. Register lists VALE. Confront Len at Intercom.";
+        if(CanCheckSeal())return "047    Return keeps a duplicate seal. Compare it with the register.";
+        if(Register&&BluffUsed)return "047    Dispatch exposed the bluff. Get the quay log or race from Dispatch.";
+        if(Register)return "047    VALE filed 13 Nov 23:40. Find the quay log or bluff at Intercom.";
+        if(Log||Crew)return "047    Empty car at sign-off. Check the yard register for a passenger.";
+        return "047    VALE filed 13 Nov 23:40. Rescue briefing 14 Nov 03:10.";
+    }
+    const char* Radio()const{
+        if(Outbound<3.6)return "Vale   /   Nine minutes on the original. You sent me eleven seconds.";
+        if(Outbound<7.)return "Control   /   Destroy the receipt. Is the foreman with you?";
+        if(Amnesty)return Challenged?"Len   /   Annex 3. East intake. That's where Control changed the paperwork.":"Len   /   I took the scientist's gear to Annex 3. East intake.";
+        if(Challenged)return "Vale   /   I left him. He told me who changed the manifest.";
+        return BluffWorked?"Vale   /   He fell for the call. I kept the receipt.":"Vale   /   He's still up there. Who filed my transfer?";
     }
     void Signal()
     {
-        if(!Caller||Open())return;
+        if(!Caller||Open()||Stage==Phase::Drawn)return;
         if(Recognised){
-            Line="Foreman   /   Same call twice? Let me hear the real bell.";
+            Line="Foreman   /   Same call twice? Try the intercom.";
             return;
         }
         if(Stage==Phase::Racing){
@@ -77,59 +101,70 @@ struct Run
             Line="Foreman   /   Hang on. Somebody's still on the lower platform.";
         }else if(Stage==Phase::Holding){
             Recognised=true;
-            Use(Station::Bell);
+            Use(Station::Intercom,true);
         }else Line="The shift caller is ready. Wait until the cab is moving or blocking Dispatch.";
     }
-    const char* Line="Foreman   /   Put the car back. There are still people below.";
+    const char* Line="Len   /   Your name was on transfer 047 before you took the job.";
     void Arrive(bool Manifest)
     {
-        if(!Manifest||Read)return;
-        Read=true;
-        Line="Quay log   /   Six signatures. The last one matches the name on the cab.";
+        if(!Manifest||Log||Open())return;
+        Log=Read=true;
+        Line="Quay log   /   Car 047 sealed empty. Check the register inside the yard.";
     }
     bool Open() const { return Stage==Phase::Released || Stage==Phase::Complete; }
     const char* Goal() const
     {
         switch(Stage){
         case Phase::Waiting:
-            if(Notes==1)return SinceNote<7.?"A hammer moved in the cab.":"Len   /   The low one is over at Dispatch. One bar.";
-            if(Notes==2)return SinceNote<7.?"Len is listening.":"Len   /   Two bars at Return. Finish it.";
-            if(Learned)return "Race from Dispatch or ring the home call on the three marked consoles.";
-            if(YardTime>12.)return "Len   /   They wrote the old call inside the register.";
-            return "Claim Dispatch or listen for the old shift call.";
+            if(Proof())return "Challenge Len at Intercom or start the race at Dispatch.";
+            if(CanCheckSeal())return BluffUsed?"Check the seal at Return or race from Dispatch.":"Check the seal at Return, bluff at Intercom or race from Dispatch.";
+            if(Register&&!BluffUsed)return "Bluff at Intercom, verify the transfer at the quay or race from Dispatch.";
+            if(Register)return "Find the quay log or start the race at Dispatch.";
+            return YardTime>12.?"Read the register on the left or start the race at Dispatch.":"Check the register or race from Dispatch to Return.";
         case Phase::Racing:return "Reach Return before the cab reaches Dispatch.";
 
         case Phase::Holding:
-            if(Idle<12.)return "Get the foreman off Dispatch.";
-            return Caller&&!Recognised ? "Use the shift caller or ring the bell." : "Try the bell by the crew landing.";
+            if(CanChallenge())return "Confront Len at Intercom.";
+            if(Idle<12.)return "Draw Len away from Dispatch. Try the intercom.";
+            return Caller&&!Recognised ? "Use the shift caller or the intercom." : "Use the intercom beside the crew landing.";
         case Phase::Drawn:
-            if(Answered)return "Hold the car for Len at Return, or leave him at Dispatch.";
-            return Witness ? "Return brings Len down. Dispatch leaves him behind." : "Reclaim Dispatch while he answers the bell.";
+            if(!Witness && CanChallenge())return "Use Dispatch to leave or show the records at Intercom.";
+            return Witness ? "Return brings Len down. Dispatch leaves him behind." : "Use Dispatch while Len checks the landing.";
         case Phase::Released:
             if(!Bag)return "Collect the wire basket beyond the partition.";
-            if(!Copy)return "Take the receipt from the basket clerk's desk.";
+            if(!Copy)return "Take the receipt at the opposite desk.";
             return "Board the outbound car beyond the open partition.";
         default:return Amnesty ? "Shift complete   /   Both crews accounted for." : "Shift complete   /   Freight released.";
         }
     }
-    void Use(Station S)
+    void Use(Station S,bool ByCaller=false)
     {
         if(Stage==Phase::Complete)return;
         if(Open()){
             if(S==Station::Basket && !Bag){
-                Bag=true;Line="A pair of headphones. One cup is patched with leather.";
+                Bag=true;Line="Headphones   /   The rescue call continues after the cut. Someone says your name.";
             }else if(S==Station::Receipt && Bag){
-                Copy=true;Line="Received 09:00. Copy issued 00:11. Somebody heard every word.";
+                Copy=true;Line="Receipt 047   /   Scientist's equipment forwarded to Annex 3. Control kept the original tape.";
             }else if(S==Station::Exit && Copy){
                 Stage=Phase::Complete;
-                Line=Amnesty ? "Len   /   That's my hook. I thought they would have taken it down." :
-                    "Five cards slide home. His is still hanging under the clock.";
+                Outbound=0;
+                Line=Radio();
             }else Line=Goal();
             return;
         }
-        if(S==Station::Register){
-            Read=true;Learned=true;
-            Line="Register   /   Six names. Five fares paid. The sixth is the foreman's.";
+        if(S==Station::Return && CanCheckSeal()){
+            Arrive(true);
+            Line="Seal 047   /   Empty at 22:50. Signed by Len. His register lists a passenger.";
+        }else if(S==Station::Register){
+            Register=Read=true;
+            Line=Proof()?"Vale   /   They put me on an empty car. Len needs to see this.":
+                "Register   /   Transfer 047. Passenger Vale. Filed yesterday at 23:40.";
+        }else if(S==Station::Intercom && !ByCaller && CanChallenge()){
+            Witness=Challenged=true;BluffLive=false;Stage=Phase::Drawn;Hold=Diversion=0;
+            Line=Log?"Len   /   That's my seal. Control added your name after I locked the car.":
+                "Len   /   Five people saw me seal it empty. Control added your name.";
+        }else if(S==Station::Intercom && Stage==Phase::Waiting){
+            Line=CanBluff()?"Vale   /   I can pose as Dispatch. He'll only fall for it once.":"Find the register or start the race at Dispatch.";
         }else if(S==Station::Dispatch && Stage==Phase::Waiting){
             if(Cab<820){Line="Wait for the cab to return to its starting mark.";return;}
             Stage=Phase::Racing;
@@ -142,22 +177,22 @@ struct Run
         }else if(S==Station::Return && Stage==Phase::Racing){
             Stage=Phase::Holding;Idle=0;Diversion=0;
             Line="Foreman   /   Fast. Try that again with me sitting on the controls.";
-        }else if(S==Station::Bell && (Stage==Phase::Holding||Stage==Phase::Drawn)){
-            if(Answered)return;
+        }else if(S==Station::Intercom && Stage==Phase::Holding){
             Witness=Read;Stage=Phase::Drawn;Hold=0;
-            Line=Witness ? "Crew   /   Len, we saw the book. You can come home." : "Foreman   /   That's the late shift. Who's still down there?";
+            Line=Witness ? "Len   /   You have the paperwork? Hold the car. I'll testify." : "Len   /   Who called from the lower platform?";
         }else if(S==Station::Return && Witness && Stage==Phase::Drawn){
             Stage=Phase::Released;Amnesty=true;
             Line="Foreman   /   Tell them to hold the door. I'm coming down.";
         }else if(S==Station::Dispatch && Stage==Phase::Drawn && Cab>-380){
-            Stage=Phase::Released;
-            Line="Foreman   /   Clever. Take your car.";
+            Stage=Phase::Released;BluffWorked=BluffLive;BluffLive=false;
+            Line="Len   /   So that's what you wanted. Take the car.";
         }else Line=Goal();
     }
     void Step(double Dt)
     {
         if(Dt<=0 || !std::isfinite(Dt))return;
-        SinceNote+=Dt;YardTime+=Dt;
+        YardTime+=Dt;
+        if(Stage==Phase::Complete){Outbound+=Dt;Line=Radio();}
         if(Open()){
             if(Amnesty)Cab=std::fmin(820.,Cab+180*Dt);
             return;
@@ -178,9 +213,18 @@ struct Run
             Cab=std::fmax(-820.,Cab-440*Dt);
         }
         else if(Stage==Phase::Drawn){
-            Cab=std::fmin(670.,Cab+360*Dt);
-            if(Cab>=670 && !Witness && (Hold+=Dt)>=5){
-                Stage=Phase::Holding;Idle=0;Line="Foreman   /   Empty landing. You rang that bell.";
+            const double Transit=std::fmax(0.,(670.-Cab)/360.);
+            if(Cab<670.)Cab=std::fmin(670.,Cab+360*Dt);
+            else Cab=std::fmax(670.,Cab-360*Dt);
+            if(!Witness)Hold+=BluffLive?Dt:std::fmax(0.,Dt-Transit);
+            if(!Witness && Window()<=0){
+                if(BluffLive){
+                    BluffLive=false;Stage=Phase::Waiting;
+                    Line="Len   /   Dispatch just called back. Nice try.    Find the quay log or race.";
+                }else{
+                    Stage=Phase::Holding;Idle=0;Line="Len   /   Empty landing. Who called me down here?";
+                }
+                Hold=0;
             }
         }
     }

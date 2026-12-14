@@ -21,8 +21,9 @@ inline constexpr int ClockIndex=7;
 constexpr Tideworks::Station Panel(int I)
 {
     if(I==ClockIndex)return {2420,1740,2,0,Tideworks::Vent,"Sign out the late shift",
-        "Crew   /   We'll hold the car on your first crossing.","Vent the south line to power the clock."};
+        "Crew   /   047 left empty. We can hold it for three seconds on your first crossing.","Vent the south line to power the clock."};
     auto P=Tideworks::Controls[I];
+    if(I==5){P.Label="Read quay log 047";P.Result="Quay log   /   13 Nov 22:50. Car 047 sealed EMPTY. Signed by Len.";}
     if(I==0){P.X=1610;P.Y=-520;P.Label="Take tag and shift caller";P.Result="Press F / Y to call the centre return. The foreman answers a shift call.";}
     if(!P.Bit){P.X=5360;P.Y=569;}
     return P;
@@ -34,7 +35,7 @@ struct Link
     bool Crew=false;
     bool Called=false, Entered=false;
     double Seconds=0;
-    const char* Line="Late shift   /   The car is below us. Bring one return line back online.";
+    const char* Line="Control   /   Vale, rescue briefing 03:10. Bring the freight lift online.";
     double Height() const {return -370.*(1.-std::fmin(Seconds/2.,1.));}
     double Gate() const {return 360.*std::fmax(0.,std::fmin(Seconds-2.,1.));}
     const char* Goal() const
@@ -64,7 +65,7 @@ struct Link
         if(!Tideworks::CanUse(Flags,P)){Line=P.Denied;return false;}
         Flags|=P.Bit;Line=P.Result;
         if(I==ClockIndex)Crew=true;
-        else if(!P.Bit){Called=true;Line="Foreman   /   That car is reserved for the late shift.";}
+        else if(!P.Bit){Called=true;Line="Foreman   /   That car is already booked. Who gave you this channel?";}
         return true;
     }
     bool Step(double Dt,double X)

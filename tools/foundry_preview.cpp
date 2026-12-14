@@ -58,6 +58,16 @@ int main(int argc,char** argv) {
         }
         return 0;
     }
+    if(Mode=="records" || Mode=="threshold"){
+        auto Lights=[](int x,int y,int z,unsigned col,int power,int radius,bool shadow){
+            std::printf("L %06x %d %d %d %d %d %d\n",col,x,y,z,power,radius,int(shadow));
+        };
+        Hall(Draw{},Lights);
+        RescueFixtures(Draw{},Lights);
+        Panel(Draw{470,0,0},2);
+        Bunk(Draw{110,240,-62});
+        return 0;
+    }
     Model body;
     if(Mode=="foreman"){Suit(body,Petrol);return 0;}
     if(Mode=="pair" || Mode=="prisoner" || Mode=="alert" || Mode=="look"){

@@ -6,6 +6,7 @@
 class AStaticMeshActor;
 class AMGPlayerCharacter;
 class UStaticMesh;
+class UPointLightComponent;
 
 /**
  * Self-contained, provisional Gray Fox prison greybox.
@@ -54,6 +55,16 @@ private:
     int32 FocusedStation(const AMGPlayerCharacter* Player) const;
     void CommitService(uint32 Next, AMGPlayerCharacter* Player);
 
+    UPROPERTY(Transient)
+    AStaticMeshActor* DocketDesk=nullptr;
+    UPROPERTY(Transient)
+    AStaticMeshActor* TagLocker=nullptr;
+    UPROPERTY(Transient)
+    UPointLightComponent* ExitGlow=nullptr;
+    bool bCopiedSeal=false;
+    enum class EOptionalItem : uint8 { None, Seal, Tag };
+    EOptionalItem FocusedItem(const AMGPlayerCharacter* Player) const;
+    uint32 TransferOutcome = 0;
     uint32 Flags = 0;
     bool bPlayerInitialised = false;
     bool bHasLoadedSave = false;

@@ -1,6 +1,6 @@
 # Metal Gear (1987) Remaster
 
-> [Tideworks to The Foreman — continuous desktop Unreal mode](docs/FREIGHT.md) · Separate mode, pending an engine build. [Watch Len’s reply (Blender preview)](docs/art/Len-reply.mp4)
+> [The Foreman · Transfer 047](docs/FREIGHT.md) · Optional playable interlude at the completed rescue lift, pending Unreal verification. [Watch the 10-second Blender study](docs/art/Transfer-047.mp4)
 
 > [Tideworks level review](docs/TIDEWORKS.md) · [Offline route test](docs/Tideworks.html) · [Foundry art pass and Blender previews](docs/FOUNDRY.md) · Original procedural characters and modular interiors. Unreal verification pending.
 

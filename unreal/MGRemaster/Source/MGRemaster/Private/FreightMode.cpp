@@ -62,6 +62,8 @@ void AFreightRunner::Tick(float Dt)
     Super::Tick(Dt);
     auto* PC=Cast<APlayerController>(GetController());
     if(!PC||!PC->IsLocalPlayer())return;
+    const auto* Mode=GetWorld()->GetAuthGameMode<AFreightMode>();
+    if(Mode && Mode->Shot.Active)return;
     auto Stick=[PC](FKey K){
         const float V=PC->GetInputAnalogKeyState(K);
         return float(Freight::Axis(V));
@@ -118,22 +120,22 @@ UStaticMeshComponent* AFreightMode::Box(FVector At,FVector Size,bool Solid)
 void AFreightMode::StartPlay()
 {
     Super::StartPlay();
-    // Build the tiny mono bank once, outside the input and camera loops.
-    Chimes.SetNum(int(Freight::Sound::Six)+1);
-    for(int I=1;I<Chimes.Num();++I){
-        auto& Samples=Chimes[I];
-        const auto SoundId=static_cast<Freight::Sound>(I);
-        Samples.SetNumUninitialized(FMath::CeilToInt(Freight::Length(SoundId)*Freight::Rate));
-        Freight::Render(SoundId,Samples.GetData(),Samples.Num());
-    }
     const bool YardOnly=UGameplayStatics::HasOption(OptionsString,TEXT("YardOnly"));
-    Link.Entered=YardOnly;
+    Link.Entered=Run.YardOnly=YardOnly;
     if(!YardOnly)BuildLink();
     const FVector StartAt=YardOnly?FVector(260,0,100):FVector(Freight::HallX+1610,Freight::HallY,100);
     if(YardOnly)
     {
         if(const auto* Save=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("GrayFoxSliceV1"),0)))
-            Run.Arrive(Freight::HasManifest(Save->SchemaVersion,Save->MissionFlags,Save->ServiceFlags));
+        {
+            if(Freight::CompletedRescue(Save->SchemaVersion,Save->MissionFlags,Save->ServiceFlags)){
+                SourceService=Save->ServiceFlags;
+                FromRescue=UGameplayStatics::HasOption(OptionsString,TEXT("FromRescue"));
+                Run.Caller=(SourceService&Tideworks::Tag)!=0;
+                Run.Arrive(Freight::HasManifest(Save->SchemaVersion,Save->MissionFlags,SourceService)||Save->bCopiedSeal);
+                if(Save->bCopiedSeal)Run.Line="Seal 047   /   The desk copy says EMPTY. Compare it with the register.";
+            }
+        }
     }
     Box({1300,0,-50},{2600,2300,100});
     Box({1300,0,690},{2600,2300,40});
@@ -162,18 +164,15 @@ void AFreightMode::StartPlay()
             OperatorMesh->SetWorldRotation(FRotator(0,180,0));
             if(MGFoundry::DressSuit(OperatorMesh,true))OperatorMesh->SetVisibility(false,false);
         }
-        // A pair of brass tongues below the driver's window. Their motion
-        // follows the two notes rather than a delayed animation callback.
-        for(int I=0;I<2;++I){
-            const double Y=I?42.:-42.;
-            Part({-105,Y,32},{24,40,44});
-            auto* Tongue=Part({-119,Y,44},{6,22,34});
-            Hammers.Add(Tongue);
-            if(Tongue){
-                if(auto* Tint=Tongue->CreateDynamicMaterialInstance(0))
-                    Tint->SetVectorParameterValue(TEXT("Color"),FLinearColor(.85f,.48f,.13f));
-            }
+        // Dispatch desk, clipped waybill and slotted intercom grille.
+        Part({-104,0,78},{27,116,52});
+        Part({-118,0,84},{3,72,39});
+        if(auto* Sheet=Part({-120.4,0,84},{1.8,65,34.5})){
+            if(auto* Tint=Sheet->CreateDynamicMaterialInstance(0))
+                Tint->SetVectorParameterValue(TEXT("Color"),FLinearColor(.82,.76,.52));
         }
+        for(int Side:{-1,1})for(int I=0;I<7;++I)
+            Part({-118,47.*Side,68.+3.8*I},{2,13,1.8});
         KeyLight=NewObject<UPointLightComponent>(Cab->GetOwner());
         KeyLight->SetupAttachment(Cab);
         KeyLight->SetRelativeLocation(FVector(-.34,-.23,4.5));
@@ -200,7 +199,7 @@ void AFreightMode::StartPlay()
         for(int J:{-1,1})Basket.Add(Box(FVector(2260+S*37,-680+J*25,139),{3,3,36},false));
     }
     Receipt=Box({2260,680,122},{33,22,2},false);
-    BuildBoard();
+
     for(int X:{360,1250,2250})for(int Y:{-735,0,735}){
         auto* L=NewObject<UPointLightComponent>(this);
         L->SetWorldLocation(FVector(X,Y,450));L->SetAttenuationRadius(1150);
@@ -218,17 +217,40 @@ void AFreightMode::StartPlay()
     }
 }
 
+bool AFreightMode::FileOutcome()
+{
+    if(!FromRescue || !Run.Outcome())return false;
+    // Re-read the existing slot. Never construct a new prison checkpoint
+    // or import results from either of the standalone practice launches.
+    auto* Save=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("GrayFoxSliceV1"),0));
+    if(!Save || Save->ServiceFlags!=SourceService ||
+        !Freight::CompletedRescue(Save->SchemaVersion,Save->MissionFlags,SourceService))return false;
+    Save->TransferOutcome=Run.Outcome();
+    return UGameplayStatics::SaveGameToSlot(Save,TEXT("GrayFoxSliceV1"),0);
+}
+
 void AFreightMode::Tick(float Dt)
 {
     Super::Tick(Dt);
     auto* PC=GetWorld()->GetFirstPlayerController();
     if(!PC||!PC->GetPawn())return;
-    UpdateBoard(Dt);
-    const bool WasWatching=Shot.Active;
-    if(WasWatching)FrameReply(PC,Dt);
-    if(Run.Learned && !Run.Answered && !Run.Open() &&
-        (PC->WasInputKeyJustPressed(EKeys::T)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Down)))
-        PlayCue(Freight::Sound::Lesson);
+    UpdateAudio(Dt);
+    if(Link.Entered && !Shot.Seen)BeginManifest(PC);
+    if(Shot.Active){
+        FrameManifest(PC,Dt);
+        return;
+    }
+    if(Run.Stage==Freight::Phase::Complete){
+        const auto Before=Run.Outbound;
+        Run.Step(Dt);
+        if((Before<3.6 && Run.Outbound>=3.6)||(Before<7. && Run.Outbound>=7.))
+            PlayCue(Freight::Foley::Radio);
+        if(FromRescue && (PC->WasInputKeyJustPressed(EKeys::E)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left))){
+            if(!Filed){Filed=FileOutcome();FileError=!Filed;}
+            if(Filed)UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true);
+        }
+        return;
+    }
     // Returning to the hall never resets the opponent or pauses an active race.
     if(Link.Entered && Platform && PC->GetPawn()->GetActorLocation().X<-100.){
         Link.Entered=false;
@@ -256,21 +278,23 @@ void AFreightMode::Tick(float Dt)
             break;
         }
     }
-    if(!WasWatching && (PC->WasInputKeyJustPressed(EKeys::E)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left))){
-        if(Focus!=Freight::Station::None){
+    if(PC->WasInputKeyJustPressed(EKeys::E)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left)){
+        if(Focus!=Freight::Station::None && Run.Stage!=Freight::Phase::Complete){
             const auto Previous=Run.Stage;
+            const bool HadCopy=Run.Copy;
             Run.Use(Focus);
-            if(Focus==Freight::Station::Register && !Run.Open())PlayCue(Freight::Sound::Lesson);
-            if(Previous!=Run.Stage && Run.Stage==Freight::Phase::Complete){
-                PlayCue(Run.Amnesty?Freight::Sound::Six:Freight::Sound::Five);
+            if(FromRescue && Run.Stage==Freight::Phase::Complete){
+                Filed=FileOutcome();FileError=!Filed;
             }
+            if((Focus==Freight::Station::Register && !Run.Open())||(!HadCopy && Run.Copy))
+                PlayCue(Freight::Foley::Paper);
+            if(Previous!=Run.Stage && (Run.Stage==Freight::Phase::Complete||Focus==Freight::Station::Intercom))
+                PlayCue(Freight::Foley::Radio);
         }
-    }else if(!WasWatching && (PC->WasInputKeyJustPressed(EKeys::R)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))){
-        const auto Tone=Run.Play(Focus);
-        if(Tone!=Freight::Sound::Silent){
-            PlayCue(Tone);
-            if(Run.Answered){PlayCue(Freight::Sound::Reply);BeginReply(PC);}
-        }
+    }else if(Focus==Freight::Station::Intercom && Run.CanBluff() &&
+        (PC->WasInputKeyJustPressed(EKeys::R)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left))){
+        Run.Bluff();
+        PlayCue(Freight::Foley::Radio);
     }
     if(Cab){
         // Park beside the lane before lowering. Keep the runner's path clear.
@@ -303,25 +327,32 @@ void AFreightHUD::DrawHUD()
         const float Letter=Canvas->SizeY*.095f;
         DrawRect(FLinearColor::Black,0,0,Canvas->SizeX,Letter);
         DrawRect(FLinearColor::Black,0,Canvas->SizeY-Letter,Canvas->SizeX,Letter);
-        DrawText(TEXT("Move or press Space / A to return"),FLinearColor::White,35,Letter*.42f,nullptr,Scale);
+        if(Mode->Shot.Cut()==1){
+            const float X=Canvas->SizeX*.5f-220*Scale,Y=Canvas->SizeY*.5f-85*Scale;
+            DrawRect(FLinearColor(.78f,.72f,.53f),X,Y,440*Scale,170*Scale);
+            DrawText(TEXT("DISPATCH     /     TRANSFER   047"),FLinearColor::Black,X+24*Scale,Y+18*Scale,nullptr,1.4f*Scale);
+            DrawRect(FLinearColor::Black,X+24*Scale,Y+51*Scale,392*Scale,2*Scale);
+            DrawText(TEXT("FILED      13 NOV     23:40"),FLinearColor::Black,X+24*Scale,Y+62*Scale,nullptr,1.45f*Scale);
+            DrawText(TEXT("PASSENGER       VALE"),FLinearColor(.32f,.018f,.008f),X+24*Scale,Y+96*Scale,nullptr,1.75f*Scale);
+            DrawText(TEXT("TRANSFER     14 NOV     04:00"),FLinearColor::Black,X+24*Scale,Y+137*Scale,nullptr,Scale);
+        }
+        if(Mode->FromRescue)
+            DrawText(TEXT("TRANSFER 047    /    VALE    /    FREIGHT YARD"),Amber,Canvas->SizeX*.42f,Letter*.42f,nullptr,Scale);
+        DrawText(TEXT("Space / A    Skip"),FLinearColor::White,35,Letter*.42f,nullptr,Scale);
         DrawText(UTF8_TO_TCHAR(Mode->Shot.Caption()),FLinearColor::White,35,Canvas->SizeY-Letter*.65f,nullptr,1.32f*Scale);
         return;
     }
     if(R.Stage==Freight::Phase::Complete){
-        // Keep the scene live. Let the physical rack and the missing note
-        // resolve before showing any results, even if the player turns away.
-        const float Y=Canvas->SizeY-110*Scale;
-        DrawRect(FLinearColor(.01f,.025f,.035f,.85f),0,Y,Canvas->SizeX,110*Scale);
-        for(int K=0;K<6;++K){
-            const bool Up=K<Mode->Lit;
-            DrawRect(Up?Amber:FLinearColor(.21f,.24f,.24f),30+K*22*Scale,Y+(Up?12:22)*Scale,15*Scale,20*Scale);
-        }
-        const bool Resolved=Mode->CueTime>=Freight::Phrase[5].At;
-        DrawText(Resolved?FString(UTF8_TO_TCHAR(R.Line)):FString(TEXT("OUTBOUND    /    Roll call")),
-            FLinearColor::White,30,Y+49*Scale,nullptr,1.28f*Scale);
-        if(Mode->CueTime>7.)
-            DrawText(FString::Printf(TEXT("%d / 6 signed out     Watch reports  %d     Tags shown  %d     09:00 received   /   00:11 issued"),
-                Mode->Lit,Mode->Shift.Reports,Mode->Shift.Checks),Amber,30,Y+79*Scale,nullptr,Scale);
+        const float Y=Canvas->SizeY-114*Scale;
+        DrawRect(FLinearColor(.01f,.025f,.035f,.9f),0,Y,Canvas->SizeX,114*Scale);
+        DrawText(R.Amnesty?TEXT("OUTBOUND    /    VALE + LEN"):TEXT("OUTBOUND    /    VALE ALONE"),Amber,30,Y+10*Scale,nullptr,1.18f*Scale);
+        DrawText(UTF8_TO_TCHAR(R.Radio()),FLinearColor::White,30,Y+43*Scale,nullptr,1.26f*Scale);
+        if(Mode->FromRescue)
+            DrawText(Mode->FileError?TEXT("Save failed. E / X   Retry"):TEXT("Lead filed   /   E / X   Return to rescue checkpoint"),
+                Amber,30,Y+78*Scale,nullptr,Scale);
+        else if(R.Outbound>=10.5)
+            DrawText(FString::Printf(TEXT("047   /   RECEIPT RETAINED      Reports   %d     Tags shown   %d     Crew   %s"),
+                Mode->Shift.Reports,Mode->Shift.Checks,R.Crew?TEXT("SIGNED OUT"):TEXT("ON SHIFT")),Amber,30,Y+78*Scale,nullptr,Scale);
         return;
     }
     DrawRect(FLinearColor(.01f,.025f,.035f,.84f),0,0,Canvas->SizeX,88*Scale);
@@ -338,36 +369,43 @@ void AFreightHUD::DrawHUD()
         Hint=FString(TEXT("E  /  X     "))+UTF8_TO_TCHAR(Freight::Panel(Mode->PanelIndex).Label);
     if(Mode->Focus!=Freight::Station::None && R.Stage!=Freight::Phase::Complete)
         Hint=FString(TEXT("E  /  X     "))+UTF8_TO_TCHAR(Freight::Posts[int(Mode->Focus)].Name);
-    if(Link.Entered && R.Stage==Freight::Phase::Drawn && R.Witness){
-        if(Mode->Focus==Freight::Station::Return)Hint=TEXT("E / X   Bring Len down");
-        if(Mode->Focus==Freight::Station::Dispatch)
-            Hint=R.Cab>-380?TEXT("E / X   Leave Len behind"):TEXT("Wait for the cab to clear Dispatch");
+    if(Link.Entered && !R.Open()){
+        if(Mode->Focus==Freight::Station::Register)Hint=TEXT("E / X   Read transfer 047");
+        if(Mode->Focus==Freight::Station::Intercom){
+            Hint=R.CanChallenge()?TEXT("E / X   Show conflicting records"):
+                R.Stage==Freight::Phase::Holding?TEXT("E / X   Call Len away from Dispatch"):TEXT("Intercom");
+            if(R.CanBluff())Hint+=TEXT("     R / D-left   Bluff as Dispatch   (one attempt, 10s)");
+        }
+        if(Mode->Focus==Freight::Station::Dispatch){
+            if(R.Stage==Freight::Phase::Waiting)Hint=R.Cab>=820?TEXT("E / X   Start freight race"):TEXT("Waiting for the cab to reset");
+            if(R.Stage==Freight::Phase::Drawn)Hint=R.Cab>-380?TEXT("E / X   Depart without Len"):TEXT("Wait for the cab to clear Dispatch");
+        }
+        if(Mode->Focus==Freight::Station::Return && R.CanCheckSeal())
+            Hint=TEXT("E / X   Compare seal 047 with register");
+        if(Mode->Focus==Freight::Station::Return && R.Witness && R.Stage==Freight::Phase::Drawn)
+            Hint=TEXT("E / X   Bring Len down");
+        if(R.Caller && !R.Recognised && (R.Stage==Freight::Phase::Holding||R.Stage==Freight::Phase::Racing))
+            Hint+=TEXT("     F / Y   Shift call");
     }
-    if((Link.Flags&Tideworks::Tag) && !R.Open() && !Link.Called)
-        Hint+=TEXT("     F / Y   Call centre return");
-    if(Link.Entered && R.Caller && !R.Open() && !R.Answered)
-        Hint+=R.Recognised?TEXT("     Caller recognised"):TEXT("     F / Y   Shift call");
+    if(!Link.Entered && (Link.Flags&Tideworks::Tag) && !Link.Called)Hint+=TEXT("     F / Y   Call centre return");
     if(!Link.Entered && Mode->Shift.Challenged())
         Hint=(Link.Flags&Tideworks::Tag)&&Mode->Shift.CanVouch()?TEXT("E / X   Present shift tag"):
             TEXT("Watch   /   Hold on. Who signed you in?");
-    if(Link.Entered && !R.Open() && !R.Answered){
-        if(Mode->Focus==Freight::Station::Register && R.Read)Hint+=TEXT("     R / D-left  Replay call");
-        else if(Mode->Focus==Freight::Station::Bell)Hint+=TEXT("     R / D-left  III high");
-        else if(Mode->Focus==Freight::Station::Dispatch)Hint+=TEXT("     R / D-left  I low");
-        else if(Mode->Focus==Freight::Station::Return)Hint+=TEXT("     R / D-left  II middle");
-    }
     DrawText(Hint,Amber,30,Base+46*Scale,nullptr,1.15f*Scale);
-    if(Mode->Cue==Freight::Sound::Lesson && Mode->CueTime<5.){
-        const int Beat=Freight::Lights(Mode->Cue,Mode->CueTime);
-        const TCHAR* Demonstration[]={TEXT(""),TEXT("III   HIGH     Shift bell"),TEXT("I   LOW     Dispatch"),TEXT("II   MIDDLE     Return")};
-        DrawText(TEXT("Crew   /   This is how we call him home."),Amber,30,100*Scale,nullptr,1.18f*Scale);
-        DrawText(Demonstration[Beat],FLinearColor::White,30,125*Scale,nullptr,1.22f*Scale);
-    }else if(Link.Entered && R.Answered && !R.Open()){
-        DrawText(TEXT("III    I    II      /      Two bells answer from the cab."),Amber,30,100*Scale,nullptr,1.2f*Scale);
-    }else if(Link.Entered && !R.Open() && (R.Notes || R.Learned)){
-        const FString Caption=FString(R.Learned?TEXT("Home call   III   I   II     T / D-down replay     "):TEXT(""))+
-            (R.Notes==2?TEXT("Played   III   I"):R.Notes==1?TEXT("Played   III"):TEXT("R / D-left   Ring a console"));
-        DrawText(Caption,Amber,30,100*Scale,nullptr,1.2f*Scale);
+    if(Link.Entered){
+        if(R.Stage==Freight::Phase::Drawn && !R.Witness){
+            const FString Timer=R.BluffLive||R.Cab>=670.
+                ?FString::Printf(TEXT("DISPATCH    /    %.1f s remaining"),R.Window())
+                :FString(R.Cab>-380?TEXT("DISPATCH    /    Clear now"):TEXT("DISPATCH    /    Wait for cab clearance"));
+            DrawText(Timer,Amber,30,105*Scale,nullptr,1.28f*Scale);
+        }else if(Mode->MapOpen){
+            DrawRect(FLinearColor(.01f,.025f,.035f,.94f),20,98*Scale,900*Scale,136*Scale);
+            DrawText(TEXT("TRANSFER 047     /     VALE     /     TAB or D-up to close"),Amber,30,110*Scale,nullptr,1.15f*Scale);
+            DrawText(TEXT("13 NOV    23:40   Filed        14 NOV    03:10   Rescue briefing        04:00   Transfer"),FLinearColor::White,30,150*Scale,nullptr,Scale);
+            DrawText(UTF8_TO_TCHAR(R.File()),FLinearColor::White,30,187*Scale,nullptr,1.12f*Scale);
+        }else if(!R.Open() && R.Stage==Freight::Phase::Waiting){
+            DrawText(TEXT("047    /    Your name was filed before the briefing.     Tab / D-up   Review file"),Amber,30,105*Scale,nullptr,1.06f*Scale);
+        }
     }
     if(!Link.Entered){
         // Only active attention produces a bearing. The plan never plots unseen staff.
@@ -424,8 +462,9 @@ void AFreightHUD::DrawHUD()
         }
         return;
     }
-    if(R.Read||R.Bag){
-        const FString Items=FString(R.Read?TEXT("SHIFT RECORD    "):TEXT(""))+
+    if(R.Read||R.Bag||R.Crew){
+        const FString Items=FString(R.Log?TEXT("QUAY LOG    "):TEXT(""))+
+            (R.Crew?TEXT("CREW    "):TEXT(""))+(R.Register?TEXT("REGISTER    "):TEXT(""))+
             (R.Bag?TEXT("HEADPHONES    "):TEXT(""))+(R.Copy?TEXT("RECEIPT"):TEXT(""));
         DrawText(Items,Amber,30,Base-35*Scale,nullptr,Scale);
     }
@@ -441,8 +480,7 @@ void AFreightHUD::DrawHUD()
         FVector2D Screen;
         if(PlayerOwner->ProjectWorldLocationToScreen(FVector(P.X,P.Y,175),Screen,true)
             && Screen.Y>92*Scale && Screen.Y<Base-30 && Screen.X>12 && Screen.X<Left-80)
-            DrawText(I==0?FString(TEXT("I   DISPATCH")):I==1?FString(TEXT("II   RETURN")):
-                I==2?FString(TEXT("III   SHIFT BELL")):FString(UTF8_TO_TCHAR(P.Name)),Amber,Screen.X-25,Screen.Y,nullptr,Scale);
+            DrawText(FString(UTF8_TO_TCHAR(P.Name)),Amber,Screen.X-25,Screen.Y,nullptr,Scale);
     }
     if(!R.Open()){
         const bool Answering=R.Diversion>0 || R.Stage==Freight::Phase::Drawn;
@@ -535,12 +573,13 @@ void AFreightMode::TickLink(float Dt,APlayerController* PC)
     }
     if(Arrived){
         MapOpen=false;
-        if(Run.Learned&&!Run.Answered&&!Run.Open())PlayCue(Freight::Sound::Lesson);
+
         Run.Crew=Link.Crew;Run.Reports=Shift.Reports;
         Run.Caller=(Link.Flags&Tideworks::Tag)!=0;
         if(Run.Stage==Freight::Phase::Waiting && Run.Reports>0)
             Run.Line="Foreman   /   The watch already called. I'll be quicker this time.";
         if(!Run.Open())Run.Arrive((Link.Flags&Tideworks::Record)!=0);
+        if(!Shot.Seen)BeginManifest(PC);
         return;
     }
     const FVector View=PC->GetControlRotation().Vector().GetSafeNormal2D();
@@ -566,10 +605,7 @@ void AFreightMode::TickLink(float Dt,APlayerController* PC)
     }
     if(PanelIndex!=INDEX_NONE && (PC->WasInputKeyJustPressed(EKeys::E)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left))){
         if(Link.Use(PanelIndex)){
-            if(PanelIndex==Freight::ClockIndex||PanelIndex==5){
-                Run.Learned=true;
-                PlayCue(Freight::Sound::Lesson);
-            }
+            if(PanelIndex==Freight::ClockIndex||PanelIndex==5)PlayCue(Freight::Foley::Paper);
             if(PanelIndex!=6)Shift.LastPanel=PanelIndex;
             const auto Bit=Freight::Panel(PanelIndex).Bit;
             if(auto* M=Barriers.Find(Bit)){
@@ -606,48 +642,23 @@ void AFreightMode::TickWatch(float Dt,APlayerController* PC)
     }
 }
 
-void AFreightMode::BuildBoard()
+void AFreightMode::PlayCue(Freight::Foley Id)
 {
-    auto Finish=[this](FVector At,FVector Size,FLinearColor Colour){
-        auto* M=Box(At,Size,false);
-        if(M&&M->GetMaterial(0)){
-            if(auto* Paint=M->CreateDynamicMaterialInstance(0))
-                Paint->SetVectorParameterValue(TEXT("Color"),Colour);
-        }
-        return M;
-    };
-    const FLinearColor Slate(.025f,.046f,.056f),Brass(.57f,.32f,.11f);
-    Finish({2558,0,205},{10,288,172},Slate);
-    for(double Z:{128.,275.})Finish({2551,0,Z},{6,284,5},Brass);
-    for(int I=0;I<6;++I){
-        const double Y=(I-2.5)*46.;
-        Finish({2549,Y,199},{5,37,124},FLinearColor(.006f,.011f,.012f));
-        Finish({2543,Y,247},{9,6,6},Brass);
-        Tickets.Add(Finish({2540,Y,163},{4,27,42},I==5?Brass:FLinearColor(.66f,.58f,.42f)));
-        auto* Lamp=NewObject<UPointLightComponent>(this);
-        Lamp->SetWorldLocation(FVector(2518,Y,230));Lamp->SetAttenuationRadius(61);
-        Lamp->SetLightColor(I==5?FLinearColor(1,.48f,.14f):FLinearColor(.5f,.92f,.86f));
-        Lamp->SetIntensity(0);Lamp->SetCastShadows(false);Lamp->RegisterComponent();
-        Lamps.Add(Lamp);
-    }
-}
-
-void AFreightMode::PlayCue(Freight::Sound NewCue)
-{
-    Cue=NewCue;CueTime=0;
     auto* Wave=NewObject<USoundWaveProcedural>(this);
     Wave->NumChannels=1;
     Wave->SetSampleRate(Freight::Rate);
-    Wave->Duration=float(Freight::Length(Cue));
+    Wave->Duration=float(Freight::Frames(Id))/Freight::Rate;
     Wave->bLooping=false;
-    const auto& PCM=Chimes[int(Cue)];
+    TArray<int16> PCM;
+    PCM.SetNumUninitialized(Freight::Frames(Id));
+    Freight::Render(Id,PCM.GetData());
     Wave->QueueAudio(reinterpret_cast<const uint8*>(PCM.GetData()),PCM.Num()*sizeof(int16));
     if(auto* Audio=UGameplayStatics::SpawnSound2D(this,Wave,.78f)){
         Voices.Add(Audio);Lifetimes.Add(Wave->Duration+.1);
     }
 }
 
-void AFreightMode::UpdateBoard(float Dt)
+void AFreightMode::UpdateAudio(float Dt)
 {
     for(int I=Voices.Num()-1;I>=0;--I){
         Lifetimes[I]-=Dt;
@@ -655,55 +666,59 @@ void AFreightMode::UpdateBoard(float Dt)
         if(IsValid(Voices[I].Get()))Voices[I]->Stop();
         Voices.RemoveAtSwap(I);Lifetimes.RemoveAtSwap(I);
     }
-    CueTime+=Dt;
-    if(Run.Stage!=Freight::Phase::Complete)return;
-    Lit=Freight::Lights(Cue,CueTime);
-    for(int I=0;I<Lit && I<Tickets.Num();++I){
-        const double T=FMath::Clamp((CueTime-Freight::Phrase[I].At)*3.8,0.,1.);
-        if(Tickets[I])Tickets[I]->SetWorldLocation(FVector(2540,(I-2.5)*46.,163+67*T*T*(3.-2.*T)));
-        Lamps[I]->SetIntensity(float(95+460*(1.-T)));
-    }
 }
 
-void AFreightMode::BeginReply(APlayerController* PC)
+void AFreightMode::BeginManifest(APlayerController* PC)
 {
-    if(!Cab||Shot.Seen)return;
+    if(!Shot.Begin())return;
+    if(!Cab){Shot.Active=false;return;}
     Insert=GetWorld()->SpawnActor<ACameraActor>(Cab->GetComponentLocation(),FRotator::ZeroRotator);
-    if(!Insert)return;
-    Shot.Begin();
-    FrameReply(PC,0);
+    if(!Insert){Shot.Active=false;return;}
+    if(auto* Runner=Cast<AFreightRunner>(PC->GetPawn())){
+        Runner->ConsumeMovementInputVector();
+        Runner->GetCharacterMovement()->StopMovementImmediately();
+    }
+    PlayCue(Freight::Foley::Brake);
+    FrameManifest(PC,0);
     if(Shot.Active)PC->SetViewTarget(Insert);
 }
 
-void AFreightMode::FrameReply(APlayerController* PC,float Dt)
+void AFreightMode::FrameManifest(APlayerController* PC,float Dt)
 {
-    float MX=0,MY=0;
-    PC->GetInputMouseDelta(MX,MY);
-    bool Skip=!IsValid(Insert.Get())||!IsValid(Cab.Get())||FMath::Abs(MX)+FMath::Abs(MY)>3;
-    for(const FKey& K:{EKeys::W,EKeys::A,EKeys::S,EKeys::D,EKeys::SpaceBar,EKeys::E,
-        EKeys::Gamepad_FaceButton_Bottom,EKeys::Gamepad_FaceButton_Left})
-        Skip|=PC->IsInputKeyDown(K);
-    for(const FKey& K:{EKeys::Gamepad_LeftX,EKeys::Gamepad_LeftY,EKeys::Gamepad_RightX,EKeys::Gamepad_RightY})
-        Skip|=FMath::Abs(PC->GetInputAnalogKeyState(K))>.21f;
-    Shot.Step(Dt,Skip);
+    bool Moving=false;
+    for(const FKey& K:{EKeys::W,EKeys::A,EKeys::S,EKeys::D})Moving|=PC->IsInputKeyDown(K);
+    for(const FKey& K:{EKeys::Gamepad_LeftX,EKeys::Gamepad_LeftY})
+        Moving|=FMath::Abs(PC->GetInputAnalogKeyState(K))>.21f;
+    const bool Skip=!IsValid(Insert.Get())||!IsValid(Cab.Get())||
+        PC->WasInputKeyJustPressed(EKeys::SpaceBar)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Bottom);
+    const double Previous=Shot.Time;
+    Shot.Step(Dt,Moving,Skip);
     if(!Shot.Active){
         PC->SetViewTarget(PC->GetPawn());
         if(IsValid(Insert.Get()))Insert->Destroy();
         Insert=nullptr;
         if(Foreman)MGFoundry::Pose(Foreman,0,0);
         if(KeyLight)KeyLight->SetIntensity(900);
-        for(auto& Hammer:Hammers)if(Hammer)Hammer->SetRelativeRotation(FRotator::ZeroRotator);
         return;
     }
-    const auto Origin=Cab->GetComponentLocation();
-    const double T=Shot.Push();
-    const FVector Eye=Origin+FVector(-394.+175*T,-81.+75*T,90.+69*T);
-    const FVector Look=Origin+FVector(-58.+48*T,0,91.+60*T);
-    Insert->SetActorLocationAndRotation(Eye,(Look-Eye).Rotation());
-    Insert->GetCameraComponent()->SetFieldOfView(float(60.-20*T));
-    const double Hit=Shot.StrikeAt(0)+Shot.StrikeAt(1);
-    if(Foreman)MGFoundry::Pose(Foreman,5.+6*Hit-5*T,0);
-    if(KeyLight)KeyLight->SetIntensity(float(1600.+2800*Hit));
-    for(int I=0;I<Hammers.Num();++I)
-        if(Hammers[I])Hammers[I]->SetRelativeRotation(FRotator(-38.*Shot.StrikeAt(I),0,0));
+    if(Previous<4 && Shot.Time>=4)PlayCue(Freight::Foley::Paper);
+    else if((Previous<1 && Shot.Time>=1)||(Previous<6.5 && Shot.Time>=6.5))PlayCue(Freight::Foley::Radio);
+    const double U=Shot.Progress();
+    const FVector Origin=Cab->GetComponentLocation();
+    FVector Eye,Target;
+    double Fov,Tilt;
+    if(Shot.Cut()==0){
+        Eye=FVector(-450+155*U,86-42*U,104+23*U);
+        Target=FVector(-48,0,113+19*U);Fov=52-6*U;Tilt=3+8*U;
+    }else if(Shot.Cut()==1){
+        Eye=FVector(-213+11*U,8-12*U,91);
+        Target=FVector(-121,0,84);Fov=53;Tilt=11;
+    }else{
+        Eye=FVector(-225+34*U,-36+22*U,155);
+        Target=FVector(-2,0,154+2*U);Fov=44-4*U;Tilt=11-10*FMath::Min(1.,2*U);
+    }
+    Insert->SetActorLocationAndRotation(Origin+Eye,(Target-Eye).Rotation());
+    Insert->GetCameraComponent()->SetFieldOfView(float(Fov));
+    if(Foreman)MGFoundry::Pose(Foreman,float(Tilt),0);
+    if(KeyLight)KeyLight->SetIntensity(float(1350+550*FMath::Min(1.,Shot.Time)));
 }

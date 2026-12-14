@@ -5,6 +5,90 @@
 
 namespace Foundry
 {
+// Keep the first three rooms on the hall actor. Their collision comes from
+// the same rectangles as the route checks, including the usable desk.
+template<class B,class L> void RescueFixtures(B Box,L Light)
+{
+    for(const auto& R:Tideworks::Blocks){
+        if(R.X>=1400)continue;
+        if(R.X==Tideworks::Screen.X){
+            // Suspended privacy screen with a rolled hem and a quiet edge.
+            Box(Iron,R.X,R.Y,121,11,R.D+8,9);
+            for(int S:{-1,1}){
+                Box(Zinc,R.X,R.Y+S*94,175,4,5,103);
+                Box(Iron,R.X,R.Y+S*94,228,22,18,8);
+            }
+            for(int I=0;I<17;++I){
+                const int Y=R.Y-96+12*I;
+                const int X=R.X+(I%2?5:-5);
+                Box(Zinc,X,Y,111,5,4,15);
+                Box(I%2?Petrol:Olive,X,Y,12,8,13,188);
+                Box(Linen,X,Y,-76,9,13,7);
+                Box(Chalk,X,Y,61,9,13,3);
+            }
+        }else if(R.X==Tideworks::DocketDesk.X){
+            Box(Iron,R.X,R.Y,-51,R.W-6,R.D-4,98);
+            Box(Zinc,R.X,R.Y,-2,R.W,R.D,4);
+            Box(Black,R.X,R.Y,-.2,R.W-6,R.D-5,1);
+            for(int K:{-1,1})for(int J=0;J<3;++J){
+                Box(Petrol,R.X+K*48,-365,-18-29*J,91,4,27);
+                Box(Zinc,R.X+K*48,-362,-16-29*J,27,4,4);
+                Box(Linen,R.X+K*48-28,-362,-16-29*J,17,3,8);
+            }
+            // Carbon copy, corner tabs, ruled lines and stamp.
+            Box(Rust,25,-394,1.3,52,48,2,0,0,-7);
+            Box(Linen,24,-394,2.8,46,42,1);
+            Box(Chalk,25,-393,3.5,41,39,.6);
+            for(int J=0;J<6;++J)Box(Iron,21,-406+4*J,4,24,.6,.2);
+            Box(Rust,36,-381,4,12,5,.3,0,0,13);
+            for(int J=0;J<6;++J)Box(J%2?Umber:Linen,90,-424,2+J*4,41,31,3.8,0,0,J*2);
+            Box(Iron,-39,-427,3,30,24,6);
+            Box(Zinc,-39,-430,32,4,4,57);
+            Box(Iron,-17,-430,60,49,6,6);
+            Box(Petrol,8,-424,57,52,19,11);
+            Box(Lamp,8,-423,50,47,15,3);
+            Light(8,-401,39,0xffaf69,380,194,false);
+        }else{
+            if(R.X==Tideworks::TagLocker.X){
+                Box(Amber,R.X,R.Y,-34,54,R.D+5,56);
+                for(int K=-1;K<=1;++K)Box(Black,R.X+K*13,R.Y,-34,6,R.D+8,34);
+            }
+            const bool Tall=R.H>150;
+            Box(Tall?Petrol:Iron,R.X,R.Y,R.H*.5-100,R.W,R.D,R.H);
+            for(int Z:{-94,R.H-106})Box(Black,R.X,R.Y,Z,R.W+2,R.D+2,11);
+            for(int S:{-1,1}){
+                const double Y=R.Y+S*R.D*.5;
+                for(int K=0;K<4;++K)Box(Black,R.X,Y,R.H-129-K*6,R.W*.72,3,3);
+                Box(Linen,R.X,Y,-51,R.W*.38,4,14);
+                Box(Amber,R.X,Y,-51,R.W*.24,5,3);
+                Box(Zinc,R.X+S*(R.W*.5-6),R.Y,R.H*.5-100,7,R.D+4,R.H);
+            }
+        }
+    }
+    // Seven-segment enamel transfer plaque facing the player from the desk.
+    Box(Black,118,-469,93,171,8,73);
+    Box(Amber,118,-463,62,166,4,4);
+    const int Masks[]={63,102,7};
+    for(int I=0;I<3;++I){
+        const int X=79+39*I;
+        for(int K=0;K<7;++K){
+            if(!(Masks[I]&(1<<K)))continue;
+            const int DX[]={0,12,12,0,-12,-12,0};
+            const int DZ[]={24,12,-12,-24,-12,12,0};
+            Box(Chalk,X+DX[K],-463,96+DZ[K],DX[K]?4:23,5,DX[K]?22:4);
+        }
+    }
+    for(int S:{-1,1}){
+        Box(Rust,118+S*77,-463,96,4,5,49);
+        for(int K=0;K<7;++K)Box(Zinc,118+S*77,-460,75+K*7,6,2,2);
+    }
+    // Guide the eye around the screen, with tungsten at the record and
+    // cooler light on the far side. Nothing spans the walkable aperture.
+    for(int I=0;I<6;++I)Box(Linen,-225+I*52,-123,-99.5,37,5,.7);
+    Light(37,-259,104,0xffb671,1050,362,false);
+    Light(238,116,120,0x8bd9ed,1320,354,false);
+}
+
 // One instanced batch for all fixed equipment. Moving shutters and live
 // controls have their own owners so a state change never rebuilds the room.
 template<class B,class L> void Annex(B Box,L Light,bool Connected=false)
@@ -33,7 +117,7 @@ template<class B,class L> void Annex(B Box,L Light,bool Connected=false)
     }
     for(const auto& R : Tideworks::Blocks)
     {
-        if(R.Gate || (Connected && (R.Y==1200 || R.X<1400 || R.X==5600 || R.X==5460))) continue;
+        if(R.Gate || R.X<1400 || (Connected && (R.Y==1200 || R.X==5600 || R.X==5460))) continue;
         const Finish Tone=R.H<160 ? Zinc : (R.Y<0 ? Petrol : Iron);
         Box(Tone,R.X,R.Y,R.H*.5-100,R.W,R.D,R.H);
         Box(Black,R.X,R.Y,-91,R.W+2,R.D+2,18);

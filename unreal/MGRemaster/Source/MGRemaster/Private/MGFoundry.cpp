@@ -239,9 +239,12 @@ bool DressRunner(UStaticMeshComponent* Mesh)
 void Stride(UStaticMeshComponent* Mesh,const Freight::Gait& Gait)
 {
     const auto Left=Gait.Sample(-1),Right=Gait.Sample(1);
+    // Limb offsets are in centimetres. Patrol cylinders keep their original
+    // non-uniform collision scale, while procedural limbs use world scale.
+    const FVector Scale=Mesh->GetComponentScale();
     for(USceneComponent* Part:Mesh->GetAttachChildren()){
         if(Part->ComponentHasTag(TEXT("FoundryChest"))){
-            Part->SetRelativeLocation(FVector(0,0,-Gait.Dip()));
+            Part->SetRelativeLocation(FVector(0,0,-Gait.Dip())/Scale);
             continue;
         }
         for(int I=Foundry::BootL;I<Foundry::RegionCount;++I){
@@ -261,7 +264,7 @@ void Stride(UStaticMeshComponent* Mesh,const Freight::Gait& Gait)
                 Pivot=FVector(3,0,42);Goal=Pivot-FVector(0,0,Gait.Dip());Angle=Leg.ArmAngle;
             }
             const FRotator Rotation(Angle,0,0);
-            Part->SetRelativeLocationAndRotation(Goal-Rotation.RotateVector(Pivot),Rotation);
+            Part->SetRelativeLocationAndRotation((Goal-Rotation.RotateVector(Pivot))/Scale,Rotation);
             break;
         }
     }
@@ -306,7 +309,10 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
             Light->SetCastShadows(bShadows);
             Light->RegisterComponent();
         };
-        if (Tag==TEXT("Floor")) Foundry::Hall(Batch,AddLight);
+        if (Tag==TEXT("Floor")){
+            Foundry::Hall(Batch,AddLight);
+            Foundry::RescueFixtures(Batch,AddLight);
+        }
         else Foundry::Annex(Batch,AddLight,Tag==TEXT("LinkFloor"));
         Batch.Build(-Origin);
     }

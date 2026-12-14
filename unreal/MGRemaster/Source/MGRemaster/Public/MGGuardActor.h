@@ -5,6 +5,7 @@
 
 class UStaticMeshComponent;
 class UCapsuleComponent;
+namespace Freight { struct Gait; }
 
 UCLASS()
 class MGREMASTER_API AMGGuardActor : public AActor
@@ -17,6 +18,7 @@ public:
     virtual float TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent,
                              AController* EventInstigator, AActor* DamageCauser) override;
 
+    void AssignRound(int32 Index);
     bool IsIncapacitated() const { return bIncapacitated; }
     uint32 GetAwarenessState() const { return AwarenessState; }
     float GetSuspicion() const { return Suspicion; }
@@ -41,6 +43,15 @@ private:
     UPROPERTY(VisibleAnywhere, Category="Prototype")
     UStaticMeshComponent* ProxyBody;
 
+    UPROPERTY(EditAnywhere, Category="Prototype")
+    bool bShowPatrolDebug=false;
+    TSharedPtr<Freight::Gait> Walking;
+    FVector LastStridePosition=FVector::ZeroVector;
+    int32 RoundIndex=INDEX_NONE;
+    int32 NextStop=0;
+    float PauseLeft=0.f;
+    float BlockedTime=0.f;
+    void WalkRound(float Dt);
     FVector PatrolOrigin = FVector::ZeroVector;
     FVector LastKnownPlayerPosition = FVector::ZeroVector;
     bool bPatrolForward = true;

@@ -1,57 +1,66 @@
-# Tideworks • The Foreman
+# The Foreman · Transfer 047
 
-The PC FreightMode source connects the original pump hall, lift, yard and departure in one Unreal 5.7 world. The same pawn and run state persist through a brief optional camera cut. The project still boots into its existing mission. The connected mode starts fresh at intake, without touching mission saves. The browser route study is a separate layout tool.
+[Watch the ten-second cab study](art/Transfer-047.mp4). The Blender preview uses the project's procedural worker mesh, captions and synthesised lift brake, paper and radio sounds. Unreal stages the shot live and displays the transfer as a readable insert. There is no recorded voice performance.
 
-## Launch
+## Where it fits
 
-On a Windows development host with Unreal 5.7 and C++ build tools, run `./scripts/play_freight.ps1` from the repository. Supply `-EngineRoot` if needed. Use `-YardOnly` for the earlier isolated test that imports a valid completed version 2 record. The script builds the editor target and requests the FreightMode override on the Entry map. This launch path awaits verification on an Unreal host.
+Gray Fox's rescue leaves the player looking for a scientist. The freight record links the scientist's equipment to a supposedly empty car. Use the lift once to complete the escape and secure the checkpoint. Face the same console and interact again to follow the transfer from Vale's perspective. This is an optional original side story. Tideworks names the industrial site.
 
-| Action | PC | Standard Gamepad |
+The second interaction loads the yard directly. A completed checkpoint carries the service tag and quay record forward if acquired. In the yard, Vale discovers that someone filed a transfer in Vale's name at 23:40, before the rescue briefing at 03:10. The file is available with Tab or D-pad up even if the scene is skipped.
+
+After collecting the headphones and receipt, board at Outbound. The radio exchange plays without a mandatory delay before returning. Press E or X to return to the completed rescue checkpoint. The log records the latest finished run. Replaying to completion replaces the previous lead.
+
+| Outcome | Mission log |
+|---|---|
+| Vale leaves alone | The receipt points to Annex 3. The destination remains unconfirmed. |
+| Len accompanies Vale | Len identifies the east intake at Annex 3. |
+| Vale challenges Len with evidence and takes him along | Len also identifies who altered the paperwork. |
+
+Annex 3 is a lead for a future area. This change adds no playable Annex 3 map. The interlude loads a separate game mode and pawn. The rescue checkpoint retains the mission and service flags. No equipment or patrol state is copied back.
+
+## Rescue area
+
+[View the threshold](art/threshold.jpg) and [records alcove](art/records.jpg). The stills are Blender environment studies from the same geometry tables. They omit character proxies. The lamp, ledger and numbered enamel plate identify an optional stop opposite the bunk. The light by the second panel fades up as the conversation resolves.
+
+| Location | Opportunity | Effect if missed |
+|---|---|---|
+| First bunk, wall opposite | Copy the three-bar tag for the centre route | A spare waits in the three-bar locker beyond the second panel |
+| Records desk 047 | Copy Len’s empty-car seal before or after the conversation | The quay record and the yard duplicate remain available |
+| Corridor locker | Pick up the same tag if still missing | The north relay and south wheel still work |
+| Quay archive | Recover a second record before boarding | Compare the register at Return in the yard |
+
+The desk copy survives a checkpoint reload. It never toggles the later quay or shutter flags. No optional pickup bypasses the conversation. One round crosses the corridor beyond the second panel. The manifold, south pumps and quay each have a separate worker. No new round starts at the rescue. The route checker samples each segment at 30, 60 and 120 Hz with an expanded capsule footprint. It checks both optional stops, all route gates, the room sequence and standing clearance at checkpoints. It cannot establish live AI behaviour or player difficulty.
+
+To reproduce the room studies, run `POSE=records SCALE=80 SAMPLES=48 blender -b -t 8 -P tools/foundry_preview.py` from the repository and repeat with `POSE=threshold`.
+
+## Playtest launches
+
+Use Unreal 5.7 on Windows with C++ build tools. Start the normal mission for the save and return path. For independent tests, run `./scripts/play_freight.ps1` from the repository with `-EngineRoot` if needed. It starts Vale in the pump hall. Add `-YardOnly` to start at the yard and read any valid completed version 2 rescue checkpoint. Both practice launches leave the rescue save unchanged. The offline browser study covers the earlier layout only.
+
+| Action | Keyboard | Standard gamepad |
 |---|---|---|
 | Move and look | WASD and mouse | Left and right sticks |
-| Run | Hold left Shift | Hold left stick click |
+| Run | Hold Shift | Hold left stick click |
 | Swap shoulder | Q | Right stick click |
-| Use nearby station while facing it | E | Left face button |
+| Use a nearby station while facing it | E | Left face button |
 | Shift caller | F | Top face button |
-| Ring last hall panel or play a yard bell | R | D-pad left |
-| Replay the home call once learned | T | D-pad down |
-| Leave the cab shot | Move, look or Space | Either stick or A |
+| Bluff at Intercom | R | D-pad left |
+| Review the file in the yard | Tab | D-pad up |
+| Skip the insert | Space or fresh movement | Bottom face button or fresh movement |
 
-## The home call
+## Three ways through
 
-[Watch the 5.8-second Blender shot study](art/Len-reply.mp4) or [listen to the six-card departure](audio/Sixth-light.wav). The study uses the procedural worker mesh and game bell synthesis. The cab is restaged for Blender. Dialogue is captioned. The Unreal mode runs its own live camera and never loads the video.
+**Investigate.** Read the register. Compare it with the quay log or the signed crew statement. In a direct yard start without either, inspect the duplicate seal at Return. Show the conflicting records at Intercom. Len gives up control of the car indefinitely. Use Return to take him along or Dispatch to leave him behind.
 
-Use the crew clock, quay log or yard register to hear three strikes. Captions pair each pitch with the marks on its console. In the yard, face **III Shift bell**, **I Dispatch**, then **II Return**, ringing each once. Take as long as you like. Starting again at III works after a mistake. The race remains available with the usual Use button. Remembering the tune works even if you skip the lesson.
+**Bluff.** Read the register, then impersonate Dispatch at Intercom. You get one ten-second window to reach Dispatch. Missing it exposes the bluff. The investigation and the race remain available. With evidence you can still change your mind and confront Len during that window.
 
-On the last strike the camera moves in as Len answers. Skipping leaves the answer intact and never chooses a departure. Use Return to bring him down or Dispatch to leave him behind once the cab clears. Listen for the sixth strike at roll call and watch the card rack.
+**Race.** Start at Dispatch and reach Return before the cab crosses the rail. The initial crossing takes roughly 7.7 seconds, or 6.7 after a watch report. After two losses the window stretches to 15.6 seconds. The shift caller can turn the cab back for three seconds or draw Len away once he blocks Dispatch. A second signal is recognised. The intercom remains available. With the register or log, a successful crossing and call unlock the departure choice. Without either, reclaim Dispatch before the landing check ends. Retry a missed call from Intercom.
 
-For a blind playtest, ask what the crew just taught, what Len did in response and who made it home. Repeat with sound muted and with the camera skipped. Check that the decision is clear before pressing Use.
+## Verification
 
-Run `bash tools/render_reply.sh` to rebuild the study and audio. Run `g++ -std=c++17 -O2 tools/test_sixth.cpp -o /tmp/sixth && /tmp/sixth` for standalone bell, skip and ending checks.
+Build each of `tools/test_manifest.cpp`, `tools/test_freight.cpp`, `tools/test_link.cpp` and `tools/tideworks_check.cpp` with `g++ -std=c++17 -O2 -Wall -Wextra -Werror`, then execute the binaries. Rebuild the video with `bash tools/render_manifest.sh`.
 
-## First run
-
-At intake, look for the optional tag and caller on the left. Try the caller here to open the three-bar lane. The other ways through are the north relay, vent and wheel, or using the tag in person. The record is on the far side of the quay. Call the lift and walk across when the platform is level and the shutter is clear. Going back for the log does not restart the foreman.
-
-## Playtest
-
-Stand at the arrival bay. The amber cab travels along the overhead rail. Find Dispatch and watch the operator cross towards you. Reach Return first. A loss costs the attempt. After two losses the cab slows. Once the first crossing succeeds, the foreman parks above Dispatch. Ring the bell to call him to the crew landing. See whether the player can explain what made him leave.
-
-The first caller signal in the yard can turn the cab back for three seconds during the race. Alternatively, save it for when the foreman blocks Dispatch. The cab light changes and the display says ANSWERING. He recognises a second signal. The physical bell always remains available. The intake demonstration does not use up this opportunity.
-
-The initial 16.4 m cab crossing takes about 7.7 seconds. After two misses the window stretches to 15.6 seconds. These are simulated travel times, not measured player timings. Check whether a new player spots the change of direction before the delayed hint.
-
-With no register, reclaim Dispatch during his absence. Missing the opportunity leaves the bell available. With a record, the crew keeps him at the landing. Dispatch releases the car without him. Return brings him down. Read the local register before ringing if the saved run lacks the quay record. The record and register unlock the same choice.
-
-Beyond the partition, collect the basket and then the receipt before boarding. These are encounter-local story flags with visible props. The headphones do not restore the main inventory. The receipt reveals that someone received nine minutes of audio and issued eleven seconds. The final radio line depends on the player's choice.
-
-## Evidence and limits
-
-Run `g++ -std=c++17 -O2 -Wall -Wextra -Werror tools/test_link.cpp -o link-test` and execute it. The grid test checks four opening methods with and without the log. It also tests caller timing, the lift interlock, articulated limb geometry, stride reach and settling to idle. The procedural gait uses distance travelled and flat-floor contact. Slopes, turns, foot sliding, camera response and animation quality require engine review.
-
-Run `g++ -std=c++17 -Wall -Wextra -Werror tools/test_freight.cpp -o freight-test` and execute the resulting binary. It covers the rules used by the mode, including malformed flags, both decisions, missing evidence, retries and item order. It does not run Unreal.
-
-Before joining the mission, verify startup and possession, shoulder clearance, stick response, cab visibility, station reach from either side, collision around the rising partition, readable dialogue and both endings with unfamiliar players. Capture first-run completion, missed cues and recovery times. Current figures are procedural proxies. In-engine animation, voice, environment art, actual inventory handover and persistent post-encounter progression remain open.
+Unreal build and playtest still required. Test a fresh rescue, a restored checkpoint, missing records, both practice launches, save failure, replay and return. Check whether a new player can explain whose name appeared, why the time matters, and what evidence changes Len's response. Repeat muted and with the cutscene skipped. Check held movement through the doorway, controller prompts, caption clipping, intercom reach, cab clearance and the saved log after restart.
 
 ## Watch and recovery
 
@@ -72,4 +81,4 @@ The crew room adds a two-door loop between the vent and wheel. Take the long way
 
 ### Review before sign-off
 
-Watch actors use non-blocking procedural meshes. Search movement is limited to authored waypoint paths. The bell, radio and crew currently use caption feedback. The local C++ checks exercise round trips, collision envelopes, lost contact, report relay, repeat checks, crouch settling and route state. Verify perceived fairness, overlap, visibility, shoulder framing, camera transitions, controller ergonomics and readable HUD timing in Unreal. Run a blind playtest where one player must finish after a report and another must explain the crew-room consequence without a walkthrough.
+Watch actors use non-blocking procedural meshes. Search movement is limited to authored waypoint paths. The hall callback, radio and crew use caption feedback. The local C++ checks exercise round trips, collision envelopes, lost contact, report relay, repeat checks, crouch settling and route state. Verify perceived fairness, overlap, visibility, shoulder framing, camera transitions, controller ergonomics and readable HUD timing in Unreal. Run a blind playtest where one player must finish after a report and another must explain the crew-room consequence without a walkthrough.

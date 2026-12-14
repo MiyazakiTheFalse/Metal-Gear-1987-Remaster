@@ -7,12 +7,15 @@ namespace Tideworks
 enum Bits : unsigned { Tag=1, Intake=2, Relay=4, Vent=8, Wheel=16, Override=32, Record=64, Quay=128 };
 constexpr unsigned Open=Relay|Wheel|Override;
 struct Rect { int X,Y,W,D,H; unsigned Gate=0; };
+inline constexpr Rect DocketDesk{32,-407,196,86,100};
+inline constexpr Rect TagLocker{950,215,180,70,120};
+inline constexpr Rect Screen{-68,81,46,204,214};
 inline constexpr Rect Blocks[]={
     // Original rooms. A low shelf invites inspection, then a tall screen
     // interrupts the straight reveal without obstructing the aperture.
     {-725, -315, 175,62,104},{-550,135,72,240,158},
-    {-68,72,46,234,214},{271,-286,64,229,139},
-    {705,-65,56,272,173},{950,215,180,70,120},{1200,-200,180,70,120},
+    Screen,DocketDesk,{-181,-414,112,94,251},{271,-321,64,190,139},
+    {705,-65,56,272,173},TagLocker,{1200,-200,180,70,120},
     // Intake. West returns fit against the two halves of the east portal.
     {1400,-850,40,700,380},{1400,850,40,700,380},
     {3500,-1200,4240,40,380},{3500,1200,4240,40,380},{5600,0,40,2400,380},
@@ -43,7 +46,7 @@ inline constexpr Station Controls[]={
     {2180,1090,2,Vent,Intake,"Vent line II","Line vented. Turn the twin wheel beyond the baffles.","Enter the pump hall first."},
     {3560,536,2,Wheel,Vent,"Turn wheel II","South shutter II is open. Follow the paired bars.","Vent line II at the start of the south aisle."},
     {3570,235,3,Override,Tag|Intake,"Use override III","Centre shutter III is open.","Needs the service tag opposite the first bunk."},
-    {4780,-1080,4,Record,Quay,"Recover shift record","Shift record saved. The final crew left by the freight lift.","Reach the quay first."},
+    {4780,-1080,4,Record,Quay,"Recover shift record","047 sealed empty at 22:50. Why is the scientist's equipment on its docket?","Reach the quay first."},
     {5360,800,5,0,Quay,"Call freight lift","Lift called.","Reach the quay first."}
 };
 constexpr bool Valid(unsigned R)

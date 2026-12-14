@@ -9,6 +9,9 @@
 #include "Kismet/GameplayStatics.h"
 #include "UObject/ConstructorHelpers.h"
 #include "mg_legacy_core.h"
+#include "RescueRounds.h"
+#include "FreightGait.h"
+#include "CollisionShape.h"
 
 AMGGuardActor::AMGGuardActor()
 {
@@ -32,7 +35,10 @@ AMGGuardActor::AMGGuardActor()
 void AMGGuardActor::BeginPlay()
 {
     Super::BeginPlay();
-    MGFoundry::DressSuit(ProxyBody, true);
+    if(MGFoundry::DressRunner(ProxyBody)){
+        Walking=MakeShared<Freight::Gait>();
+        LastStridePosition=GetActorLocation();
+    }
     PatrolOrigin = GetActorLocation();
 }
 
@@ -61,8 +67,7 @@ void AMGGuardActor::HearWallKnock(const FVector& SoundLocation, const FVector& W
         0 : FMath::Min(ConsecutiveKnocks + 1, 3);
     DistractionLocation = SoundLocation + GuardSide * 90.f;
     DistractionLocation.Z = GetActorLocation().Z;
-    ReturnToPatrol = PatrolOrigin +
-        FVector(FMath::Clamp(GetActorLocation().X - PatrolOrigin.X, -180.f, 180.f), 0.f, 0.f);
+    if(DistractionPhase==EDistractionPhase::None)ReturnToPatrol=GetActorLocation();
     DistractionPhase = EDistractionPhase::React;
     DistractionTimer = FMath::Max(0.31f, 0.52f - ConsecutiveKnocks * 0.07f);
     InvestigationStuckTimer = 0.f;
@@ -169,10 +174,60 @@ float AMGGuardActor::TakeDamage(float DamageAmount, const FDamageEvent& DamageEv
     return Accepted;
 }
 
+void AMGGuardActor::AssignRound(int32 Index)
+{
+    if(Index<0||Index>=RescueRounds::Count)return;
+    RoundIndex=Index;
+    NextStop=0;
+    PauseLeft=RescueRounds::Rounds[Index].Stops[0].Pause;
+}
+
+void AMGGuardActor::WalkRound(float Dt)
+{
+    const auto& Route=RescueRounds::Rounds[RoundIndex];
+    const auto& Stop=Route.Stops[NextStop];
+    const FVector Goal(Stop.X,Stop.Y,GetActorLocation().Z);
+    const double Before=FVector::Dist2D(GetActorLocation(),Goal);
+    if(Before>4.){
+        MoveToward(Goal,Route.Speed,Dt);
+        const double Gain=Before-FVector::Dist2D(GetActorLocation(),Goal);
+        BlockedTime=Gain<Route.Speed*Dt*.08?BlockedTime+Dt:0.f;
+        if(BlockedTime<1.8f)return;
+        // An interrupted walk may end on the wrong side of a bend.
+        // Rejoin at a reachable authored stop without snapping position.
+        double Best=1.e10;
+        int32 Choice=NextStop;
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(ResumeRound),false,this);
+        const auto Shape=FCollisionShape::MakeCapsule(35.f,85.f);
+        for(int32 I=0;I<Route.Count;++I){
+            const auto& S=Route.Stops[I];
+            const FVector P(S.X,S.Y,Goal.Z);
+            const double Dist=FVector::DistSquared2D(P,GetActorLocation());
+            if(Dist>=Best || GetWorld()->SweepTestByChannel(GetActorLocation(),P,FQuat::Identity,ECC_Pawn,Shape,Query))continue;
+            Choice=I;Best=Dist;
+        }
+        NextStop=Choice;PauseLeft=Route.Stops[Choice].Pause;BlockedTime=0.f;
+        return;
+    }
+    BlockedTime=0.f;
+    SetActorRotation(FMath::RInterpTo(GetActorRotation(),FRotator(0,Stop.Yaw,0),Dt,4.f));
+    PauseLeft-=Dt;
+    if(PauseLeft<=0){
+        NextStop=(NextStop+1)%Route.Count;
+        PauseLeft=Route.Stops[NextStop].Pause;
+    }
+}
+
 void AMGGuardActor::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (bIncapacitated || !GetWorld()) return;
+    if(Walking.IsValid()){
+        const double Travel=FVector::Dist2D(LastStridePosition,GetActorLocation());
+        Walking->Advance(Travel<400.*DeltaSeconds?Travel:0.,DeltaSeconds);
+        LastStridePosition=GetActorLocation();
+        MGFoundry::Stride(ProxyBody,*Walking);
+    }
     StaggerSeconds = FMath::Max(0.f, StaggerSeconds - DeltaSeconds);
     AttackCooldown = FMath::Max(0.f, AttackCooldown - DeltaSeconds);
     ProxyBody->SetRelativeRotation(FMath::RInterpTo(ProxyBody->GetRelativeRotation(),
@@ -258,6 +313,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
         if (!ToSearch.IsNearlyZero())
             SetActorRotation(FMath::RInterpTo(GetActorRotation(), ToSearch.Rotation(), DeltaSeconds, 3.f));
     }
+    else if(RoundIndex!=INDEX_NONE)WalkRound(DeltaSeconds);
     else
     {
         const FVector Point = PatrolOrigin + FVector(bPatrolForward ? 180.f : -180.f, 0.f, 0.f);
@@ -272,6 +328,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     }
 
 #if !UE_BUILD_SHIPPING
+    if(!bShowPatrolDebug)return;
     const FColor DebugColor = AwarenessState == 3 ? FColor::Red :
         (AwarenessState == 2 ? FColor::Orange : (AwarenessState == 1 ? FColor::Yellow : FColor::Green));
     DrawDebugSphere(GetWorld(), GetActorLocation() + FVector(0.f, 0.f, 180.f),

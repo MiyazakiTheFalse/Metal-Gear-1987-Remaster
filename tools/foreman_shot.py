@@ -5,8 +5,9 @@ from pathlib import Path
 bpy.ops.wm.read_factory_settings(use_empty=True)
 s=bpy.context.scene
 s.render.engine='CYCLES'
-s.cycles.samples=int(os.getenv('SAMPLES',3))
-s.cycles.max_bounces=0
+s.cycles.samples=int(os.getenv('SAMPLES',9))
+s.cycles.max_bounces=1
+s.cycles.use_light_tree=False
 s.cycles.use_denoising=False
 s.render.use_persistent_data=True
 s.render.resolution_x=960
@@ -17,7 +18,7 @@ s.render.image_settings.quality=95
 s.view_settings.look='AgX - Medium High Contrast'
 s.world=bpy.data.worlds.new('Dusk')
 s.world.color=(.055,.08,.115)
-folder=Path(os.getenv('OUTPUT','/tmp/len'))
+folder=Path(os.getenv('OUTPUT','/tmp/manifest'))
 folder.mkdir(exist_ok=True,parents=True)
 def material(name,c,metal=0,emission=0):
     m=bpy.data.materials.new(name)
@@ -27,6 +28,7 @@ def material(name,c,metal=0,emission=0):
     shader.inputs['Metallic'].default_value=metal
     shader.inputs['Roughness'].default_value=.41
     if emission:
+        m.cycles.emission_sampling='NONE'
         shader.inputs['Emission Color'].default_value=(*c,1)
         shader.inputs['Emission Strength'].default_value=emission
     return m
@@ -105,10 +107,29 @@ for i in [-1,1]:
     box((0,i*1.1,.82),(2.7,.06,.064),iron)
     box((0,i*.76,2.045),(1.7,.046,.023),lamp)
     box((1.56,i*.85,.045),(.02,.7,.035),warm)
-hammers=[]
+paper=material('Stock',(.72,.65,.47))
+ink=material('Ink',(.009,.016,.022))
+red=material('Carbon',(.36,.012,.004))
+box((1.04,0,.78),(.27,1.16,.52),iron)
+box((1.18,0,.84),(.03,.72,.39),rail)
+box((1.204,0,.84),(.018,.65,.345),paper)
+for z in [.939,.927,.838,.717]:
+    box((1.214,0,z),(.001,.59,.002),ink)
+def label(text,y,z,size,m):
+    bpy.ops.object.text_add(location=(1.216,y,z),rotation=(math.pi/2,0,math.pi/2))
+    obj=bpy.context.object
+    obj.data.body=text
+    obj.data.size=size
+    obj.data.materials.append(m)
+label('TIDEWORKS    /    DISPATCH      +      047',-.289,.956,.028,ink)
+label('FILED     13 NOV     23.40',-.289,.871,.042,ink)
+label('PASSENGER     /     VALE',-.289,.784,.042,red)
+label('TRANSFER     /     14 NOV      04.00',-.289,.737,.024,ink)
+for j in range(22):
+    box((1.215,.20+j*.004,.747),(.001,.001+j%3*.0007,.033),ink)
 for i in [-1,1]:
-    box((1.05,i*.42,.32),(.24,.40,.44),iron)
-    hammers.append(box((1.19,i*.42,.44),(.06,.22,.34),brass))
+    for k in range(7):
+        box((1.18,i*.47,.68+.038*k),(.02,.129,.018),rail)
 for j in range(-10,11):
     box((-3.9,j*.6,1.1),(.3,.56,7),iron)
     box((-3.7,j*.6,2.),(.07,.025,4.5),rail)
@@ -119,17 +140,32 @@ key=light((1.33,.94,1.74),(1,.48,.18),100,.85)
 light((2,.2,.29),(1,.49,.12),40,1,(1.18,0,.35))
 bpy.ops.object.camera_add()
 cam=s.camera=bpy.context.object
-fps=15
-for i in range(87):
-    if os.getenv('PROOF') and i not in [0,86]:continue
+fps=12
+for i in range(120):
+    if os.getenv('PROOF') and i not in [0,55,112]:continue
     t=i/fps
-    u=t/5.8;u=u*u*(3-2*u)
-    hit=[math.exp(-8*(t-k)) if t>=k else 0 for k in (1.12,1.67)]
-    for a,h in zip(hammers,hit):a.rotation_euler.y=math.radians(38*h)
-    key.data.energy=100+180*sum(hit)
-    torso.rotation_euler.y=math.radians(5+6*sum(hit)-5*u)
-    cam.location=(3.94-1.75*u,.81-.75*u,.90+.69*u)
-    cam.rotation_euler=(Vector((.58-.48*u,0,.91+.60*u))-cam.location).to_track_quat('-Z','Y').to_euler()
-    cam.data.angle=math.radians(60-20*u)
+    key.data.energy=72+24*min(t,1)
+    if t<4:
+        u=t/4
+        eye=(4.5-1.55*u,-.86+.42*u,1.04+.23*u)
+        target=(.48,0,1.13+.19*u)
+        fov=52-6*u
+        tilt=3+8*u
+    elif t<6.5:
+        u=(t-4)/2.5
+        eye=(2.13-.11*u,-.08+.12*u,.91)
+        target=(1.21,0,.84)
+        fov=53
+        tilt=11
+    else:
+        u=(t-6.5)/3.5
+        eye=(2.25-.34*u,.36-.22*u,1.55)
+        target=(.02,0,1.54+.02*u)
+        fov=44-4*u
+        tilt=11-10*min(1,u*2)
+    torso.rotation_euler.y=math.radians(tilt)
+    cam.location=eye
+    cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.angle=math.radians(fov)
     s.render.filepath=str(folder.resolve()/('%03d.jpg'%i))
     bpy.ops.render.render(write_still=True)

@@ -12,7 +12,7 @@ int main(){
  assert(!HasManifest(2,63,Log|256) && !HasManifest(2,63,Log^64));
  Run Imported; Imported.Arrive(HasManifest(2,63,Log));
  Imported.Use(Station::Dispatch);Imported.Step(6);Imported.Use(Station::Return);
- Imported.Step(5);Imported.Use(Station::Bell);Imported.Step(13);
+ Imported.Step(5);Imported.Use(Station::Intercom);Imported.Step(13);
  assert(Imported.Witness && !Imported.Open());
  Run Other=Imported;
  Imported.Use(Station::Return); Other.Use(Station::Dispatch);
@@ -28,8 +28,8 @@ int main(){
     }
     R.Use(Station::Dispatch);Wait(12);assert(R.Stage==Phase::Racing);
     R.Use(Station::Return);Wait(5);R.Use(Station::Dispatch);assert(!R.Open());
-    R.Use(Station::Bell);R.Use(Station::Dispatch);assert(!R.Open());Wait(11);
-    if(!Book){assert(R.Stage==Phase::Holding);Wait(5);R.Use(Station::Bell);Wait(7);}
+    R.Use(Station::Intercom);R.Use(Station::Dispatch);assert(!R.Open());Wait(11);
+    if(!Book){assert(R.Stage==Phase::Holding);Wait(5);R.Use(Station::Intercom);Wait(7);}
     R.Use(Book?Station::Return:Station::Dispatch);
     assert(R.Open() && R.Amnesty==Book);R.Use(Station::Exit);assert(R.Stage==Phase::Released);
     R.Use(Station::Receipt);assert(!R.Copy);

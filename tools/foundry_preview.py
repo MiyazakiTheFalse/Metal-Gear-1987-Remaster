@@ -121,6 +121,14 @@ if mode=='annex':
     cam.location=(15.4,-5.62,.72)
     cam.rotation_euler=(Vector((25.6,-7.48,.36))-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.data.lens=20
-name={'annex':'annex','detail':'detail','pair':'pair','seized':'hall','equipped':'suit'}[mode]
+if mode in ('records','threshold'):
+    scene.cycles.max_bounces=2
+    scene.cycles.use_light_tree=True
+    scene.view_settings.exposure=-.4
+    cam.location=(1.63,-.67,.87) if mode=='records' else (-2.65,.53,.72)
+    target=(.63,4.04,.49) if mode=='records' else (.52,1.13,.39)
+    cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.lens=29 if mode=='records' else 19
+name={'records':'records','threshold':'threshold','annex':'annex','detail':'detail','pair':'pair','seized':'hall','equipped':'suit'}[mode]
 scene.render.filepath=os.path.abspath('docs/art/'+name+'.jpg')
 bpy.ops.render.render(write_still=True)
