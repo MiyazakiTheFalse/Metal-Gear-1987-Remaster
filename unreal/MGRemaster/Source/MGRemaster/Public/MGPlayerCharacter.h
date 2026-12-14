@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "MGWardrobeRules.h"
+#include "MGCombatRules.h"
 #include "MGPlayerCharacter.generated.h"
 
 class USpringArmComponent;
@@ -22,6 +23,9 @@ public:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
     bool IsAiming() const { return bAiming; }
+    bool IsEvading() const { return Evasion.Running(); }
+    float GetEvadeCooldown() const { return Evasion.Cooldown; }
+    bool IsAimObstructed() const;
     bool IsSprinting() const { return bSprinting && !bIsCrouched && !bAiming; }
     bool IsMissionLogVisible() const { return bShowMissionLog; }
     bool IsCodecOpen() const { return bCodecOpen; }
@@ -63,6 +67,11 @@ public:
 
 private:
     Wardrobe::State Uniforms;
+    Combat::Evade Evasion;
+    FVector EvadeDirection=FVector::ZeroVector;
+    float MoveForwardIntent=0.f, MoveRightIntent=0.f;
+    void StartEvade();
+    bool ResolveAim(FHitResult& Hit,bool& bBlocked) const;
     float ChaffRadarSeconds=0.f;
     uint8 VisualUniform = 255;
     bool CanChangeUniform() const;
