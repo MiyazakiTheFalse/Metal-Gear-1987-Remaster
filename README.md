@@ -10,7 +10,7 @@ PC-first, Switch-targeted modern 3D remake of the supplied Connect2Media **J2ME 
 
 ## Implemented in source
 
-- **Unreal Engine 5.7** C++ prototype chamber with three original service areas, three patrols, route controls, a freight lift and a district radar.
+- **Unreal Engine 5.9** C++ prototype chamber with three original service areas, three patrols, route controls, a freight lift and a district radar.
 - Free third-person camera (mouse/right stick), camera-relative locomotion, sprint and crouch.
 - Smooth over-shoulder aiming, aim strafing, shoulder swapping and prototype nonlethal stun shot.
 - Guard patrol and awareness using **Rust** simulation over a native C ABI (sight, hearing, suspicion, alert).
@@ -21,7 +21,7 @@ These features are unverified source implementation, not finished gameplay or pr
 
 ## Repository
 
-- `unreal/MGRemaster/` — UE 5.7 project, C++ character/camera, guard, game mode, HUD, video/input configuration.
+- `unreal/MGRemaster/` — UE 5.9 project, C++ character/camera, guard, game mode, HUD, video/input configuration.
 - `rust/` — independent native perception, record reader and C ABI.
 - `tools/` — licensed source archive inspection + local extraction, tests.
 - `scripts/build_windows.ps1` — packaging entrypoint on a Windows UE5.7 build host.
@@ -49,20 +49,27 @@ cd rust && cargo test && cargo build --release
 
 ## Populate Content and launch the editor test
 
-On your UE5.7 Windows host, from the repository root:
+On your UE5.9 Windows host, from the repository root:
 
 ```powershell
-.\scripts\prepare_content.ps1 -UnrealRoot 'C:\Program Files\Epic Games\UE_5.7' -Launch
+.\scripts\prepare_content.ps1 -UnrealRoot 'C:\Program Files\Epic Games\UE_5.9' -Launch
 ```
 
 This imports and validates native `Content/` packages, opens `/Game/Maps/OuterHeavenTest` for Play-in-Editor, and preserves the runtime-generated map and existing art. See [Content instructions](unreal/MGRemaster/Content/README.md). The packaging script calls the same preparation step. Generated assets are prototype content; the actual editor execution has not been verified here. For independent asset iteration pass `-Module shoot_gunner_audio,player_audio` without `-Launch`; dependency-aware [content catalog](tools/content_catalog.py) preserves all native paths and requires full closure for launch/package.
 
-## Windows packaging
-
-On a Windows machine with UE5.7, Rust MSVC, Visual Studio C++:
+## First UE5.9 compilation test
+The first external compilation (revision 2802a83) ended with code 6 and V5/5.4 upgrade notices. The current branch now targets UE5.9 V8 and 5.9 include order (version-specific defaults for 5.7 and 5.8). The original compiler diagnostic was not supplied. See [compatibility audit](docs/UE59_BUILD_AUDIT.md); no successful engine compilation is claimed. Compile first with:
 
 ```powershell
-.\scripts\build_windows.ps1 -UnrealRoot 'C:\Program Files\Epic Games\UE_5.7'
+.\scripts\diagnose_editor_build.ps1 -UnrealRoot 'Z:\Programs\Epic Games\UE_5.9'
+```
+
+## Windows packaging
+
+On a Windows machine with UE5.9, Rust MSVC, Visual Studio C++:
+
+```powershell
+.\scripts\build_windows.ps1 -UnrealRoot 'C:\Program Files\Epic Games\UE_5.9'
 ```
 
 The resulting `dist/Windows/` package must be smoke-tested before distribution. No UE-capable runner is currently connected; **no executable has been generated**.
