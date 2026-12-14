@@ -137,7 +137,7 @@ struct Passage {
         if(Weighed)IssueRise=std::fmin(320.,IssueRise+Dt*240);
     }
 };
-template<class B,class L> void Art(B Box,L Light){
+template<class B,class L> void Art(B& Box,L Light){
     using namespace Foundry;
     Box(Iron,-1700,0,550,3400,2200,18);
     for(auto A:Walls){
@@ -302,7 +302,7 @@ template<class B,class L> void Art(B Box,L Light){
     Light(-2150,-1470,258,0xffca98,2140,645,false);
     Light(-750,-1480,258,0x99e6ff,2320,645,false);
 }
-template<class B> void GrilleArt(B Box){
+template<class B> void GrilleArt(B& Box){
     using namespace Foundry;
     for(int S:{-1,1}){
         Box(Black,126*S,0,0,23,27,330);
