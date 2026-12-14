@@ -281,7 +281,7 @@ void Stride(UStaticMeshComponent* Mesh,const Freight::Gait& Gait)
         }
     }
 }
-void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow)
+void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow,float HeadYaw)
 {
     if (!Mesh) return;
     for (USceneComponent* Part : Mesh->GetAttachChildren())
@@ -290,7 +290,7 @@ void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow)
         Part->SetRelativeRotation(FRotator(-Lean,0,0));
         for (USceneComponent* Child : Part->GetAttachChildren())
             if (Child && Child->ComponentHasTag(TEXT("FoundryHead")))
-                Child->SetRelativeRotation(FRotator(-Bow,0,0));
+                Child->SetRelativeRotation(FRotator(-Bow,HeadYaw,0));
     }
 }
 
