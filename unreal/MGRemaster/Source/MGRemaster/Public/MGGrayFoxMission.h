@@ -73,6 +73,8 @@ private:
     UPointLightComponent* LineLamp=nullptr;
     UPROPERTY(Transient)
     AStaticMeshActor* UniformLocker=nullptr;
+    UPROPERTY(Transient)
+    AStaticMeshActor* UniformKit=nullptr;
     bool bSavedMaintenance=false;
     uint8 SavedUniform=0;
     bool bCrewLine=false;
