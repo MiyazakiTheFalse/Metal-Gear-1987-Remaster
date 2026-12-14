@@ -7,6 +7,7 @@
 #include "MGFoundry.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
 
@@ -33,6 +34,18 @@ void AMGGrayFoxMission::CreateExterior(){
     };
     ExteriorWaders=Cache(WadersX,WadersY,1);
     ExteriorManifest=Cache(ManifestX,ManifestY,2);
+    auto Sign=[this](const FVector& At,float Yaw,const FString& Label){
+        auto* T=NewObject<UTextRenderComponent>(this);
+        T->SetWorldLocation(At);T->SetWorldRotation(FRotator(0,Yaw,0));
+        T->SetHorizontalAlignment(EHTA_Center);T->SetVerticalAlignment(EVRTA_TextCenter);
+        T->SetWorldSize(20.f);T->SetTextRenderColor(FColor::White);
+        T->SetText(FText::FromString(Label));T->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        AddInstanceComponent(T);T->RegisterComponent();
+    };
+    Sign(FVector(-11146,650,117),0,TEXT("01 / WADERS"));
+    Sign(FVector(-9746,650,117),0,TEXT("02 / SUPPLIES"));
+    Sign(FVector(-9605,390,160),180,TEXT("OUTER HEAVEN / B1"));
+    Sign(FVector(-11010,-300,25),180,TEXT("SHALLOWS / WADERS ADVISED"));
     for(int X:{-11800,-11000,-10200,-9700}){
         auto* L=NewObject<UPointLightComponent>(this);
         L->SetWorldLocation(FVector(X,0,260));L->SetIntensityUnits(ELightUnits::Lumens);
