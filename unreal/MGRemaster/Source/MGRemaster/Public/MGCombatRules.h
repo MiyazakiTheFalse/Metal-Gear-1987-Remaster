@@ -22,7 +22,7 @@ struct Evade {
     void Cancel(){Active=0.f;}
 };
 constexpr bool Engaged(bool before,double x,double y){
-    return std::abs(y)<960. && x>(before?6750.:6870.) && x<8480.;
+    return y>-960. && y<960. && x>(before?6750.:6870.) && x<8480.;
 }
 constexpr bool MuzzleBlocked(bool cameraHit,bool muzzleHit,bool sameActor){
     return muzzleHit && (!cameraHit || !sameActor);
