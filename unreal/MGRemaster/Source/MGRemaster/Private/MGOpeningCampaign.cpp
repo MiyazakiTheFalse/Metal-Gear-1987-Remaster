@@ -16,7 +16,7 @@
 
 namespace {
 const FString OpeningSlot=TEXT("GrayFoxSliceV1"); // existing transfer and rescue slot
-enum Target { PickupPistol, CardOne, PickupFood, CardTwo, RescuePrisoner, CapturePoint, Count };
+enum Target { PickupPistol, CardOne, PickupFood, CardTwo, RescuePrisoner, CapturePoint, ReservePoint, Count };
 constexpr Opening::Bit Bits[]={Opening::Weapon,Opening::Card1,Opening::Ration,Opening::Card2,Opening::Intel};
 }
 void AMGGrayFoxMission::CreateOpening(){
@@ -30,7 +30,7 @@ void AMGGrayFoxMission::CreateOpening(){
         return A;
     };
     OpeningGate1=Gate(-7200);OpeningGate2=Gate(-5200);
-    const Point Points[]={Opening::Pistol,FirstCard,Opening::Food,SecondCard,Opening::Prisoner,Opening::Capture};
+    const Point Points[]={Opening::Pistol,FirstCard,Opening::Food,SecondCard,Opening::Prisoner,Opening::Capture,Opening::Reserve};
     OpeningTargets.SetNumZeroed(Count);
     for(int32 I=0;I<Count;++I){
         const auto& P=Points[I];
@@ -136,6 +136,7 @@ FString AMGGrayFoxMission::OpeningPrompt(const AMGPlayerCharacter* Player) const
     case CardTwo:return TEXT("E / X   Take Card 2");
     case RescuePrisoner:return TEXT("E / X   Speak to prisoner (optional)");
     case CapturePoint:return TEXT("E / X   Inspect security transfer point");
+    case ReservePoint:return Opening::Has(OpeningProgress,Opening::Weapon)?TEXT("E / X   Check ammunition reserve"):TEXT("Recover the weapon first");
     default:return FString();
     }
 }
@@ -179,6 +180,13 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
         UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,TEXT("FromOpeningCapture"));
         return true;
     }
+    if(I==ReservePoint){
+        if(Opening::Has(OpeningProgress,Opening::Weapon)&&Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){
+            Player->NotifyFeedback(TEXT("RESERVE / 8 STUN ROUNDS"),TEXT("select"));
+            if(!SaveOpening(Player))Player->NotifyFeedback(TEXT("CHECKPOINT WRITE FAILED"),TEXT("denied"));
+        }else Player->NotifyFeedback(TEXT("WEAPON REQUIRED OR AMMUNITION SUFFICIENT"),TEXT("denied"));
+        return true;
+    }
     const auto Next=Opening::Acquire(OpeningProgress,Bits[I]);
     if(Next==OpeningProgress)return true;
     auto* E=Player->GetEquipment();
@@ -191,7 +199,7 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
         Dialogue=TEXT("PRISONER: They moved a FOXHOUND operative to the secret cells.");
         DialogueTimeRemaining=6.f;
     }else Player->NotifyFeedback(I==PickupPistol?TEXT("STUN PISTOL / OPEN WEAPON WINDOW TO EQUIP"):
-        I==CardOne?TEXT("CARD 1 / FIRST GATE OPEN"):I==CardTwo?TEXT("CARD 2 / TRANSFER ACCESS"):TEXT("RATION ACQUIRED"),TEXT("select"));
+        I==CardOne?(Opening::Gate1(Next)?TEXT("CARD 1 / FIRST GATE OPEN"):TEXT("CARD 1 / LOCATE WEAPON CACHE")):I==CardTwo?TEXT("CARD 2 / TRANSFER ACCESS"):TEXT("RATION ACQUIRED"),TEXT("select"));
     RefreshOpening();
     if(!SaveOpening(Player))Player->NotifyFeedback(TEXT("CHECKPOINT WRITE FAILED"),TEXT("denied"));
     return true;
