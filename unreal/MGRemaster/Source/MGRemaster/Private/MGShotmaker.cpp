@@ -3,6 +3,9 @@
 #include "MGFoundry.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Animation/AnimSequence.h"
 #include "Engine/World.h"
 #include "GameFramework/DamageType.h"
 #include "Kismet/GameplayStatics.h"
@@ -21,12 +24,62 @@ AMGShotmaker::AMGShotmaker(){
     Body->SetupAttachment(Capsule);
     Body->SetRelativeScale3D(FVector(.86,.86,1.78));
     Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    PerformanceMesh=CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("PerformanceMesh"));
+    PerformanceMesh->SetupAttachment(Capsule);
+    PerformanceMesh->SetRelativeLocation(FVector(0,0,-89));
+    PerformanceMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    PerformanceMesh->SetGenerateOverlapEvents(false);
+    PerformanceMesh->SetVisibility(false);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     if(Cylinder.Succeeded())Body->SetStaticMesh(Cylinder.Object);
 }
 void AMGShotmaker::BeginPlay(){
     Super::BeginPlay();
-    MGFoundry::DressRunner(Body);
+    LoadPerformance();
+    if(!bPerformanceReady)MGFoundry::DressRunner(Body);
+    UpdatePerformance();
+}
+void AMGShotmaker::LoadPerformance(){
+    // All-or-nothing import: never replace a usable fallback with a partial rig.
+    auto* Mesh=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Bosses/ShootGunner/SK_ShootGunner.SK_ShootGunner"));
+    if(!Mesh||!Mesh->GetSkeleton())return;
+    const TCHAR* Names[]={TEXT("A_Idle"),TEXT("A_PrecisionAim"),TEXT("A_WideAim"),
+        TEXT("A_PrecisionRecover"),TEXT("A_WideRecover"),TEXT("A_Reposition"),TEXT("A_Defeat")};
+    for(const auto* Name:Names){
+        const FString Path=FString::Printf(TEXT("/Game/Bosses/ShootGunner/%s.%s"),Name,Name);
+        auto* Clip=LoadObject<UAnimSequence>(nullptr,*Path);
+        if(!Clip||Clip->GetSkeleton()!=Mesh->GetSkeleton()||Clip->GetPlayLength()<=0.f){
+            PerformanceClips.Reset();return;
+        }
+        PerformanceClips.Add(Clip);
+    }
+    PerformanceMesh->SetSkeletalMesh(Mesh);
+    PerformanceMesh->SetVisibility(true);
+    Body->SetHiddenInGame(true,true);
+    bPerformanceReady=true;
+}
+void AMGShotmaker::UpdatePerformance(){
+    if(!bPerformanceReady)return;
+    using Annex3::Phase;
+    int32 Clip=0;float Duration=0.f;bool Loop=true;
+    const bool Wide=AttackPlan.Style==BossTactics::Attack::Area;
+    switch(Fight.State){
+    case Phase::Telegraphing:Clip=Wide?2:1;Duration=AttackPlan.Warning;Loop=false;break;
+    case Phase::Recovering:Clip=Wide?4:3;Duration=Annex3::RecoveryFor(Fight.HitThisWindow&&Fight.Hits?Fight.Hits-1:Fight.Hits);Loop=false;break;
+    case Phase::Cooling:Clip=Fight.Hits>0?5:0;break;
+    case Phase::Defeated:Clip=6;Loop=false;break;
+    default:Clip=bSearching?5:0;break;
+    }
+    if(Clip==PlayedClip||!PerformanceClips.IsValidIndex(Clip))return;
+    PlayedClip=Clip;
+    auto* Sequence=PerformanceClips[Clip].Get();
+    PerformanceMesh->PlayAnimation(Sequence,Loop);
+    PerformanceMesh->SetPlayRate(Duration>0.f?Sequence->GetPlayLength()/Duration:1.f);
+}
+void AMGShotmaker::PlayPerformanceCue(const TCHAR* Name) const{
+    const FString Ref=FString::Printf(TEXT("/Game/Feedback/%s.%s"),Name,Name);
+    if(auto* Sound=LoadObject<USoundBase>(nullptr,*Ref))
+        UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorLocation()+FVector(0,0,55),.85f);
 }
 void AMGShotmaker::Tick(float Dt){
     Super::Tick(Dt);
@@ -61,6 +114,7 @@ void AMGShotmaker::Tick(float Dt){
     if(bEngaged&&Fight.State==Annex3::Phase::Ready&&Evidence.BeginSearch()){
         PlannedY=GetActorLocation().Y<=0?180.f:-180.f;
         bSearching=true;
+        PlayPerformanceCue(TEXT("boss_search"));
     }
     if(bSearching&&(!Evidence.Known||FMath::Abs(GetActorLocation().Y-PlannedY)<5.f))bSearching=false;
     const auto Before=Fight.State;
@@ -69,6 +123,7 @@ void AMGShotmaker::Tick(float Dt){
     if(Before!=Annex3::Phase::Cooling&&Fight.State==Annex3::Phase::Cooling&&Fight.Hits>0){
         // Choose among already-authored safe firing positions using only observed evidence.
         PlannedY=float(Annex3::RepositionY(Fight.Hits));
+        PlayPerformanceCue(TEXT("boss_reposition"));
         if(Evidence.Known){
             auto Score=[&](float Y){
                 FHitResult CoverHit;
@@ -81,13 +136,15 @@ void AMGShotmaker::Tick(float Dt){
         }
     }
     if(Event==Annex3::Event::Aim){
-        PlayCue(TEXT("/Game/Feedback/boss_aim.boss_aim"));
+        if(AttackPlan.Style==BossTactics::Attack::Area)PlayPerformanceCue(TEXT("boss_wide_aim"));
+        else PlayCue(TEXT("/Game/Feedback/boss_aim.boss_aim"));
         LockedPoint=At;
         LockedGround=At-FVector(0,0,Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-2.f);
         SetActorRotation((At-GetActorLocation()).GetSafeNormal2D().Rotation());
         Player->NotifyFeedback(AttackPlan.Style==BossTactics::Attack::Area?TEXT("SHOOT GUNNER / WIDE SWEEP — CLEAR THE MARKED ZONE"):TEXT("SHOOT GUNNER / AIM LOCKED — MOVE OR TAKE COVER"),NAME_None);
     }else if(Event==Annex3::Event::Strike){
-        PlayCue(TEXT("/Game/Feedback/boss_strike.boss_strike"));
+        if(AttackPlan.Style==BossTactics::Attack::Area)PlayPerformanceCue(TEXT("boss_wide_strike"));
+        else PlayCue(TEXT("/Game/Feedback/boss_strike.boss_strike"));
         // Fixed target region; no tracking through walls or after a dodge.
         const bool Connected=BossTactics::CanStrike(Visible,FVector::Dist2D(At,LockedPoint),AttackPlan.Radius);
         AttackPolicy.Record(AttackPlan.Style,Connected);
@@ -98,8 +155,11 @@ void AMGShotmaker::Tick(float Dt){
         PlayCue(TEXT("/Game/Feedback/boss_recover.boss_recover"));
         Player->NotifyFeedback(TEXT("SHOOT GUNNER / RECOVERING — COUNTERATTACK"),NAME_None);
     }
-    MGFoundry::Pose(Body,Fight.State==Annex3::Phase::Telegraphing?14.f:
-        Fight.State==Annex3::Phase::Recovering?-9.f:0.f,0.f);
+    if(bPerformanceReady)UpdatePerformance();
+    else MGFoundry::Pose(Body,Fight.State==Annex3::Phase::Telegraphing?
+        (AttackPlan.Style==BossTactics::Attack::Area?20.f:14.f):
+        Fight.State==Annex3::Phase::Recovering?-9.f:bSearching?5.f:0.f,
+        bSearching?-4.f:0.f);
 }
 float AMGShotmaker::TakeDamage(float Amount,const FDamageEvent& Event,AController* Instigator,AActor* Causer){
     auto* Player=Cast<AMGPlayerCharacter>(Causer);
@@ -109,9 +169,11 @@ float AMGShotmaker::TakeDamage(float Amount,const FDamageEvent& Event,AControlle
     }
     if(Fight.Won()){
         Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Body->SetRelativeRotation(FRotator(0,0,80));
+        if(bPerformanceReady)UpdatePerformance();
+        else Body->SetRelativeRotation(FRotator(0,0,80));
+        PlayPerformanceCue(TEXT("boss_defeat"));
         Player->NotifyFeedback(TEXT("SHOOT GUNNER DEFEATED"),TEXT("rescue"));
-    }else Player->NotifyFeedback(TEXT("CLEAN HIT — PREPARE FOR THE NEXT ATTACK"),TEXT("impact"));
+    }else {PlayPerformanceCue(TEXT("boss_hit"));Player->NotifyFeedback(TEXT("CLEAN HIT — PREPARE FOR THE NEXT ATTACK"),NAME_None);}
     return Super::TakeDamage(Amount,Event,Instigator,Causer);
 }
 float AMGShotmaker::PhaseFraction()const{
