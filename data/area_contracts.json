@@ -1370,7 +1370,7 @@
       "provenance": "original_extension_pending_j2me",
       "verification_status": "unverified",
       "implementation_status": "source_prototype",
-      "constraints": "14x10m provisional space; no connected boss yet.",
+      "constraints": "14 x 10 m provisional landing; east wing now connected in source.",
       "arrival": {
         "entry": "East gate (10000,-560)",
         "safe_observation": "Clear landing",
@@ -1379,7 +1379,8 @@
       },
       "topology": {
         "adjacency": [
-          "annex3.uniform_room"
+          "annex3.uniform_room",
+          "upper.utility"
         ],
         "gates": [
           "Uniform acquisition"
@@ -1434,6 +1435,485 @@
         "Both directions",
         "Reserve and repeat interactions",
         "Reload and radar"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "opening.perimeter",
+      "stage": "Insertion",
+      "beat_ids": [
+        "opening.briefing_and_yard"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional geometry; original J2ME room source and engine evidence pending.",
+      "arrival": {
+        "entry": "Insertion",
+        "safe_observation": "Reversible approach and refuge",
+        "first_goal": "Safe refuge, supply consoles, Card 1, ration",
+        "landmark": "Safe refuge, supply consoles, Card 1, ration"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.security"
+        ],
+        "gates": [
+          "Three guard zones; optional ration; no equipment before pickups"
+        ],
+        "choices": [
+          "Observe",
+          "Proceed",
+          "Return if before capture"
+        ],
+        "camera_clearance": "UE capsule, both shoulders and line trace required"
+      },
+      "visual": {
+        "forewarning": "Room geometry and readable gate",
+        "reveal": "Safe refuge, supply consoles, Card 1, ration",
+        "spatial_readability": "Radar, caption, cover silhouette"
+      },
+      "audio": {
+        "sources": [
+          "Local feedback",
+          "Distinct boss cues where applicable"
+        ],
+        "occlusion": "Real UE validation pending",
+        "non_audio_equivalent": "HUD and readable motion"
+      },
+      "risk": {
+        "safe_points": [
+          "Approach and return corridor"
+        ],
+        "exposure_windows": [
+          "Observe before commitment"
+        ],
+        "pressure": "Three guard zones; optional ration; no equipment before pickups"
+      },
+      "timing": {
+        "trigger": "Three guard zones; optional ration; no equipment before pickups",
+        "hint_policy": "Repeatable contextual objective",
+        "lock_seconds": 12
+      },
+      "forced_lock_justification": "Skippable briefing in isolated refuge.",
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for every required cue",
+        "control_plan": "E/X and existing controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse travel",
+          "Repeated pickup"
+        ],
+        "recovery": "Validated milestone anchor; captured inventory restored at armoury"
+      },
+      "tests": [
+        "Legal gate states",
+        "Proximity and facing",
+        "Reverse path",
+        "Save/load",
+        "No duplicate pickups"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "opening.security",
+      "stage": "Security exploration",
+      "beat_ids": [
+        "opening.security_wing"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional geometry; original J2ME room source and engine evidence pending.",
+      "arrival": {
+        "entry": "Security exploration",
+        "safe_observation": "Reversible approach and refuge",
+        "first_goal": "Card 2 and optional prisoner intel",
+        "landmark": "Card 2 and optional prisoner intel"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.perimeter",
+          "opening.transfer"
+        ],
+        "gates": [
+          "Weapon and Card 1 open gate; Card 2 opens east transfer; retreat west"
+        ],
+        "choices": [
+          "Observe",
+          "Proceed",
+          "Return if before capture"
+        ],
+        "camera_clearance": "UE capsule, both shoulders and line trace required"
+      },
+      "visual": {
+        "forewarning": "Room geometry and readable gate",
+        "reveal": "Card 2 and optional prisoner intel",
+        "spatial_readability": "Radar, caption, cover silhouette"
+      },
+      "audio": {
+        "sources": [
+          "Local feedback",
+          "Distinct boss cues where applicable"
+        ],
+        "occlusion": "Real UE validation pending",
+        "non_audio_equivalent": "HUD and readable motion"
+      },
+      "risk": {
+        "safe_points": [
+          "Approach and return corridor"
+        ],
+        "exposure_windows": [
+          "Observe before commitment"
+        ],
+        "pressure": "Weapon and Card 1 open gate; Card 2 opens east transfer; retreat west"
+      },
+      "timing": {
+        "trigger": "Weapon and Card 1 open gate; Card 2 opens east transfer; retreat west",
+        "hint_policy": "Repeatable contextual objective",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for every required cue",
+        "control_plan": "E/X and existing controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse travel",
+          "Repeated pickup"
+        ],
+        "recovery": "Validated milestone anchor; captured inventory restored at armoury"
+      },
+      "tests": [
+        "Legal gate states",
+        "Proximity and facing",
+        "Reverse path",
+        "Save/load",
+        "No duplicate pickups"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "opening.transfer",
+      "stage": "Authored capture",
+      "beat_ids": [
+        "opening.capture"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional geometry; original J2ME room source and engine evidence pending.",
+      "arrival": {
+        "entry": "Authored capture",
+        "safe_observation": "Reversible approach and refuge",
+        "first_goal": "Transfer terminal",
+        "landmark": "Transfer terminal"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.security",
+          "prison.snake_cell (mode transition)"
+        ],
+        "gates": [
+          "No capture by arbitrary detection; snapshot then travel"
+        ],
+        "choices": [
+          "Observe",
+          "Proceed",
+          "Return if before capture"
+        ],
+        "camera_clearance": "UE capsule, both shoulders and line trace required"
+      },
+      "visual": {
+        "forewarning": "Room geometry and readable gate",
+        "reveal": "Transfer terminal",
+        "spatial_readability": "Radar, caption, cover silhouette"
+      },
+      "audio": {
+        "sources": [
+          "Local feedback",
+          "Distinct boss cues where applicable"
+        ],
+        "occlusion": "Real UE validation pending",
+        "non_audio_equivalent": "HUD and readable motion"
+      },
+      "risk": {
+        "safe_points": [
+          "Approach and return corridor"
+        ],
+        "exposure_windows": [
+          "Observe before commitment"
+        ],
+        "pressure": "No capture by arbitrary detection; snapshot then travel"
+      },
+      "timing": {
+        "trigger": "No capture by arbitrary detection; snapshot then travel",
+        "hint_policy": "Repeatable contextual objective",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for every required cue",
+        "control_plan": "E/X and existing controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse travel",
+          "Repeated pickup"
+        ],
+        "recovery": "Validated milestone anchor; captured inventory restored at armoury"
+      },
+      "tests": [
+        "Legal gate states",
+        "Proximity and facing",
+        "Reverse path",
+        "Save/load",
+        "No duplicate pickups"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "upper.utility",
+      "stage": "Utility and security wing",
+      "beat_ids": [
+        "upper.preparation"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional geometry; original J2ME room source and engine evidence pending.",
+      "arrival": {
+        "entry": "Utility and security wing",
+        "safe_observation": "Reversible approach and refuge",
+        "first_goal": "Blast suit, infrared, electrical switch and reserve",
+        "landmark": "Blast suit, infrared, electrical switch and reserve"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.service_landing",
+          "upper.barracks"
+        ],
+        "gates": [
+          "Uniform opens east wing; side walks or power isolation; beam hold expires"
+        ],
+        "choices": [
+          "Observe",
+          "Proceed",
+          "Return if before capture"
+        ],
+        "camera_clearance": "UE capsule, both shoulders and line trace required"
+      },
+      "visual": {
+        "forewarning": "Room geometry and readable gate",
+        "reveal": "Blast suit, infrared, electrical switch and reserve",
+        "spatial_readability": "Radar, caption, cover silhouette"
+      },
+      "audio": {
+        "sources": [
+          "Local feedback",
+          "Distinct boss cues where applicable"
+        ],
+        "occlusion": "Real UE validation pending",
+        "non_audio_equivalent": "HUD and readable motion"
+      },
+      "risk": {
+        "safe_points": [
+          "Approach and return corridor"
+        ],
+        "exposure_windows": [
+          "Observe before commitment"
+        ],
+        "pressure": "Uniform opens east wing; side walks or power isolation; beam hold expires"
+      },
+      "timing": {
+        "trigger": "Uniform opens east wing; side walks or power isolation; beam hold expires",
+        "hint_policy": "Repeatable contextual objective",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for every required cue",
+        "control_plan": "E/X and existing controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse travel",
+          "Repeated pickup"
+        ],
+        "recovery": "Validated milestone anchor; captured inventory restored at armoury"
+      },
+      "tests": [
+        "Legal gate states",
+        "Proximity and facing",
+        "Reverse path",
+        "Save/load",
+        "No duplicate pickups"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "upper.barracks",
+      "stage": "Machinegun Kid",
+      "beat_ids": [
+        "upper.machinegun_kid"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional geometry; original J2ME room source and engine evidence pending.",
+      "arrival": {
+        "entry": "Machinegun Kid",
+        "safe_observation": "Reversible approach and refuge",
+        "first_goal": "Four recovery hits, warning and suppression",
+        "landmark": "Four recovery hits, warning and suppression"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.utility",
+          "upper.roof_store"
+        ],
+        "gates": [
+          "Requires blast suit and infrared ownership; retreat west to reserve"
+        ],
+        "choices": [
+          "Observe",
+          "Proceed",
+          "Return if before capture"
+        ],
+        "camera_clearance": "UE capsule, both shoulders and line trace required"
+      },
+      "visual": {
+        "forewarning": "Room geometry and readable gate",
+        "reveal": "Four recovery hits, warning and suppression",
+        "spatial_readability": "Radar, caption, cover silhouette"
+      },
+      "audio": {
+        "sources": [
+          "Local feedback",
+          "Distinct boss cues where applicable"
+        ],
+        "occlusion": "Real UE validation pending",
+        "non_audio_equivalent": "HUD and readable motion"
+      },
+      "risk": {
+        "safe_points": [
+          "Approach and return corridor"
+        ],
+        "exposure_windows": [
+          "Observe before commitment"
+        ],
+        "pressure": "Requires blast suit and infrared ownership; retreat west to reserve"
+      },
+      "timing": {
+        "trigger": "Requires blast suit and infrared ownership; retreat west to reserve",
+        "hint_policy": "Repeatable contextual objective",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for every required cue",
+        "control_plan": "E/X and existing controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse travel",
+          "Repeated pickup"
+        ],
+        "recovery": "Validated milestone anchor; captured inventory restored at armoury"
+      },
+      "tests": [
+        "Legal gate states",
+        "Proximity and facing",
+        "Reverse path",
+        "Save/load",
+        "No duplicate pickups"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "upper.roof_store",
+      "stage": "Victory reward",
+      "beat_ids": [
+        "upper.parachute"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional geometry; original J2ME room source and engine evidence pending.",
+      "arrival": {
+        "entry": "Victory reward",
+        "safe_observation": "Reversible approach and refuge",
+        "first_goal": "Parachute cache and future roof threshold",
+        "landmark": "Parachute cache and future roof threshold"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.barracks"
+        ],
+        "gates": [
+          "Defeat committed before store access; return west; no actual roof yet"
+        ],
+        "choices": [
+          "Observe",
+          "Proceed",
+          "Return if before capture"
+        ],
+        "camera_clearance": "UE capsule, both shoulders and line trace required"
+      },
+      "visual": {
+        "forewarning": "Room geometry and readable gate",
+        "reveal": "Parachute cache and future roof threshold",
+        "spatial_readability": "Radar, caption, cover silhouette"
+      },
+      "audio": {
+        "sources": [
+          "Local feedback",
+          "Distinct boss cues where applicable"
+        ],
+        "occlusion": "Real UE validation pending",
+        "non_audio_equivalent": "HUD and readable motion"
+      },
+      "risk": {
+        "safe_points": [
+          "Approach and return corridor"
+        ],
+        "exposure_windows": [
+          "Observe before commitment"
+        ],
+        "pressure": "Defeat committed before store access; return west; no actual roof yet"
+      },
+      "timing": {
+        "trigger": "Defeat committed before store access; return west; no actual roof yet",
+        "hint_policy": "Repeatable contextual objective",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for every required cue",
+        "control_plan": "E/X and existing controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse travel",
+          "Repeated pickup"
+        ],
+        "recovery": "Validated milestone anchor; captured inventory restored at armoury"
+      },
+      "tests": [
+        "Legal gate states",
+        "Proximity and facing",
+        "Reverse path",
+        "Save/load",
+        "No duplicate pickups"
       ],
       "test_evidence": []
     }
