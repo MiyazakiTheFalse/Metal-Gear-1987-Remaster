@@ -22,6 +22,9 @@ AFreightRunner::AFreightRunner()
     GetCapsuleComponent()->InitCapsuleSize(35,89);
     bUseControllerRotationYaw=false;
     auto* Move=GetCharacterMovement();
+    Move->GetNavAgentPropertiesRef().bCanCrouch=true;
+    Move->CrouchedHalfHeight=70.f;
+    Move->MaxWalkSpeedCrouched=112.f;
     Move->bOrientRotationToMovement=true;
     Move->RotationRate=FRotator(0,630,0);
     Move->MaxAcceleration=1650;
@@ -71,13 +74,22 @@ void AFreightRunner::Tick(float Dt)
         PC->IsInputKeyDown(EKeys::D)-PC->IsInputKeyDown(EKeys::A)+Stick(EKeys::Gamepad_LeftX),0);
     Input=Input.GetClampedToMaxSize(1.);
     const bool Fast=PC->IsInputKeyDown(EKeys::LeftShift)||PC->IsInputKeyDown(EKeys::Gamepad_LeftThumbstick);
-    GetCharacterMovement()->MaxWalkSpeed=Fast?535.f:315.f;
+    if(PC->WasInputKeyJustPressed(EKeys::C)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right)){
+        if(bIsCrouched)UnCrouch();else Crouch();
+    }
+    const bool Slow=PC->IsInputKeyDown(EKeys::LeftControl)||PC->IsInputKeyDown(EKeys::Gamepad_LeftShoulder);
+    GetCharacterMovement()->MaxWalkSpeed=Slow?125.f:(Fast?535.f:315.f);
     AddMovementInput(FRotator(0,Look.Yaw,0).RotateVector(Input.GetSafeNormal()),Input.Size());
     const double Travel=FVector::Dist2D(LastPosition,GetActorLocation());
     LastPosition=GetActorLocation();
-    Gait.Advance(Travel<=600.*Dt && GetCharacterMovement()->IsMovingOnGround()?Travel:0.,Dt);
+    Gait.Advance(Travel<=600.*Dt && GetCharacterMovement()->IsMovingOnGround()?Travel:0.,Dt,bIsCrouched);
+    // The capsule centre changes immediately. Anchor feet to the floor while
+    // the pelvis, eye line and arms blend towards the new posture.
+    const double Correction=89.-GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
+    Body->SetRelativeLocation(FVector(0,0,Correction));
+    Arm->SetRelativeLocation(FVector(0,0,64.+Correction-42.*Gait.Low));
     MGFoundry::Stride(Body,Gait);
-    MGFoundry::Pose(Body,Gait.Blend*(2+3*Gait.RunBlend),0);
+    MGFoundry::Pose(Body,Gait.Blend*(2+3*Gait.RunBlend)+22*Gait.Low,-9*Gait.Low);
 }
 
 AFreightMode::AFreightMode()
@@ -184,6 +196,9 @@ void AFreightMode::Tick(float Dt)
         Link.Entered=false;
         Focus=Freight::Station::None;
     }
+    if(PC->WasInputKeyJustPressed(EKeys::Tab)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Up))
+        MapOpen=!MapOpen;
+    if(Platform)TickWatch(Dt,PC);
     if(!Link.Entered){
         if(Link.Seconds>=3.)Run.Step(Dt);
         TickLink(Dt,PC);
@@ -240,6 +255,9 @@ void AFreightHUD::DrawHUD()
     DrawRect(FLinearColor(.01f,.025f,.035f,.84f),0,Base,Canvas->SizeX,90*Scale);
     DrawText(UTF8_TO_TCHAR((Link.Entered?R.Line:Link.Line)),FLinearColor::White,30,Base+12*Scale,nullptr,1.2f*Scale);
     FString Hint=TEXT("WASD / LS   Move      Mouse / RS   Look      Shift / L3   Run      Q / R3   Shoulder");
+    if(!Link.Entered)Hint=TEXT("C / B   Crouch     Ctrl / LB   Walk     Tab / D-up   Plan     E / X   Use");
+    if(!Link.Entered && Mode->Shift.LastPanel>=0)
+        Hint=TEXT("R / D-pad left   Ring last panel      Tab / D-pad up   Plan");
     if(!Link.Entered && Mode->PanelIndex!=INDEX_NONE)
         Hint=FString(TEXT("E  /  X     "))+UTF8_TO_TCHAR(Freight::Panel(Mode->PanelIndex).Label);
     if(Mode->Focus!=Freight::Station::None && R.Stage!=Freight::Phase::Complete)
@@ -248,12 +266,46 @@ void AFreightHUD::DrawHUD()
         Hint+=TEXT("     F / Y   Call centre return");
     if(Link.Entered && R.Caller && !R.Open())
         Hint+=R.Recognised?TEXT("     Caller recognised"):TEXT("     F / Y   Shift call");
+    if(!Link.Entered && Mode->Shift.Challenged())
+        Hint=(Link.Flags&Tideworks::Tag)&&Mode->Shift.CanVouch()?TEXT("E / X   Present shift tag"):
+            TEXT("Watch   /   Hold on. Who signed you in?");
     if(R.Stage==Freight::Phase::Complete)Hint=TEXT("09:00 received     /     00:11 issued");
     DrawText(Hint,Amber,30,Base+46*Scale,nullptr,1.15f*Scale);
-    if(R.Stage==Freight::Phase::Complete)return;
+    if(R.Stage==Freight::Phase::Complete){
+        if(Mode->Shift.Reports || Mode->Shift.Checks || Link.Called)
+            DrawText(FString::Printf(TEXT("Watch reports  %d     Tags shown  %d     Crew signed out  %s"),
+                Mode->Shift.Reports,Mode->Shift.Checks,Link.Crew?TEXT("YES"):TEXT("NO")),
+                FLinearColor::White,30,Base-38*Scale,nullptr,Scale);
+        return;
+    }
     if(!Link.Entered){
+        // Only active attention produces a bearing. The plan never plots unseen staff.
+        int Level=0;
+        for(const auto& G:Mode->Shift.Guards){
+            using Freight::Mood;
+            const int Rank=G.State==Mood::Challenge?4:G.State==Mood::Checking?3:G.State==Mood::Search?2:G.State==Mood::Caution?1:0;
+            Level=FMath::Max(Level,Rank);
+            if(Rank<3 || !PlayerOwner->GetPawn())continue;
+            const FVector Delta=FVector(Freight::HallX+G.X,Freight::HallY+G.Y,89)-PlayerOwner->GetPawn()->GetActorLocation();
+            const double Bearing=FMath::DegreesToRadians(Delta.Rotation().Yaw-PlayerOwner->GetControlRotation().Yaw);
+            const float DX=FMath::Sin(Bearing),DY=-FMath::Cos(Bearing);
+            const float CX=.5f*Canvas->SizeX+DX*125*Scale,CY=.5f*Canvas->SizeY+DY*125*Scale;
+            const FLinearColor Colour=Rank==4?Amber:FLinearColor::White;
+            for(float Sign:{-1.f,1.f})
+                DrawLine(CX,CY,CX+(-DX*11+Sign*DY*10)*Scale,CY+(-DY*11-Sign*DX*10)*Scale,Colour,3*Scale);
+            const float Fraction=Rank==4?G.Timer/3.5:G.Interest;
+            DrawRect(FLinearColor(.01f,.025f,.035f,.88f),CX-22*Scale,CY+35*Scale,44*Scale,5*Scale);
+            DrawRect(Colour,CX-22*Scale,CY+35*Scale,44*Scale*Fraction,5*Scale);
+            DrawText(Rank==4?TEXT("!"):TEXT("?"),Colour,CX-6*Scale,CY+13*Scale,nullptr,1.5f*Scale);
+        }
+        const TCHAR* Labels[]={TEXT(""),TEXT("CAUTION"),TEXT("SEARCH"),TEXT("CHECKING"),TEXT("TAG CHECK")};
+        if(Level)DrawText(Labels[Level],Amber,Canvas->SizeX-185*Scale,32*Scale,nullptr,1.25f*Scale);
+        if(const auto* Runner=Cast<AFreightRunner>(PlayerOwner->GetPawn())){
+            if(Runner->CrouchedForHUD())DrawText(TEXT("LOW"),Amber,30,Base-26*Scale,nullptr,Scale);
+        }
+        if(!Mode->MapOpen)return;
         const float X0=Canvas->SizeX-246*Scale,Y0=108*Scale;
-        DrawRect(FLinearColor(.01f,.02f,.025f,.80f),X0,Y0,226*Scale,132*Scale);
+        DrawRect(FLinearColor(.01f,.02f,.025f,.80f),X0,Y0,226*Scale,195*Scale);
         auto Dot=[&](double X,double Y,float Size,FLinearColor Tint){
             DrawRect(Tint,X0+(8+(X-1400)/20.-Size*.5)*Scale,Y0+(66+Y/20.-Size*.5)*Scale,Size*Scale,Size*Scale);
         };
@@ -262,9 +314,18 @@ void AFreightHUD::DrawHUD()
             DrawRect(B.Gate?Amber:FLinearColor(.15f,.23f,.25f),X0+(8+(B.X-1400-B.W*.5)/20)*Scale,
                 Y0+(66+(B.Y-B.D*.5)/20)*Scale,B.W*Scale/20,B.D*Scale/20);
         }
+        for(const auto& B:Freight::Addition){
+            DrawRect(FLinearColor(.15f,.23f,.25f),X0+(8+(B.X-1400-B.W*.5)/20)*Scale,
+                Y0+(66+(B.Y-B.D*.5)/20)*Scale,B.W*Scale/20,B.D*Scale/20);
+        }
+        DrawText(TEXT("TAB / D-UP    Close plan"),Amber,X0+8*Scale,Y0+167*Scale,nullptr,Scale);
+        if(Mode->Shift.LastPanel>=0){
+            const auto Last=Freight::Panel(Mode->Shift.LastPanel);
+            Dot(Last.X,Last.Y,7,Amber);
+        }
         for(int I=0;I<Freight::PanelCount;++I){
             const auto P=Freight::Panel(I);
-            if(!(P.Bit&Link.Flags))Dot(P.X,P.Y,5,I==Mode->PanelIndex?Amber:FLinearColor::White);
+            if(!Link.Used(I))Dot(P.X,P.Y,5,I==Mode->PanelIndex?Amber:FLinearColor::White);
         }
         if(auto* Pawn=PlayerOwner->GetPawn()){
             const FVector Pos=Pawn->GetActorLocation();
@@ -321,6 +382,31 @@ void AFreightMode::BuildLink()
             MGFoundry::DressBlock(M,TEXT("Shutter"));
         }else MGFoundry::DressBlock(M,TEXT("AnnexBlock"));
     }
+    for(const auto& B:Addition)
+        Box(FVector(HallX+B.X,HallY+B.Y,B.H*.5),FVector(B.W,B.D,B.H));
+    // Paired brass lintels repeat the two-bar motif of the vent line.
+    for(int X:{2380,3460}){
+        Box(FVector(HallX+X,HallY+1200,326),{225,37,104});
+        for(int S:{-1,1})Box(FVector(HallX+X+S*20,HallY+1200,324),{12,47,67},false);
+    }
+    Box({HallX+2915.,HallY+1530.,-50},{1630,700,100});
+    Box({HallX+2915.,HallY+1530.,390},{1630,700,20});
+    auto* CrewLight=NewObject<UPointLightComponent>(this);
+    CrewLight->SetWorldLocation(FVector(HallX+2915,HallY+1660,290));
+    CrewLight->SetLightColor(FLinearColor(1,.6f,.3f));CrewLight->SetIntensity(22000);
+    CrewLight->SetAttenuationRadius(1200);CrewLight->RegisterComponent();
+    for(const auto& G:Shift.Guards){
+        auto* M=Box(FVector(HallX+G.X,HallY+G.Y,89),FVector(100,100,100),false);
+        if(M){
+            if(!MGFoundry::DressRunner(M))M->SetWorldScale3D(FVector(.6,.6,1.78));
+            // A small amber shoulder beacon separates watch staff from the runner.
+            auto* Light=NewObject<UPointLightComponent>(M->GetOwner());
+            Light->SetupAttachment(M);Light->SetRelativeLocation(FVector(0,-30,52));
+            Light->SetLightColor(FLinearColor(1,.35f,.04f));Light->SetIntensity(180);
+            Light->SetAttenuationRadius(115);Light->SetCastShadows(false);Light->RegisterComponent();
+        }
+        Staff.Add(M);
+    }
     Box({HallX+1400,HallY,190},{40,1000,380});
     Box({Dock,-1080,190},{40,1840,380});
     Box({Dock,280,190},{40,240,380});
@@ -346,7 +432,9 @@ void AFreightMode::TickLink(float Dt,APlayerController* PC)
     if(DockGate)DockGate->SetWorldLocation(FVector(Freight::Dock,0,190+Link.Gate()));
     PanelIndex=INDEX_NONE;
     if(PC->WasInputKeyJustPressed(EKeys::F)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top)){
+        const bool FirstSignal=!(Link.Flags&Tideworks::Override);
         if(Link.Signal()){
+            if(FirstSignal)Shift.LastPanel=4;
             if(auto* M=Barriers.Find(Tideworks::Override)){
                 (*M)->SetCollisionEnabled(ECollisionEnabled::NoCollision);
                 (*M)->SetVisibility(false,true);
@@ -354,14 +442,18 @@ void AFreightMode::TickLink(float Dt,APlayerController* PC)
         }
     }
     if(Arrived){
+        MapOpen=false;
+        Run.Crew=Link.Crew;Run.Reports=Shift.Reports;
         Run.Caller=(Link.Flags&Tideworks::Tag)!=0;
+        if(Run.Stage==Freight::Phase::Waiting && Run.Reports>0)
+            Run.Line="Foreman   /   The watch already called. I'll be quicker this time.";
         if(!Run.Open())Run.Arrive((Link.Flags&Tideworks::Record)!=0);
         return;
     }
     const FVector View=PC->GetControlRotation().Vector().GetSafeNormal2D();
     for(int I=0;I<Freight::PanelCount;++I){
         const auto P=Freight::Panel(I);
-        if((P.Bit&Link.Flags)||(!P.Bit&&Link.Called))continue;
+        if(Link.Used(I))continue;
         const FVector Target(Freight::HallX+P.X,Freight::HallY+P.Y,At.Z);
         const FVector Delta=Target-At;
         if(Delta.Size2D()>175||FVector::DotProduct(View,Delta.GetSafeNormal2D())<=.25)continue;
@@ -370,13 +462,49 @@ void AFreightMode::TickLink(float Dt,APlayerController* PC)
         PanelIndex=I;
         break;
     }
+    if(PC->WasInputKeyJustPressed(EKeys::R)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Left)){
+        Link.Line=Shift.Ring()?"A return bell rings. Watch   /   I'll check it.":"No watch available for a return call.";
+    }
+    if(Shift.Challenged() && (PC->WasInputKeyJustPressed(EKeys::E)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left))){
+        if(Shift.Present((Link.Flags&Tideworks::Tag)!=0)){
+            Link.Line="Watch   /   Late shift? All right. Carry on.";
+            return;
+        }
+    }
     if(PanelIndex!=INDEX_NONE && (PC->WasInputKeyJustPressed(EKeys::E)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left))){
         if(Link.Use(PanelIndex)){
+            if(PanelIndex!=6)Shift.LastPanel=PanelIndex;
             const auto Bit=Freight::Panel(PanelIndex).Bit;
             if(auto* M=Barriers.Find(Bit)){
                 (*M)->SetCollisionEnabled(ECollisionEnabled::NoCollision);
                 (*M)->SetVisibility(false,true);
             }
+        }
+    }
+}
+
+void AFreightMode::TickWatch(float Dt,APlayerController* PC)
+{
+    using namespace Freight;
+    const auto* Runner=PC->GetPawn();
+    const FVector At=Runner->GetActorLocation();
+    const auto* Worker=Cast<AFreightRunner>(Runner);
+    const double Eye=Worker&&Worker->CrouchedForHUD()?22.:53.;
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(FreightWatch),false,Runner);
+    for(int I=0;I<Staff.Num();++I){
+        auto& G=Shift.Guards[I];
+        const FVector Before(HallX+G.X,HallY+G.Y,89);
+        const bool Visible=!Link.Entered && FVector::Dist2D(Before,At)<850 &&
+            !GetWorld()->LineTraceTestByChannel(Before+FVector(0,0,57),At+FVector(0,0,Eye),ECC_Visibility,Query);
+        if(G.Step(Dt,At.X-HallX,At.Y-HallY,Runner->GetVelocity().Size2D(),Visible)){
+            Shift.Report(I);
+            Link.Line="Watch   /   No tag. Let the foreman know. Keep the line moving.";
+        }
+        if(auto* M=Staff[I].Get()){
+            const FVector Now(HallX+G.X,HallY+G.Y,89);
+            M->SetWorldLocationAndRotation(Now,FRotator(0,FMath::RadiansToDegrees(G.Yaw),0));
+            StaffGait[I].Advance(FVector::Dist2D(Now,Before),Dt);
+            MGFoundry::Stride(M,StaffGait[I]);
         }
     }
 }

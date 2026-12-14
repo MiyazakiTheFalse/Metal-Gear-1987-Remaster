@@ -9,19 +9,29 @@ constexpr int HallX=-6300, HallY=-800, Dock=5600+HallX;
 constexpr int Width=320;
 constexpr bool Omit(const Tideworks::Rect& B)
 {
-    return B.X<1400 || B.X==5600 || (B.X==5460 && B.Y==800);
+    return B.Y==1200 || B.X<1400 || B.X==5600 || (B.X==5460 && B.Y==800);
 }
+// Two doors connect the crew clock room to opposite sides of the baffles.
+inline constexpr Tideworks::Rect Addition[]={
+    {1830,1200,900,40,380},{2930,1200,900,40,380},{4580,1200,2080,40,380},
+    {2120,1530,40,640,380},{3710,1530,40,640,380},{2915,1850,1630,40,380},
+    {2890,1450,340,90,190}
+};
+inline constexpr int ClockIndex=7;
 constexpr Tideworks::Station Panel(int I)
 {
+    if(I==ClockIndex)return {2420,1740,2,0,Tideworks::Vent,"Sign out the late shift",
+        "Crew   /   We'll hold the car on your first crossing.","Vent the south line to power the clock."};
     auto P=Tideworks::Controls[I];
     if(I==0){P.X=1610;P.Y=-520;P.Label="Take tag and shift caller";P.Result="Press F / Y to call the centre return. The foreman answers a shift call.";}
     if(!P.Bit){P.X=5360;P.Y=569;}
     return P;
 }
-constexpr int PanelCount=sizeof(Tideworks::Controls)/sizeof(Tideworks::Station);
+constexpr int PanelCount=ClockIndex+1;
 struct Link
 {
     unsigned Flags=Tideworks::Intake;
+    bool Crew=false;
     bool Called=false, Entered=false;
     double Seconds=0;
     const char* Line="Late shift   /   The car is below us. Bring one return line back online.";
@@ -32,7 +42,7 @@ struct Link
         if(Called)return Seconds<3. ? "Lift arriving. Stand clear of the dock." : "Walk across to the freight exchange.";
         if(Flags&Tideworks::Quay)return "Call the lift or look for the last shift's log.";
         if(Flags&Tideworks::Open)return "Cross an open shutter. Explore the quay before leaving.";
-        if(Flags&Tideworks::Vent)return "Turn the twin wheel beyond the south baffles.";
+        if(Flags&Tideworks::Vent)return "Turn the twin wheel or visit the crew room through the south doors.";
         if(Flags&Tideworks::Tag)return "Use the three-bar override or restore a side line.";
         return "Find the relay, vent or service tag. Follow the matching bars.";
     }
@@ -43,14 +53,18 @@ struct Link
         Line="Foreman   /   Three bars open. I always come back for the late shift.";
         return true;
     }
+    bool Used(int I) const{
+        return I==ClockIndex ? Crew : Panel(I).Bit ? (Flags&Panel(I).Bit)!=0 : Called;
+    }
     bool Use(int I)
     {
         if(I<0||I>=PanelCount||Entered)return false;
         const auto P=Panel(I);
-        if((P.Bit & Flags)||(!P.Bit && Called))return false;
+        if(Used(I))return false;
         if(!Tideworks::CanUse(Flags,P)){Line=P.Denied;return false;}
         Flags|=P.Bit;Line=P.Result;
-        if(!P.Bit){Called=true;Line="Foreman   /   That car is reserved for the late shift.";}
+        if(I==ClockIndex)Crew=true;
+        else if(!P.Bit){Called=true;Line="Foreman   /   That car is reserved for the late shift.";}
         return true;
     }
     bool Step(double Dt,double X)

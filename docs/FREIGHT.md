@@ -37,3 +37,24 @@ Run `g++ -std=c++17 -O2 -Wall -Wextra -Werror tools/test_link.cpp -o link-test` 
 Run `g++ -std=c++17 -Wall -Wextra -Werror tools/test_freight.cpp -o freight-test` and execute the resulting binary. It covers the rules used by the mode, including malformed flags, both decisions, missing evidence, retries and item order. It does not run Unreal.
 
 Before joining the mission, verify startup and possession, shoulder clearance, stick response, cab visibility, station reach from either side, collision around the rising partition, readable dialogue and both endings with unfamiliar players. Capture first-run completion, missed cues and recovery times. Current figures are procedural proxies. In-engine animation, voice, environment art, actual inventory handover and persistent post-encounter progression remain open.
+
+## Watch and recovery
+
+In the connected PC mode the operator starts on foot with no combat loadout. There are three watch rounds. The north lane is the short crossing, the crossover changes direction between the centre and south aisles, and the quay round puts the optional record in play. No new watch members spawn on arrival. The foreman retains his own encounter rules.
+
+| Player choice | Keyboard | Standard pad | Consequence |
+|---|---|---|---|
+| Toggle low posture | C | Right face | Shorter gait, lower shoulder camera and smaller capsule |
+| Walk slowly | Hold left Ctrl | Hold LB | Deliberate pace without changing stance |
+| Review deck | Tab | D-pad up | See walls, stations and the last bell while play continues |
+| Ring the last activated panel | R | D-pad left | A nearby available watch member investigates. A successful ring consumes that panel's callback |
+| Answer a challenge with a service tag | E | Left face | Each watch member accepts the explanation once |
+| Sign out the crew | E at clock | Left face at clock | After venting, earn three seconds of help on the first freight attempt |
+
+A question mark shows growing attention. An exclamation mark shows the remaining opportunity to answer. Losing contact starts a search that uses the last known location. Search gives way to caution and ordinary rounds. The plan never displays live guard positions. A report can draw one colleague and changes the first cab attempt from roughly 7.7 to 6.7 seconds. The later recovery window remains available.
+
+The crew room adds a two-door loop between the vent and wheel. Take the long way, cut through the room, or turn back from the clock without committing to a lane. The completion summary tracks reports, accepted checks and crew help.
+
+### Review before sign-off
+
+Watch actors use non-blocking procedural meshes. Search movement is limited to authored waypoint paths. The bell, radio and crew currently use caption feedback. The local C++ checks exercise round trips, collision envelopes, lost contact, report relay, repeat checks, crouch settling and route state. Verify perceived fairness, overlap, visibility, shoulder framing, camera transitions, controller ergonomics and readable HUD timing in Unreal. Run a blind playtest where one player must finish after a report and another must explain the crew-room consequence without a walkthrough.

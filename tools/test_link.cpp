@@ -2,6 +2,7 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/FreightGait.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/FreightLink.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/FoundrySuit.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Private/FreightWatch.h"
 #include <cassert>
 #include <cstdio>
 #include <queue>
@@ -20,8 +21,10 @@ struct Geometry{
     void EndIndexed(){}
 };
 bool Solid(int X,int Y,unsigned Bits,bool Up){
-    if(X<1460||std::abs(Y)>1140||X>6300)return true;
+    if(X<1460||Y< -1140||Y>1790||(Y>1200&&(X<2180||X>3650))||X>6300)return true;
     if(X>=5540 && (!Up||std::abs(Y-800)>Width/2-40))return true;
+    for(auto B:Addition)
+        if(2*std::abs(X-B.X)<B.W+80&&2*std::abs(Y-B.Y)<B.D+80)return true;
     for(auto B:Tideworks::Blocks){
         if(Omit(B)||(Bits&B.Gate))continue;
         if(2*std::abs(X-B.X)<B.W+80&&2*std::abs(Y-B.Y)<B.D+80)return true;
@@ -78,7 +81,67 @@ void Route(int Lane,bool Read){
     assert(L.Step(.1,100)&&!L.Step(.1,101));
     Run R;R.Arrive(L.Flags&Tideworks::Record);assert(R.Read==Read);
 }
+void StaffTest(int Hz){
+    Watch W;
+    const double Dt=1./Hz;
+    for(auto& G:W.Guards){
+        std::set<int> Visited;
+        for(int F=0;F<Hz*120;F++){
+            G.Step(Dt,0,0,0,false);
+            assert(!Solid(std::lround(G.X),std::lround(G.Y),0,false));
+            Visited.insert(G.From);
+        }
+        assert(int(Visited.size())==Beats[G.Route].Count);
+    }
+    W=Watch{};
+    auto& G=W.Guards[0];
+    for(int I=0;I<Hz;++I)G.Step(Dt,2320,-850,420,true);
+    assert(G.State==Mood::Challenge);
+    G.Step(Dt,1610,0,0,false);
+    assert(G.State==Mood::Search && G.LastX==2320 && G.LastY==-850);
+    for(int I=0;I<7*Hz;++I)G.Step(Dt,0,0,0,false);
+    assert(G.State==Mood::Caution);
+    for(int I=0;I<5*Hz;++I)G.Step(Dt,0,0,0,false);
+    assert(G.State==Mood::Round);
+    G.Start(0);
+    for(int I=0;I<Hz;++I)G.Step(Dt,2320,-850,125,true);
+    assert(G.State==Mood::Checking && !W.Present(true));
+    for(int I=0;I<2*Hz;++I)G.Step(Dt,2320,-850,125,true);
+    assert(!W.Present(false) && W.Present(true) && W.Checks==1);
+    for(int I=0;I<16*Hz;++I)G.Step(Dt,G.X+40,G.Y,450,true);
+    assert(W.Challenged() && !W.Present(true));
+    W=Watch{};
+    for(int I=0;I<5*Hz;++I)if(G.Step(Dt,2320,-850,420,true))W.Report(0);
+    assert(W.Reports==1 && W.Guards[1].State==Mood::Search && W.Guards[2].State==Mood::Round);
+    W=Watch{};W.LastPanel=1;
+    assert(W.Ring() && G.State==Mood::Search && !W.Ring());
+    for(int I=0;I<Hz*30;++I){
+        G.Step(Dt,0,0,0,false);
+        assert(!Solid(std::lround(G.X),std::lround(G.Y),0,false));
+    }
+    assert(G.State==Mood::Round);
+}
+void BreakRoom(){
+    Link L;
+    assert(!L.Use(ClockIndex));
+    Reach(L,2);Reach(L,ClockIndex);
+    assert(!L.Called && L.Crew && !L.Use(ClockIndex));
+    const auto Cells=Flood(L.Flags,false);
+    for(auto C:{Cell{2380,1200},Cell{3460,1200},Cell{2940,1620}})assert(Cells.count(C));
+    assert(!Cells.count({4200,800}));
+    Reach(L,3); L.Step(.1,HallX+4200);Reach(L,6);
+    Run Help,Reported,Normal;
+    Help.Crew=true;Reported.Reports=1;
+    for(auto* R:{&Help,&Reported,&Normal}){
+        R->Use(Station::Dispatch);R->Step(7);
+    }
+    assert(Reported.Resets==1&&Normal.Resets==0);
+    Normal.Step(2);Help.Step(2);
+    assert(Normal.Resets==1&&Help.Resets==0);
+}
 int main(){
+    BreakRoom();
+    for(int Hz:{30,60,120})StaffTest(Hz);
     Geometry Body;Foundry::Suit(Body,Foundry::Petrol,false,true);
     for(int I=Foundry::BootL;I<Foundry::RegionCount;++I)assert(Body.Counts[I]>100);
     for(int Lane=0;Lane<4;++Lane)for(bool Log:{false,true})Route(Lane,Log);
@@ -99,6 +162,17 @@ int main(){
             assert(R.Stage==Phase::Drawn);Wait(3);
             R.Use(Station::Dispatch);assert(R.Open());
         }
+        Gait Low;
+        for(int F=0;F<Hz*4;++F){
+            Low.Advance(112./Hz,1./Hz,true);
+            for(int S:{-1,1}){
+                auto L=Low.Sample(S);
+                assert(L.Ankle>=-79 && std::abs(L.Shin-35*std::cos(L.ShinAngle*.01745329252)-L.Ankle)<.2);
+            }
+        }
+        assert(Low.Dip()>32);
+        for(int F=0;F<Hz;++F)Low.Advance(0,1./Hz);
+        assert(Low.Dip()<.001);
         for(double Speed:{0.,70.,155.,315.,535.}){
             Gait G;
             for(int I=0;I<Hz*5;I++){

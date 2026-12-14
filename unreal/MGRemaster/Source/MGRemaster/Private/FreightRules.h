@@ -26,6 +26,8 @@ struct Run
     double Cab=820, Hold=0;
     bool Bag=false, Copy=false, Read=false, Witness=false, Amnesty=false;
     int Resets=0;
+    bool Crew=false;
+    int Reports=0;
     bool Caller=false, Recognised=false;
     double Diversion=0, Idle=0;
     void Signal()
@@ -36,6 +38,7 @@ struct Run
             return;
         }
         if(Stage==Phase::Racing){
+            if(Diversion>0){Line="The car is already answering.";return;}
             Recognised=true;Diversion=3.;
             Line="Foreman   /   Hang on. Somebody's still on the lower platform.";
         }else if(Stage==Phase::Holding){
@@ -88,6 +91,11 @@ struct Run
         }else if(S==Station::Dispatch && Stage==Phase::Waiting){
             if(Cab<820){Line="Wait for the cab to return to its starting mark.";return;}
             Stage=Phase::Racing;
+            if(Crew && !Resets){
+                Diversion=3.;
+                Line="Crew   /   We've got the car. Go!";
+                return;
+            }
             Line=Resets ? "Foreman   /   All right. Show me." : "Foreman   /   I'll have it back before you get across.";
         }else if(S==Station::Return && Stage==Phase::Racing){
             Stage=Phase::Holding;Idle=0;Diversion=0;
@@ -110,7 +118,7 @@ struct Run
             if(Amnesty)Cab=std::fmin(820.,Cab+180*Dt);
             return;
         }
-        const double Speed=Resets>=2 ? 105.0 : 212.0;
+        const double Speed=Resets>=2 ? 105.0 : (Reports>0 && !Resets ? 246. : 212.);
         if(Stage==Phase::Waiting)Cab=std::fmin(820.,Cab+400*Dt);
         if(Stage==Phase::Racing){
             const double Back=std::fmin(Diversion,Dt);

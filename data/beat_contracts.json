@@ -516,6 +516,94 @@
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
+    },
+    {
+      "id": "freight.watch",
+      "kind": "navigation",
+      "provenance": "original_extension",
+      "intent": "Take the tag and answer a challenge",
+      "trigger": "Attention shifts from checking to a challenge",
+      "action": "Take the tag and answer a challenge",
+      "visual": {
+        "foreshadow": "Three striped lanes and the raised freight platform",
+        "impact": "Tag check, local search or a report that alters the first cab crossing",
+        "aftermath": "The exit remains reachable."
+      },
+      "audio": {
+        "origin": "Interface",
+        "response": "Text only pending mix",
+        "non_audio_equivalent": "Updated caption and geometry"
+      },
+      "timing": {
+        "start_event": "Attention shifts from checking to a challenge",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [
+          28,
+          75
+        ],
+        "timing_status": "targets_pending_playtest"
+      },
+      "state": {
+        "transaction": "Tag check, local search or a report that alters the first cab crossing",
+        "persistence": "Current run",
+        "ai_knowledge": "One watch colleague may investigate a report. No live tracking of an unseen player."
+      },
+      "interruptions": [
+        "Alert",
+        "Reload"
+      ],
+      "verification": [
+        "Cross at normal and slow speed",
+        "Interrupt a check and verify recovery",
+        "Report once and recover without a reset"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "freight.clock",
+      "kind": "navigation",
+      "provenance": "original_extension",
+      "intent": "Cross the crew room to bypass the south baffles",
+      "trigger": "Use the time clock after venting",
+      "action": "Cross the crew room to bypass the south baffles",
+      "visual": {
+        "foreshadow": "Twin lintels and the clock on the far wall",
+        "impact": "Crew holds the cab on the first crossing",
+        "aftermath": "The exit remains reachable."
+      },
+      "audio": {
+        "origin": "Interface",
+        "response": "Text only pending mix",
+        "non_audio_equivalent": "Updated caption and geometry"
+      },
+      "timing": {
+        "start_event": "Use the time clock after venting",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [
+          28,
+          75
+        ],
+        "timing_status": "targets_pending_playtest"
+      },
+      "state": {
+        "transaction": "Crew holds the cab on the first crossing",
+        "persistence": "Current run",
+        "ai_knowledge": "One watch colleague may investigate a report. No live tracking of an unseen player."
+      },
+      "interruptions": [
+        "Alert",
+        "Reload"
+      ],
+      "verification": [
+        "Enter through each door and reverse",
+        "Verify denied use before venting",
+        "Check the first crossing with and without crew"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

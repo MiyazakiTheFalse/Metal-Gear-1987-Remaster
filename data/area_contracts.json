@@ -481,6 +481,154 @@
         "Turn back from the lift and open all shutters",
         "Reload after each state change"
       ]
+    },
+    {
+      "id": "freight.watch",
+      "stage": "FreightMode",
+      "beat_ids": [
+        "freight.watch"
+      ],
+      "provenance": "original_extension",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Connected PC mode only. No change to mission or browser routes.",
+      "arrival": {
+        "entry": "FreightMode intake",
+        "safe_observation": "Check the area from the intake or crew room before crossing.",
+        "first_goal": "Take the tag and answer a challenge",
+        "landmark": "Three striped lanes and the raised freight platform"
+      },
+      "topology": {
+        "adjacency": [
+          "freight.clock"
+        ],
+        "gates": [
+          "Attention shifts from checking to a challenge"
+        ],
+        "choices": [
+          "Take the tag and answer a challenge",
+          "Use an activated return bell",
+          "Continue after a report"
+        ],
+        "camera_clearance": "Test both shoulders at consoles and gate jambs."
+      },
+      "visual": {
+        "forewarning": "Three striped lanes and the raised freight platform",
+        "reveal": "Tag check, local search or a report that alters the first cab crossing",
+        "spatial_readability": "Optional plan, station prompts and directional marks"
+      },
+      "audio": {
+        "sources": [
+          "No live mix yet"
+        ],
+        "occlusion": "No directional audio dependency. Spatial mix pending.",
+        "non_audio_equivalent": "Status text and HUD marks"
+      },
+      "risk": {
+        "safe_points": [
+          "Crew room recess"
+        ],
+        "exposure_windows": [
+          "Crossing between lanes"
+        ],
+        "pressure": "Local checks followed by search, caution and recovery"
+      },
+      "timing": {
+        "trigger": "Attention shifts from checking to a challenge",
+        "hint_policy": "Contextual input prompts",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for prompts, success and denials",
+        "control_plan": "E / gamepad X"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse traversal"
+        ],
+        "recovery": "In-session state only. Reports leave the route open."
+      },
+      "tests": [
+        "Cross at normal and slow speed",
+        "Interrupt a check and verify recovery",
+        "Report once and recover without a reset"
+      ]
+    },
+    {
+      "id": "freight.clock",
+      "stage": "FreightMode",
+      "beat_ids": [
+        "freight.clock"
+      ],
+      "provenance": "original_extension",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Connected PC mode only. No change to mission or browser routes.",
+      "arrival": {
+        "entry": "South lane beyond the vent",
+        "safe_observation": "Check the area from the intake or crew room before crossing.",
+        "first_goal": "Cross the crew room to bypass the south baffles",
+        "landmark": "Twin lintels and the clock on the far wall"
+      },
+      "topology": {
+        "adjacency": [
+          "freight.watch"
+        ],
+        "gates": [
+          "Use the time clock after venting"
+        ],
+        "choices": [
+          "Cross the crew room to bypass the south baffles",
+          "Sign out the crew after the vent",
+          "Stay in the pump hall"
+        ],
+        "camera_clearance": "Test both shoulders at consoles and gate jambs."
+      },
+      "visual": {
+        "forewarning": "Twin lintels and the clock on the far wall",
+        "reveal": "Crew holds the cab on the first crossing",
+        "spatial_readability": "Optional plan, station prompts and directional marks"
+      },
+      "audio": {
+        "sources": [
+          "No live mix yet"
+        ],
+        "occlusion": "No directional audio dependency. Spatial mix pending.",
+        "non_audio_equivalent": "Status text and HUD marks"
+      },
+      "risk": {
+        "safe_points": [
+          "Crew room recess"
+        ],
+        "exposure_windows": [
+          "Crossing between lanes"
+        ],
+        "pressure": "Local checks followed by search, caution and recovery"
+      },
+      "timing": {
+        "trigger": "Use the time clock after venting",
+        "hint_policy": "Contextual input prompts",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for prompts, success and denials",
+        "control_plan": "E / gamepad X"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse traversal"
+        ],
+        "recovery": "In-session state only. Reports leave the route open."
+      },
+      "tests": [
+        "Enter through each door and reverse",
+        "Verify denied use before venting",
+        "Check the first crossing with and without crew"
+      ]
     }
   ]
 }

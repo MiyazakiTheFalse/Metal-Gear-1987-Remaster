@@ -6,6 +6,7 @@
 #include "FreightRules.h"
 #include "FreightLink.h"
 #include "FreightGait.h"
+#include "FreightWatch.h"
 #include "FreightMode.generated.h"
 
 class USpringArmComponent;
@@ -17,6 +18,7 @@ class AFreightRunner : public ACharacter
     GENERATED_BODY()
 public:
     AFreightRunner();
+    bool CrouchedForHUD() const {return bIsCrouched;}
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
 private:
@@ -45,10 +47,15 @@ public:
     virtual void Tick(float DeltaSeconds) override;
     Freight::Run Run;
     Freight::Link Link;
+    Freight::Watch Shift;
+    bool MapOpen=false;
     int32 PanelIndex=INDEX_NONE;
     Freight::Station Focus=Freight::Station::None;
 private:
     void BuildLink();
+    void TickWatch(float Dt,APlayerController* PC);
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Staff;
+    Freight::Gait StaffGait[3];
     void TickLink(float Dt,APlayerController* PC);
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Platform;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> DockGate;
