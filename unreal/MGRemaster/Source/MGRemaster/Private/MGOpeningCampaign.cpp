@@ -147,7 +147,7 @@ FString AMGGrayFoxMission::OpeningObjective() const{
     return TEXT("Investigate the transfer point beyond the east gate.");
 }
 bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
-    if(!Player||!Player->GetEquipment()||!Opening::Valid(OpeningProgress)||
+    if(bCheckpointReadOnly||!Player||!Player->GetEquipment()||!Opening::Valid(OpeningProgress)||
        (bCapture&&!Opening::CanCapture(OpeningProgress)))return false;
     auto* E=Player->GetEquipment();
     auto* Save=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
