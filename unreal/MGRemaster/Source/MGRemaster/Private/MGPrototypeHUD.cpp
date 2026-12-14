@@ -9,6 +9,7 @@
 #include "MGSecurityCamera.h"
 #include "MGAnnexRules.h"
 #include "MGOpeningRules.h"
+#include "MGVentilationRules.h"
 #include "MGUpperWingRules.h"
 #include "MGMachinegunKid.h"
 #include "MGPlayerCharacter.h"
@@ -151,7 +152,7 @@ void AMGPrototypeHUD::DrawHUD()
         const bool Landing=Player->GetActorLocation().X>10020.f||(Mission&&Annex3::LandingOpen(Mission->GetAnnexProgress()));
         const float Span=UpperZone?float(UpperWing::MaxX-UpperWing::MinX):OpeningZone?float(Opening::MaxX-Opening::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
         const float Half=UpperZone?1000.f:OpeningZone?float(Opening::Half):Security?1000.f:Annex?1600.f:500.f;
-        const float CentreY=Annex?-360.f:0.f;
+        const float CentreY=OpeningZone?float(Opening::CentreY):Annex?-360.f:0.f;
         auto Plot=[&](float X,float Y,float W,float D,FLinearColor Color)
         {
             if (X<Left || X>Left+Span || FMath::Abs(Y-CentreY)>Half) return;
@@ -173,6 +174,10 @@ void AMGPrototypeHUD::DrawHUD()
         }else if(OpeningZone){
             const auto S=Mission->GetOpeningProgress();
             for(const auto& B:Opening::Blocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
+            for(const auto& B:Ventilation::Blocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
+            if(!Opening::Has(S,Opening::VentOff))Plot(-6200,-1760,1440,840,HudAmber);
+            if(!Opening::Has(S,Opening::GasMask))Plot(Ventilation::Mask.X,Ventilation::Mask.Y,80,80,HudGreen);
+            if(!Opening::Has(S,Opening::GasRation))Plot(Ventilation::Ration.X,Ventilation::Ration.Y,70,70,HudGreen);
             if(!Opening::Gate1(S))Plot(-7200,0,48,400,HudAmber);
             if(!Opening::Gate2(S))Plot(-5200,0,48,400,HudAmber);
         }else if(Security){
