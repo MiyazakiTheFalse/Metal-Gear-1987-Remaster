@@ -39,6 +39,7 @@ int main(){
         State fight(Id::MachinegunKid);
         Input in;in.Engaged=in.Observed=in.SafeRoute=in.ExposureClear=true;
         for(int hit=0;hit<4;++hit){
+            while(fight.Current==Phase::Recover)fight.Step(1.f/hz,in);
             for(int j=0;j<2000&&fight.Current!=Phase::Recover;++j){
                 assert(!fight.Credit(in,true));
                 fight.Step(1.f/hz,in);
