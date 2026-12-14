@@ -318,6 +318,15 @@ void AMGGrayFoxMission::BeginPlay()
             const auto Spawn=Gallery::Resume(R,F,bCrewLine);
             const auto AnnexAnchor=Annex3::Anchor(AnnexProgress);
             SavedPosition=AnnexProgress?FVector(AnnexAnchor.X,AnnexAnchor.Y,-11):FVector(Spawn.X,Spawn.Y,-11);
+            // Only explicit optional-mode return overrides the canonical milestone anchor.
+            // Ordinary death/reload still uses the validated progression checkpoint.
+            bReturningFromTransfer=GetWorld()->URL.HasOption(TEXT("ReturnFrom047")) &&
+                Freight::CompletedRescue(Save->SchemaVersion,F,R) && TransferOutcome!=0;
+            if(bReturningFromTransfer){
+                const auto Lift=Tideworks::Anchor(R,F);
+                SavedPosition=FVector(Lift.X,Lift.Y,-11);
+                TransferReturnHealth=Save->TransferReturnHealth;
+            }
             bHasLoadedSave=true;
         }
     }
@@ -356,6 +365,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     if (APlayerController* PC = Cast<APlayerController>(Player->GetController()))
         PC->SetControlRotation(FRotator(-8.f, 0.f, 0.f));
     bPlayerInitialised = true;
+    if(bReturningFromTransfer)Player->RestoreTransferHealth(TransferReturnHealth);
     Player->RestoreUniform(bSavedMaintenance,SavedUniform,Annex3::Has(AnnexProgress,Annex3::Uniform));
     if(Annex3::Has(AnnexProgress,Annex3::Gear)&&Player->GetEquipment())
         Player->GetEquipment()->RestoreAnnexEquipment(SavedAnnexAmmo,SavedAnnexRations,
@@ -371,7 +381,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     }
     else
     {
-        Dialogue = AnnexProgress?TEXT("Security annex checkpoint restored."):TEXT("Prison checkpoint restored.");
+        Dialogue = bReturningFromTransfer?TEXT("TRANSFER 047 / Returned to the quay."):AnnexProgress?TEXT("Security annex checkpoint restored."):TEXT("Prison checkpoint restored.");
         DialogueTimeRemaining = 3.f;
     }
 }
@@ -382,6 +392,7 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
         UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
     if (!Save) return;
     Save->AnnexProgress=AnnexProgress;
+    Save->TransferReturnHealth=Player?Player->GetHealth():100.f;
     if(Annex3::Has(AnnexProgress,Annex3::Gear)&&Player&&Player->GetEquipment()){
         SavedAnnexAmmo=FMath::Clamp(Player->GetEquipment()->GetStunRounds(),0,8);
         SavedAnnexRations=FMath::Clamp(Player->GetEquipment()->GetRationCount(),0,1);
@@ -537,12 +548,15 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
         {
             if (!(Flags & MG_FOX_EXIT_WALL_BREACHED)) return false;
             if (!(Flags & MG_FOX_LEFT_PRISON)) return ApplyAction(MG_FOX_ESCAPE,Player);
+            if(bUnderAlert || Player->GetHealth()<=0.f){
+                Player->NotifyFeedback(TEXT("BREAK CONTACT BEFORE TRANSFER"),TEXT("denied"));return true;
+            }
             // A second interaction explicitly opts into the playable cutaway.
             // Upgrade a legacy checkpoint here, before leaving the mission world.
             SaveProgress(Player);
             const auto* Saved=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
             if (!Saved || !Freight::CompletedRescue(Saved->SchemaVersion,Saved->MissionFlags,Saved->ServiceFlags)
-                || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress)
+                || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
             {
                 Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));
                 return true;
