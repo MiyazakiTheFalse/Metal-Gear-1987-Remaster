@@ -954,6 +954,7 @@ void AMGPlayerCharacter::UseItem()
                     if(Mission->DiscardTransmitter(this)){NotifyFeedback(TEXT("TRANSMITTER DISCARDED / NORMAL CCTV SENSITIVITY"),TEXT("select"));return;}
                 NotifyFeedback(TEXT("TRANSMITTER UNAVAILABLE"),TEXT("denied"));return;
             }
+            if(Id==FName(TEXT("GAS_MASK"))){NotifyFeedback(Equipment->IsGasMaskEquipped()?TEXT("GAS MASK / PROTECTION ACTIVE WHILE EQUIPPED"):TEXT("GAS MASK UNAVAILABLE"),TEXT("select"));return;}
             if(Id==FName(TEXT("INFRARED"))){NotifyFeedback(TEXT("INFRARED / EQUIPPED GOGGLES REVEAL BEAMS"),TEXT("select"));return;}
             if(Id==FName(TEXT("BLAST_SUIT"))||Id==FName(TEXT("PARACHUTE"))){
                 NotifyFeedback(TEXT("ROOF TRAVERSAL EQUIPMENT / KEEP FOR LATER"),TEXT("select"));return;
