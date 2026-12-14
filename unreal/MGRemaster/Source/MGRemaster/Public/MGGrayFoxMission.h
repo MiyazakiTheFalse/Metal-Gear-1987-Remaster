@@ -9,6 +9,7 @@ class AMGShotmaker;
 class AMGSecurityCamera;
 class UStaticMesh;
 class UPointLightComponent;
+class ACameraActor;
 
 /**
  * Self-contained, provisional Gray Fox prison greybox.
@@ -39,11 +40,33 @@ public:
     FString GetMissionLogText() const;
     FString GetPhaseText() const;
     void RestartMission();
+    bool IsOpening() const {return bOpeningActive;}
+    bool IsOpeningIntro() const {return bOpeningActive&&IntroRemaining>0.f;}
+    uint32 GetOpeningProgress() const {return OpeningProgress;}
+    FString GetOpeningIntroText() const;
     uint32 GetAnnexProgress() const { return AnnexProgress; }
     const AMGShotmaker* GetAnnexBoss() const;
     bool IsAnnexBossActive() const;
 
 private:
+    bool bOpeningCampaign=false,bOpeningActive=false,bOpeningRestored=false;
+    uint32 OpeningProgress=0;
+    int32 OpeningAmmo=0,OpeningRations=0;
+    float IntroRemaining=0.f;
+    UPROPERTY(Transient) ACameraActor* OpeningCamera=nullptr;
+    UPROPERTY(Transient) TArray<AStaticMeshActor*> OpeningTargets;
+    UPROPERTY(Transient) AStaticMeshActor* OpeningGate1=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* OpeningGate2=nullptr;
+    void CreateOpening();
+    void RefreshOpening();
+    void InitializeOpening(AMGPlayerCharacter* Player);
+    void TickOpening(float Dt,AMGPlayerCharacter* Player);
+    void FinishOpeningIntro(AMGPlayerCharacter* Player);
+    int32 FocusedOpening(const AMGPlayerCharacter* Player) const;
+    bool InteractOpening(AMGPlayerCharacter* Player);
+    FString OpeningPrompt(const AMGPlayerCharacter* Player) const;
+    FString OpeningObjective() const;
+    bool SaveOpening(AMGPlayerCharacter* Player,bool Capture=false);
     uint32 AnnexProgress=0;
     int32 SavedAnnexAmmo=8, SavedAnnexRations=1, SavedChaff=2;
     UPROPERTY(Transient) TArray<AMGSecurityCamera*> AnnexCameras;
