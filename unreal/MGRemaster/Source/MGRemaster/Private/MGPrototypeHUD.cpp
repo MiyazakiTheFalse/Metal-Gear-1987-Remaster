@@ -5,6 +5,8 @@
 #include "MGEquipmentComponent.h"
 #include "MGGrayFoxMission.h"
 #include "MGGuardActor.h"
+#include "MGShotmaker.h"
+#include "MGAnnexRules.h"
 #include "MGPlayerCharacter.h"
 #include "Engine/Canvas.h"
 #include "Engine/World.h"
@@ -227,6 +229,21 @@ void AMGPrototypeHUD::DrawHUD()
         }
     }
 
+    if(Mission){
+        if(const auto* Boss=Mission->GetAnnexBoss(); Boss&&Boss->IsEngaged()){
+            const float W=FMath::Min(410.f*UiScale,Width-2*Margin), X=(Width-W)*.5f, Y=Margin+10.f*UiScale;
+            DrawRect(HudPanel,X,Y,W,74.f*UiScale);
+            DrawText(TEXT("SHOOT GUNNER"),HudAmber,X+10*UiScale,Y+6*UiScale,nullptr,.9f*UiScale,false);
+            DrawBar(this,X+10*UiScale,Y+28*UiScale,W-20*UiScale,9*UiScale,Boss->LifeFraction(),HudRed);
+            DrawText(Boss->PhaseText(),FLinearColor::White,X+10*UiScale,Y+45*UiScale,nullptr,.8f*UiScale,false);
+            if(Boss->IsTelegraphing()){
+                FVector2D Aim;
+                if(GetOwningPlayerController()->ProjectWorldLocationToScreen(Boss->GetAimPoint(),Aim))
+                    DrawText(TEXT("!"),HudRed,Aim.X-5.f*UiScale,Aim.Y-15.f*UiScale,nullptr,1.5f*UiScale,false);
+            }
+        }
+    }
+
     // Show actual selected equipment. The inventory lives in the component,
     // and unavailable slots cannot become equipped just because selected.
     if (Equip)
@@ -237,7 +254,7 @@ void AMGPrototypeHUD::DrawHUD()
         DrawText(TEXT("LB / ITEMS"), HudMuted, Margin + 8.f * UiScale,
                  BoxY + 5.f * UiScale, nullptr, 0.70f * UiScale, false);
         if(!Equip->IsItemWindowOpen() && !Equip->IsWeaponWindowOpen())
-            DrawText(Player->GetWornUniform()==1?TEXT("UNIFORM / MAINT. COVERALLS"):TEXT("UNIFORM / FIELD FATIGUES"),
+            DrawText(Player->GetWornUniform()==2?TEXT("UNIFORM / ENEMY"):Player->GetWornUniform()==1?TEXT("UNIFORM / MAINT. COVERALLS"):TEXT("UNIFORM / FIELD FATIGUES"),
                 HudMuted,Margin+8.f*UiScale,BoxY-21.f*UiScale,nullptr,.69f*UiScale,false);
         DrawText(SlotLabel(Equip->GetItems(), Equip->GetEquippedItemIndex()), HudGreen,
                  Margin + 8.f * UiScale, BoxY + 27.f * UiScale,
@@ -259,8 +276,8 @@ void AMGPrototypeHUD::DrawHUD()
             const int32 Selection = bWeapon ?
                 Equip->GetWeaponSelection() : Equip->GetItemSelection();
             const float X = bWeapon ? WeaponX : Margin;
-            const float Y = Height - (270.f + 38.f * Entries.Num()) * UiScale;
-            DrawRect(HudPanel, X, Y, BoxWidth, (33.f + 31.f * Entries.Num()) * UiScale);
+            const float Y = FMath::Max(Margin+110.f*UiScale, Height - (245.f + 31.f * Entries.Num()) * UiScale);
+            DrawRect(HudPanel, X, Y, BoxWidth, (47.f + 31.f * Entries.Num()) * UiScale);
             DrawText(bWeapon ? TEXT("HOLD RB / SELECT WEAPON")
                              : TEXT("HOLD LB / SELECT ITEM"), HudGreen,
                      X + 8.f * UiScale, Y + 8.f * UiScale,
@@ -273,7 +290,8 @@ void AMGPrototypeHUD::DrawHUD()
                     Index == Selection ? TEXT(">") : TEXT(" "),
                     *Entry.Label,
                     bAvailable ? ((Entry.Id==FName(TEXT("UNIFORM_FIELD")) && Player->GetWornUniform()==0) ||
-                                  (Entry.Id==FName(TEXT("UNIFORM_MAINT")) && Player->GetWornUniform()==1)
+                                  (Entry.Id==FName(TEXT("UNIFORM_MAINT")) && Player->GetWornUniform()==1) ||
+                                  (Entry.Id==FName(TEXT("UNIFORM_ENEMY")) && Player->GetWornUniform()==2)
                                   ? TEXT(" *") : TEXT("")) : TEXT(" [LOCKED]"));
                 DrawText(Text, !bAvailable ? HudRed :
                          (Index == Selection ? HudAmber : FLinearColor::White),
@@ -282,16 +300,17 @@ void AMGPrototypeHUD::DrawHUD()
             }
             if(!bWeapon && Entries.IsValidIndex(Selection)){
                 const auto Id=Entries[Selection].Id;
-                if(Id==FName(TEXT("UNIFORM_FIELD")) || Id==FName(TEXT("UNIFORM_MAINT"))){
+                if(Id==FName(TEXT("UNIFORM_FIELD")) || Id==FName(TEXT("UNIFORM_MAINT")) || Id==FName(TEXT("UNIFORM_ENEMY"))){
                     const bool Maintenance=Id==FName(TEXT("UNIFORM_MAINT"));
+                    const bool Enemy=Id==FName(TEXT("UNIFORM_ENEMY"));
                     const float InfoX=X+BoxWidth+8.f*UiScale;
                     const float InfoW=FMath::Min(310.f*UiScale,Width-InfoX-Margin);
                     if(InfoW>140.f*UiScale){
                         DrawRect(HudPanel,InfoX,Y,InfoW,112.f*UiScale);
                         DrawText(TEXT("UNIFORM"),HudGreen,InfoX+9*UiScale,Y+8*UiScale,nullptr,.86f*UiScale,false);
-                        DrawText(Maintenance?TEXT("Industrial cover / walk normally"):TEXT("Standard infiltration fatigues"),
+                        DrawText(Enemy?TEXT("Security uniform / future access"):Maintenance?TEXT("Industrial cover / walk normally"):TEXT("Standard infiltration fatigues"),
                             FLinearColor::White,InfoX+9*UiScale,Y+35*UiScale,nullptr,.72f*UiScale,false);
-                        DrawText(Maintenance?TEXT("Close inspection exposes you"):TEXT("No social disguise"),
+                        DrawText(Enemy?TEXT("No universal recognition immunity"):Maintenance?TEXT("Close inspection exposes you"):TEXT("No social disguise"),
                             HudAmber,InfoX+9*UiScale,Y+58*UiScale,nullptr,.72f*UiScale,false);
                         DrawText(TEXT("Release LB / TAB; Y to change"),HudMuted,InfoX+9*UiScale,Y+82*UiScale,nullptr,.72f*UiScale,false);
                     }
