@@ -282,9 +282,18 @@ void AMGGrayFoxMission::SpawnPerimeterGuards()
 void AMGGrayFoxMission::BeginPlay()
 {
     Super::BeginPlay();
-    if (const UMGGrayFoxSaveGame* Save = Cast<UMGGrayFoxSaveGame>(
-        UGameplayStatics::LoadGameFromSlot(SaveSlot, 0)))
-    {
+    bool ForceOpening=GetWorld()->URL.HasOption(TEXT("NewCampaign"));
+    const UMGGrayFoxSaveGame* Existing=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
+    if(ForceOpening&&UGameplayStatics::DoesSaveGameExist(SaveSlot,0)){
+        const FString Backup=TEXT("GrayFoxBackup_")+FDateTime::UtcNow().ToString(TEXT("%Y%m%d_%H%M%S_%s"));
+        // Never replace a checkpoint unless we have first copied it successfully.
+        if(!Existing||!UGameplayStatics::SaveGameToSlot(const_cast<UMGGrayFoxSaveGame*>(Existing),Backup,0)){
+            UE_LOG(LogTemp,Error,TEXT("New campaign aborted: unable to back up existing checkpoint"));
+            ForceOpening=false;
+        }
+    }
+    if(Existing&&!ForceOpening){
+        const UMGGrayFoxSaveGame* Save=Existing;
         // Reject unknown bits and structurally impossible checkpoints.
         const uint32 F = Save->MissionFlags;
         const bool bValid = (F & ~63u) == 0
@@ -349,7 +358,7 @@ void AMGGrayFoxMission::BeginPlay()
             bHasLoadedSave=true;
         }
     }
-    if(!bHasLoadedSave&&(bOpeningRestored||!GetWorld()->URL.HasOption(TEXT("RescuePractice")))){
+    if(!bHasLoadedSave&&(ForceOpening||bOpeningRestored||!GetWorld()->URL.HasOption(TEXT("RescuePractice")))){
         bOpeningCampaign=bOpeningActive=true;
         if(!bOpeningRestored){OpeningProgress=0;OpeningAmmo=OpeningRations=0;}
         CreateOpening();
@@ -923,6 +932,10 @@ void AMGGrayFoxMission::Tick(float Dt)
     }
 }
 
+void AMGGrayFoxMission::StartNewCampaign()
+{
+    UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,TEXT("NewCampaign"));
+}
 void AMGGrayFoxMission::RestartMission()
 {
     UGameplayStatics::DeleteGameInSlot(SaveSlot, 0);
