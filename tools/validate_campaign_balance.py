@@ -1,0 +1,56 @@
+"""Source contract gate; checks abstract reachability, not UE geometry or AI."""
+import json
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+def load(name):
+    return json.loads((ROOT/"data"/name).read_text(encoding="utf-8"))
+def valid_service(s):
+    return (not s&~1 or s&2) and (not s&16 or s&8) and (not s&32 or s&1) and (not s&128 or s&52) and (not s&64 or s&128)
+def allows(rule,m,s,a,crew):
+    return all((v & rule.get(k,0))==rule.get(k,0) for k,v in (("mission",m),("service",s),("annex",a))) and (not rule.get("crew") or crew)
+def reach(p,start,m,s,a,crew):
+    seen={start}
+    while True:
+        expanded=seen|{e["to"] for e in p["edges"] if e["from"] in seen and any(allows(r,m,s,a,crew) for r in e["any"])}
+        if expanded==seen:return seen
+        seen=expanded
+def validate():
+    g=load("campaign_graph.json"); balance=load("campaign_balance.json"); p=load("current_portals.json")
+    areas={a["id"] for a in load("area_contracts.json")["areas"]}
+    stages={s["id"] for s in g["stages"]}
+    assert [s["id"] for s in g["stages"]]==[s["stage"] for s in balance["stages"]]
+    acquired=set(); completed=set()
+    for stage,contract in zip(g["stages"],balance["stages"]):
+        assert set(stage["requires"])<=completed,stage["id"]
+        assert set(contract["entry_requirements"])<=acquired,stage["id"]
+        assert stage["awards"]==contract["earned"],stage["id"]
+        assert not set(contract["earned"])&set(contract["optional"]),stage["id"]
+        acquired.update(contract["earned"]);completed.add(stage["id"])
+    assert "escaped" in acquired
+    assert all(e["from"] in stages and e["to"] in stages for e in g["connections"])
+    assert len(p["rooms"])==len(set(p["rooms"])) and set(p["rooms"])<=areas
+    assert len(p["edges"])==len({e["id"] for e in p["edges"]})
+    for e in p["edges"]:
+        assert e["from"] in p["rooms"] and e["to"] in p["rooms"] and e["any"]
+        assert any(x["from"]==e["to"] and x["to"]==e["from"] and x["any"]==e["any"] for x in p["edges"]),e["id"]
+    for r in load("backtracking_contracts.json")["routes"]:
+        assert r["from"] in areas|stages and r["to"] in areas|stages,r["id"]
+        assert all(r.get(k) for k in ("trigger","reward","change","signpost","return_path","tests")),r["id"]
+    count=0
+    for m in (3,7,15,31,63):
+        for s in range(256):
+            if not valid_service(s) or (s&2 and not m&16) or (m&32 and not s&128):continue
+            for a in ((0,1,3,7,15,31,63) if m&32 else (0,)):
+                for crew in (False,True):
+                    if crew and not ((s&64 or s&3==3) and s&96):continue
+                    reached=reach(p,p["rooms"][0],m,s,a,crew)
+                    if m&16:assert "tideworks.pumps" in reached
+                    if s&52:assert "tideworks.quay" in reached
+                    assert ("annex3.armoury" in reached)==bool(m&32)
+                    for bit,room in ((1,"annex3.shoot_gunner"),(2,"annex3.card_store"),(4,"annex3.charge_store"),(16,"annex3.uniform_room")):
+                        assert (room in reached)==bool(a&bit)
+                    for room in reached:assert p["rooms"][0] in reach(p,room,m,s,a,crew)
+                    count+=1
+    return count
+if __name__=="__main__":
+    print(f"Campaign design gate passed: {validate()} legal coarse states; NOT engine-tested.")
