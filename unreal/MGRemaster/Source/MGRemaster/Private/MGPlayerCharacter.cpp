@@ -109,6 +109,7 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     CombatNoiseTimer = FMath::Max(0.f, CombatNoiseTimer - DeltaSeconds);
+    ChaffRadarSeconds=FMath::Max(0.f,ChaffRadarSeconds-DeltaSeconds);
     MeleeVisualTimer = FMath::Max(0.f, MeleeVisualTimer - DeltaSeconds);
     WallKnockVisualTimer = FMath::Max(0.f, WallKnockVisualTimer - DeltaSeconds);
     CoverReattachCooldown = FMath::Max(0.f, CoverReattachCooldown - DeltaSeconds);
@@ -831,6 +832,7 @@ void AMGPlayerCharacter::UseItem()
                 if(Targets.IsEmpty()){NotifyFeedback(TEXT("NO ACTIVE CAMERA IN JAM RANGE"),TEXT("denied"));return;}
                 if(Equipment->ConsumeChaff()){
                     for(auto* Camera:Targets)Camera->Jam();
+                    ChaffRadarSeconds=Surveillance::JamTime;
                     NotifyFeedback(TEXT("CHAFF / CAMERAS JAMMED FOR 8 SECONDS"),TEXT("camera_jam"));
                 }
                 return;
