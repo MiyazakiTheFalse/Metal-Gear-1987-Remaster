@@ -51,6 +51,10 @@ public:
     UPROPERTY(SaveGame)
     uint32 UpperProgress=0;
     UPROPERTY(SaveGame)
+    uint32 RescuedPrisoners=0;
+    UPROPERTY(SaveGame)
+    uint32 HarmedPrisoners=0;
+    UPROPERTY(SaveGame)
     int32 OpeningAmmo=0;
     UPROPERTY(SaveGame)
     int32 OpeningRations=0;
