@@ -1,4 +1,5 @@
 #include "MGPlayerCharacter.h"
+#include "MGExteriorRules.h"
 #include "MGRescueRankRules.h"
 #include "MGFoundry.h"
 #include "MGGrayFoxMission.h"
@@ -116,6 +117,13 @@ void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void AMGPlayerCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    const auto WaterAt=GetActorLocation();
+    const bool Wet=Exterior::InWater(WaterAt.X,WaterAt.Y);
+    const bool Waders=Equipment&&Equipment->IsWadersEquipped();
+    if(Wet!=bWading||Waders!=bWadingProtected){
+        bWading=Wet;bWadingProtected=Waders;UpdateMovementState();
+        if(Wet)NotifyFeedback(Waders?TEXT("SHALLOWS / WADERS REDUCE SPLASH"):TEXT("SHALLOWS / SLOW AND NOISY WITHOUT WADERS"),NAME_None);
+    }
     if(Evasion.Running())AddMovementInput(EvadeDirection,1.f);
     if(Evasion.Step(DeltaSeconds)){
         GetCharacterMovement()->StopMovementImmediately();
@@ -412,8 +420,9 @@ void AMGPlayerCharacter::UpdateMovementState()
     Movement->bOrientRotationToMovement = !bAiming && !bInCover;
     Movement->bUseControllerDesiredRotation = bAiming && !bInCover;
     Movement->MaxAcceleration=Evasion.Running()?Combat::EvadeAcceleration:Combat::NormalAcceleration;
+    const float Terrain=Exterior::Speed(bWading,bWadingProtected);
     if(Evasion.Running()){
-        Movement->MaxWalkSpeed=Movement->MaxWalkSpeedCrouched=Combat::EvadeSpeed;
+        Movement->MaxWalkSpeed=Movement->MaxWalkSpeedCrouched=Combat::EvadeSpeed*Terrain;
         return;
     }
     Movement->MaxWalkSpeed = bIsProne ? 95.f :
@@ -421,17 +430,15 @@ void AMGPlayerCharacter::UpdateMovementState()
             (bAiming ? 210.f : (bSprinting ? 600.f : 350.f))));
     // Crouched/prone cover must not bypass the current slow movement cap.
     Movement->MaxWalkSpeedCrouched = bIsProne ? 95.f : (bInCover ? 120.f : 170.f);
+    Movement->MaxWalkSpeed*=Terrain;Movement->MaxWalkSpeedCrouched*=Terrain;
 }
 float AMGPlayerCharacter::GetNoiseFactor() const
 {
     const float Speed = GetVelocity().Size2D();
     if (Evasion.Running() || CombatNoiseTimer > 0.f) return 0.95f;
     if (Speed < 15.f) return 0.f;
-    if (bIsProne) return 0.035f;
-    if (bInCover) return 0.10f;
-    if (bIsCrouched) return 0.08f;
-    if (IsSprinting()) return 0.95f;
-    return bAiming ? 0.14f : 0.30f;
+    const float Base=bIsProne?.035f:bInCover?.10f:bIsCrouched?.08f:IsSprinting()?.95f:bAiming?.14f:.30f;
+    return Exterior::Noise(Base,true,bWading,bWadingProtected,false);
 }
 float AMGPlayerCharacter::GetVisibilityFactor() const
 {
@@ -954,6 +961,7 @@ void AMGPlayerCharacter::UseItem()
                     if(Mission->DiscardTransmitter(this)){NotifyFeedback(TEXT("TRANSMITTER DISCARDED / NORMAL CCTV SENSITIVITY"),TEXT("select"));return;}
                 NotifyFeedback(TEXT("TRANSMITTER UNAVAILABLE"),TEXT("denied"));return;
             }
+            if(Id==FName(TEXT("WADERS"))){NotifyFeedback(Equipment->IsWadersEquipped()?TEXT("WADERS / REDUCED SPLASH WHILE EQUIPPED"):TEXT("WADERS UNAVAILABLE"),TEXT("select"));return;}
             if(Id==FName(TEXT("GAS_MASK"))){NotifyFeedback(Equipment->IsGasMaskEquipped()?TEXT("GAS MASK / PROTECTION ACTIVE WHILE EQUIPPED"):TEXT("GAS MASK UNAVAILABLE"),TEXT("select"));return;}
             if(Id==FName(TEXT("INFRARED"))){NotifyFeedback(TEXT("INFRARED / EQUIPPED GOGGLES REVEAL BEAMS"),TEXT("select"));return;}
             if(Id==FName(TEXT("BLAST_SUIT"))||Id==FName(TEXT("PARACHUTE"))){
