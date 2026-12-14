@@ -33,3 +33,5 @@ Executed local C++17 checks on the extracted engine-neutral rule definitions (g+
 
 ## Combat readiness gate
 [Combat readiness](COMBAT_READINESS.md) binds actual controller abilities, encounter behaviour and arena evidence. New bosses remain gated on the required player capability and actual geometry. The existing Shoot Gunner is the benchmark, not a replacement project.
+
+[Doctrine 022](DOCTRINE_022_CHARACTER_BOSS_AI.md) and [boss character profiles](../data/boss_character_profiles.csv) are mandatory for individual movement, performance, canon provenance and AI integration. All remaining encounters now have portable decision policies; actor and arena adapters are pending. Shoot Gunner has a source-integrated adaptive policy.
