@@ -1,0 +1,680 @@
+{
+  "schema": 1,
+  "updated": "2026-12-14",
+  "branch": "campaign/outer-heaven-continuation",
+  "scope": "All gaps across the current first act and complete planned campaign. Design register remains placement authority; this is delivery and evidence tracker.",
+  "statuses": [
+    "planned",
+    "partial",
+    "blocked",
+    "source_implemented",
+    "engine_verified",
+    "done"
+  ],
+  "sources": {
+    "original": "https://metalgear.konami.net/manual/mc1/mg1_msx/pc/en/page11.html",
+    "route": "https://thesnakesoup.org/metal-gear-msx-walkthrough/",
+    "mobile": "https://www.zakugiri.com/?p=18"
+  },
+  "items": [
+    {
+      "id": "BUILD",
+      "priority": "P0",
+      "area": "Build",
+      "title": "Compile current UE5.9 and fix actual errors",
+      "depends": [],
+      "basis": "Current first-test exit 6; build diagnosis",
+      "acceptance": "Clean Editor build; open map; no missing native packages",
+      "status": "blocked",
+      "evidence": "UE host/log required",
+      "verification": "unverified"
+    },
+    {
+      "id": "SOURCE",
+      "priority": "P0",
+      "area": "Fidelity",
+      "title": "Decode and compare supplied mobile edition",
+      "depends": [],
+      "basis": "J2ME 3.3.0 vs MSX manual and mobile walkthrough",
+      "acceptance": "Room/event/item evidence with exact edition; no invented mandatory gates",
+      "status": "blocked",
+      "evidence": "Original archive/observed playback needed",
+      "verification": "unverified"
+    },
+    {
+      "id": "INV",
+      "priority": "P1",
+      "area": "Systems",
+      "title": "Generalise inventory, stable item IDs, capacity and capture snapshot",
+      "depends": [],
+      "basis": "MSX inventory + MGS equipment windows",
+      "acceptance": "No duplicate or missing item across capture/reload/transfer; caps and empty-state tested",
+      "status": "partial",
+      "evidence": "Existing equipment component; partial snapshot",
+      "verification": "unverified"
+    },
+    {
+      "id": "RANK",
+      "priority": "P1",
+      "area": "Systems",
+      "title": "Prisoner rescue, four class levels, capacity and harm consequence",
+      "depends": [
+        "INV"
+      ],
+      "basis": "MSX five-rescue progression; MGSV optional rescue routes",
+      "acceptance": "Distinct rescue IDs, class 1–4, health/capacity reflect rank; repeat/rescue/harm/reload tested",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "CARDS",
+      "priority": "P1",
+      "area": "Systems",
+      "title": "Cards 1–8 and reusable numbered door actors",
+      "depends": [
+        "INV"
+      ],
+      "basis": "MSX doors + MGS1 contextual interaction",
+      "acceptance": "Wrong card cannot open; earlier cards remain valid; reverse routes",
+      "status": "partial",
+      "evidence": "Cards 1–3 prototype",
+      "verification": "unverified"
+    },
+    {
+      "id": "WEAPONS",
+      "priority": "P1",
+      "area": "Systems",
+      "title": "Handgun, SMG, silencer and original game weapon classes",
+      "depends": [
+        "INV"
+      ],
+      "basis": "MSX equipment and later MGS aim/feedback",
+      "acceptance": "Distinct resource, animation, obstruction and save tests; stun remains optional prototype",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "TOOLS",
+      "priority": "P1",
+      "area": "Systems",
+      "title": "Cigarettes, binoculars and cardboard box",
+      "depends": [
+        "INV"
+      ],
+      "basis": "MSX items; MGS1 and MGSV reconnaissance and concealment",
+      "acceptance": "Acquisition, equip, context, cost and meaningful counterplay",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "GAS",
+      "priority": "P2",
+      "area": "Hazards",
+      "title": "Gas mask and toxic gas rooms",
+      "depends": [
+        "INV"
+      ],
+      "basis": "MSX gas rooms; MGS environmental hazard readability",
+      "acceptance": "Mask before entry; bounded exposure, safe retreat, save/equip test",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "CHARGES",
+      "priority": "P2",
+      "area": "Systems",
+      "title": "Plastic charges, mines, remote missile and specialist launcher game tools",
+      "depends": [
+        "INV"
+      ],
+      "basis": "Original game equipment gates",
+      "acceptance": "Abstract game interactions, authored targets, finite costs and reserve; no softlock",
+      "status": "partial",
+      "evidence": "Existing single breach charge substitute",
+      "verification": "unverified"
+    },
+    {
+      "id": "FLOORS",
+      "priority": "P2",
+      "area": "World",
+      "title": "Building 1 actual floors, lift hub and numbered doors",
+      "depends": [
+        "CARDS"
+      ],
+      "basis": "MSX backtracking + MGS1 Shadow Moses/MGS2 Big Shell",
+      "acceptance": "Multi-level connections, clear landmarks, meaningful reverse routes, compatible saves",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "INSERT",
+      "priority": "P2",
+      "area": "World",
+      "title": "Water insertion, exterior trucks and fortress reveal",
+      "depends": [
+        "FLOORS"
+      ],
+      "basis": "MSX approach + MGS1 dock",
+      "acceptance": "Safe skip, unarmed start, sightline lesson and enterable supply trucks",
+      "status": "partial",
+      "evidence": "Flat perimeter and subtitle briefing",
+      "verification": "unverified"
+    },
+    {
+      "id": "EARLY",
+      "priority": "P2",
+      "area": "World",
+      "title": "Pre-capture exploration, gas, moving security and supplies",
+      "depends": [
+        "FLOORS",
+        "GAS",
+        "TOOLS",
+        "WEAPONS",
+        "CHARGES"
+      ],
+      "basis": "MSX pre-capture route + MGS2 traversal",
+      "acceptance": "Physical item placement before dependencies; optional rescue paths; return loop",
+      "status": "partial",
+      "evidence": "Two gates, three patrols, optional intel",
+      "verification": "unverified"
+    },
+    {
+      "id": "MERC",
+      "priority": "P2",
+      "area": "Boss",
+      "title": "Four Mercenaries and silencer reward",
+      "depends": [
+        "EARLY",
+        "WEAPONS"
+      ],
+      "basis": "MSX encounter; bypass pending mobile evidence",
+      "acceptance": "Individual coordinated actors; reward once; optionality explicit",
+      "status": "partial",
+      "evidence": "Portable rules only",
+      "verification": "unverified"
+    },
+    {
+      "id": "CAPTURE",
+      "priority": "P2",
+      "area": "Story",
+      "title": "Capture performance, confiscation and interrogation",
+      "depends": [
+        "INV",
+        "EARLY"
+      ],
+      "basis": "MSX capture + MGS1 prison scene",
+      "acceptance": "Actual inventory retained; safe scene/skip; no arbitrary equipment grant",
+      "status": "partial",
+      "evidence": "Terminal and checkpoint",
+      "verification": "unverified"
+    },
+    {
+      "id": "PRISON",
+      "priority": "P2",
+      "area": "World",
+      "title": "Weak wall sound, punch interaction and Gray Fox revelation",
+      "depends": [],
+      "basis": "MSX wall discovery; MGS sound feedback",
+      "acceptance": "Different wall acoustics, readable physical action, preserve accessible interaction",
+      "status": "partial",
+      "evidence": "Existing breach and dialogue",
+      "verification": "unverified"
+    },
+    {
+      "id": "GUNNER",
+      "priority": "P2",
+      "area": "Boss",
+      "title": "Reconcile Shoot Gunner gear recovery timing",
+      "depends": [
+        "SOURCE",
+        "INV",
+        "WEAPONS"
+      ],
+      "basis": "MSX gear in arena; mobile variant to verify",
+      "acceptance": "Fair unarmed route, equipment recover once, retreat/zero ammo tests",
+      "status": "partial",
+      "evidence": "Current boss and armoury retained pending evidence",
+      "verification": "unverified"
+    },
+    {
+      "id": "TRACKER",
+      "priority": "P2",
+      "area": "Systems",
+      "title": "Unwanted transmitter and discovery/discard",
+      "depends": [
+        "INV"
+      ],
+      "basis": "MSX equipment recovery surprise; MGS systemic alert",
+      "acceptance": "Persistent unwanted item, bounded local security effect, remove once, no omniscient pursuit",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "BASEMENT",
+      "priority": "P2",
+      "area": "World",
+      "title": "Hidden passages, dogs and blast suit store",
+      "depends": [
+        "FLOORS",
+        "CHARGES",
+        "DOGS"
+      ],
+      "basis": "MSX spiral rooms + MGS3 exploration",
+      "acceptance": "Sound/visual evidence, optional paths, source gates and return",
+      "status": "partial",
+      "evidence": "Uniform and suit pickup; no spiral",
+      "verification": "unverified"
+    },
+    {
+      "id": "DOGS",
+      "priority": "P2",
+      "area": "AI",
+      "title": "Guard dogs and distinct perception",
+      "depends": [],
+      "basis": "MSX dogs + MGS1 kennel",
+      "acceptance": "Readable pursuit, nonlethal avoidance, no through-wall detection",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "SECURITY",
+      "priority": "P2",
+      "area": "AI",
+      "title": "Sleeping guards, communications, reinforcement and body discovery",
+      "depends": [],
+      "basis": "MSX guards + MGS2/MGSV escalation",
+      "acceptance": "Evidence-driven alarm, finite response, body states and recoverable escape",
+      "status": "partial",
+      "evidence": "Patrol/alert/knock foundation",
+      "verification": "unverified"
+    },
+    {
+      "id": "DISGUISE",
+      "priority": "P2",
+      "area": "Systems",
+      "title": "Enemy uniform social gate and context recognition",
+      "depends": [
+        "CARDS"
+      ],
+      "basis": "MSX B2 entrance + MGS3 disguise",
+      "acceptance": "Correct attire gate; not universal immunity; suspicion and change privacy",
+      "status": "partial",
+      "evidence": "Wardrobe ownership; maintenance recognition",
+      "verification": "unverified"
+    },
+    {
+      "id": "UTILITY",
+      "priority": "P2",
+      "area": "World",
+      "title": "Utility wing and infrared/power depth",
+      "depends": [
+        "FLOORS",
+        "SECURITY",
+        "CHARGES"
+      ],
+      "basis": "MSX electrical and laser rooms + MGS2 Big Shell",
+      "acceptance": "Patrol/alternate path, equipment use, readable reset and resupply",
+      "status": "partial",
+      "evidence": "Flat wing, floor, beam, power switch",
+      "verification": "unverified"
+    },
+    {
+      "id": "KID",
+      "priority": "P2",
+      "area": "Boss",
+      "title": "Machinegun Kid encounter and alternatives",
+      "depends": [
+        "WEAPONS",
+        "UTILITY"
+      ],
+      "basis": "MSX boss + MGS4 cover and evasion",
+      "acceptance": "Distinct pressure, fair safe paths, reload, alternate approaches, save",
+      "status": "partial",
+      "evidence": "Actor, pulse/reload and parachute store",
+      "verification": "unverified"
+    },
+    {
+      "id": "MOVEMENT",
+      "priority": "P2",
+      "area": "Systems",
+      "title": "Roll/dive animation, stance and CQC finish",
+      "depends": [],
+      "basis": "MGS4 roll + MGSV dive",
+      "acceptance": "Collision-safe, input responsive, no invulnerability, optional prone finish; controller review",
+      "status": "partial",
+      "evidence": "Evade and melee source",
+      "verification": "unverified"
+    },
+    {
+      "id": "CODEC",
+      "priority": "P2",
+      "area": "Story",
+      "title": "Contacts, frequencies, evolving hints and transcript",
+      "depends": [
+        "RANK"
+      ],
+      "basis": "MSX radio + MGS codec presentation",
+      "acceptance": "Contacts at appropriate milestones; repeatable intel, no premature spoiler",
+      "status": "partial",
+      "evidence": "Two contextual channels",
+      "verification": "unverified"
+    },
+    {
+      "id": "ROOF",
+      "priority": "P3",
+      "area": "World",
+      "title": "Rooftop wind, bridges, blast suit, parachute descent",
+      "depends": [
+        "KID",
+        "FLOORS"
+      ],
+      "basis": "MSX roof + MGS cinematic traversal",
+      "acceptance": "Safe preview, actual equipment effect, route and landing checkpoint",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "HIND",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Hind D rooftop encounter, detector and Card 4",
+      "depends": [
+        "ROOF",
+        "CHARGES"
+      ],
+      "basis": "MSX aircraft encounter + MGS set-piece pacing",
+      "acceptance": "Readable pass, cover, bounded resources, descent and reward",
+      "status": "partial",
+      "evidence": "Portable rules",
+      "verification": "unverified"
+    },
+    {
+      "id": "DESERT1",
+      "priority": "P3",
+      "area": "World",
+      "title": "First desert, mine detector, mines and B2 approach",
+      "depends": [
+        "HIND",
+        "CHARGES",
+        "DISGUISE"
+      ],
+      "basis": "MSX traversal + MGSV observation",
+      "acceptance": "Reveal hazards, safe verge, B1 return and correct uniform gate",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "TANK",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Tank",
+      "depends": [
+        "DESERT1"
+      ],
+      "basis": "MSX encounter + MGS vehicle spectacle",
+      "acceptance": "Readable movement, game-tool counterplay and reserve, durable victory",
+      "status": "partial",
+      "evidence": "Portable rules",
+      "verification": "unverified"
+    },
+    {
+      "id": "DOZER",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Bulldozer and Building 2 drainage/roof",
+      "depends": [
+        "TANK",
+        "CHARGES"
+      ],
+      "basis": "MSX B2 progression",
+      "acceptance": "Safe alcoves and alternate route, Card 5 physical pickup",
+      "status": "partial",
+      "evidence": "Portable rules",
+      "verification": "unverified"
+    },
+    {
+      "id": "B2",
+      "priority": "P3",
+      "area": "World",
+      "title": "B2 floors, antenna, Card 6, impostor trap",
+      "depends": [
+        "DOZER",
+        "CARDS",
+        "CODEC"
+      ],
+      "basis": "MSX labyrinth + MGS2 industrial interiors",
+      "acceptance": "Door and trap cues, reversible lift, communication recovery",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "FIRE",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Fire Trooper",
+      "depends": [
+        "B2"
+      ],
+      "basis": "MSX fire encounter + MGS readable hazards",
+      "acceptance": "Distinct heat zones, safe counterplay and durable gate",
+      "status": "partial",
+      "evidence": "Portable rules",
+      "verification": "unverified"
+    },
+    {
+      "id": "MADNAR",
+      "priority": "P3",
+      "area": "Story",
+      "title": "Madnar, Ellen, resistance and return journey",
+      "depends": [
+        "FIRE",
+        "RANK",
+        "CODEC"
+      ],
+      "basis": "MSX family rescue + MGS story delivery",
+      "acceptance": "Correct causal order; meaningful return shortcut; no stranded intel",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "BRAD",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Bloody Brad pair, rocket supply and Card 7",
+      "depends": [
+        "MADNAR",
+        "WEAPONS"
+      ],
+      "basis": "MSX cyberoids + MGS machine identity",
+      "acceptance": "Independent states, alternating pressure, viable supply and reward",
+      "status": "partial",
+      "evidence": "Portable rules",
+      "verification": "unverified"
+    },
+    {
+      "id": "TUNNELS",
+      "priority": "P3",
+      "area": "World",
+      "title": "Dark tunnels, flashlight, body armour and Ellen return",
+      "depends": [
+        "MADNAR",
+        "CARDS"
+      ],
+      "basis": "MSX return route + MGS exploration",
+      "acceptance": "Light/collision readability, persistent rescue, reusable shortcut",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "DESERT2",
+      "priority": "P3",
+      "area": "World",
+      "title": "Second desert, compass, poison, antidote and B3 visit",
+      "depends": [
+        "BRAD",
+        "TUNNELS"
+      ],
+      "basis": "MSX navigation + MGSV landscape readability",
+      "acceptance": "Supplier before hazard; map landmarks, no blind lock",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "WATER",
+      "priority": "P3",
+      "area": "World",
+      "title": "Oxygen, underwater routes and air refuge",
+      "depends": [
+        "DESERT2"
+      ],
+      "basis": "MSX flooded sector + MGS2 swimming",
+      "acceptance": "Readable oxygen; return, equipment and failure tests",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "DUCK",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Coward Duck and hostages, Card 8",
+      "depends": [
+        "WATER",
+        "RANK"
+      ],
+      "basis": "MSX hostage encounter + MGS restraint",
+      "acceptance": "Protect hostages, independent rescue outcome, reward and escape intel",
+      "status": "partial",
+      "evidence": "Portable rules",
+      "verification": "unverified"
+    },
+    {
+      "id": "TX55",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Metal Gear facility and source-verified sabotage",
+      "depends": [
+        "DUCK",
+        "MADNAR",
+        "SOURCE"
+      ],
+      "basis": "MSX stationary prototype; no invented sequence",
+      "acceptance": "Actual verified game sequence, repeatable intel, reserve, security and checkpoint",
+      "status": "blocked",
+      "evidence": "Source sequence unresolved; portable rules",
+      "verification": "unverified"
+    },
+    {
+      "id": "FINAL",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Big Boss, countdown and escape",
+      "depends": [
+        "TX55",
+        "SOURCE"
+      ],
+      "basis": "MSX betrayal + MGS cinematic confrontation",
+      "acceptance": "Correct identity/reveal, tested timer and route, skip/retry and epilogue",
+      "status": "partial",
+      "evidence": "Portable rules, source trigger unresolved",
+      "verification": "unverified"
+    },
+    {
+      "id": "CIN",
+      "priority": "P2",
+      "area": "Presentation",
+      "title": "Opening, capture, boss and narrative cinematics",
+      "depends": [
+        "BUILD"
+      ],
+      "basis": "MGS1 restraint and MGSV handoff",
+      "acceptance": "Safe/skip-equivalent sequences, original performances; no lost rewards",
+      "status": "partial",
+      "evidence": "12-second subtitle opening",
+      "verification": "unverified"
+    },
+    {
+      "id": "ART",
+      "priority": "P2",
+      "area": "Presentation",
+      "title": "Snake and all boss character models, rig and animation",
+      "depends": [
+        "BUILD"
+      ],
+      "basis": "Original silhouettes + MGS4/V grounded performance",
+      "acceptance": "Native imported rigs, distinct motion, LOD, collision and capture approval",
+      "status": "partial",
+      "evidence": "Procedural and optional adapters",
+      "verification": "unverified"
+    },
+    {
+      "id": "AUDIO",
+      "priority": "P2",
+      "area": "Presentation",
+      "title": "Original VO, spatial sound and adaptive music",
+      "depends": [
+        "BUILD"
+      ],
+      "basis": "MGS alert/codec and boss motif language",
+      "acceptance": "Permission-cleared recorded/created assets, mix, captions and engine proof",
+      "status": "partial",
+      "evidence": "28 generated placeholder cues",
+      "verification": "unverified"
+    },
+    {
+      "id": "MENU",
+      "priority": "P2",
+      "area": "Systems",
+      "title": "Main menu, New Game/Continue/practice, difficulty, save UI",
+      "depends": [
+        "BUILD"
+      ],
+      "basis": "MGS menu/readability",
+      "acceptance": "Safe backup, input/controller and resolution, difficulty/accessibility test",
+      "status": "partial",
+      "evidence": "F10 and HUD only",
+      "verification": "unverified"
+    },
+    {
+      "id": "EGGS",
+      "priority": "P3",
+      "area": "World",
+      "title": "Optional discoveries and series homages",
+      "depends": [
+        "FLOORS"
+      ],
+      "basis": "MGS environmental humour",
+      "acceptance": "Discoverable, context-appropriate, no mandatory reward or lore contradiction",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "QA",
+      "priority": "P0",
+      "area": "Validation",
+      "title": "Full first-act playtest and regression",
+      "depends": [
+        "BUILD"
+      ],
+      "basis": "Doctrine 000 verification",
+      "acceptance": "Keyboard/controller fresh→parachute; deaths, skips, ammo, save/load, optional routes; record failures",
+      "status": "blocked",
+      "evidence": "No successful UE build",
+      "verification": "unverified"
+    }
+  ]
+}
