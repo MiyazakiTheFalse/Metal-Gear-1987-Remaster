@@ -119,6 +119,7 @@ private:
     float EquipmentTimeScale = 0.20f; // Engineering default, not a canonical franchise speed.
     bool bOpeningCinematic=false;
     bool bWading=false,bWadingProtected=false;
+    float SplashRemaining=0.f;
     bool bCodecOpen = false;
     bool bIsProne = false;
     bool bPendingProne = false;
