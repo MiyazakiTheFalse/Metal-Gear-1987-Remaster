@@ -46,12 +46,27 @@ struct Run
     double YardTime=0;
     int Resets=0;
     bool Crew=false, HeardDispatch=false;
+    bool Vest=false, Relieved=false;
     int Reports=0;
     bool Caller=false, Recognised=false;
     double Diversion=0, Idle=0;
     bool YardOnly=false;
     unsigned Outcome()const{
         return Stage!=Phase::Complete?0:!Amnesty?1:Challenged?3:2;
+    }
+    // Relief is an invitation to step down, separate from proving who filed 047.
+    bool NeedsNumber() const {return (Reports>0 || BluffUsed) && !Register;}
+    bool CanRelieve() const {
+        return Stage==Phase::Waiting && Vest && HeardDispatch && !NeedsNumber();
+    }
+    bool OfferRelief(){
+        if(!CanRelieve())return false;
+        Relieved=Witness=true;
+        Stage=Phase::Drawn;
+        Hold=Diversion=0;
+        Line=Register?"Vale   /   Night ferry. Relief twelve.    Len   /   That's right. Hold Return for me.":
+            "Vale   /   Night ferry. I'm your relief.    Len   /   Finally. Hold Return for me.";
+        return true;
     }
     bool CanCheckSeal()const{
         return YardOnly && Register && !Log && !Crew && Stage==Phase::Waiting;
@@ -97,8 +112,12 @@ struct Run
     const char* File()const{
         if(Copy&&!Bag)return "047    Scientist's equipment sent to Annex 3. Listen to the tape or board now.";
         if(Bag)return "047    Rescue tape   09:00 recorded / 00:11 issued    Sender   Control";
+        if(Relieved)return "047    Len accepted the handover. His shift ends here.";
         if(Challenged)return "047    Len confirms Control added VALE after the car was sealed.";
         if(Witness||Open())return "047    VALE filed 13 Nov 23:40. Rescue briefing 14 Nov 03:10.";
+        if(CanRelieve())return "Night ferry   /   Offer relief at Return. To expose the forgery, use evidence at Intercom.";
+        if(Stage==Phase::Waiting && Vest && HeardDispatch && NeedsNumber())
+            return "Len wants a shift number. Read the register, then offer relief at Return.";
         if(DeskCopy&&Archive)return "047    Seal 22:50 / amendment 23:40. Show both copies at Intercom.";
         if(Proof())return Log?"047    Sealed EMPTY. Register lists VALE. Confront Len at Intercom.":
             "047    Crew signed out an empty car. Register lists VALE. Confront Len at Intercom.";
@@ -113,7 +132,9 @@ struct Run
         if(Outbound<3.6&&!Bag)return "Vale   /   I have the receipt. Why did the scientist's gear travel on my ticket?";
         if(Outbound<3.6)return "Vale   /   Nine minutes on the original. You sent me eleven seconds.";
         if(Outbound<7.)return "Control   /   Destroy the receipt. Is the foreman with you?";
+        if(Relieved && Amnesty)return "Len   /   Annex 3, east intake. That's where I took the gear. Thanks for taking my shift.";
         if(Amnesty)return Challenged?"Len   /   Annex 3. East intake. That's where Control changed the paperwork.":"Len   /   I took the scientist's gear to Annex 3. East intake.";
+        if(Relieved)return "Len   /   You said you were my relief. Why is the car leaving without me?";
         if(Challenged)return "Vale   /   I left him. He told me who changed the manifest.";
         return BluffWorked?"Vale   /   He fell for the call. I kept the receipt.":"Vale   /   He's still up there. Who filed my transfer?";
     }
@@ -140,7 +161,7 @@ struct Run
         Archive|=Manifest;DeskCopy|=Seal;
         Log=Read=true;
         Line=DeskCopy&&Archive?"Vale   /   The seal predates my booking. I'll put both copies to Len.":
-            DeskCopy?"Seal 047   /   The desk copy says EMPTY. Compare it with the register.":
+            DeskCopy?"Seal 047   /   Signed EMPTY at 22:50. Compare it with the register.":
             "Quay log   /   Transfer amended at 23:40. Compare the register.";
     }
     bool Open() const { return Stage==Phase::Released || Stage==Phase::Complete; }
@@ -148,6 +169,11 @@ struct Run
     {
         switch(Stage){
         case Phase::Waiting:
+            if(CanRelieve())return Proof()?"Offer relief at Return or confront Len at Intercom.":
+                CanBluff()?"Offer relief at Return, bluff at Intercom or race from Dispatch.":
+                "Offer relief at Return or race from Dispatch.";
+            if(Vest && HeardDispatch && NeedsNumber())return Proof()?"Intercom for proof, or read the register for your relief number.":
+                "Len wants a shift number. Read the register for relief or race from Dispatch.";
             if(Proof())return "Challenge Len at Intercom or start the race at Dispatch.";
             if(HeardDispatch && CanBluff())return "Repeat the call at Intercom to bluff, or investigate the register.";
             if(Crew && !Register && !Log)return "Crew can back the register or hold the cab for three seconds on the first race.";
@@ -191,7 +217,8 @@ struct Run
             Line="Seal 047   /   Empty at 22:50. Signed by Len. His register lists a passenger.";
         }else if(S==Station::Register){
             Register=Read=true;
-            Line=Proof()?"Vale   /   They put me on an empty car. Len needs to see this.":
+            Line=CanRelieve()?"Register   /   Relief 12. Vale. Use the phrase at Return.":
+                Proof()?"Vale   /   They put me on an empty car. Len needs to see this.":
                 "Register   /   Transfer 047. Passenger Vale. Filed yesterday at 23:40.";
         }else if(S==Station::Intercom && !ByCaller && CanChallenge()){
             Witness=Challenged=true;BluffLive=false;Stage=Phase::Drawn;Hold=Diversion=0;

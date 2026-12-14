@@ -15,19 +15,24 @@ enum class Mood {Round, Checking, Challenge, Search, Caution, Clearing};
 struct Watchman
 {
     int Route=0,From=0,To=1;
+    Beat Path=Beats[0];
     double X=0,Y=0,Yaw=0,Delay=0,Interest=0,Timer=0;
     double LastX=0,LastY=0;
     int Destination=0;
     bool Vouched=false;
     Mood State=Mood::Round;
-    void Start(int I){
+    void Start(Beat B,bool Reverse=false,int First=0){
         *this=Watchman{};
-        Route=I;
-        const auto& B=Beats[I];
-        if(I==1){From=B.Count-1;To=From-1;}
+        Path=B;
+        From=Reverse?B.Count-1:First;
+        To=From+(Reverse?-1:1);
         X=B.Points[From].X;Y=B.Points[From].Y;
         Yaw=std::atan2(B.Points[To].Y-Y,B.Points[To].X-X);
         Delay=B.Points[From].Pause;
+    }
+    void Start(int I){
+        Start(Beats[I],I==1);
+        Route=I;
     }
     void Face(double A,double Dt){
         Yaw+=std::fmax(-3.8*Dt,std::fmin(3.8*Dt,std::remainder(A-Yaw,6.28318530718)));
@@ -38,7 +43,6 @@ struct Watchman
     void Investigate(double A,double B){
         if(State==Mood::Clearing||State==Mood::Challenge)return;
         LastX=A;LastY=B;State=Mood::Search;Interest=.32;Timer=6.;Delay=0;
-        const auto& Path=Beats[Route];
         double Best=1.e9;
         for(int I=0;I<Path.Count;++I){
             const auto P=Path.Points[I];
@@ -76,7 +80,7 @@ struct Watchman
             if(State==Mood::Search){
                 Timer-=Dt;
                 if(Timer<=0){State=Mood::Caution;Timer=5.;Interest=0;}
-                else if(std::hypot(X-Beats[Route].Points[Destination].X,Y-Beats[Route].Points[Destination].Y)<1.){
+                else if(std::hypot(X-Path.Points[Destination].X,Y-Path.Points[Destination].Y)<1.){
                     Face(std::atan2(LastY-Y,LastX-X)+.95*std::sin(Timer*2),Dt);
                     return false;
                 }
@@ -85,7 +89,7 @@ struct Watchman
                 if(Timer<=0)State=Mood::Round;
             }
         }
-        const auto& B=Beats[Route];
+        const auto& B=Path;
         const auto P=B.Points[To];
         const double R=std::hypot(P.X-X,P.Y-Y);
         const double Heading=std::atan2(P.Y-Y,P.X-X);

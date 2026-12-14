@@ -42,9 +42,11 @@ void Emit(Sink& Out,Finish Tone,const short (&XYZ)[N],const unsigned short (&Fac
 }
 }
 
+enum class Workwear { Standard, Relief, Hanger };
+
 // Loft cross-sections over anatomical landmarks. Soft goods have small
 // helical wrinkles. Rigid items use a squarer superellipse and rolled edges.
-template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Moving=false)
+template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Moving=false, Workwear Wear=Workwear::Standard)
 {
     const bool Prisoner=Cloth==Denim;
     const bool Patrol=Cloth==Petrol;
@@ -73,6 +75,33 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Mo
         Loft(F,{{Z-H,X,Y,A*.8,B*.8},{Z-H*.8,X,Y,A,B},{Z+H*.8,X,Y,A,B},
                 {Z+H,X,Y,A*.8,B*.8}},Shape);
     };
+    // The same two reflective bands appear on the issued vest and on
+    // the moving torso. The hanger variant flattens the fabric depth.
+    auto Vest=[&](){
+        Out.Region(Torso);
+        const double K=Wear==Workwear::Hanger?.38:1.;
+        Loft(Amber,{{5,0,0,13.5*K,18.4},{7,0,0,14*K,18.8},
+            {12,0,0,13.6*K,18.1},{17,K,0,13.7*K,18.4},
+            {23,2*K,0,14.5*K,19.8},{28,2*K,0,15*K,20.4},
+            {34,3*K,0,15*K,21.8},{40,3*K,0,14*K,22.6},
+            {45,4*K,0,12.9*K,21.7},{48,4*K,0,10*K,16.5},{50,4*K,0,8*K,9}},.74,.23);
+        Pad(Black,0,0,6,14.2*K,19,1,.73);
+        for(double Z:{18.,27.}){
+            const double T=(Z-18)/9.;
+            Pad(Iron,(1+T)*K,0,Z,(14.8+T)*K,19.8+T*1.7,2.6,.73);
+            Pad(Chalk,(1+T)*K,0,Z,(15.1+T)*K,20+T*1.7,1.92,.73);
+        }
+        Loft(Black,{{6,14*K,0,.65,1.3},{18,16*K,0,.65,1.3},
+            {31,18.1*K,0,.65,1.3},{40,17*K,0,.65,1.3},{48,14*K,0,.65,1.3}});
+        Pad(Black,17.6*K,-8,36,1.3*K,5.8,3.7);
+        Pad(Linen,19*K,-8,36,.3,4.9,2.4);
+        for(int J=0;J<3;++J)Pad(Iron,19.35*K,-10+2*J,36,.28,.4,1.5);
+        for(int Side:{-1,1}){
+            Pad(Rust,14*K,Side*10,11,1.5*K,5,3,.68);
+            Pad(Black,15.5*K,Side*10,13,1.2*K,5.1,1);
+        }
+    };
+    if(Wear==Workwear::Hanger){Vest();return;}
     // Boots, cuffs, layered fabric, flex panels, articulated knee cups.
     for(int S : {-1,1})
     {
@@ -156,13 +185,15 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Mo
         Pad(Black,0,S*32,36,4.8,1.2,4.7);
         for(int I=-1;I<2;++I) Pad(Trim,I*2,S*33,36,.54,.48,2);
         if(Moving)Out.Region(Torso);
+        if(Wear==Workwear::Relief)continue;
         Pad(Black,-1,S*17,0,6,3.3,5);
         Pad(Cloth,-1,S*19,2,5.8,2,2);
         Pad(Black,3,S*13,43,11.7,3.6,5,.6);
         Pad(Iron,-8,S*13,39,2,3.3,6);
         Pad(Zinc,-10,S*13,42,.8,3.5,1.4);
     }
-    if(Gear)
+    if(Wear==Workwear::Relief)Vest();
+    else if(Gear)
     {
         Loft(Iron,{{9,1,0,12,16},{13,1,0,13.5,17},{32,3,0,14,20},
             {40,3,0,13,18},{44,3,0,11,13}},.58);

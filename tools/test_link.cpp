@@ -140,52 +140,308 @@ void BreakRoom(){
     Normal.Step(2);Help.Step(2);
     assert(Normal.Resets==1&&Help.Resets==0);
 }
-// Constrain the flood to each individual aisle so one working bypass
-// cannot mask a blocked neighbour. Include the yard jambs at the seam.
-void SortingRoutes(){
-    for(int Lane:{-1,0,1}){
-        std::queue<Cell> Q;
-        std::set<Cell> Seen;
-        Q.emplace(-3100,0);
-        while(!Q.empty()){
-            auto [X,Y]=Q.front();Q.pop();
-            if(X< -3320||X>200||std::abs(Y)>1040||(X>=-60&&std::abs(Y)>120))continue;
-            if(Lane*Y<0 || (!Lane && Y!=0))continue;
-            auto Hits=[&](Tideworks::Rect B){
-                return 2*std::abs(X-B.X)<B.W+80 && 2*std::abs(Y-B.Y)<B.D+80;
-            };
-            bool Blocked=Lane!=0 && Hits(Sorting::Gate);
-            for(auto B:Sorting::Walls)Blocked|=Hits(B);
-            for(auto B:Sorting::Posts)Blocked|=Hits(B);
-            if(Blocked||!Seen.emplace(X,Y).second)continue;
-            Q.emplace(X+20,Y);Q.emplace(X-20,Y);Q.emplace(X,Y+20);Q.emplace(X,Y-20);
-        }
-        assert(Seen.count({160,0}));
-        if(Lane<0)assert(Seen.count({-2000,-860}));
-        if(Lane>0)assert(Seen.count({-1460,860}));
+// 40 cm player envelope. Keep the yard entry jambs in the model.
+static bool Blocked(double X,double Y,bool Rail,bool Issue){
+    if(X< -3320||X>200||Y< -1860||Y>1040||(X>=-60&&std::abs(Y)>120))return true;
+    if(Y< -1040 && (X< -2400 || X> -300))return true;
+    auto Hits=[&](Tideworks::Rect B){
+        return 2*std::abs(X-B.X)<B.W+80 && 2*std::abs(Y-B.Y)<B.D+80;
+    };
+    if(!Rail && Hits(Sorting::Gate))return true;
+    if(!Issue)for(auto B:Sorting::Grilles)if(Hits(B))return true;
+    for(auto B:Sorting::Walls)if(Hits(B))return true;
+    for(auto B:Sorting::Posts)if(Hits(B))return true;
+    return false;
+}
+static std::set<Cell> WalkSort(int Lane,bool Rail,bool Issue){
+    std::queue<Cell> Q;
+    std::set<Cell> Seen;
+    Q.emplace(-3100,0);
+    while(!Q.empty()){
+        auto [X,Y]=Q.front();Q.pop();
+        if(Lane*Y<0 || (!Lane && Y!=0))continue;
+        if(Blocked(X,Y,Rail,Issue)||!Seen.emplace(X,Y).second)continue;
+        Q.emplace(X+20,Y);Q.emplace(X-20,Y);Q.emplace(X,Y+20);Q.emplace(X,Y-20);
     }
+    return Seen;
+}
+// Sample the engine's eye-to-torso trace against the solid boxes, with the
+// sightline to the two posts evaluated at actual standoff on their fronts.
+static bool Sight(const Watchman& G,double X,double Y,bool Rail,bool Low=false,bool Issue=false){
+    if(std::hypot(G.X-X,G.Y-Y)>850.)return false;
+    auto Crosses=[&](Tideworks::Rect B){
+        double Near=0.,Far=1.;
+        auto Slab=[&](double A,double D,double Centre,double Half){
+            double Lo=Centre-Half-A,Hi=Centre+Half-A;
+            if(std::abs(D)<.0001)return Lo<=0 && Hi>=0;
+            if(D<0)std::swap(Lo,Hi);
+            Near=std::max(Near,Lo/D);Far=std::min(Far,Hi/D);
+            return Near<=Far;
+        };
+        return Slab(G.X,X-G.X,B.X,B.W*.5)&&Slab(G.Y,Y-G.Y,B.Y,B.D*.5)&&Slab(146,Low?-54:-4,B.H*.5,B.H*.5);
+    };
+    if(!Rail && Crosses(Sorting::Gate))return false;
+    if(!Issue)for(auto B:Sorting::Grilles)if(Crosses(B))return false;
+    for(auto B:Sorting::Walls)if(Crosses(B))return false;
+    for(auto B:Sorting::Posts)if(Crosses(B))return false;
+    return true;
+}
+static bool Notice(Watchman G,double X,double Y,bool Open){
+    G.Step(1./60,X,Y,0,Sight(G,X,Y,Open));
+    return G.State==Mood::Checking;
+}
+static void InspectionTest(int Hz){
+    const double Dt=1./Hz;
+    Sorting::Passage P;
+    auto& G=P.Inspector;
+    Run R;
+    int Phone=0,Rail=0,Safe=0,Best=0,Passes=0;
+    for(int I=0;I<Hz*120;++I){
+        if(Blocked(G.X,G.Y,false,false))std::fprintf(stderr,"blocked %.1f %.1f\n",G.X,G.Y);
+        assert(!Blocked(G.X,G.Y,false,false));
+        assert(!Sight(G,-3100,0,true));
+        assert(!Sight(G,-2260,-860,true));
+        assert(!Sight(G,-1900,-1680,true,false,true));
+        if(Notice(G,-1460,860,false)){++Phone;Safe=0;}else Best=std::max(Best,++Safe);
+        if(Notice(G,-1640,0,true))++Rail;
+        int Start=G.From;
+        P.Observe(R,Dt,-3100,0,0,false);
+        if(G.From!=Start&&G.From==1)++Passes;
+    }
+    assert(Passes>=3 && Phone>Hz*10 && Phone<Hz*60 && Rail<Phone && Best>=Hz*6);
+    std::printf("%d Hz, rounds %d, phone visible %.1f%%, longest break %.1fs, rail visible %.1f%%\n",
+        Hz,Passes,Phone*100./(Hz*120),Best*Dt,Rail*100./(Hz*120));
+}
+// Test the actual patrol with a walking and running arrival. Use the west side
+// of the striped partition to approach the phone, leaving the rail alone.
+struct Walkthrough{
+    Sorting::Passage P;
+    Run R;
+    int Hz;
+    double X=-3100,Y=0,Clock=0,First=-1;
+    bool Question=false,Challenge=false;
+    explicit Walkthrough(int Rate):Hz(Rate){}
+    void Sample(double Speed){
+        const auto& G=P.Inspector;
+        double Dt=1./Hz;
+        Clock+=Dt;
+        P.Step(Dt,R.Caller);
+        if(Blocked(X,Y,P.Rise>=180,P.IssueRise>=180))
+            std::fprintf(stderr,"blocked path x=%.1f y=%.1f\n",X,Y);
+        assert(!Blocked(X,Y,P.Rise>=180,P.IssueRise>=180));
+        P.Observe(R,Dt,X,Y,Speed,Sight(G,X,Y,P.Rise>=146,Speed==112,P.IssueRise>=146));
+        assert(!Blocked(G.X,G.Y,false,false));
+        if(G.State==Mood::Checking&&!Question){Question=true;First=Clock;}
+        if(G.State==Mood::Challenge)Challenge=true;
+    }
+    void Wait(int Seconds){for(int F=0;F<Hz*Seconds;++F)Sample(0);}
+    void Go(double A,double B,double Speed){
+        const double SX=X,SY=Y;
+        const int N=std::ceil(std::hypot(A-X,B-Y)*Hz/Speed);
+        for(int J=1;J<=N;++J){
+            X=SX+(A-SX)*J/N;Y=SY+(B-SY)*J/N;Sample(Speed);
+        }
+    }
+    void Print(){
+        Go(-2260,-860,315);
+        assert(P.Use(Sorting::Scales,R));
+    }
+    void South(double Speed){
+        Go(-2060,380,Speed);Go(-1920,840,Speed);Go(-1460,860,Speed);
+        assert(P.Use(Sorting::Phone,R));
+        Wait(3);
+    }
+};
+static void Scenarios(int Hz){
+    for(double Speed:{315.,535.}){
+        Walkthrough Fast(Hz);Fast.R.Caller=true;
+        Fast.Go(160,0,Speed);
+        assert(!Fast.R.Reports);
+        Walkthrough Early(Hz);
+        Early.South(Speed);
+        // An observant player can also follow the departing watch without
+        // printing or wearing anything. Ten seconds samples one such phase.
+        Walkthrough Patient(Hz);
+        Patient.Wait(10);
+        Patient.South(Speed);
+        assert(!Patient.Question);
+        Walkthrough Diversion(Hz);
+        Diversion.Go(-2260,-860,315);
+        Walkthrough Control=Diversion;
+        assert(Diversion.P.Use(Sorting::Scales,Diversion.R));
+        // Counterfactual: open the same grilles at the same instant, but
+        // preserve the original round. Isolate the effect of answering.
+        Control.P.Weighed=true;
+        Control.South(Speed);
+        Diversion.South(Speed);
+        assert(Early.Challenge && Control.Challenge && !Diversion.Question);
+        std::printf("%d Hz %.0f cm/s   direct phone noticed at %.1fs, same detour without bell %.1fs, with bell clear\n",
+            Hz,Speed,Early.First,Control.First);
+    }
+    Walkthrough D(Hz);
+    D.Print();D.Go(-1960,-860,315);D.Go(-1960,-1680,315);
+    assert(D.P.Use(Sorting::Peg,D.R));
+    D.Go(-1960,-1230,315);D.Go(-480,-1230,315);
+    D.Go(-480,-360,315);D.Go(-1580,-220,315);
+    D.Go(-1580,855,315);D.Go(-1460,860,315);
+    assert(D.P.Use(Sorting::Phone,D.R));
+    D.Wait(2);
+    D.Go(-1580,760,315);D.Go(-1580,0,315);D.Go(160,0,315);
+    assert(!D.Question && D.R.CanRelieve());
+}
+static void WatchResponse(int Hz){
+    using namespace Sorting;
+    const double Dt=1./Hz;
+    Run R;
+    Passage Source;
+    // Request the bell every half second of the round in independent runs.
+    // This includes pauses, both directions on the rail and the phone turn.
+    for(int Sample=0;Sample<80;++Sample){
+        auto P=Source;
+        Run Copy;
+        assert(P.Use(Scales,Copy) && P.Answering);
+        int Visits=0;
+        for(int I=0;I<30*Hz;++I){
+            auto& G=P.Inspector;
+            int Before=G.From;
+            P.Observe(Copy,Dt,-2260,-860,0,false);
+            P.Step(Dt,false);
+            if(G.From==0 && Before!=0)++Visits;
+            assert(!Blocked(G.X,G.Y,false,false));
+            assert(G.LastX==0 && G.LastY==0);
+        }
+        assert(!P.Answering && Visits==1 && !P.Use(Scales,Copy));
+        assert(!P.BellTime);
+        for(int I=0;I<Hz/2;++I)Source.Observe(R,Dt,-3100,0,0,false);
+    }
+    Passage Early;
+    assert(Early.Use(Scales,R) && Early.Answering);
+    Early.Observe(R,Dt,-950,-100,315,true);
+    assert(Early.Inspector.State==Mood::Checking && !Early.Answering);
+    // A live challenge takes priority even if the bell and contact coincide.
+    Passage Active;
+    for(int I=0;I<Hz;++I)Active.Observe(R,Dt,-950,-100,535,true);
+    assert(Active.Inspector.State==Mood::Challenge);
+    assert(Active.Use(Scales,R)&&!Active.Answering);
+    assert(!Active.Present(R));
+    auto Lost=Active;
+    Lost.Observe(R,Dt,-2000,0,0,false);
+    assert(Lost.Inspector.State==Mood::Search && Lost.Inspector.LastX==-950);
+    for(int I=0;I<Hz*13;++I)Lost.Observe(R,Dt,-3050,0,0,false);
+    assert(Lost.Inspector.State==Mood::Round && !R.Reports);
+    auto Report=Active;
+    for(int I=0;I<Hz*4;++I)Report.Observe(R,Dt,-950,-100,315,true);
+    assert(R.Reports==1 && Report.Inspector.State==Mood::Clearing);
+    Run Tag;Tag.Caller=true;
+    assert(Active.Present(Tag)&&!Tag.Recognised);
+    for(int I=0;I<Hz*16;++I)
+        Active.Observe(Tag,Dt,Active.Inspector.X+50,Active.Inspector.Y,535,true);
+    assert(Active.Inspector.State==Mood::Challenge&&!Active.Present(Tag));
+    auto InVest=Passage{};
+    Run Worker;
+    assert(!InVest.Use(Peg,Worker) && InVest.Use(Scales,Worker));
+    for(int I=0;I<2*Hz;++I)InVest.Step(Dt,false);
+    assert(InVest.Use(Peg,Worker) && !InVest.Use(Peg,Worker));
+    for(int I=0;I<3*Hz;++I)
+        InVest.Observe(Worker,Dt,InVest.Inspector.X+50,InVest.Inspector.Y,315,true);
+    assert(InVest.Inspector.State==Mood::Round);
+    for(int I=0;I<Hz;++I)
+        InVest.Observe(Worker,Dt,InVest.Inspector.X+50,InVest.Inspector.Y,535,true);
+    assert(InVest.Inspector.State==Mood::Challenge);
+    InVest.Observe(Worker,Dt,InVest.Inspector.X+50,InVest.Inspector.Y,0,true);
+    assert(InVest.Inspector.State==Mood::Challenge);
+    // Same sightline past the low south parcel, measured at both eye heights.
+    Watchman Look;
+    Look.X=-959;Look.Y=420;
+    assert(Sight(Look,-1520,420,false)&&!Sight(Look,-1520,420,false,true));
+}
+static void Handover(int Hz){
+    using namespace Sorting;
+    // Both clue orders, existing seals, failed bluff and watch report.
+    for(int Mask=0;Mask<64;++Mask){
+        Run R;
+        Passage P;
+        R.Arrive(Mask&1,Mask&2);
+        R.Reports=(Mask&4)?1:0;
+        const bool PhoneFirst=Mask&8;
+        if(PhoneFirst)assert(P.Use(Phone,R));
+        assert(!R.OfferRelief());
+        assert(P.Use(Scales,R) && R.DeskCopy);
+        assert(R.Proof()==bool(Mask&1)); // never count the same seal twice
+        for(int I=0;I<Hz*2;++I)P.Step(1./Hz,false);
+        assert(P.IssueRise==320 && P.Use(Peg,R));
+        if(!PhoneFirst){
+            assert(!R.OfferRelief());
+            assert(P.Use(Phone,R));
+        }
+        assert(!P.Use(Phone,R));
+        assert(R.CanBluff());
+        if(Mask&16){
+            R.Bluff();
+            assert(!R.OfferRelief());
+            for(int I=0;I<11*Hz;++I)R.Step(1./Hz);
+            assert(R.Stage==Phase::Waiting && !R.CanBluff());
+        }
+        if(Mask&20){
+            assert(R.NeedsNumber() && !R.OfferRelief());
+            R.Use(Station::Register);
+            assert(R.Proof());
+            Run Evidence=R;
+            Evidence.Use(Station::Intercom);
+            assert(Evidence.Challenged && !Evidence.Relieved);
+        }
+        Run Race=R;
+        Race.Step(6);Race.Use(Station::Dispatch);
+        assert(Race.Stage==Phase::Racing && !Race.OfferRelief());
+        assert(R.OfferRelief()&&!R.OfferRelief());
+        assert(R.Relieved && R.Witness && !R.Challenged && !R.CanBluff());
+        R.Step(30);
+        bool Take=Mask&32;
+        R.Use(Take?Station::Return:Station::Dispatch);
+        assert(R.Open() && R.Amnesty==Take);
+        R.Use(Station::Exit);assert(!R.Outcome());
+        R.Use(Station::Receipt);R.Use(Station::Exit);
+        assert(R.Outcome()==(Take?2u:1u) && !R.OfferRelief());
+    }
+}
+static void SortingRoutes(){
+    assert(WalkSort(0,false,false).count({160,0})==0);
+    assert(WalkSort(0,true,false).count({160,0}));
+    auto North=WalkSort(-1,false,false);
+    assert(North.count({160,0})&&North.count({-2260,-860}));
+    assert(!North.count({-1900,-1680})&&!WalkSort(-1,true,false).count({-1900,-1680}));
+    auto Issue=WalkSort(-1,true,true);
+    for(Cell C:{Cell{-1960,-1100},{-1900,-1680},{-480,-1100},{160,0}})assert(Issue.count(C));
+    auto South=WalkSort(1,false,false);
+    assert(South.count({160,0})&&South.count({-1460,860}));
+    for(int Hz:{30,60,120}){InspectionTest(Hz);Scenarios(Hz);WatchResponse(Hz);Handover(Hz);}
     for(int Hz:{30,60,120})for(bool Tag:{false,true}){
         Sorting::Passage P;
         Run R;R.Caller=Tag;
         for(int I=0;I<2*Hz;++I)P.Step(1./Hz,Tag);
         assert(P.Rise==(Tag?360:0));
-        assert(!P.Use(-1)&&P.Use(1)&&!P.Use(1));
-        R.HeardDispatch=P.Heard;
+        assert(!P.Use(-1,R)&&P.Use(1,R)&&!P.Use(1,R));
+        assert(P.Used(Sorting::Phone,R)&&R.HeardDispatch);
         assert(R.CanBluff()&&!R.Register);
         R.Bluff();R.Step(11);
         assert(!R.CanBluff() && R.Stage==Phase::Waiting);
-        assert(P.Use(0)&&!P.Use(0));
+        assert(P.Use(0,R)&&!P.Use(0,R));
         for(int I=0;I<2*Hz;++I)P.Step(1./Hz,Tag);
         assert(P.Rise==360&&!R.Recognised);
         R.Arrive(true);R.Arrive(false,true);
         assert(R.CanChallenge());
     }
-    puts("Sorting floor: both aisles, centre rail, stations and recovery passed");
+    puts("Sorting floor: both aisles, centre rail, 240 bell phases and 192 handovers passed");
 }
 int main(){
     SortingRoutes();
     BreakRoom();
     for(int Hz:{30,60,120})StaffTest(Hz);
+    Geometry Hanging,Worn;
+    Foundry::Suit(Hanging,Foundry::Petrol,false,false,Foundry::Workwear::Hanger);
+    Foundry::Suit(Worn,Foundry::Petrol,false,true,Foundry::Workwear::Relief);
+    assert(Hanging.Counts[Foundry::Torso]>100 && Worn.Counts[Foundry::Torso]>Hanging.Counts[Foundry::Torso]);
+    for(int I=Foundry::BootL;I<Foundry::RegionCount;++I)assert(!Hanging.Counts[I] && Worn.Counts[I]>100);
     Geometry Body;Foundry::Suit(Body,Foundry::Petrol,false,true);
     for(int I=Foundry::BootL;I<Foundry::RegionCount;++I)assert(Body.Counts[I]>100);
     for(int Lane=0;Lane<4;++Lane)for(bool Log:{false,true})Route(Lane,Log);

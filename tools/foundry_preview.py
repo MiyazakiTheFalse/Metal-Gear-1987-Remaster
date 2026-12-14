@@ -137,9 +137,14 @@ if mode=='gallery':
     cam.data.lens=17
 if mode=='sorting':
     scene.cycles.max_bounces=3
-    cam.location=(-30.6,1.9,1.64)
-    cam.rotation_euler=(Vector((-17,1,1.76))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.location=(-33.24,-.35,1.58)
+    cam.rotation_euler=(Vector((-17,1.45,1.43))-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.data.lens=18
-name={'sorting':'sorting','gallery':'gallery','records':'records','threshold':'threshold','annex':'annex','detail':'detail','pair':'pair','seized':'hall','equipped':'suit'}[mode]
+if mode=='issue':
+    scene.cycles.max_bounces=3
+    cam.location=(-21.3,13.3,1.45)
+    cam.rotation_euler=(Vector((-18.07,17.7,1.36))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.lens=27
+name={'issue':'issue','sorting':'sorting','gallery':'gallery','records':'records','threshold':'threshold','annex':'annex','detail':'detail','pair':'pair','seized':'hall','equipped':'suit'}[mode]
 scene.render.filepath=os.path.abspath('docs/art/'+name+'.jpg')
 bpy.ops.render.render(write_still=True)

@@ -13,6 +13,7 @@ struct Draw {
 };
 struct Model {
     double Y=0, Lean=0, Bow=0;
+    bool Hanging=false;
     BodyRegion Part=BaseBody;
     void Region(BodyRegion Value){Part=Value;}
     std::vector<Swatch> Colors;
@@ -27,6 +28,12 @@ struct Model {
         };
         if(Part==Head) Bend(Bow,5,53);
         if(Part!=BaseBody) Bend(Lean,0,0);
+        // The body preview normally subtracts (950,0,11). Mount the
+        // jacket in the same position and orientation as the live hanger.
+        if(Hanging){
+            const auto& H=Sorting::Posts[Sorting::Peg];
+            P={H.X+950.-P.Y,H.Y+5.+P.X,122.+P.Z};
+        }
         std::printf(" %.4f %.4f %.4f",P.X,P.Y+Y,P.Z);
     }
     bool writingFaces=false;
@@ -45,10 +52,16 @@ struct Model {
 };
 int main(int argc,char** argv) {
     const std::string Mode=argc>1 ? argv[1] : "";
-    if(Mode=="sorting"){
+    if(Mode=="sorting" || Mode=="issue"){
         Sorting::Art(Draw{},[](int x,int y,int z,unsigned col,int power,int radius,bool shadow){
             std::printf("L %06x %d %d %d %d %d %d\n",col,x,y,z,power,radius,int(shadow));
         });
+        Model Vest;
+        Vest.Hanging=true;
+        Suit(Vest,Petrol,false,false,Workwear::Hanger);
+        for(auto D:Sorting::Grilles)
+            Sorting::GrilleArt(Draw{double(D.X),double(D.Y),Mode=="issue"?485.:165.});
+        if(Mode=="issue")return 0;
         Draw b{-1700,0,190};
         b(Iron,0,0,0,48,280,380);
         for(int Z=-175;Z<190;Z+=25)b(Zinc,0,0,Z,51,278,6);

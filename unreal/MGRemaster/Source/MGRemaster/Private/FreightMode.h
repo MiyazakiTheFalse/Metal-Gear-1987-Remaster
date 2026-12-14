@@ -10,6 +10,7 @@
 #include "SortingFloor.h"
 #include "FreightMode.generated.h"
 
+class AFreightMode;
 class USpringArmComponent;
 class UPointLightComponent;
 class UAudioComponent;
@@ -22,6 +23,7 @@ class AFreightRunner : public ACharacter
     GENERATED_BODY()
 public:
     AFreightRunner();
+    void PutOnVest();
     bool CrouchedForHUD() const {return bIsCrouched;}
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
@@ -39,6 +41,9 @@ class AFreightHUD : public AHUD
     GENERATED_BODY()
 public:
     virtual void DrawHUD() override;
+private:
+    void DrawSorting(const AFreightMode& Mode,float Scale);
+    void DrawAttention(const Freight::Watchman& G,FVector Position,float Scale);
 };
 
 UCLASS()
@@ -50,7 +55,7 @@ public:
     virtual void StartPlay() override;
     virtual void Tick(float DeltaSeconds) override;
     Sorting::Passage Sort;
-    bool InSorting=false;
+    bool HasSorting=false,InSorting=false;
     Freight::Run Run;
     Freight::Link Link;
     Freight::Watch Shift;
@@ -65,6 +70,14 @@ private:
     void BuildLink();
     void BuildSorting();
     void TickSorting(float Dt,APlayerController* PC);
+    UStaticMeshComponent* SpawnWatchman(const FVector& Where);
+    void TickInspector(float Dt,APlayerController* PC);
+    Freight::Gait InspectorGait;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> InspectorBody;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Hanger;
+    UPROPERTY() TObjectPtr<UPointLightComponent> BellLight;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> IssueDoors;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> SortPosts;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> SortGate;
     void BeginManifest(APlayerController* PC);
     void FrameManifest(APlayerController* PC,float Dt);

@@ -152,12 +152,12 @@ struct FBodyBuilder
         }
     }
 
-    bool Build(FBatch& Batch,Foundry::Finish Cloth,bool bSeized=false,bool Moving=false)
+    bool Build(FBatch& Batch,Foundry::Finish Cloth,bool bSeized=false,bool Moving=false,Foundry::Workwear Wear=Foundry::Workwear::Standard)
     {
         if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return false;
         if (FPackageName::DoesPackageExist(TEXT("/Game/Foundry/M_FieldSurface")))
             Painted=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_FieldSurface.M_FieldSurface"));
-        Foundry::Suit(*this,Cloth,bSeized,Moving);
+        Foundry::Suit(*this,Cloth,bSeized,Moving,Wear);
         // Build the replacement only on wardrobe transitions. Keep source
         // collision and unrelated attachments intact.
         TArray<USceneComponent*> Old;
@@ -169,7 +169,7 @@ struct FBodyBuilder
                 auto* Part=CreateRegion(Batch,static_cast<Foundry::BodyRegion>(I),nullptr);
                 Part->ComponentTags.Add(FName(TEXT("FreightLimb"),I));
             }
-        }else CreateRegion(Batch,Foundry::BaseBody,nullptr);
+        }else if(Wear!=Foundry::Workwear::Hanger)CreateRegion(Batch,Foundry::BaseBody,nullptr);
         USceneComponent* Chest=CreateRegion(Batch,Foundry::Torso,nullptr);
         if (Cloth!=Foundry::Petrol) CreateRegion(Batch,Foundry::Head,Chest);
         Batch.Parent->SetVisibility(false,false);
@@ -232,10 +232,16 @@ bool DressSuit(UStaticMeshComponent* Mesh,bool bPatrol,bool bSeized)
     return FBodyBuilder().Build(Batch,bPatrol ? Foundry::Petrol : Foundry::Moss,bSeized);
 }
 
-bool DressRunner(UStaticMeshComponent* Mesh)
+bool DressRunner(UStaticMeshComponent* Mesh,bool Relief)
 {
     FBatch Batch(Mesh);
-    return FBodyBuilder().Build(Batch,Foundry::Petrol,false,true);
+    return FBodyBuilder().Build(Batch,Foundry::Petrol,false,true,
+        Relief?Foundry::Workwear::Relief:Foundry::Workwear::Standard);
+}
+bool DressHanger(UStaticMeshComponent* Mesh)
+{
+    FBatch Batch(Mesh);
+    return FBodyBuilder().Build(Batch,Foundry::Petrol,false,false,Foundry::Workwear::Hanger);
 }
 void Stride(UStaticMeshComponent* Mesh,const Freight::Gait& Gait)
 {
@@ -320,6 +326,11 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     }
     else if (Tag==TEXT("AnnexBlock"))
         Mesh->SetVisibility(false,false);
+    else if (Tag==TEXT("IssueGrille"))
+    {
+        Sorting::GrilleArt(Batch);
+        Batch.Build();
+    }
     else if (Tag==TEXT("Shutter"))
     {
         Batch(Foundry::Iron,0,0,0,48,280,380);

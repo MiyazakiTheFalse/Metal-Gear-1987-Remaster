@@ -35,9 +35,9 @@ struct ManifestShot
     }
 };
 
-enum class Foley { Brake, Paper, Radio };
+enum class Foley { Brake, Paper, Radio, Bell, Cloth };
 inline constexpr int Rate=24000;
-inline int Frames(Foley Id){return Id==Foley::Brake?Rate:Id==Foley::Paper?Rate/2:Rate/4;}
+inline int Frames(Foley Id){return Id==Foley::Brake||Id==Foley::Bell?Rate:Id==Foley::Radio?Rate/4:Rate/2;}
 // Original non-musical effects. Fixed seed for identical playback in the edit.
 inline void Render(Foley Id,std::int16_t* Out){
     std::uint32_t Seed=7767;
@@ -53,6 +53,13 @@ inline void Render(Foley Id,std::int16_t* Out){
             for(double At:{.06,.29})if(T>=At)V+=(Low*2+N*.45)*std::exp(-40*(T-At));
         }else if(Id==Foley::Paper){
             V=(N-Low)*(.035+.09*std::abs(std::sin(45*T)))*std::sin(6.283185*T);
+        }else if(Id==Foley::Bell){
+            // One electromechanical striker and its inharmonic ring.
+            V=.47*std::sin(6.283185*792*T)*std::exp(-5*T)
+              +.18*std::sin(6.283185*1820*T)*std::exp(-9*T)+N*.8*std::exp(-130*T);
+        }else if(Id==Foley::Cloth){
+            const double Envelope=std::sin(6.283185*T);
+            V=(Low*1.6+.065*N)*Envelope*Envelope*(.6+.4*std::sin(24*T));
         }else V=(N-Low)*(.045+.35*std::exp(-80*T));
         Out[I]=std::int16_t(27000*std::tanh(V)*std::fmin(1.,I/80.)*std::fmin(1.,(Frames(Id)-1-I)/240.));
     }

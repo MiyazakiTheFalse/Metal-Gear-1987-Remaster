@@ -714,7 +714,8 @@
       "id": "freight.sorting",
       "stage": "Transfer",
       "beat_ids": [
-        "freight.sorting"
+        "freight.sorting",
+        "freight.inspection"
       ],
       "provenance": "original_extension",
       "verification_status": "unverified",
@@ -724,18 +725,19 @@
         "entry": "West lift landing",
         "safe_observation": "West lift landing",
         "first_goal": "Follow car 047 to the yard",
-        "landmark": "Rails, weighbridge and three-bar gate"
+        "landmark": "Raised scales, rails and shutter. Two pale bands mark night issue."
       },
       "topology": {
         "adjacency": [
           "tideworks.quay",
-          "freight.yard"
+          "freight.yard",
+          "freight.issue"
         ],
         "gates": [
           "Investigate 047 at the completed lift"
         ],
         "choices": [
-          "Retrieve the scale carbon",
+          "Print the weigh ticket even if the seal is already copied",
           "Listen at the phone",
           "Walk straight through with a tag"
         ],
@@ -743,24 +745,25 @@
       },
       "visual": {
         "forewarning": "Rails, weighbridge and three-bar gate",
-        "reveal": "Scale opens the shutter and supplies a seal. Phone enables the bluff.",
+        "reveal": "The printed ticket raises III and both issue grilles. Dispatch supplies a bluff and the relief phrase.",
         "spatial_readability": "Counted lights, physical openings and captioned prompts"
       },
       "audio": {
         "sources": [
-          "Paper, brake and radio cues"
+          "Paper, collection bell, brake and radio cues"
         ],
         "occlusion": "No directional audio dependency. Spatial mix pending.",
         "non_audio_equivalent": "Status text and HUD marks"
       },
       "risk": {
         "safe_points": [
-          "West lift landing"
+          "West landing behind the weighbridge",
+          "North printer recess"
         ],
         "exposure_windows": [
-          "Return during a race and check the timer"
+          "East cross-aisle and approach to phone"
         ],
-        "pressure": "No extra patrol. Existing encounter clocks continue."
+        "pressure": "One inspector checks incoming parcels and Dispatch. Lose contact, show a tag once or walk in uniform before attracting attention. Printing rings a bell over the east grille, drawing the inspector off the ordinary route when free."
       },
       "timing": {
         "trigger": "Investigate 047 at the completed lift",
@@ -782,14 +785,18 @@
       "tests": [
         "Clear each side without the tag",
         "Check the tag leaves the call available",
-        "Return during a race and check the timer"
+        "Return during a race and check the timer",
+        "Approach south phone at different patrol phases",
+        "Walk in stripes, then sprint in view",
+        "Check contact loss and a report before first race"
       ]
     },
     {
       "id": "freight.yard",
       "stage": "Foreman",
       "beat_ids": [
-        "freight.yard"
+        "freight.yard",
+        "freight.relief"
       ],
       "provenance": "original_extension",
       "verification_status": "unverified",
@@ -811,7 +818,8 @@
         "choices": [
           "Present evidence at Intercom",
           "Repeat the call",
-          "Race the cab"
+          "Race the cab",
+          "Offer to relieve Len at Return"
         ],
         "camera_clearance": "Test both shoulders at consoles and gate jambs."
       },
@@ -856,7 +864,85 @@
       "tests": [
         "Skip the insert on arrival",
         "Board with and without the tape",
-        "Recover after an expired bluff"
+        "Recover after an expired bluff",
+        "Offer relief before and after a report, with and without the register"
+      ]
+    },
+    {
+      "id": "freight.issue",
+      "stage": "Night issue",
+      "beat_ids": [
+        "freight.issue"
+      ],
+      "provenance": "original_extension",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Original extension on the optional sorting floor. Either aisle remains usable without it.",
+      "arrival": {
+        "entry": "Grilles beside the north scales or east parcels",
+        "safe_observation": "Look through the west grille towards the lit hanger.",
+        "first_goal": "Recognise the spare vest and the second exit.",
+        "landmark": "Twin horizontal bands on grille and vest"
+      },
+      "topology": {
+        "adjacency": [
+          "freight.sorting"
+        ],
+        "gates": [
+          "Print ticket at I to release both ends"
+        ],
+        "choices": [
+          "Try the relief vest",
+          "Walk past the lockers to the east grille",
+          "Double back to the printer"
+        ],
+        "camera_clearance": "Test both shoulders at consoles and gate jambs."
+      },
+      "visual": {
+        "forewarning": "Band motif and a lit hanger behind the grille",
+        "reveal": "Empty hanger and matching bands on Vale",
+        "spatial_readability": "Bench splits the locker bank and creates a sheltered observation point."
+      },
+      "audio": {
+        "sources": [
+          "Printer and gate cue",
+          "Cloth movement"
+        ],
+        "occlusion": "No directional audio dependency. Spatial mix pending.",
+        "non_audio_equivalent": "Caption, vest and empty hanger"
+      },
+      "risk": {
+        "safe_points": [
+          "Recess behind the locker bank"
+        ],
+        "exposure_windows": [
+          "East grille looks into the patrol lane"
+        ],
+        "pressure": "Only the open east grille exposes the approach. No new guard inside."
+      },
+      "timing": {
+        "trigger": "Use the hanging vest while facing it after retrieving a ticket",
+        "hint_policy": "Contextual input prompts",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for prompts, success and denials",
+        "control_plan": "E / gamepad X"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse traversal"
+        ],
+        "recovery": "Walk out at either end. A fresh transfer resets the wardrobe."
+      },
+      "tests": [
+        "First visit via I and second exit",
+        "Reverse through the east grille",
+        "Ignore the vest and take the centre rail",
+        "Inspect the hanger from both shoulders",
+        "Take the vest once and reload the rescue slot"
       ]
     }
   ]

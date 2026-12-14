@@ -657,13 +657,13 @@
       "trigger": "Investigate 047 at the completed lift",
       "action": "Retrieve the scale carbon",
       "visual": {
-        "foreshadow": "Rails, weighbridge and three-bar gate",
-        "impact": "Scale opens the shutter and supplies a seal. Phone enables the bluff.",
+        "foreshadow": "One lit scale head, two phone lights and the three-bar shutter in the landing view.",
+        "impact": "The printed ticket raises III and both issue grilles. Dispatch supplies a bluff and the relief phrase.",
         "aftermath": "The exit remains reachable."
       },
       "audio": {
         "origin": "Interface",
-        "response": "Paper, brake and radio cues",
+        "response": "Paper, bell, brake and radio cues",
         "non_audio_equivalent": "Updated caption and geometry"
       },
       "timing": {
@@ -677,9 +677,9 @@
         "timing_status": "targets_pending_playtest"
       },
       "state": {
-        "transaction": "Scale opens the shutter and supplies a seal. Phone enables the bluff.",
+        "transaction": "The printed ticket raises III and both issue grilles. Dispatch supplies a bluff and the relief phrase.",
         "persistence": "Current run. Reload at the completed rescue lift.",
-        "ai_knowledge": "No additional tracker or report. Returning does not reset the encounter."
+        "ai_knowledge": "Only the east inspector sees local movement. A confirmed report reaches Len."
       },
       "interruptions": [
         "Reload",
@@ -688,7 +688,8 @@
       "verification": [
         "Clear each side without the tag",
         "Check the tag leaves the call available",
-        "Return during a race and check the timer"
+        "Return during a race and check the timer",
+        "Check the three landmarks on both shoulders at the landing."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -723,7 +724,7 @@
       "state": {
         "transaction": "Receipt permits boarding. A witness can identify the destination.",
         "persistence": "Latest completed result filed on the rescue slot. Practice launches are isolated.",
-        "ai_knowledge": "No additional tracker or report. Returning does not reset the encounter."
+        "ai_knowledge": "Carries the report count from the approach. Returning does not reset the encounter."
       },
       "interruptions": [
         "Reload",
@@ -733,6 +734,141 @@
         "Skip the insert on arrival",
         "Board with and without the tape",
         "Recover after an expired bluff"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "freight.issue",
+      "kind": "equipment",
+      "provenance": "original_extension",
+      "intent": "Discover a second use for the weigh ticket",
+      "trigger": "Use the hanging vest while facing it after retrieving a ticket",
+      "action": "Put on the striped vest",
+      "visual": {
+        "foreshadow": "Band motif and a lit hanger behind the grille",
+        "impact": "Empty hanger and matching bands on Vale",
+        "aftermath": "Control stays with the player. Both aisles remain open."
+      },
+      "audio": {
+        "origin": "Local feedback and private radio",
+        "response": "Cloth rustle and caption",
+        "non_audio_equivalent": "Caption and visible state change"
+      },
+      "timing": {
+        "start_event": "Use the hanging vest while facing it after retrieving a ticket",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "targets_pending_playtest"
+      },
+      "state": {
+        "transaction": "Empty hanger and matching bands on Vale",
+        "persistence": "Transfer run. Only the completed lead returns to the rescue file.",
+        "ai_knowledge": "A normal walk in uniform passes an unsuspecting inspector. Existing suspicion survives."
+      },
+      "interruptions": [
+        "Backtrack",
+        "Load the rescue checkpoint",
+        "Lose contact",
+        "Repeated input"
+      ],
+      "verification": [
+        "First visit via I and second exit",
+        "Reverse through the east grille",
+        "Ignore the vest and take the centre rail",
+        "Inspect the hanger from both shoulders",
+        "Take the vest once and reload the rescue slot"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "freight.inspection",
+      "kind": "stealth",
+      "provenance": "original_extension",
+      "intent": "Read a single crossing from safety",
+      "trigger": "Ticket printed at I or inspector notices visible movement",
+      "action": "Wait, break contact, present the tag or pass in stripes",
+      "visual": {
+        "foreshadow": "Moving shoulder lamp and turn at the phone",
+        "impact": "Question, local challenge, search on lost contact. A report costs first-race time and calls for a number at Return.",
+        "aftermath": "Control stays with the player. Both aisles remain open."
+      },
+      "audio": {
+        "origin": "Local feedback and private radio",
+        "response": "Single collection bell and indicator lamp, challenge and report captions",
+        "non_audio_equivalent": "Caption and visible state change"
+      },
+      "timing": {
+        "start_event": "Ticket printed at I or inspector notices visible movement",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "targets_pending_playtest"
+      },
+      "state": {
+        "transaction": "Question, local challenge, search on lost contact. A report costs first-race time and calls for a number at Return.",
+        "persistence": "Transfer run. Only the completed lead returns to the rescue file.",
+        "ai_knowledge": "Bell gives only the east grille location to a free inspector. Live contact overrides the bell. Search goes to the last observed position."
+      },
+      "interruptions": [
+        "Backtrack",
+        "Load the rescue checkpoint",
+        "Lose contact",
+        "Repeated input"
+      ],
+      "verification": [
+        "Approach south phone at different patrol phases",
+        "Walk in stripes, then sprint in view",
+        "Check contact loss and a report before first race",
+        "Ring at different points in the round",
+        "Compare with same walk without the response",
+        "Ensure a challenge survives the bell"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "freight.relief",
+      "kind": "dialogue",
+      "provenance": "original_extension",
+      "intent": "Use two observations to give Len a way out",
+      "trigger": "Use alternate action while facing Return before committing to departure",
+      "action": "Offer relief at Return with the vest and the phrase",
+      "visual": {
+        "foreshadow": "Phone call, stripes, file and contextual command",
+        "impact": "Len offers to come down. Choose between escort at Return and departing alone at Dispatch.",
+        "aftermath": "Control stays with the player. A handover cannot be upgraded to proof of forgery."
+      },
+      "audio": {
+        "origin": "Local feedback and private radio",
+        "response": "Caption and radio click",
+        "non_audio_equivalent": "Caption and visible state change"
+      },
+      "timing": {
+        "start_event": "Use alternate action while facing Return before committing to departure",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "targets_pending_playtest"
+      },
+      "state": {
+        "transaction": "Len offers to come down. Choose between escort at Return and departing alone at Dispatch.",
+        "persistence": "Transfer run. Only the completed lead returns to the rescue file.",
+        "ai_knowledge": "After a report or failed bluff Len wants the roster number from the register. This handover does not supply evidence of tampering."
+      },
+      "interruptions": [
+        "Backtrack",
+        "Load the rescue checkpoint",
+        "Lose contact",
+        "Repeated input"
+      ],
+      "verification": [
+        "Use either discovery first",
+        "Try without a vest or phrase",
+        "Verify roster recovery and repeat input",
+        "Finish both departure choices"
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"

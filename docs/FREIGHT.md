@@ -22,16 +22,17 @@ Annex 3 is a lead for a future area. This change adds no playable Annex 3 map. T
 
 [Sorting floor](art/sorting.jpg) · [Maintenance gallery](art/gallery.jpg) · [Spatial design precedent](DOCTRINE_005_SPATIAL_STRUCTURE.md)
 
-In the normal mission, inspect the completed lift a second time. There is one level load and a change to Vale. The next 34 by 22 metres are a quiet interval between the quay patrol and Len. The rails point to the yard. The three-bar gate repeats the pump hall language. There is no mandatory stop or timer here. Each side aisle leads back to the rails.
+In the normal mission, inspect the completed lift a second time. There is one level load and a change to Vale. The 34 by 22 metre sorting floor has a safe landing, an optional [Night Issue room](NIGHT_ISSUE.md) off the north wall and one inspector crossing the east aisle. The rails point to the yard. The three-bar gate repeats the pump hall language. There is no mandatory stop or timer here. Each side aisle leads back to the rails.
 
 | Landmark | What the player learns | Consequence |
 |---|---|---|
-| I · North printer | The signed weigh ticket shows zero load at 22:50 | Recovers the missed desk seal and raises III. It cannot count twice. |
-| II · South telephone | Dispatch asks Len to collect 047 at Return | Repeat the call at Intercom before reading the register. One attempt. |
+| I · North printer | The signed weigh ticket shows zero load at 22:50 | Recovers the seal, opens III and Night Issue, and rings the east bell. A copied seal cannot count twice. |
+| II · South telephone | Dispatch asks Len to collect 047 at Return | Bluff at Intercom or use the relief phrase with the vest at Return. The bluff gets one attempt. |
+| Night Issue · Striped vest | Vale’s name is on a locker already | Wear the vest to walk past an unsuspecting inspector. Sprinting risks a check. |
 | III · Centre rail | The tag still works on this floor | Straight through without spending the shift call. |
 | Yard threshold | The booking predates the briefing | The insert runs once. Backtracking for either clue leaves the clock running. |
 
-Sort-floor clues last for this run. Reloading returns to the rescue checkpoint. Verify in Unreal by returning during a bluff, crossing the threshold twice, and finishing with just the receipt. Check that the phone cannot refresh a spent bluff. The practice launches bypass sorting.
+Sort-floor clues last for this run. Reloading returns to the rescue checkpoint. Verify in Unreal by returning during a bluff, crossing the threshold twice, and finishing with just the receipt. Check that the phone cannot refresh a spent bluff. Add `-SortingOnly` to practise this room without importing a save.
 
 ## Rescue area
 
@@ -61,7 +62,7 @@ To reproduce the room studies, run `POSE=records SCALE=80 SAMPLES=48 blender -b 
 
 ## Playtest launches
 
-Use Unreal 5.7 on Windows with C++ build tools. Start the normal mission for the save and return path. For independent tests, run `./scripts/play_freight.ps1` from the repository with `-EngineRoot` if needed. It starts Vale in the pump hall. Add `-YardOnly` to start at the yard and read any valid completed version 2 rescue checkpoint. Both practice launches leave the rescue save unchanged. The offline browser study covers the earlier layout only.
+Use Unreal 5.7 on Windows with C++ build tools. Start the normal mission for the save and return path. For independent tests, run `./scripts/play_freight.ps1` from the repository with `-EngineRoot` if needed. It starts Vale in the pump hall. Add `-YardOnly` to start at the yard and read any valid completed version 2 rescue checkpoint. All practice launches leave the rescue save unchanged. The offline browser study covers the earlier layout only.
 
 | Action | Keyboard | Standard gamepad |
 |---|---|---|
@@ -71,10 +72,13 @@ Use Unreal 5.7 on Windows with C++ build tools. Start the normal mission for the
 | Use a nearby station while facing it | E | Left face button |
 | Shift caller | F | Top face button |
 | Bluff at Intercom | R | D-pad left |
-| Review the file in the yard | Tab | D-pad up |
+| Offer relief at Return | R | D-pad left |
+| Review the plan in sorting or the file in the yard | Tab | D-pad up |
 | Skip the insert | Space or fresh movement | Bottom face button or fresh movement |
 
-## Three ways through
+## Four ways through
+
+**Take the night shift.** Print the ticket at the scales, put on the vest in Night Issue, then listen at the south phone. The phone can also come first. Use R or D-pad left at Return before starting the race. A report or an exposed bluff requires a shift number from the register. Choose Return to take Len along or Dispatch to leave him. Only the evidence route reveals who changed the paperwork.
 
 **Investigate.** Bring the seal and quay amendment straight to Intercom. With only one, read the register. Compare it with the quay log or the signed crew statement. In a direct yard start without either, inspect the duplicate seal at Return. Show the conflicting records at Intercom. Len gives up control of the car indefinitely. Use Return to take him along or Dispatch to leave him behind.
 
@@ -86,7 +90,7 @@ Use Unreal 5.7 on Windows with C++ build tools. Start the normal mission for the
 
 Build each of `tools/test_manifest.cpp`, `tools/test_freight.cpp`, `tools/test_link.cpp` and `tools/tideworks_check.cpp` with `g++ -std=c++17 -O2 -Wall -Wextra -Werror`, then execute the binaries. Rebuild the video with `bash tools/render_manifest.sh`.
 
-Unreal build and playtest still required. Test a fresh rescue, a restored checkpoint, missing records, both practice launches, save failure, replay and return. Check whether a new player can explain whose name appeared, why the time matters, and what evidence changes Len's response. Repeat muted and with the cutscene skipped. Check held movement through the doorway, controller prompts, caption clipping, intercom reach, cab clearance and the saved log after restart.
+Unreal build and playtest still required. Test a fresh rescue, a restored checkpoint, missing records, all three practice launches, save failure, replay and return. Check whether a new player can explain whose name appeared, why the time matters, and what evidence changes Len's response. Repeat muted and with the cutscene skipped. Check held movement through the doorway, controller prompts, caption clipping, intercom reach, cab clearance and the saved log after restart.
 
 ## Watch and recovery
 

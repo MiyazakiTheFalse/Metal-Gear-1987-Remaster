@@ -144,6 +144,10 @@ static void Track(const char* Path){
     };
     Put(Foley::Brake,0);Put(Foley::Radio,Rate);
     Put(Foley::Paper,Rate*4);Put(Foley::Radio,Rate*13/2);
+    // Validate the in-game cues without including them in the cab insert.
+    auto Edit=Mix;
+    Put(Foley::Bell,0);Put(Foley::Cloth,Rate);
+    Mix.swap(Edit);
     if(Path){
         auto* F=std::fopen(Path,"wb");assert(F);
         for(auto S:Mix){std::fputc(unsigned(S)&255,F);std::fputc((unsigned(S)>>8)&255,F);}
