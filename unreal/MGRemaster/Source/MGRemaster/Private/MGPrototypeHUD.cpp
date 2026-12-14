@@ -9,6 +9,8 @@
 #include "MGSecurityCamera.h"
 #include "MGAnnexRules.h"
 #include "MGOpeningRules.h"
+#include "MGUpperWingRules.h"
+#include "MGMachinegunKid.h"
 #include "MGPlayerCharacter.h"
 #include "Engine/Canvas.h"
 #include "Engine/World.h"
@@ -142,12 +144,13 @@ void AMGPrototypeHUD::DrawHUD()
         // The inset follows the current district. Omit contacts beyond its
         // bounds rather than pinning every distant actor to the right edge.
         const bool OpeningZone=Mission&&Mission->IsOpening();
-        const bool Security=!OpeningZone&&Player->GetActorLocation().X>=5600.;
-        const bool Annex=Player->GetActorLocation().X>1400.&&!Security;
-        const float Left=OpeningZone?float(Opening::MinX):Security?5600.f:Annex?1400.f:-1250.f;
+        const bool UpperZone=!OpeningZone&&Player->GetActorLocation().X>11420.;
+        const bool Security=!OpeningZone&&!UpperZone&&Player->GetActorLocation().X>=5600.;
+        const bool Annex=!UpperZone&&!OpeningZone&&Player->GetActorLocation().X>1400.&&!Security;
+        const float Left=UpperZone?float(UpperWing::MinX):OpeningZone?float(Opening::MinX):Security?5600.f:Annex?1400.f:-1250.f;
         const bool Landing=Player->GetActorLocation().X>10020.f||(Mission&&Annex3::LandingOpen(Mission->GetAnnexProgress()));
-        const float Span=OpeningZone?float(Opening::MaxX-Opening::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
-        const float Half=OpeningZone?float(Opening::Half):Security?1000.f:Annex?1600.f:500.f;
+        const float Span=UpperZone?float(UpperWing::MaxX-UpperWing::MinX):OpeningZone?float(Opening::MaxX-Opening::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
+        const float Half=UpperZone?1000.f:OpeningZone?float(Opening::Half):Security?1000.f:Annex?1600.f:500.f;
         const float CentreY=Annex?-360.f:0.f;
         auto Plot=[&](float X,float Y,float W,float D,FLinearColor Color)
         {
@@ -158,7 +161,16 @@ void AMGPrototypeHUD::DrawHUD()
         };
         const uint32 State=Mission ? Mission->GetServiceFlags() : 0;
         const uint32 Progress=Mission?Mission->GetAnnexProgress():0;
-        if(OpeningZone){
+        if(UpperZone){
+            const auto S=Mission?Mission->GetUpperProgress():0;
+            for(const auto& B:UpperWing::Blocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
+            if(!UpperWing::Prepared(S))Plot(14400,0,48,400,HudAmber);
+            if(!UpperWing::Has(S,UpperWing::KidDefeated))Plot(16700,0,48,400,HudAmber);
+            if(!UpperWing::Has(S,UpperWing::PowerOff))Plot(13400,0,600,680,HudAmber);
+            if(!UpperWing::Has(S,UpperWing::Blast))Plot(UpperWing::BlastBox.X,UpperWing::BlastBox.Y,70,70,HudGreen);
+            if(!UpperWing::Has(S,UpperWing::Infrared))Plot(UpperWing::IRBox.X,UpperWing::IRBox.Y,70,70,HudGreen);
+            if(!UpperWing::Has(S,UpperWing::Parachute)&&UpperWing::Has(S,UpperWing::KidDefeated))Plot(UpperWing::ChuteBox.X,UpperWing::ChuteBox.Y,70,70,HudGreen);
+        }else if(OpeningZone){
             const auto S=Mission->GetOpeningProgress();
             for(const auto& B:Opening::Blocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
             if(!Opening::Gate1(S))Plot(-7200,0,48,400,HudAmber);
@@ -190,7 +202,7 @@ void AMGPrototypeHUD::DrawHUD()
             if(Gallery::West(State)&&Mission&&!Mission->HasCrewLine())
                 Plot(Gallery::Desk.X,Gallery::Desk.Y,115,115,HudAmber);
         }
-        if (!OpeningZone&&!Annex&&!Security)
+        if (!UpperZone&&!OpeningZone&&!Annex&&!Security)
             for (int X : {-300,470,1400})
                 for (int S : {-1,1}) Plot(X,S*322,40,355,HudMuted);
         for (const auto& C : Tideworks::Controls)
@@ -212,6 +224,7 @@ void AMGPrototypeHUD::DrawHUD()
             }
         }
         MarkPoint(Player->GetActorLocation(), HudGreen, 7.f);
+        if(UpperZone&&Mission){const auto* K=Mission->GetMachinegunKid();if(K&&!K->IsDefeated())MarkPoint(K->GetActorLocation(),HudRed,6.f);}
         if(Security&&Mission){const auto* Boss=Mission->GetAnnexBoss();if(Boss&&!Boss->IsDefeated())MarkPoint(Boss->GetActorLocation(),HudRed,6.f);}
         for (TActorIterator<AMGGuardActor> Guard(GetWorld()); Guard; ++Guard)
             if (!Guard->IsIncapacitated())
@@ -290,6 +303,13 @@ void AMGPrototypeHUD::DrawHUD()
     }
 
     if(Mission){
+        if(const auto* K=Mission->GetMachinegunKid();K&&K->IsEngaged()){
+            const float X=Width*.32f,Y=Height*.035f,W=Width*.36f;
+            DrawRect(HudPanel,X,Y,W,68.f*UiScale);
+            DrawText(TEXT("MACHINEGUN KID"),HudAmber,X+10*UiScale,Y+5*UiScale,nullptr,.85f*UiScale,false);
+            DrawBar(this,X+10*UiScale,Y+24*UiScale,W-20*UiScale,8*UiScale,K->LifeFraction(),HudRed);
+            DrawText(K->PhaseText(),FLinearColor::White,X+10*UiScale,Y+39*UiScale,nullptr,.82f*UiScale,false);
+        }
         if(const auto* Boss=Mission->GetAnnexBoss(); Boss&&Boss->IsEngaged()){
             const float W=FMath::Min(410.f*UiScale,Width-2*Margin), X=(Width-W)*.5f, Y=Margin+10.f*UiScale;
             DrawRect(HudPanel,X,Y,W,74.f*UiScale);
