@@ -47,7 +47,7 @@ def validate():
                     if m&16:assert "tideworks.pumps" in reached
                     if s&52:assert "tideworks.quay" in reached
                     assert ("annex3.armoury" in reached)==bool(m&32)
-                    for bit,room in ((1,"annex3.shoot_gunner"),(2,"annex3.card_store"),(4,"annex3.charge_store"),(16,"annex3.uniform_room")):
+                    for bit,room in ((1,"annex3.shoot_gunner"),(2,"annex3.card_store"),(4,"annex3.charge_store"),(16,"annex3.uniform_room"),(32,"annex3.service_landing")):
                         assert (room in reached)==bool(a&bit)
                     for room in reached:assert p["rooms"][0] in reach(p,room,m,s,a,crew)
                     count+=1
