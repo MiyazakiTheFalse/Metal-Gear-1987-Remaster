@@ -5,7 +5,8 @@
   "rooms": [
     "opening.perimeter",
     "opening.security",
-    "opening.transfer"
+    "opening.transfer",
+    "opening.ventilation"
   ],
   "bits": {
     "brief": 1,
@@ -13,7 +14,10 @@
     "card1": 4,
     "card2": 8,
     "ration": 16,
-    "intel": 32
+    "intel": 32,
+    "gas_mask": 64,
+    "vent_off": 128,
+    "gas_ration": 256
   },
   "edges": [
     {
@@ -27,6 +31,20 @@
       "to": "opening.transfer",
       "require": 15,
       "reverse": true
+    },
+    {
+      "from": "opening.security",
+      "to": "opening.ventilation",
+      "require": 7,
+      "reverse": true,
+      "via": "west airlock"
+    },
+    {
+      "from": "opening.security",
+      "to": "opening.ventilation",
+      "require": 7,
+      "reverse": true,
+      "via": "east airlock"
     }
   ],
   "capture": {
@@ -46,5 +64,18 @@
     "required": 1
   },
   "recovery": "Explicit reserve after weapon pickup; optional ration and intel; safe milestone anchors; no mandatory shot. F10 twice backs up checkpoint before fresh game. Existing valid rescue save loads normally.",
-  "endpoint": "Upper-wing parachute cache after Machinegun Kid; roof not connected."
+  "endpoint": "Upper-wing parachute cache after Machinegun Kid; roof not connected.",
+  "ventilation": {
+    "optional": true,
+    "mask_before_hazard": true,
+    "mask_persists_through_capture": true,
+    "gas_room": "18 x 12 m; two distinct clean-air vestibules; central baffle",
+    "no_new_capture_requirements": true,
+    "alternatives": [
+      "ordinary security corridor",
+      "equip gas mask and use interior shortcut",
+      "isolate ventilation at east clean-air control"
+    ],
+    "ration": "one-time, remains if capacity full"
+  }
 }
