@@ -51,6 +51,10 @@ public:
     UFUNCTION(BlueprintPure, Category="Snake|Performance")
     FName GetPerformanceBeat() const {return FName(ANSI_TO_TCHAR(SnakePerformance::Name(Performance.State)));}
     UFUNCTION(BlueprintPure, Category="Snake|Performance")
+    FName GetPerformanceStance() const {return bIsProne?FName(TEXT("Prone")):bInCover?FName(TEXT("Cover")):bIsCrouched?FName(TEXT("Crouch")):FName(TEXT("Stand"));}
+    UFUNCTION(BlueprintPure, Category="Snake|Performance")
+    bool IsPerformanceAiming() const {return bAiming;}
+    UFUNCTION(BlueprintPure, Category="Snake|Performance")
     float GetPerformanceHeadYaw() const {return Performance.HeadYaw;}
     UFUNCTION(BlueprintPure, Category="Snake|Performance")
     float GetPerformanceLean() const {return Performance.Lean;}
