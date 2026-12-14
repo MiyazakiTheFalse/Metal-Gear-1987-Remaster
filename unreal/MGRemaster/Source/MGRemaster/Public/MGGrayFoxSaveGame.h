@@ -57,6 +57,8 @@ public:
     UPROPERTY(SaveGame)
     bool bUnwantedTransmitter=false;
     UPROPERTY(SaveGame)
+    bool bWadersOwned=false;
+    UPROPERTY(SaveGame)
     int32 OpeningAmmo=0;
     UPROPERTY(SaveGame)
     int32 OpeningRations=0;
