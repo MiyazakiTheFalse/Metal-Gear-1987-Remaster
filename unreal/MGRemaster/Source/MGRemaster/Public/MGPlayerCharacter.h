@@ -157,6 +157,8 @@ private:
     void FireStun();
     void Interact();
     void RestartRescue();
+    void RequestNewCampaign();
+    double NewCampaignConfirmUntil=0.;
     void ToggleMissionLog();
     void CycleGraphicsQuality();
     void WeaponWindowStart();
