@@ -1030,7 +1030,7 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
     {
         // A full failure flow will add death animation/AI reset; checkpoint
         // reload retains the versioned mission save.
-        UGameplayStatics::OpenLevel(this, FName(*GetWorld()->GetName()));
+        UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")));
     }
     return Accepted;
 }
