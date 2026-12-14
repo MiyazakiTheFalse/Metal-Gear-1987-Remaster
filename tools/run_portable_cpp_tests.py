@@ -1,0 +1,41 @@
+"""Compile engine-neutral gameplay regressions independently of Unreal."""
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+TESTS = ("test_annex_rules.cpp", "test_combat_rules.cpp",
+         "test_boss_roster.cpp", "test_snake_performance.cpp")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--compiler", help="Path/name of cl, g++ or clang++")
+    args = parser.parse_args()
+    compiler = args.compiler or next(
+        (name for name in ("cl", "g++", "clang++") if shutil.which(name)), None)
+    if not compiler:
+        parser.error("No C++ compiler found; use an MSVC Developer PowerShell or install GCC/Clang.")
+    msvc = Path(compiler).stem.lower() == "cl"
+    with tempfile.TemporaryDirectory(prefix="mg-portable-tests-") as tmp:
+        work = Path(tmp)
+        for name in TESTS:
+            source = ROOT / "tools" / name
+            binary = work / (source.stem + (".exe" if os.name == "nt" else ""))
+            if msvc:
+                cmd = [compiler, "/nologo", "/std:c++20", "/EHsc", "/W4", "/WX",
+                       str(source), "/Fe:" + str(binary)]
+            else:
+                cmd = [compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror", "-pedantic",
+                       str(source), "-o", str(binary)]
+            print("Compiling", name, flush=True)
+            subprocess.run(cmd, cwd=work, check=True)
+            subprocess.run([str(binary)], cwd=work, check=True)
+    print("Portable gameplay regressions passed; Unreal compilation is a separate gate.")
+
+
+if __name__ == "__main__":
+    main()
