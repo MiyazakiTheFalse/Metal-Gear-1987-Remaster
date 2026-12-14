@@ -21,13 +21,22 @@ int main(){
             assert(!e.Hit());
             float t=0;Event event=Event::None;
             while(event!=Event::Strike&&t<2){event=e.Step(dt,true,false);t+=dt;}
-            assert(event==Event::Strike&&t>=Telegraph-.001f&&t<Telegraph+dt+.001f);
+            assert(event==Event::Strike&&t>=TelegraphFor(hit)-.001f&&t<TelegraphFor(hit)+dt+.001f);
+            assert(e.Left==RecoveryFor(hit)&&e.Left>=1.9f);
+            assert(TelegraphFor(hit)>=Telegraph);
             assert(!CanStrike(false,0)&&!CanStrike(true,111)&&CanStrike(true,110));
             assert(e.Hit()&&!e.Hit());
         }
         assert(e.Won()&&e.Hits==3);
         assert(e.Step(dt,true,true)==Event::None);
     }
+    // All three authored positions lie inside the arena's open centre.
+    assert(RepositionY(0)==0 && RepositionY(1)==-180 && RepositionY(2)==180);
+    assert(RepositionSpeed*CooldownFor(1)>=180 && RepositionSpeed*CooldownFor(2)>=360);
+    Encounter retreat;
+    assert(retreat.Step(.01f,true,true)==Event::Aim);
+    retreat.Step(.1f,false,false);
+    assert(retreat.State==Phase::Ready && retreat.Hits==0);
     Wardrobe::State w;
     assert(!w.Start(Wardrobe::Enemy,true));
     w.Restore(false,Wardrobe::Enemy,false);assert(w.Worn==Wardrobe::Field);
