@@ -144,3 +144,6 @@ See [pacing doctrine](docs/DOCTRINE_003_PACING.md) and
 animations, real prison art, authentic scene audio, proper AI navigation/combat,
 and compilation/playtesting on an Unreal-capable workstation. Source is not yet
 a downloadable executable.
+
+## Surveillance design gate
+[Doctrine 008 — Surveillance, placement and counterplay](docs/DOCTRINE_008_SURVEILLANCE.md) is mandatory for camera placement, route fairness, audiovisual feedback, and original-edition provenance. No camera may be added without a placement contract and a resource-free route or a specifically verified original exception. Camera and item records are maintained in the design register; source-stage implementation is not playtest sign-off.
