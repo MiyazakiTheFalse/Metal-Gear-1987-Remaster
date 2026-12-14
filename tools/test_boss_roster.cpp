@@ -23,6 +23,7 @@ int main(){
                 for(unsigned i=0;i<3;++i){
                     until(s,Phase::Recover,in,dt);assert(!s.Credit(in,true));assert(!s.Sabotage(in,i+1,true));
                     assert(s.Sabotage(in,i,true));assert(!s.Sabotage(in,i,true));
+                    if(!s.Done())until(s,Phase::Observe,in,dt);
                 }
             }else{
                 for(unsigned i=0;i<spec.Goals;++i){
@@ -31,6 +32,7 @@ int main(){
                     if(id==Id::CowardDuck){auto bad=in;bad.HostagesSafe=false;assert(!s.Credit(bad,true,s.Actor));}
                     auto good=in;if(id==Id::CowardDuck)good.AllRequiredRescued=false;
                     assert(s.Credit(good,true,s.Actor));assert(!s.Credit(good,true,s.Actor));
+                    if(!s.Done())until(s,Phase::Observe,good,dt);
                 }
                 if(id==Id::CowardDuck){assert(!s.Done());assert(s.Rescue(in));}
             }
