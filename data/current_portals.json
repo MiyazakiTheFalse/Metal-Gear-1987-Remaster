@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "scope": "Current Snake campaign only. Coarse portal abstraction, not geometry, not full J2ME topology. Excludes separate practice modes and optional Vale level travel.",
+  "scope": "Post-capture Snake world, coarse physical portal abstraction; opening is a separate authored mode transition (opening_route.json), optional Vale separate. Not full J2ME topology.",
   "rooms": [
     "prison.snake_cell",
     "prison.gray_fox_cell",
@@ -14,7 +14,10 @@
     "annex3.card_store",
     "annex3.charge_store",
     "annex3.uniform_room",
-    "annex3.service_landing"
+    "annex3.service_landing",
+    "upper.utility",
+    "upper.barracks",
+    "upper.roof_store"
   ],
   "edges": [
     {
@@ -354,6 +357,82 @@
       ],
       "kind": "physical",
       "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.upper_entry.out",
+      "from": "annex3.service_landing",
+      "to": "upper.utility",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.upper_entry.back",
+      "from": "upper.utility",
+      "to": "annex3.service_landing",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.upper_arena.out",
+      "from": "upper.utility",
+      "to": "upper.barracks",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.upper_arena.back",
+      "from": "upper.barracks",
+      "to": "upper.utility",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.upper_victory.out",
+      "from": "upper.barracks",
+      "to": "upper.roof_store",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 8
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.upper_victory.back",
+      "from": "upper.roof_store",
+      "to": "upper.barracks",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 8
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
     }
   ],
   "mode_transitions": [
@@ -369,6 +448,17 @@
       "entry": "Manual lift interaction outside alert",
       "return_option": "ReturnFrom047",
       "state": "Preserve Snake progression and snapshot; latest outcome and sticky tape only"
+    },
+    {
+      "id": "opening_capture",
+      "from": "opening.transfer",
+      "destination": "prison.snake_cell",
+      "return": "none (story capture)",
+      "requires": {
+        "opening": 15
+      },
+      "entry": "Explicit interaction, out of alert and durable snapshot",
+      "state": "Schema 2 opening flags and actual acquired ammo/rations/capability saved before travel"
     }
   ]
 }
