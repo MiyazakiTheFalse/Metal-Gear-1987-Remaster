@@ -250,7 +250,7 @@ bool AFreightMode::FileOutcome()
     if(!Save || Save->ServiceFlags!=SourceService ||
         !Freight::CompletedRescue(Save->SchemaVersion,Save->MissionFlags,SourceService))return false;
     Save->TransferOutcome=Run.Outcome();
-    Save->bHeardTape=Run.Bag;
+    Save->bHeardTape=Save->bHeardTape || Run.Bag;
     return UGameplayStatics::SaveGameToSlot(Save,TEXT("GrayFoxSliceV1"),0);
 }
 
@@ -289,7 +289,7 @@ void AFreightMode::Tick(float Dt)
             PlayCue(Freight::Foley::Radio);
         if(FromRescue && (PC->WasInputKeyJustPressed(EKeys::E)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left))){
             if(!Filed){Filed=FileOutcome();FileError=!Filed;}
-            if(Filed)UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true);
+            if(Filed)UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,TEXT("ReturnFrom047"));
         }
         return;
     }
