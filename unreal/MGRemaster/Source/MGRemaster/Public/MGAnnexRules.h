@@ -17,7 +17,7 @@ constexpr Point Anchor(unsigned s){
 struct Block { int X,Y,W,D,H; };
 // Centimetres, floor at -100. Cover is deliberate, not random decoration.
 inline constexpr Block Blocks[]={
-    {7800,-1000,4400,40,380},{7800,1000,4400,40,380},{10000,0,40,2000,380},
+    {7800,-1000,4400,40,380},{7800,1000,4400,40,380},{10000,-880,40,240,380},{10000,320,40,1360,380},
     {6800,-600,40,800,380},{6800,600,40,800,380},
     {6220,360,300,150,120},{6480,-650,160,250,180},
     {7200,-400,180,240,220},{7200,400,180,240,220},
@@ -29,6 +29,13 @@ inline constexpr Block Blocks[]={
 };
 inline constexpr Point Entry{5600,0}, Armoury{6100,-560}, Boss{8000,0}, CardBox{8750,-560},
     ChargeBox{9160,650}, WeakPanel{9400,-600}, UniformBox{9750,-560};
+// New provisional landing, attached to the existing east wall without changing the arena.
+inline constexpr Point LandingGate{10000,-560}, LandingReserve{10900,-720}, LandingBrief{11200,-420};
+inline constexpr Block LandingBlocks[]={
+    {10700,-1000,1400,40,380},{10700,0,1400,40,380},{11400,-500,40,1000,380},
+    {10500,-180,220,160,130},{10900,-180,160,180,160}
+};
+constexpr bool LandingOpen(unsigned s){return Valid(s)&&Has(s,Uniform);}
 constexpr float Telegraph=1.15f, Recovery=2.4f, Cooldown=.85f;
 // Preserve the original opening cycle. Later cycles vary rhythm and position,
 // never shortening the initial warning. Values are provisional Normal tuning.
