@@ -55,7 +55,9 @@ public:
     uint8 GetWornUniform() const { return static_cast<uint8>(Uniforms.Worn); }
     float GetUniformChangeRemaining() const { return Uniforms.Remaining; }
     bool AcquireMaintenanceUniform();
-    void RestoreUniform(bool Owned,uint8 Worn);
+    bool AcquireEnemyUniform();
+    bool HasEnemyUniform() const { return Uniforms.EnemyOwned; }
+    void RestoreUniform(bool Owned,uint8 Worn,bool EnemyOwned=false);
 
 private:
     Wardrobe::State Uniforms;
