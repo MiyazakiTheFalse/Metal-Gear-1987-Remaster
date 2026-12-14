@@ -10,6 +10,7 @@ inline constexpr Point WestDoor{-6700,-1000}, EastDoor{-5850,-1000};
 inline constexpr Block Blocks[]={
     {-7100,-1600,40,1200,380},{-5300,-1600,40,1200,380},
     {-6200,-2200,1800,40,380},
+    {-6250,-1260,40,520,380}, // separate clean-air vestibules; shortcut crosses gas
     {-6470,-1450,260,200,220},{-5700,-1750,180,220,145},
     {-6800,-1880,180,160,145}
 };
