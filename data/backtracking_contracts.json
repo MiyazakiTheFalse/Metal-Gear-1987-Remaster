@@ -1,0 +1,366 @@
+{
+  "version": 1,
+  "doctrine": "DOCTRINE_021",
+  "routes": [
+    {
+      "id": "bt.tag",
+      "type": "optional",
+      "from": "tideworks.intake",
+      "to": "prison.snake_cell",
+      "trigger": "Second breach; tag absent",
+      "reward": "Tag III and route choice",
+      "change": "Previously opened panels remain open",
+      "signpost": "Early visible tag / matching three-bar motif",
+      "return_path": "Same corridor or spare locker alternative",
+      "status": "Source candidate",
+      "tests": [
+        "Zero optional resources; forward and reverse gate checks",
+        "Save/reload, repeat visit, deliberate detection or failure where applicable"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.fox",
+      "type": "optional",
+      "from": "prison.escape_corridor",
+      "to": "prison.gray_fox_cell",
+      "trigger": "Rescue and second breach",
+      "reward": "Revisit narrative context",
+      "change": "No repeated rescue reward",
+      "signpost": "Open breach and log",
+      "return_path": "Return through second breach",
+      "status": "Source candidate",
+      "tests": [
+        "Zero optional resources; forward and reverse gate checks",
+        "Save/reload, repeat visit, deliberate detection or failure where applicable"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.pumps",
+      "type": "optional",
+      "from": "tideworks.quay",
+      "to": "tideworks.pumps",
+      "trigger": "Quay reached",
+      "reward": "Explore alternative routes",
+      "change": "Unlocked shutters stay open",
+      "signpost": "One/two/three-bar landmarks",
+      "return_path": "Return through unlocked shutter",
+      "status": "Source candidate",
+      "tests": [
+        "Zero optional resources; forward and reverse gate checks",
+        "Save/reload, repeat visit, deliberate detection or failure where applicable"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.gallery",
+      "type": "optional",
+      "from": "tideworks.quay",
+      "to": "tideworks.gallery",
+      "trigger": "Record or tag plus intake",
+      "reward": "Coveralls, crew line, shortcut",
+      "change": "Gate predicates change; refuge retained",
+      "signpost": "Record and crew motifs",
+      "return_path": "Return through unlocked gallery door",
+      "status": "Source candidate",
+      "tests": [
+        "Zero optional resources; forward and reverse gate checks",
+        "Save/reload, repeat visit, deliberate detection or failure where applicable"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.vale",
+      "type": "optional",
+      "from": "tideworks.quay",
+      "to": "freight.yard",
+      "trigger": "Completed rescue; opt in without alert",
+      "reward": "Optional intel and character payoff",
+      "change": "Separate mode; preserve Snake flags, resources, outfit and health",
+      "signpost": "Lift prompt",
+      "return_path": "Explicit ReturnFrom047 travel returns to quay; normal death uses milestone",
+      "status": "Source changed; engine pending",
+      "tests": [
+        "Zero optional resources; forward and reverse gate checks",
+        "Save/reload, repeat visit, deliberate detection or failure where applicable"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.reserve",
+      "type": "tactical",
+      "from": "annex3.shoot_gunner",
+      "to": "annex3.armoury",
+      "trigger": "Gear acquired; boss not defeated",
+      "reward": "Ammunition recovery",
+      "change": "No boss resurrection or added guards",
+      "signpost": "Visible reserve before entry",
+      "return_path": "Arena gate remains open",
+      "status": "Source candidate",
+      "tests": [
+        "Zero optional resources; forward and reverse gate checks",
+        "Save/reload, repeat visit, deliberate detection or failure where applicable"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.card",
+      "type": "tactical",
+      "from": "annex3.card_store",
+      "to": "annex3.shoot_gunner",
+      "trigger": "Boss defeated",
+      "reward": "Break CCTV contact",
+      "change": "Local alarm decays; boss remains defeated",
+      "signpost": "Central jamb",
+      "return_path": "Return to cache without optional equipment",
+      "status": "Source grid only",
+      "tests": [
+        "Zero optional resources; forward and reverse gate checks",
+        "Save/reload, repeat visit, deliberate detection or failure where applicable"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.charge",
+      "type": "tactical",
+      "from": "annex3.charge_store",
+      "to": "annex3.card_store",
+      "trigger": "Card 3 acquired",
+      "reward": "Evade CCTV or collect charge",
+      "change": "Card gate remains open",
+      "signpost": "Camera and repaired panel cues",
+      "return_path": "Return without chaff or ammunition",
+      "status": "Source grid only",
+      "tests": [
+        "Zero optional resources; forward and reverse gate checks",
+        "Save/reload, repeat visit, deliberate detection or failure where applicable"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.quay",
+      "type": "optional",
+      "from": "annex3.uniform_room",
+      "to": "tideworks.quay",
+      "trigger": "Breach committed",
+      "reward": "Optional archives, gallery or transfer",
+      "change": "Opened gates and defeated boss persist",
+      "signpost": "Visited route landmarks",
+      "return_path": "Reverse all annex gates",
+      "status": "Source geometry only",
+      "tests": [
+        "Zero optional resources; forward and reverse gate checks",
+        "Save/reload, repeat visit, deliberate detection or failure where applicable"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.cards",
+      "type": "optional",
+      "from": "s02",
+      "to": "s01",
+      "trigger": "New numbered card",
+      "reward": "Previously locked stores",
+      "change": "New access without repeating tutorial",
+      "signpost": "Record observed card numbers",
+      "return_path": "Elevator hub, room IDs pending",
+      "status": "Design only",
+      "tests": [
+        "Zero optional resources; forward and reverse gate checks",
+        "Save/reload, repeat visit, deliberate detection or failure where applicable"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.capture",
+      "type": "mandatory",
+      "from": "s02",
+      "to": "s03",
+      "trigger": "Source capture prerequisites",
+      "reward": "Story reversal and loss of gear",
+      "change": "Snapshot owned inventory and class",
+      "signpost": "Return objective through codec",
+      "return_path": "Pre-capture checkpoint; subsequent route needs no seized weapon",
+      "status": "Source blocked",
+      "tests": [
+        "Zero optional resources; forward and reverse gate checks",
+        "Save/reload, repeat visit, deliberate detection or failure where applicable"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.roof",
+      "type": "mandatory",
+      "from": "s09",
+      "to": "s01",
+      "trigger": "Parachute and roof objective",
+      "reward": "New landing connection",
+      "change": "No jump without equipment",
+      "signpost": "Visible landing",
+      "return_path": "Return through verified exterior entrance",
+      "status": "Source blocked",
+      "tests": [
+        "Zero optional resources; forward and reverse gate checks",
+        "Save/reload, repeat visit, deliberate detection or failure where applicable"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.ellen",
+      "type": "mandatory",
+      "from": "s12",
+      "to": "s13",
+      "trigger": "Card 6 and Madnar request",
+      "reward": "Rescue Ellen and gain sabotage intel",
+      "change": "New door and proposed return link",
+      "signpost": "Earlier locked room and named request",
+      "return_path": "Physical B1 return then B2 re-entry",
+      "status": "Source blocked",
+      "tests": [
+        "Zero optional resources; forward and reverse gate checks",
+        "Save/reload, repeat visit, deliberate detection or failure where applicable"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.oxygen",
+      "type": "mandatory",
+      "from": "s14",
+      "to": "s15",
+      "trigger": "Oxygen acquired",
+      "reward": "Flooded sector and prisoner rescue",
+      "change": "New traversal and air refuges",
+      "signpost": "Previously seen water boundary",
+      "return_path": "Return to B3 with Card 8",
+      "status": "Source blocked",
+      "tests": [
+        "Zero optional resources; forward and reverse gate checks",
+        "Save/reload, repeat visit, deliberate detection or failure where applicable"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.final",
+      "type": "mandatory",
+      "from": "s15",
+      "to": "s16",
+      "trigger": "Card 8 and sabotage intel",
+      "reward": "Final facility commitment",
+      "change": "Only source-authorised irreversible boundary",
+      "signpost": "Objective and explicit commitment warning",
+      "return_path": "Safe checkpoint before countdown",
+      "status": "Source blocked",
+      "tests": [
+        "Zero optional resources; forward and reverse gate checks",
+        "Save/reload, repeat visit, deliberate detection or failure where applicable"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    }
+  ]
+}
