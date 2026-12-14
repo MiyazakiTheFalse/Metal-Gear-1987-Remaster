@@ -33,7 +33,7 @@ void AMGSecurityCamera::Configure(int32 I){
     Tint(Mount,FLinearColor(.08,.10,.11));Tint(Head,FLinearColor(.23,.27,.28));Tint(Lens,FLinearColor(.025,.06,.07));
 }
 FVector AMGSecurityCamera::Direction()const{return Head->GetForwardVector();}
-bool AMGSecurityCamera::Jam(){return State.Jam(Surveillance::JamTime);}
+bool AMGSecurityCamera::Jam(){const bool Changed=State.Jam(Surveillance::JamTime);if(Changed)bWatching=false;return Changed;}
 float AMGSecurityCamera::TakeDamage(float Amount,const FDamageEvent& Event,AController* Instigator,AActor* Causer){
     if(Amount<=0||!Cast<AMGPlayerCharacter>(Causer))return 0;
     if(State.Jam(Surveillance::PulseTime))Cast<AMGPlayerCharacter>(Causer)->NotifyFeedback(TEXT("CAMERA DISRUPTED / TEMPORARY"),TEXT("camera_jam"));
@@ -53,7 +53,8 @@ void AMGSecurityCamera::Tick(float Dt){
     const FVector Target=At+FVector(0,0,Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()*.4);
     const bool Clear=!GetWorld()->LineTraceSingleByChannel(Hit,Origin,Target,ECC_Visibility,Query)||Hit.GetActor()==Player;
     const unsigned Before=State.Threat();
-    const bool Raised=State.Step(Dt,Surveillance::InView(Dot,Delta.Size2D(),Clear));
+    bWatching=!IsDisabled()&&Surveillance::InView(Dot,Delta.Size2D(),Clear);
+    const bool Raised=State.Step(Dt,bWatching);
     Lamp->SetLightColor(IsDisabled()?FLinearColor(.12,.38,1):Threat()>=2?FLinearColor(1,.045,.025):Threat()==1?FLinearColor(1,.55,.03):FLinearColor(.12,1,.35));
     if(Raised||(!Before&&Threat()==1)){
         const TCHAR* Cue=Raised?TEXT("/Game/Feedback/camera_alarm.camera_alarm"):TEXT("/Game/Feedback/camera_warn.camera_warn");
