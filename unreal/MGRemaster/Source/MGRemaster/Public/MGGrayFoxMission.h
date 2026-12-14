@@ -74,6 +74,18 @@ private:
     UPROPERTY(Transient) TArray<AStaticMeshActor*> OpeningTargets;
     UPROPERTY(Transient) AStaticMeshActor* OpeningGate1=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* OpeningGate2=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* GasMaskCache=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* GasVentControl=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* GasRationCache=nullptr;
+    UPROPERTY(Transient) TArray<UPointLightComponent*> GasLamps;
+    float GasExposure=0.f;
+    bool bGasWarning=false;
+    void CreateOpeningVentilation();
+    void RefreshOpeningVentilation();
+    void TickOpeningVentilation(float Dt,AMGPlayerCharacter* Player);
+    int32 FocusedVentilation(const AMGPlayerCharacter* Player) const;
+    FString VentilationPrompt(int32 Action) const;
+    bool InteractVentilation(AMGPlayerCharacter* Player,int32 Action);
     void CreateOpening();
     void RefreshOpening();
     void InitializeOpening(AMGPlayerCharacter* Player);
