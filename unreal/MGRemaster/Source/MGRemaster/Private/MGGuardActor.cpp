@@ -324,7 +324,11 @@ void AMGGuardActor::Tick(float DeltaSeconds)
         else if(LostSightSeconds<11.2f) AwarenessState=FMath::Max(1u,Result.state);
         else {bCombatMemory=false;RecoveryRemaining=0.f;}
     }
-    if(AwarenessState==3 && PreviousAwareness!=3){
+    // Evasion is reserved for losing a confirmed contact, not a suspicious
+    // glimpse. Strong visual evidence supersedes a footstep/knock distraction.
+    if(!bCombatMemory && AwarenessState==2) AwarenessState=1;
+    if((AwarenessState==3 && PreviousAwareness!=3) ||
+       (Result.sees_player && Result.state>=2)){
         DistractionPhase=EDistractionPhase::None;
         ConsecutiveKnocks=0;
     }
