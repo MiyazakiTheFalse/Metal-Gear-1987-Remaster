@@ -1,0 +1,18 @@
+# Doctrine 017 — Audiovisual direction and cinematography
+Binding under 000/004. Visual identity: grounded 1995 military-industrial setting with deliberate MGS composition, not copied assets. Environment is navigation: different silhouettes and material systems, controlled contrast, stable lighting, landmarks, visible wear and physical affordances. Avoid bloom that hides interactables, generic neon, excessive smoke and unlit camouflage.
+
+| Sector | Image | Sound | Camera / rhythm |
+|---|---|---|---|
+| Insertion/exterior | Damp foliage, trucks, perimeter pools of light | Wind, water, distant engines, boots | Establish geography then hand control back |
+| Prison | Restrained concrete, local practical lights, worn seams | Sparse hum, muffled guards, close cloth and wall resonance | Tight framing; no forced reveal |
+| Tideworks | Petrol steel, pipes, distinct route markings | Pumps, valves, local drips | Open observation and route choice |
+| Armoury/boss | Functional storage, strong silhouette and cover | Mechanical ambience, distinct warning and recovery, original motif | Clear attack frames; no cutaway during danger |
+| Rooftop/desert | Exposed horizon, weather and warm/cold separation | Wind, distant machinery, spatial threat cues | Wider read of traversal space |
+| Labs/B3 | Cold sterile control, hazardous equipment, TX-55 scale | Low mechanical bed, restrained tension and alarm | Slow revelation, no obstruction of play |
+| Escape | Changed lights and route cues, readable countdown | Escalating original score and clear warnings | No repeated forced camera, preserve agency |
+
+Character requirements: original permission-cleared rig, readable face and hands, outfit silhouettes, foot placement, locomotion blends, cover entry/exit, crouch/prone transitions, equipment handling, reactions and boss-specific animation. Align collision with animation; no visual model implying cover while traces disagree. Cinematics have shot purpose, blocking, camera duration, input policy, subtitle and skip/resume transaction. Use in-engine transitions rather than cuts to hide incomplete gameplay.
+
+Audio priority: threat / interaction / speech above music / ambience; 3D positional cues where relevant, UI and codec non-spatial, occlusion matches walls, no cue spam, volume controls for master/music/SFX/voice, captions for critical nonverbal events. Existing generated cues are original prototypes, not final soundtrack or VO. Every boss motif original; no extracted MGS clips. Establish dynamic exploration/alert/evasion/caution layers with smooth transitions and silence as design. 
+
+Target quality gates: test 720p and 1080p with both shoulders, readable text, no clipped menus or camera penetration; balanced and high presets with real device performance captures. Provisional PC target 60fps at 1080p Balanced on defined test hardware; low-spec 30fps target, not guaranteed. Profile CPU/GPU, frame time, memory and hitching; no fabricated platform performance. Capture reference frames and 30–60s actual gameplay with sound, compare against approved style reference. Artist and gameplay sign-off together; no promotion without actual engine capture.
