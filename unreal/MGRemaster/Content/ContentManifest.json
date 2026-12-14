@@ -283,6 +283,30 @@
       "type": "SoundWave",
       "extension": ".uasset",
       "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/guard_rest",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/guard_wake",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/body_discovery",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/radio_prepare",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
     }
   ],
   "optional": {

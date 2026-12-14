@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "MGSecurityResponseRules.h"
 #include "MGGuardActor.generated.h"
 
 class UStaticMeshComponent;
@@ -20,6 +21,9 @@ public:
 
     void AssignRound(int32 Index);
     void ConfigureMercenary(int32 Index);
+    void ConfigureOpeningSecurity(bool Resting);
+    bool IsResting() const{return bResting;}
+    bool IsReporting() const{return RadioReport.Left>0.f;}
     bool IsMercenary() const {return MercenaryIndex!=INDEX_NONE;}
     bool IsIncapacitated() const { return bIncapacitated; }
     uint32 GetAwarenessState() const { return AwarenessState; }
@@ -53,7 +57,12 @@ private:
     FVector LastStridePosition=FVector::ZeroVector;
     int32 RoundIndex=INDEX_NONE;
     int32 MercenaryIndex=INDEX_NONE;
-    float MercenaryCallCooldown=0.f;
+    bool bSecurityEnabled=false,bResting=false,bReserve=false,bBodyReported=false;
+    float BodyScanTimer=0.f,RestCueTimer=0.f,WakeDelay=0.f;
+    SecurityResponse::Report RadioReport;
+    void WakeFromRest();
+    void PlaySecurityCue(const TCHAR* Cue,float Volume);
+    void DiscoverBody();
     void ReceiveMercenaryCall(const FVector& Evidence);
     int32 NextStop=0;
     float PauseLeft=0.f;

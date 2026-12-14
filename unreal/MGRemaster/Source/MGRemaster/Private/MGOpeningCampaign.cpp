@@ -67,8 +67,11 @@ void AMGGrayFoxMission::CreateOpening(){
     }
     CreateMercenaryStore();
     // Keep the first cinematic/observation refuge outside all patrol perception ranges.
-    for(const auto& G:Guards)
-        GetWorld()->SpawnActor<AMGGuardActor>(FVector(G.X,G.Y,-11),FRotator(0,0,0));
+    for(int32 I=0;I<int32(UE_ARRAY_COUNT(Guards));++I){
+        const auto& G=Guards[I];
+        if(auto* Guard=GetWorld()->SpawnActor<AMGGuardActor>(FVector(G.X,G.Y,-11),FRotator(0,0,0)))
+            Guard->ConfigureOpeningSecurity(I==1);
+    }
     for(int X=-9300;X<=-3900;X+=600){
         auto* L=NewObject<UPointLightComponent>(this);
         L->SetWorldLocation(FVector(X,0,230));
