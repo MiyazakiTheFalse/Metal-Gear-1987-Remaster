@@ -106,7 +106,7 @@
       "basis": "MSX items; MGS1 and MGSV reconnaissance and concealment",
       "acceptance": "Acquisition, equip, context, cost and meaningful counterplay",
       "status": "partial",
-      "evidence": "Cardboard box optional 2F packing cache, persistent capture/recovery ownership, crouched toggle and slow movement, bounded stationary storage-zone concealment, guard/CCTV checks and transmitter limitation; original OBJ and rustle cue registered. Binoculars and cigarettes pending; engine verification outstanding.",
+      "evidence": "Cardboard box optional 2F packing cache, persistent capture/recovery ownership, crouched toggle and slow movement, bounded stationary storage-zone concealment, guard/CCTV checks and transmitter limitation; original OBJ and rustle cue registered. Binoculars and cigarettes pending; engine verification outstanding. Binoculars: first-lorry optional pickup, additive persistence and recovery, stationary eye-level optical camera, normal world occlusion, no radar in view, cancellation on movement, equipment or danger. Cigarettes pending.",
       "verification": "source_checked"
     },
     {

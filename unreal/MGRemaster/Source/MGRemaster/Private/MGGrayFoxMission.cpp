@@ -326,6 +326,7 @@ void AMGGrayFoxMission::BeginPlay()
                 bOpeningRestored=PreCapture;
                 OpeningProgress=Save->OpeningProgress;
                 bWadersOwned=Save->bWadersOwned;
+                bBinocularsOwned=Opening::Has(OpeningProgress,Opening::Brief)&&Save->bBinocularsOwned;
                 bSilencerOwned=Opening::Gate1(OpeningProgress)&&Save->bSilencerOwned;
                 bCardboardOwned=Opening::Gate1(OpeningProgress)&&Save->bCardboardOwned;
                 bMercenariesDefeated=Opening::Gate2(OpeningProgress)&&Save->bMercenariesDefeated;
@@ -380,7 +381,7 @@ void AMGGrayFoxMission::BeginPlay()
     }
     if(!bHasLoadedSave&&(ForceOpening||bOpeningRestored||!GetWorld()->URL.HasOption(TEXT("RescuePractice")))){
         bOpeningCampaign=bOpeningActive=true;
-        if(!bOpeningRestored){OpeningProgress=0;OpeningAmmo=OpeningRations=0;Rescue={};bWadersOwned=false;bSilencerOwned=false;bMercenariesDefeated=false;bCardboardOwned=false;}
+        if(!bOpeningRestored){OpeningProgress=0;OpeningAmmo=OpeningRations=0;Rescue={};bWadersOwned=false;bBinocularsOwned=false;bSilencerOwned=false;bMercenariesDefeated=false;bCardboardOwned=false;}
         CreateOpening();
         CreateRescuePrisoners(true);
         InitializePlayerIfReady();
@@ -438,6 +439,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
         Player->GetEquipment()->SetSilencerOwned(Annex3::Has(AnnexProgress,Annex3::Gear)&&bSilencerOwned);
         Player->GetEquipment()->SetCardboardOwned(Annex3::Has(AnnexProgress,Annex3::Gear)&&bCardboardOwned);
         Player->GetEquipment()->SetWadersOwned(Annex3::Has(AnnexProgress,Annex3::Gear)&&bWadersOwned);
+        Player->GetEquipment()->SetBinocularsOwned(Annex3::Has(AnnexProgress,Annex3::Gear)&&bBinocularsOwned);
         Player->GetEquipment()->SetGasMaskOwned(Annex3::Has(AnnexProgress,Annex3::Gear)&&Opening::Has(OpeningProgress,Opening::GasMask));
     }
     if(Player->GetEquipment())Player->GetEquipment()->SyncUpperItems(
@@ -475,6 +477,7 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
     Save->bOpeningCampaign=bOpeningCampaign;
     Save->OpeningProgress=OpeningProgress;
     Save->bWadersOwned=bWadersOwned;
+    Save->bBinocularsOwned=bBinocularsOwned;
     Save->bSilencerOwned=bSilencerOwned;
     Save->bCardboardOwned=bCardboardOwned;
     Save->bMercenariesDefeated=bMercenariesDefeated;
@@ -664,7 +667,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
             SaveProgress(Player);
             const auto* Saved=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
             if (!Saved || !Freight::CompletedRescue(Saved->SchemaVersion,Saved->MissionFlags,Saved->ServiceFlags)
-                || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->bMercenariesDefeated!=bMercenariesDefeated || Saved->bCardboardOwned!=bCardboardOwned || Saved->bSilencerOwned!=bSilencerOwned || Saved->SmgAmmo!=SavedSmgAmmo || Saved->UpperProgress!=UpperProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
+                || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->bMercenariesDefeated!=bMercenariesDefeated || Saved->bBinocularsOwned!=bBinocularsOwned || Saved->bCardboardOwned!=bCardboardOwned || Saved->bSilencerOwned!=bSilencerOwned || Saved->SmgAmmo!=SavedSmgAmmo || Saved->UpperProgress!=UpperProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
             {
                 Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));
                 return true;

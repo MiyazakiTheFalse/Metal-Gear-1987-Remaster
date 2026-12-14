@@ -70,6 +70,8 @@ private:
     AMGRescuePrisoner* FocusedRescue(const AMGPlayerCharacter* Player) const;
     void RestoreRescueRank(AMGPlayerCharacter* Player) const;
     bool bWadersOwned=false;
+    bool bBinocularsOwned=false;
+    UPROPERTY(Transient) AStaticMeshActor* ExteriorBinoculars=nullptr;
     bool bSilencerOwned=false;
     bool bCardboardOwned=false;
     UPROPERTY(Transient) AStaticMeshActor* LoftBoxCache=nullptr;

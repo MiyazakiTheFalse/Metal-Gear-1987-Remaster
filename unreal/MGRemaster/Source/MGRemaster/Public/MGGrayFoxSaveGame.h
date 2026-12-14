@@ -62,6 +62,8 @@ public:
     UPROPERTY(SaveGame)
     bool bWadersOwned=false;
     UPROPERTY(SaveGame)
+    bool bBinocularsOwned=false;
+    UPROPERTY(SaveGame)
     bool bSilencerOwned=false;
     UPROPERTY(SaveGame)
     bool bCardboardOwned=false;

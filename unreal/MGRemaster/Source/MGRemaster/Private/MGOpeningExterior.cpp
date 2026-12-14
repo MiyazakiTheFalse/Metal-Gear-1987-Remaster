@@ -2,6 +2,7 @@
 #include "MGExteriorRules.h"
 #include "MGPlayerCharacter.h"
 #include "MGEquipmentComponent.h"
+#include "MGEquipmentPickup.h"
 #include "MGOpeningRules.h"
 #include "MGGuardActor.h"
 #include "MGFoundry.h"
@@ -34,6 +35,17 @@ void AMGGrayFoxMission::CreateExterior(){
     };
     ExteriorWaders=Cache(WadersX,WadersY,1);
     ExteriorManifest=Cache(ManifestX,ManifestY,2);
+    // First truck's outer loading apron; separate from waders and truck opening.
+    if(!bBinocularsOwned){
+        if(auto* P=GetWorld()->SpawnActor<AMGEquipmentPickup>(FVector(-11200,350,-38),FRotator::ZeroRotator)){
+            P->EquipmentId=TEXT("BINOCULARS");P->Quantity=1;
+            P->GetStaticMeshComponent()->SetWorldScale3D(FVector(.55,.55,1.24));
+            MGFoundry::DressBlock(P->GetStaticMeshComponent(),TEXT("Station"));
+            MGFoundry::DressConsole(P->GetStaticMeshComponent(),2,false);ExteriorBinoculars=P;
+        }
+    }
+    // A low, non-colliding ground marking indicates the apron without changing routes.
+    SpawnBlock(TEXT("Station"),FVector(-11200,235,-97),FVector(1.5,1.2,.04),false);
     auto Sign=[this](const FVector& At,float Yaw,const FString& Label){
         auto* T=NewObject<UTextRenderComponent>(this);
         T->SetWorldLocation(At);T->SetWorldRotation(FRotator(0,Yaw,0));
@@ -43,6 +55,7 @@ void AMGGrayFoxMission::CreateExterior(){
         AddInstanceComponent(T);T->RegisterComponent();
     };
     Sign(FVector(-11146,650,117),0,TEXT("01 / WADERS"));
+    Sign(FVector(-11200,350,62),-90,TEXT("OPTICS"));
     Sign(FVector(-9746,650,117),0,TEXT("02 / SUPPLIES"));
     Sign(FVector(-9605,390,160),180,TEXT("OUTER HEAVEN / B1"));
     Sign(FVector(-11010,-300,25),180,TEXT("SHALLOWS / WADERS ADVISED"));
@@ -58,15 +71,18 @@ void AMGGrayFoxMission::CreateExterior(){
 }
 void AMGGrayFoxMission::RefreshExterior(){
     if(bWadersOwned&&IsValid(ExteriorWaders)){ExteriorWaders->Destroy();ExteriorWaders=nullptr;}
+    if(bBinocularsOwned&&IsValid(ExteriorBinoculars)){ExteriorBinoculars->Destroy();ExteriorBinoculars=nullptr;}
 }
 int32 AMGGrayFoxMission::FocusedExterior(const AMGPlayerCharacter* Player) const{
     if(CanReach(Player,ExteriorWaders,175.f))return 0;
     if(CanReach(Player,ExteriorManifest,175.f))return 1;
+    if(!bBinocularsOwned&&CanReach(Player,ExteriorBinoculars,175.f))return 2;
     return INDEX_NONE;
 }
 FString AMGGrayFoxMission::ExteriorPrompt(int32 Action) const{
     return Action==0?TEXT("E / X   Take waders / equip for quiet shallows"):
-        Action==1?TEXT("E / X   Read vehicle supply manifest"):FString();
+        Action==1?TEXT("E / X   Read vehicle supply manifest"):
+        Action==2?TEXT("E / X   Take binoculars (optional)"):FString();
 }
 bool AMGGrayFoxMission::InteractExterior(AMGPlayerCharacter* Player,int32 Action){
     if(!Player||!Player->GetEquipment()||!Opening::Has(OpeningProgress,Opening::Brief))return false;
@@ -78,6 +94,17 @@ bool AMGGrayFoxMission::InteractExterior(AMGPlayerCharacter* Player,int32 Action
             Player->NotifyFeedback(TEXT("CHECKPOINT WRITE FAILED / RETRY"),TEXT("denied"));return true;
         }
         RefreshExterior();Player->NotifyFeedback(TEXT("WADERS / EQUIP BEFORE CROSSING SHALLOWS"),TEXT("select"));return true;
+    }
+    if(Action==2&&!bBinocularsOwned){
+        auto* P=Cast<AMGEquipmentPickup>(ExteriorBinoculars);
+        if(!P||!CanReach(Player,P,175.f)||!P->TryAward(Player->GetEquipment()))return false;
+        bBinocularsOwned=true;
+        if(!SaveOpening(Player)){
+            bBinocularsOwned=false;Player->GetEquipment()->SetBinocularsOwned(false);
+            P->ApplyCollectedState(false);
+            Player->NotifyFeedback(TEXT("OPTICS NOT SAVED / TRY AGAIN"),TEXT("denied"));return true;
+        }
+        RefreshExterior();Player->NotifyFeedback(TEXT("BINOCULARS / SELECT ITEM AND USE WHILE STILL"),TEXT("select"));return true;
     }
     if(Action==1){
         Dialogue=TEXT("SUPPLY MANIFEST: Pistol in the inner yard, access card in the north store. Keep to the shore or cross quietly with waders.");

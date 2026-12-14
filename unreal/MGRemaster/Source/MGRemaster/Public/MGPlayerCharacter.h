@@ -8,6 +8,7 @@
 #include "MGFireInputRules.h"
 #include "MGStealthFeedbackRules.h"
 #include "MGBoxRules.h"
+#include "MGBinocularRules.h"
 #include "MGPlayerCharacter.generated.h"
 
 class USpringArmComponent;
@@ -85,6 +86,8 @@ public:
     float GetVisibilityFactor() const;
     UFUNCTION(BlueprintPure, Category="Equipment")
     bool IsBoxActive() const;
+    UFUNCTION(BlueprintPure, Category="Equipment")
+    bool IsBinocularActive() const {return bBinocularActive;}
     bool IsBoxConcealed(bool Calm,double Distance) const;
     bool IsBoxCameraConcealed(bool Calm,bool Tracked,double Distance) const;
     float GetChaffRadarSeconds() const { return ChaffRadarSeconds; }
@@ -117,6 +120,13 @@ private:
     USpringArmComponent* CameraBoom;
     UPROPERTY(VisibleAnywhere, Category="Camera")
     UCameraComponent* FollowCamera;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Equipment|Optics", meta=(AllowPrivateAccess="true"))
+    UCameraComponent* BinocularCamera;
+    UPROPERTY(EditAnywhere, Category="Equipment|Optics", meta=(ClampMin="25",ClampMax="55"))
+    float BinocularFOV=35.f;
+    bool bBinocularActive=false;
+    bool CanUseBinoculars() const;
+    void ExitBinoculars();
     UPROPERTY(VisibleAnywhere, Category="Prototype")
     UStaticMeshComponent* PrototypeBody;
     UPROPERTY(VisibleAnywhere, Category="Equipment")

@@ -271,6 +271,12 @@
       "type": "StaticMesh",
       "extension": ".uasset",
       "module": "geometry"
+    },
+    {
+      "package": "/Game/Feedback/optics_use",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
     }
   ],
   "optional": {

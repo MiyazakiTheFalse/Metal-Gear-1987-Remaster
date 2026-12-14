@@ -50,6 +50,7 @@ public:
     void SetGasMaskOwned(bool Owned);
     bool IsGasMaskEquipped() const;
     void SetWadersOwned(bool Owned);
+    void SetBinocularsOwned(bool Owned);
     void SetSilencerOwned(bool Owned);
     void SetCardboardOwned(bool Owned);
     bool IsWadersEquipped() const;

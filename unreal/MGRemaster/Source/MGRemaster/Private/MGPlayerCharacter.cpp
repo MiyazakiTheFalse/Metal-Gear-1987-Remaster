@@ -76,6 +76,11 @@ AMGPlayerCharacter::AMGPlayerCharacter()
     FollowCamera->SetupAttachment(CameraBoom);
     FollowCamera->bUsePawnControlRotation = false;
     FollowCamera->FieldOfView = 85.f;
+    // Eye-level view within the actual capsule; no spring-arm offset or remote scout camera.
+    BinocularCamera=CreateDefaultSubobject<UCameraComponent>(TEXT("BinocularCamera"));
+    BinocularCamera->SetupAttachment(GetCapsuleComponent());
+    BinocularCamera->bUsePawnControlRotation=true;
+    BinocularCamera->SetAutoActivate(false);
 }
 
 void AMGPlayerCharacter::SetRescueClass(unsigned Rank,bool RestoreFull){
@@ -127,6 +132,11 @@ void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void AMGPlayerCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if(bBinocularActive){
+        if(!Binoculars::Continue(true,CanUseBinoculars(),FMath::Abs(MoveForwardIntent)>.1f||FMath::Abs(MoveRightIntent)>.1f,IsCombatAlertActive()))
+            ExitBinoculars();
+        else BinocularCamera->SetRelativeLocation(FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-8.f));
+    }
     if(bBoxRequested&&!IsBoxActive())ExitBox();
     BoxSettled=Cardboard::Settle(BoxSettled,DeltaSeconds,IsBoxActive()&&GetVelocity().Size2D()<8.f&&
         FMath::Abs(MoveForwardIntent)<.05f&&FMath::Abs(MoveRightIntent)<.05f);
@@ -207,8 +217,8 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
         {
             MGFoundry::Pose(PrototypeBody,Performance.Lean,Performance.Bow,Performance.HeadYaw);
         }
-        PrototypeBody->SetHiddenInGame(bHasRig||IsBoxActive(), true);
-        GetMesh()->SetHiddenInGame(IsBoxActive(),true);
+        PrototypeBody->SetHiddenInGame(bHasRig||IsBoxActive()||IsBinocularActive(), true);
+        GetMesh()->SetHiddenInGame(IsBoxActive()||IsBinocularActive(),true);
         CardboardMesh->SetHiddenInGame(!IsBoxActive(),true);
         PrototypeBody->SetVisibility(!bHasFoundrySuit, false);
     }
@@ -320,6 +330,7 @@ void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 }
 void AMGPlayerCharacter::SetOpeningCinematic(bool Active)
 {
+    if(Active&&bBinocularActive)ExitBinoculars();
     if(bOpeningCinematic==Active)return;
     bOpeningCinematic=Active;
     if(Controller){Controller->SetIgnoreMoveInput(Active);Controller->SetIgnoreLookInput(Active);}
@@ -333,6 +344,7 @@ void AMGPlayerCharacter::MoveForward(float Value)
 {
     if(bOpeningCinematic)return;
     MoveForwardIntent=Value;
+    if(bBinocularActive){if(FMath::Abs(Value)<=.1f)return;ExitBinoculars();}
     if(Evasion.Running())return;
     if (Controller && !FMath::IsNearlyZero(Value))
     {
@@ -360,6 +372,7 @@ void AMGPlayerCharacter::MoveRight(float Value)
 {
     if(bOpeningCinematic)return;
     MoveRightIntent=Value;
+    if(bBinocularActive){if(FMath::Abs(Value)<=.1f)return;ExitBinoculars();}
     if(Evasion.Running())return;
     if (Controller && !FMath::IsNearlyZero(Value))
     {
@@ -395,6 +408,7 @@ void AMGPlayerCharacter::LookUpRate(float Value)
 
 void AMGPlayerCharacter::AimStart()
 {
+    if(bBinocularActive)ExitBinoculars();
     if(bBoxRequested)ExitBox();
     if(bOpeningCinematic)return;
     bAiming = true;
@@ -404,6 +418,7 @@ void AMGPlayerCharacter::AimStart()
 void AMGPlayerCharacter::AimStop() { FireInputState.Release(); bAiming = false; UpdateMovementState(); }
 void AMGPlayerCharacter::SprintStart()
 {
+    if(bBinocularActive)ExitBinoculars();
     if(bBoxRequested)ExitBox();
     if(bOpeningCinematic)return;
     if(Evasion.Running())return;
@@ -417,6 +432,7 @@ void AMGPlayerCharacter::SprintStart()
 void AMGPlayerCharacter::SprintStop() { bSprinting = false; UpdateMovementState(); }
 void AMGPlayerCharacter::CrouchToggle()
 {
+    if(bBinocularActive)ExitBinoculars();
     if(bBoxRequested)ExitBox();
     if(bOpeningCinematic)return;
     // Existing B / Ctrl crouch input becomes a contextual evade when aiming.
@@ -539,6 +555,7 @@ void AMGPlayerCharacter::RequestUniform(unsigned Id)
 }
 void AMGPlayerCharacter::Interact()
 {
+    if(bBinocularActive)ExitBinoculars();
     if(Evasion.Running())return;
     if (AMGGrayFoxMission* Mission = Cast<AMGGrayFoxMission>(
         UGameplayStatics::GetActorOfClass(this, AMGGrayFoxMission::StaticClass())))
@@ -594,6 +611,7 @@ bool AMGPlayerCharacter::IsPerformanceSeized() const {return !Equipment||Equipme
 
 FString AMGPlayerCharacter::GetPostureText() const
 {
+    if(IsBinocularActive())return TEXT("OBSERVING");
     if (Evasion.Running()) return TEXT("EVADING");
     if (bIsProne) return TEXT("PRONE");
     if (bInCover) return TEXT("WALL COVER");
@@ -688,6 +706,7 @@ bool AMGPlayerCharacter::ExitProneSafely()
 }
 void AMGPlayerCharacter::ToggleProne()
 {
+    if(bBinocularActive)ExitBinoculars();
     if(bBoxRequested)ExitBox();
     if(bOpeningCinematic)return;
     if(Evasion.Running())return;
@@ -818,6 +837,7 @@ void AMGPlayerCharacter::KnockOnWall()
 
 void AMGPlayerCharacter::ToggleCover()
 {
+    if(bBinocularActive)ExitBinoculars();
     if(bBoxRequested)ExitBox();
     if(bOpeningCinematic)return;
     if(Evasion.Running())return;
@@ -834,6 +854,7 @@ void AMGPlayerCharacter::ToggleCover()
 
 void AMGPlayerCharacter::StartEvade()
 {
+    if(bBinocularActive)ExitBinoculars();
     if(bBoxRequested)ExitBox();
     if(bOpeningCinematic)return;
     if(!Controller||Health<=0.f||Evasion.Running()||Evasion.Cooldown>0.f||
@@ -889,7 +910,7 @@ void AMGPlayerCharacter::FirePressed()
 void AMGPlayerCharacter::FireReleased(){FireInputState.Release();}
 void AMGPlayerCharacter::FireStun()
 {
-    if(bOpeningCinematic||Health<=0.f||IsBoxActive())return;
+    if(bOpeningCinematic||Health<=0.f||IsBoxActive()||IsBinocularActive())return;
     if (!GetWorld() || !Controller || Evasion.Running() || bCodecOpen ||
         (Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen()))) return;
     if (!bAiming)
@@ -937,6 +958,7 @@ void AMGPlayerCharacter::NotifyFeedback(const FString& Message, FName CueName)
 }
 void AMGPlayerCharacter::WeaponWindowStart()
 {
+    if(bBinocularActive)ExitBinoculars();
     if(bOpeningCinematic)return;
     if(Evasion.Running())return;
     if (bCodecOpen) return;
@@ -961,6 +983,7 @@ void AMGPlayerCharacter::WeaponWindowStop()
 }
 void AMGPlayerCharacter::ItemWindowStart()
 {
+    if(bBinocularActive)ExitBinoculars();
     if(bOpeningCinematic)return;
     if(Evasion.Running())return;
     if (bCodecOpen) return;
@@ -1002,6 +1025,18 @@ void AMGPlayerCharacter::UseItem()
         const int32 Index=Equipment->GetEquippedItemIndex();
         if(Items.IsValidIndex(Index)){
             const auto Id=Items[Index].Id;
+            if(Id==FName(TEXT("BINOCULARS"))){
+                if(bBinocularActive){ExitBinoculars();NotifyFeedback(TEXT("OPTICS STOWED"),TEXT("select"));return;}
+                if(!CanUseBinoculars()||IsCombatAlertActive()||FMath::Abs(MoveForwardIntent)>.1f||FMath::Abs(MoveRightIntent)>.1f){
+                    NotifyFeedback(TEXT("BINOCULARS / STOP ON DRY GROUND"),TEXT("denied"));return;
+                }
+                FireInputState.Release();bSprinting=false;
+                GetCharacterMovement()->StopMovementImmediately();ConsumeMovementInputVector();
+                BinocularCamera->SetRelativeLocation(FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-8.f));
+                BinocularCamera->SetFieldOfView(Binoculars::FieldOfView(BinocularFOV));
+                bBinocularActive=true;FollowCamera->Deactivate();BinocularCamera->Activate();
+                NotifyFeedback(TEXT("OPTICS / LOOK TO SCOUT, Y TO STOW"),TEXT("optics_use"));return;
+            }
             if(Id==FName(TEXT("CARDBOARD_BOX"))){
                 if(bBoxRequested){ExitBox();NotifyFeedback(TEXT("BOX REMOVED"),TEXT("select"));return;}
                 if(!Equipment->IsItemEquipped(Id)||!bIsCrouched||bIsProne||bInCover||bAiming||bWading||bCodecOpen||IsCombatAlertActive()){
@@ -1052,6 +1087,7 @@ void AMGPlayerCharacter::UseItem()
 }
 void AMGPlayerCharacter::MeleeAttack()
 {
+    if(bBinocularActive)ExitBinoculars();
     if(bBoxRequested)ExitBox();
     if(bOpeningCinematic)return;
     if(Evasion.Running())return;
@@ -1107,6 +1143,7 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
 {
     const float Accepted = Super::TakeDamage(Amount, Event, Instigator, Causer);
     if (Amount <= 0.f || Health <= 0.f) return Accepted;
+    if(bBinocularActive)ExitBinoculars();
     Uniforms.Cancel();
     if(Evasion.Running()){
         Evasion.Cancel();
@@ -1159,6 +1196,7 @@ void AMGPlayerCharacter::ApplyMenuTimeState()
 
 void AMGPlayerCharacter::ToggleCodec()
 {
+    if(bBinocularActive)ExitBinoculars();
     if(bOpeningCinematic)return;
     if(Evasion.Running())return;
     if (!GetWorld()) return;
@@ -1214,4 +1252,18 @@ bool AMGPlayerCharacter::IsBoxCameraConcealed(bool Calm,bool Tracked,double Dist
 }
 void AMGPlayerCharacter::ExitBox(){
     bBoxRequested=false;BoxSettled=0.f;UpdateMovementState();
+}
+
+bool AMGPlayerCharacter::CanUseBinoculars() const{
+    const bool Blocked=bOpeningCinematic||bCodecOpen||bAiming||bWading||bInCover||bIsProne||bPendingProne||
+        Evasion.Running()||IsBoxActive()||Uniforms.Remaining>0.f||
+        (Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen()));
+    return Binoculars::Eligible(Equipment&&Equipment->IsItemEquipped(TEXT("BINOCULARS")),Health>0.f,
+        Controller&&GetCharacterMovement()->IsMovingOnGround(),Blocked,GetVelocity().Size2D()<8.f);
+}
+void AMGPlayerCharacter::ExitBinoculars(){
+    if(!bBinocularActive)return;
+    bBinocularActive=false;
+    BinocularCamera->Deactivate();FollowCamera->Activate();
+    UpdateMovementState();
 }

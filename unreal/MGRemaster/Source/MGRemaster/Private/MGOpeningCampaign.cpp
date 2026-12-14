@@ -106,6 +106,7 @@ void AMGGrayFoxMission::InitializeOpening(AMGPlayerCharacter* Player){
             Has(OpeningProgress,Card2),OpeningAmmo,OpeningRations);
     if(Player->GetEquipment())Player->GetEquipment()->SetGasMaskOwned(Has(OpeningProgress,GasMask));
     if(Player->GetEquipment())Player->GetEquipment()->SetWadersOwned(bWadersOwned);
+    if(Player->GetEquipment())Player->GetEquipment()->SetBinocularsOwned(bBinocularsOwned);
     if(Player->GetEquipment())Player->GetEquipment()->SetSilencerOwned(bSilencerOwned);
     if(Player->GetEquipment())Player->GetEquipment()->SetCardboardOwned(bCardboardOwned);
     bPlayerInitialised=true;
@@ -216,6 +217,7 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
     Save->bOpeningCampaign=true;
     Save->OpeningProgress=OpeningProgress;
     Save->bWadersOwned=bWadersOwned;
+    Save->bBinocularsOwned=bBinocularsOwned;
     Save->bSilencerOwned=bSilencerOwned;
     Save->bCardboardOwned=bCardboardOwned;
     Save->bMercenariesDefeated=bMercenariesDefeated;

@@ -65,6 +65,21 @@ void AMGPrototypeHUD::DrawHUD()
         DrawText(TEXT("E / X   SKIP"),HudMuted,Margin,Height*.94f,nullptr,.85f*UiScale,false);
         return;
     }
+    if(Player->IsBinocularActive()){
+        // Optical frame only: no radar contacts, through-wall labels or target marking.
+        const float Edge=Height*.12f,Side=Width*.13f;
+        DrawRect(FLinearColor::Black,0,0,Width,Edge);
+        DrawRect(FLinearColor::Black,0,Height-Edge,Width,Edge);
+        DrawRect(FLinearColor::Black,0,Edge,Side,Height-2*Edge);
+        DrawRect(FLinearColor::Black,Width-Side,Edge,Side,Height-2*Edge);
+        const float X=Width*.5f,Y=Height*.5f;
+        DrawLine(X-18*UiScale,Y,X-5*UiScale,Y,FLinearColor::White,1.f);
+        DrawLine(X+5*UiScale,Y,X+18*UiScale,Y,FLinearColor::White,1.f);
+        DrawText(TEXT("OPTICAL VIEW / LIVE"),HudGreen,Margin,Margin,nullptr,.95f*UiScale,false);
+        DrawText(FString::Printf(TEXT("LIFE %.0f / %.0f"),Player->GetHealth(),Player->GetMaxHealth()),FLinearColor::White,Margin,Margin+25*UiScale,nullptr,.8f*UiScale,false);
+        DrawText(TEXT("LOOK TO SCOUT   Y / ITEM USE TO STOW   MOVE TO EXIT"),FLinearColor::White,Side,Height-Edge+12*UiScale,nullptr,.8f*UiScale,false);
+        return;
+    }
     // Safe margins and relative placement matter on 720p and widescreen.
     DrawRect(HudPanel, Margin, Margin, 310.f * UiScale, 98.f * UiScale);
     DrawText(FString::Printf(TEXT("SOLID SNAKE / CLASS %u"),Mission?Mission->GetRescueClass():1u), HudGreen,
