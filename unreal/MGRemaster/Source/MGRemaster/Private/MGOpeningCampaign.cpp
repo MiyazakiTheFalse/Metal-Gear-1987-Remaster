@@ -6,6 +6,8 @@
 #include "MGEquipmentComponent.h"
 #include "MGGuardActor.h"
 #include "MGFoundry.h"
+#include "MGSecurityDoor.h"
+#include "MGEquipmentPickup.h"
 #include "Camera/CameraActor.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -26,18 +28,35 @@ void AMGGrayFoxMission::CreateOpening(){
     SpawnBlock(TEXT("OpeningFloor"),FVector(-6600,0,-150),FVector(60,20,1),true);
     for(const auto& B:Blocks)
         SpawnBlock(TEXT("OpeningStructure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
-    auto Gate=[this](int X){
-        auto* A=SpawnBlock(TEXT("ServiceShutter"),FVector(X,0,90),FVector(.48,4,3.8),true);
-        if(A)A->Tags.Add(TEXT("MG_Breachable"));
+    auto Gate=[this](int X,int Card)->AStaticMeshActor*{
+        auto* A=GetWorld()->SpawnActor<AMGSecurityDoor>(FVector(X,0,90),FRotator::ZeroRotator);
+        if(A){
+            A->RequiredCard=Card;
+            A->GetStaticMeshComponent()->SetWorldScale3D(FVector(.48,4,3.8));
+            A->Tags.Add(TEXT("ServiceShutter"));
+            MGFoundry::DressBlock(A->GetStaticMeshComponent(),TEXT("ServiceShutter"));
+        }
         return A;
     };
-    OpeningGate1=Gate(-7200);OpeningGate2=Gate(-5200);
+    OpeningGate1=Gate(-7200,1);OpeningGate2=Gate(-5200,2);
     const Point Points[]={Opening::Pistol,FirstCard,Opening::Food,SecondCard,Opening::Prisoner,Opening::Capture,Opening::Reserve};
     OpeningTargets.SetNumZeroed(Count);
     for(int32 I=0;I<Count;++I){
         const auto& P=Points[I];
         const bool Person=I==RescuePrisoner;
-        auto* A=SpawnBlock(TEXT("Station"),FVector(P.X,P.Y,Person?-11:-38),
+        AStaticMeshActor* A=nullptr;
+        if(I==PickupPistol||I==PickupFood){
+            auto* Pickup=GetWorld()->SpawnActor<AMGEquipmentPickup>(FVector(P.X,P.Y,-38),FRotator::ZeroRotator);
+            if(Pickup){
+                Pickup->EquipmentId=I==PickupPistol?TEXT("HANDGUN"):TEXT("RATION");
+                Pickup->bWeapon=I==PickupPistol;
+                Pickup->Quantity=I==PickupPistol?8:1;
+                Pickup->GetStaticMeshComponent()->SetWorldScale3D(FVector(.7,.7,1.24));
+                Pickup->Tags.Add(TEXT("Station"));
+                MGFoundry::DressBlock(Pickup->GetStaticMeshComponent(),TEXT("Station"));
+            }
+            A=Pickup;
+        }else A=SpawnBlock(TEXT("Station"),FVector(P.X,P.Y,Person?-11:-38),
                             Person?FVector(.5,.5,1.78):FVector(.7,.7,1.24),true);
         OpeningTargets[I]=A;
         if(A){
@@ -67,8 +86,9 @@ void AMGGrayFoxMission::RefreshOpening(){
     RefreshExterior();
     RefreshOpeningVentilation();
     RefreshBellHouse();
-    if(Opening::Gate1(OpeningProgress))Remove(OpeningGate1);
-    if(Opening::Gate2(OpeningProgress))Remove(OpeningGate2);
+    // Existing progression bits remain authoritative, including Gate 1's weapon prerequisite.
+    if(auto* Door=Cast<AMGSecurityDoor>(OpeningGate1))Door->ApplyUnlockedState(Opening::Gate1(OpeningProgress));
+    if(auto* Door=Cast<AMGSecurityDoor>(OpeningGate2))Door->ApplyUnlockedState(Opening::Gate2(OpeningProgress));
     for(int32 I=0;I<CapturePoint;++I)
         if(OpeningTargets.IsValidIndex(I)&&Opening::Has(OpeningProgress,Bits[I]))Remove(OpeningTargets[I]);
 }
@@ -230,12 +250,16 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
     if(Next==OpeningProgress)return true;
     auto* E=Player->GetEquipment();
     if(!E)return false;
-    if(I==PickupPistol&&!E->AwardWeapon(TEXT("HANDGUN"),8))return false;
+    if(I==PickupPistol){
+        auto* Pickup=Cast<AMGEquipmentPickup>(OpeningTargets[I]);
+        if(!Pickup||!Pickup->TryAward(E))return false;
+    }
     if(I==PickupFood){
         if(E->GetRationCount()>=E->GetRationCapacity()){
             Player->NotifyFeedback(TEXT("RATION CAPACITY FULL / CACHE LEFT IN PLACE"),TEXT("denied"));return true;
         }
-        if(!E->AwardItem(TEXT("RATION"),1))return false;
+        auto* Pickup=Cast<AMGEquipmentPickup>(OpeningTargets[I]);
+        if(!Pickup||!Pickup->TryAward(E))return false;
     }
     OpeningProgress=Next;
     E->SetOpeningCards(Opening::Has(Next,Opening::Card1),Opening::Has(Next,Opening::Card2));
