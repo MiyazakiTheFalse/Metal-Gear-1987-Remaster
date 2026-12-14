@@ -33,38 +33,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Rust tests failed' }
 Write-Host 'Building Rust gameplay core...'
 & cargo build --release --manifest-path $Manifest
 if ($LASTEXITCODE -ne 0) { throw "Rust build failed: $LASTEXITCODE" }
-# Generate the small vertex colour material on a clean checkout. Keep any
-# existing artist-authored replacement. The runtime has a flat-colour fallback.
-$Surface = Join-Path $Repo 'unreal\MGRemaster\Content\Foundry\M_FieldSurface.uasset'
-if (-not (Test-Path $Surface)) {
-    $Editor = Join-Path $UnrealRoot 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
-    $Build = Join-Path $UnrealRoot 'Engine\Build\BatchFiles\Build.bat'
-    $MaterialScript = Join-Path $Repo 'tools\build_field_material.py'
-    if ((Test-Path $Editor) -and (Test-Path $Build)) {
-        & $Build MGRemasterEditor Win64 Development "-Project=$Project" -WaitMutex
-        if ($LASTEXITCODE -eq 0) {
-            & $Editor $Project -run=pythonscript "-script=$MaterialScript" -unattended -nop4 -NullRHI
-        }
-    }
-    if (-not (Test-Path $Surface)) {
-        Write-Warning 'Field material unavailable. Packaging with flat-colour fallback.'
-    }
-}
-# Original audio cues are generated and imported on the build host.
-& python (Join-Path $Repo 'tools\generate_surveillance_audio.py')
-if ($LASTEXITCODE -ne 0) { throw 'Feedback WAV generation failed' }
-$Editor = Join-Path $UnrealRoot 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
-$Build = Join-Path $UnrealRoot 'Engine\Build\BatchFiles\Build.bat'
-& $Build MGRemasterEditor Win64 Development "-Project=$Project" -WaitMutex
-if ($LASTEXITCODE -ne 0) { throw 'Editor compilation failed' }
-$AudioScript = Join-Path $Repo 'tools\import_surveillance_audio.py'
-& $Editor $Project -run=pythonscript "-script=$AudioScript" -unattended -nop4 -NullRHI
-if ($LASTEXITCODE -ne 0) { throw 'Feedback import failed' }
-foreach ($Cue in @('camera_warn','camera_alarm','camera_jam','boss_aim','boss_strike','boss_recover','boss_wide_aim','boss_wide_strike','boss_search','boss_reposition','boss_hit','boss_defeat')) {
-    if (-not (Test-Path (Join-Path $Repo "unreal\MGRemaster\Content\Feedback\$Cue.uasset"))) {
-        throw "Required audiovisual asset missing: $Cue"
-    }
-}
+# One native content path for both editor test and packaging.
+& (Join-Path $Repo 'scripts\prepare_content.ps1') -UnrealRoot $UnrealRoot -SkipRustBuild
 Write-Host 'Cooking, staging and packaging Unreal...'
 $UatArgs = @('BuildCookRun', "-project=$Project", '-noP4', '-platform=Win64', '-clientconfig=Development', '-build', '-cook', '-stage', '-pak', '-archive', '-prereqs', "-archivedirectory=$ArchiveDirectory")
 & $UAT @UatArgs
