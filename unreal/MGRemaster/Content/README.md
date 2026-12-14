@@ -7,3 +7,34 @@ This directory is the project /Game mount. Run from the repository root on a Win
 ```
 
 The script compiles the project, produces original WAV inputs, imports the required 24 sound waves and six existing mesh modules, creates the Foundry material and a native OuterHeavenTest map, validates the actual files and asset classes (32 native packages), then opens that map in the editor. Press Play to run the current prison / Tideworks / annex slice. Existing valid assets are preserved. The test map is a blank native launch shell: the existing GameMode constructs the level and actors at runtime. Engine Entry remains the default to preserve existing transfer and checkpoint travel. Native .uasset/.umap files are created on the UE host; this repository commit is not a claim that they have already been generated. Final character rigs, authored cinematics, VO and the remaining boss arenas are not delivered by this process.
+
+## Independent modules
+The same manifest is the single source of truth for all 32 existing required packages. No native path was moved or renamed: /Game/Foundry, /Game/Greybox, /Game/Feedback, /Game/Bosses and /Game/Maps remain compatible with existing runtime references and artist replacements.
+
+| Module | Contents | Existing native path |
+| --- | --- | --- |
+| surface | Shared material | /Game/Foundry |
+| geometry | Six reusable, dimension-checked mesh modules | /Game/Greybox |
+| ui_audio | Menu, selection and denial | /Game/Feedback |
+| player_audio | Combat, injury and surface knock cues | /Game/Feedback |
+| mission_audio | Rescue and breach | /Game/Feedback |
+| surveillance_audio | CCTV cues | /Game/Feedback |
+| shoot_gunner_audio | Nine encounter-specific cues | /Game/Feedback |
+| test_map | Native launch shell, depends on all seven asset modules | /Game/Maps |
+
+For targeted iteration (no launch), e.g.:
+```powershell
+.\scripts\prepare_content.ps1 -UnrealRoot 'C:\Program Files\Epic Games\UE_5.7' -Module shoot_gunner_audio,player_audio
+```
+For a complete test/packaging use the existing full command with no module filter. Dependencies resolve in order, repeated dependencies are deduplicated, and missing/cyclic/duplicate definitions fail before compilation. Partial preparation does not delete or overwrite anything outside its selection and cannot be used with -Launch unless the closure is complete. The Windows package builder always calls full preparation. The preparation stamp records selected packages, byte lengths, module IDs and complete/partial status; the launcher checks every expected file.
+
+### Future feature packs
+The manifest reserves a unique root per boss (/Game/Bosses/ShootGunner, /Game/Bosses/MachinegunKid, etc.), /Game/Characters/Snake, /Game/Equipment, /Game/Levels and /Game/Cinematics. These are planned paths, not populated native assets. Keep shared skeletons, materials and common interaction meshes reusable; character-specific meshes, rigs, animations, audio and sequences belong to their own packs. A boss pack references shared assets rather than duplicating them. Each mission-level module owns its authored geometry/placement/sequence data, not the global inventory, save schema, AI controller or combat rules. Existing hard-coded soft-load paths stay stable until an explicit tested migration; no bulk rename or redirector removal. Do not require absent future packs for present-day launch.
+
+### Validation
+```sh
+python tools/content_catalog.py --require-complete
+python tools/content_catalog.py --modules shoot_gunner_audio
+python -m unittest discover -s tools -p 'test_content_catalog.py'
+```
+These are source-level checks. Unreal package creation, loading and gameplay still require a real UE5.7 host.
