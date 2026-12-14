@@ -47,6 +47,8 @@ public:
     void SetRescueClass(unsigned Rank);
     void SetTransmitterOwned(bool Owned);
     bool HasTransmitter() const;
+    void SetGasMaskOwned(bool Owned);
+    bool IsGasMaskEquipped() const;
     int32 GetAmmoCapacity() const;
     int32 GetRationCapacity() const;
     void RestoreOpeningInventory(bool Weapon,bool Card1,bool Card2,int32 Ammo,int32 Rations);
