@@ -2,6 +2,7 @@
 #include "MGFoundry.h"
 #include "MGGrayFoxMission.h"
 #include "MGGuardActor.h"
+#include "MGSecurityCamera.h"
 #include "MGEquipmentComponent.h"
 
 #include "Camera/CameraComponent.h"
@@ -411,6 +412,8 @@ bool AMGPlayerCharacter::CanChangeUniform() const
        (Equipment && (Equipment->IsItemWindowOpen() || Equipment->IsWeaponWindowOpen())))return false;
     if(const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
         if(Mission->IsAnnexBossActive())return false;
+    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)
+        if(It->IsWatchingPlayer()||It->Threat()>=3)return false;
     for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It){
         if(It->IsIncapacitated())continue;
         if(It->GetAwarenessState()>=3)return false;
@@ -820,6 +823,18 @@ void AMGPlayerCharacter::UseItem()
             if(Id==FName(TEXT("UNIFORM_FIELD"))){RequestUniform(Wardrobe::Field);return;}
             if(Id==FName(TEXT("UNIFORM_MAINT"))){RequestUniform(Wardrobe::Maintenance);return;}
             if(Id==FName(TEXT("UNIFORM_ENEMY"))){RequestUniform(Wardrobe::Enemy);return;}
+            if(Id==FName(TEXT("CHAFF"))){
+                if(!Equipment->IsAvailable(Items[Index])){NotifyFeedback(TEXT("NO CHAFF AVAILABLE"),TEXT("denied"));return;}
+                TArray<AMGSecurityCamera*> Targets;
+                for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)
+                    if(FVector::Dist2D(GetActorLocation(),It->GetActorLocation())<=800.f&&!It->IsDisabled())Targets.Add(*It);
+                if(Targets.IsEmpty()){NotifyFeedback(TEXT("NO ACTIVE CAMERA IN JAM RANGE"),TEXT("denied"));return;}
+                if(Equipment->ConsumeChaff()){
+                    for(auto* Camera:Targets)Camera->Jam();
+                    NotifyFeedback(TEXT("CHAFF / CAMERAS JAMMED FOR 8 SECONDS"),TEXT("camera_jam"));
+                }
+                return;
+            }
         }
     }
     if (!Equipment || Equipment->IsConfiscated())
@@ -904,6 +919,7 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
 bool AMGPlayerCharacter::IsCombatAlertActive() const
 {
     if (!GetWorld()) return false;
+    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)if(It->Threat()>=3)return true;
     for (TActorIterator<AMGGuardActor> It(GetWorld()); It; ++It)
         if (!It->IsIncapacitated() && It->GetAwarenessState() >= 3)
             return true;
