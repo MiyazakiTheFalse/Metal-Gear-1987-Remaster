@@ -28,9 +28,11 @@ In the normal mission, inspect the completed lift a second time. There is one le
 |---|---|---|
 | I · North printer | The signed weigh ticket shows zero load at 22:50 | Recovers the seal, opens III and Night Issue, and rings the east bell. A copied seal cannot count twice. |
 | II · South telephone | Dispatch asks Len to collect 047 at Return | Bluff at Intercom or use the relief phrase with the vest at Return. The bluff gets one attempt. |
-| Night Issue · Striped vest | Vale’s name is on a locker already | Wear the vest to walk past an unsuspecting inspector. Sprinting risks a check. |
+| Night Issue · Striped vest | Vale’s name is on a locker already | Walk past an unsuspecting inspector. Sprinting or lingering in front of them risks a check. Move on when they ask to read the badge. |
 | III · Centre rail | The tag still works on this floor | Straight through without spending the shift call. |
 | Yard threshold | The booking predates the briefing | The insert runs once. Backtracking for either clue leaves the clock running. |
+
+Radio advice is optional on the sorting floor and before committing in the yard. Connecting the gallery crew line changes who answers some questions. Ask again while the same exchange is on screen for a direct hint. The call leaves the clock running.
 
 Sort-floor clues last for this run. Reloading returns to the rescue checkpoint. Verify in Unreal by returning during a bluff, crossing the threshold twice, and finishing with just the receipt. Check that the phone cannot refresh a spent bluff. Add `-SortingOnly` to practise this room without importing a save.
 
@@ -72,6 +74,7 @@ Use Unreal 5.7 on Windows with C++ build tools. Start the normal mission for the
 | Use a nearby station while facing it | E | Left face button |
 | Shift caller | F | Top face button |
 | Bluff at Intercom | R | D-pad left |
+| Ask over radio, press again for direct advice | V | D-pad right |
 | Offer relief at Return | R | D-pad left |
 | Review the plan in sorting or the file in the yard | Tab | D-pad up |
 | Skip the insert | Space or fresh movement | Bottom face button or fresh movement |

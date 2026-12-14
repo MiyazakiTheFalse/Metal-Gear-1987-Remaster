@@ -715,7 +715,8 @@
       "stage": "Transfer",
       "beat_ids": [
         "freight.sorting",
-        "freight.inspection"
+        "freight.inspection",
+        "freight.channel"
       ],
       "provenance": "original_extension",
       "verification_status": "unverified",
@@ -788,7 +789,9 @@
         "Return during a race and check the timer",
         "Approach south phone at different patrol phases",
         "Walk in stripes, then sprint in view",
-        "Check contact loss and a report before first race"
+        "Check contact loss and a report before first race",
+        "Call for a clue, request direct help, then interrupt with movement and interaction",
+        "Walk past in uniform and repeat while lingering in front of the inspector"
       ]
     },
     {
@@ -796,7 +799,8 @@
       "stage": "Foreman",
       "beat_ids": [
         "freight.yard",
-        "freight.relief"
+        "freight.relief",
+        "freight.channel"
       ],
       "provenance": "original_extension",
       "verification_status": "unverified",
@@ -865,14 +869,16 @@
         "Skip the insert on arrival",
         "Board with and without the tape",
         "Recover after an expired bluff",
-        "Offer relief before and after a report, with and without the register"
+        "Offer relief before and after a report, with and without the register",
+        "Call for a clue, request direct help, then interrupt with movement and interaction"
       ]
     },
     {
       "id": "freight.issue",
       "stage": "Night issue",
       "beat_ids": [
-        "freight.issue"
+        "freight.issue",
+        "freight.channel"
       ],
       "provenance": "original_extension",
       "verification_status": "unverified",
@@ -942,7 +948,8 @@
         "Reverse through the east grille",
         "Ignore the vest and take the centre rail",
         "Inspect the hanger from both shoulders",
-        "Take the vest once and reload the rescue slot"
+        "Take the vest once and reload the rescue slot",
+        "Call for a clue, request direct help, then interrupt with movement and interaction"
       ]
     }
   ]

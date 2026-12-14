@@ -35,6 +35,8 @@ struct Passage {
     bool Weighed=false;
     bool Answering=false;
     double BellTime=0;
+    double Scrutiny=0;
+    bool BadgeWarning()const{return Scrutiny>=.45 && Scrutiny<2.;}
     int Focus=-1;
     double Rise=0, IssueRise=0, Caption=5;
     const char* Line="Vale   /   Car 047. The scales keep a copy of every load.";
@@ -71,7 +73,7 @@ struct Passage {
             Say("Dispatch   /   Relief in stripes to Return. Say 'Night ferry'. Len, collect 047.");
         }else{
             R.Vest=true;
-            Say("Vale   /   My name. Issued yesterday. Walk in stripes and I should pass.");
+            Say("Vale   /   My name. Issued yesterday. I was still asleep when they put me on this shift.");
         }
         return true;
     }
@@ -87,7 +89,21 @@ struct Passage {
         return R.Vest && Speed<=350 && (Inspector.State==Mood::Round||Inspector.State==Mood::Caution);
     }
     bool Observe(Freight::Run& R,double Dt,double X,double Y,double Speed,bool Visible){
-        const bool Reported=Inspector.Step(Dt,X,Y,Speed,Visible&&!AcceptedPace(R,Speed));
+        if(!(Dt>0.)||!std::isfinite(Dt))return false;
+        const bool Blending=AcceptedPace(R,Speed);
+        const double DX=X-Inspector.X,DY=Y-Inspector.Y;
+        const double Aim=std::atan2(DY,DX);
+        // Give an innocent pass room to finish. If the wearer lingers,
+        // the inspector stops to read the badge before raising suspicion.
+        if(Blending && Visible && Speed<65 && std::hypot(DX,DY)<185 &&
+           std::cos(Aim-Inspector.Yaw)>.7){
+            Scrutiny+=Dt;
+            if(BadgeWarning()){
+                Inspector.Face(Aim,Dt);
+                return false;
+            }
+        }else Scrutiny=0;
+        const bool Reported=Inspector.Step(Dt,X,Y,Speed,Visible&&(!Blending||Scrutiny>=2.));
         if(Answering){
             if(Inspector.State!=Freight::Mood::Round && Inspector.State!=Freight::Mood::Caution)
                 Answering=false;

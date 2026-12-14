@@ -264,6 +264,7 @@ void AFreightMode::Tick(float Dt)
         const double X=PC->GetPawn()->GetActorLocation().X;
         if(InSorting ? X>=100 : X< -60){
             InSorting=!InSorting;
+            AdviceLine.Close();
             MapOpen=false;
             Focus=Freight::Station::None;
         }
@@ -272,6 +273,7 @@ void AFreightMode::Tick(float Dt)
             // Retreat never freezes a live crossing or renews a spent bluff.
             if(Shot.Seen)Run.Step(Dt);
             TickSorting(Dt,PC);
+            TickChannel(Dt,PC);
             return;
         }
     }
@@ -342,6 +344,7 @@ void AFreightMode::Tick(float Dt)
             PlayCue(Freight::Foley::Radio);
         }
     }
+    if(HasSorting)TickChannel(Dt,PC);
     if(Cab){
         // Park beside the lane before lowering. Keep the runner's path clear.
         const double X=Run.Amnesty?FMath::Min(1720.,Cab->GetComponentLocation().X+220.*Dt):1350.;
@@ -358,6 +361,36 @@ void AFreightMode::Tick(float Dt)
     }
     if(Run.Bag)for(auto& Part:Basket)if(Part)Part->SetVisibility(false);
     if(Run.Copy&&Receipt)Receipt->SetVisibility(false);
+}
+
+void AFreightMode::TickChannel(float Dt,APlayerController* PC)
+{
+    const bool Allowed=Freight::Channel::Available(Run,Sort,InSorting);
+    const bool Interrupt=PC->WasInputKeyJustPressed(EKeys::E)||
+        PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left)||MapOpen;
+    AdviceLine.Tick(Dt,Allowed&&!Interrupt);
+    if(!Allowed||Interrupt)return;
+    if(PC->WasInputKeyJustPressed(EKeys::V)||PC->WasInputKeyJustPressed(EKeys::Gamepad_DPad_Right)){
+        const FVector Here=PC->GetPawn()->GetActorLocation();
+        AdviceLine.Ask(Freight::Advice(Run,Sort,InSorting,Sorting::InIssue(Here.X,Here.Y)));
+        PlayCue(Freight::Foley::Radio);
+    }
+}
+
+void AFreightHUD::DrawChannel(const AFreightMode& Mode,float Scale)
+{
+    if(!Mode.HasSorting||Mode.MapOpen||!Freight::Channel::Available(Mode.Run,Mode.Sort,Mode.InSorting))return;
+    const auto& Radio=Mode.AdviceLine;
+    const FLinearColor Warm(1,.74f,.35f);
+    DrawText(TEXT("V / D-right   Radio"),Warm,Canvas->SizeX-414*Scale,11*Scale,nullptr,Scale);
+    if(!Radio.Active())return;
+    const float Size=FMath::Min(Scale,Canvas->SizeX/1280.f);
+    const float Y=137*Scale;
+    DrawRect(FLinearColor(.01f,.025f,.035f,.92f),24,Y,940*Size,101*Size);
+    DrawText(UTF8_TO_TCHAR(Radio.Call.Question),Warm,38,Y+8*Size,nullptr,1.05f*Size);
+    const char* Reply=Radio.Direct?Radio.Call.Detail:Radio.Call.Answer;
+    DrawText(UTF8_TO_TCHAR(Reply),FLinearColor::White,38,Y+38*Size,nullptr,1.1f*Size);
+    DrawText(Radio.Direct?TEXT("FIELD NOTES"):TEXT("V / D-right again   Direct hint"),Warm,38,Y+73*Size,nullptr,.9f*Size);
 }
 
 void AFreightHUD::DrawAttention(const Freight::Watchman& G,FVector Position,float Scale)
@@ -404,13 +437,13 @@ void AFreightHUD::DrawSorting(const AFreightMode& Mode,float Scale)
         FString::Printf(TEXT("Reach Return   /   %.1f s"),R.RaceLeft()):
         FString::Printf(TEXT("Reach Dispatch   /   %.1f s"),R.Window());
     else if(R.Stage!=Freight::Phase::Waiting)Status=UTF8_TO_TCHAR(R.Goal());
-    else if(R.Vest&&R.HeardDispatch)Status=R.NeedsNumber()?TEXT("Relief needs a shift number. Read the yard register."):
-        TEXT("Offer relief at Return in the yard.");
-    else if(R.Vest)Status=TEXT("Relief vest on. Walk past the inspector. Sprinting draws attention.");
-    else if(R.HeardDispatch)Status=R.BluffUsed?TEXT("Find the striped vest in Night Issue, or return to the yard."):
-        TEXT("Bluff at Intercom, or find the striped vest in Night Issue.");
+    else if(R.Vest && R.HeardDispatch && R.NeedsNumber())Status=TEXT("Len is checking shift numbers. Look in the register.");
+    else if(R.Vest)Status=TEXT("Night shift   /   Walk. Keep moving past the watch.");
+    else if(R.HeardDispatch)Status=TEXT("Dispatch   /   Relief in stripes. Night ferry.");
     DrawText(Status,Paper,30,41*Scale,nullptr,1.12f*Scale);
-    if(Checking||Challenged){
+    if(Pass.BadgeWarning())
+        DrawText(TEXT("Watch   /   Wait. Let me read that badge."),Amber,30,98*Scale,nullptr,1.14f*Scale);
+    else if(Checking||Challenged){
         DrawAttention(Guard,FVector(Guard.X,Guard.Y,89),Scale);
     }else if(Guard.State==Mood::Search||Guard.State==Mood::Caution)
         DrawText(Guard.State==Mood::Search?TEXT("SEARCH"):TEXT("CAUTION"),Amber,30,98*Scale,nullptr,Scale);
@@ -420,7 +453,8 @@ void AFreightHUD::DrawSorting(const AFreightMode& Mode,float Scale)
     if(Challenged&&R.Caller&&!Guard.Vouched)Hint=TEXT("E / X   Show tag   /   Keeps your shift call");
     else if(Pass.Focus==Sorting::Scales)Hint=TEXT("E / X   Print claim ticket   /   Rings the east bell");
     else if(Pass.Focus==Sorting::Phone)Hint=TEXT("E / X   Listen to Dispatch");
-    else if(Pass.Focus==Sorting::Peg)Hint=TEXT("E / X   Put on relief vest   /   Walk past the watch");
+    else if(Pass.Focus==Sorting::Peg)Hint=TEXT("E / X   Put on the striped vest");
+    else if(Pass.BadgeWarning())Hint=TEXT("Keep walking");
     else if(Challenged||Checking)Hint=TEXT("Break contact behind cargo");
     else if(!Pass.Weighed){
         for(const auto& D:Sorting::Grilles)
@@ -438,6 +472,7 @@ void AFreightHUD::DrawSorting(const AFreightMode& Mode,float Scale)
         }
         if(!Hint.IsEmpty())DrawText(Hint,Amber,30,(Talking?Bottom+47*Scale:Y+10*Scale),nullptr,1.15f*Scale);
     }
+    DrawChannel(Mode,Scale);
     if(!Mode.MapOpen)return;
     const float Unit=FMath::Min(Scale,Canvas->SizeY/590.f);
     const float X=Canvas->SizeX-388*Unit,Y=95*Scale;
@@ -572,13 +607,12 @@ void AFreightHUD::DrawHUD()
             DrawText(TEXT("TRANSFER 047     /     VALE     /     TAB or D-up to close"),Amber,30,110*Scale,nullptr,1.15f*Scale);
             DrawText(TEXT("13 NOV    23:40   Filed        14 NOV    03:10   Rescue briefing        04:00   Transfer"),FLinearColor::White,30,150*Scale,nullptr,Scale);
             DrawText(UTF8_TO_TCHAR(R.File()),FLinearColor::White,30,187*Scale,nullptr,1.12f*Scale);
-        }else if(!R.Open() && R.Stage==Freight::Phase::Waiting){
+        }else if(!R.Open() && R.Stage==Freight::Phase::Waiting && !Mode->AdviceLine.Active()){
             const TCHAR* FileHint=R.Reports>0&&!R.Resets?TEXT("Watch report   /   Faster first crossing.    Tab / D-up   Review file"):
-                R.Vest&&!R.HeardDispatch?TEXT("Relief vest   /   Find the phone in sorting for the phrase.    Tab / D-up   File"):
-                R.HeardDispatch&&!R.Vest?TEXT("Night ferry   /   Relief wears stripes from Night Issue.    Tab / D-up   File"):
-                TEXT("047    /    Your name was filed before the briefing.     Tab / D-up   Review file");
+                TEXT("047    /    Filed before the briefing.     Tab / D-up   Review file");
             DrawText(FileHint,Amber,30,105*Scale,nullptr,1.06f*Scale);
         }
+        DrawChannel(*Mode,Scale);
     }
     if(!Link.Entered){
         // Only active attention produces a bearing. The plan never plots unseen staff.
@@ -625,7 +659,7 @@ void AFreightHUD::DrawHUD()
         }
         return;
     }
-    if(R.Read||R.Bag||R.Crew||R.Copy||R.Caller||R.HeardDispatch||R.Vest){
+    if((!Mode->HasSorting||Mode->MapOpen) && (R.Read||R.Bag||R.Crew||R.Copy||R.Caller||R.HeardDispatch||R.Vest)){
         const FString Items=FString(R.Archive?TEXT("QUAY LOG    "):TEXT(""))+
             (R.DeskCopy?TEXT("SEAL    "):TEXT(""))+(R.Log&&!R.Archive&&!R.DeskCopy?TEXT("SEAL    "):TEXT(""))+
             (R.Crew?TEXT("CREW LINE    "):TEXT(""))+(R.Register?TEXT("REGISTER    "):TEXT(""))+
@@ -732,8 +766,9 @@ void AFreightMode::TickInspector(float Dt,APlayerController* PC)
     FCollisionQueryParams Query(SCENE_QUERY_STAT(IssueSight),false,Pawn);
     const bool Visible=InSorting && FVector::Dist2D(Before,At)<850 &&
         !GetWorld()->LineTraceTestByChannel(Before+FVector(0,0,57),At+FVector(0,0,Eye),ECC_Visibility,Query);
+    const bool Reading=Sort.BadgeWarning();
     const bool Report=Sort.Observe(Run,Dt,At.X,At.Y,Pawn->GetVelocity().Size2D(),Visible);
-    if(Report || (G.State==Freight::Mood::Challenge && StateBefore!=G.State))PlayCue(Freight::Foley::Radio);
+    if((!Reading && Sort.BadgeWarning()) || Report || (G.State==Freight::Mood::Challenge && StateBefore!=G.State))PlayCue(Freight::Foley::Radio);
     const FVector Now(G.X,G.Y,89);
     InspectorBody->SetWorldLocationAndRotation(Now,FRotator(0,FMath::RadiansToDegrees(G.Yaw),0));
     InspectorGait.Advance(FVector::Dist2D(Now,Before),Dt);

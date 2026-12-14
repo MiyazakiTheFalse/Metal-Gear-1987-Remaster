@@ -7,7 +7,7 @@
 #include "FreightLink.h"
 #include "FreightGait.h"
 #include "FreightWatch.h"
-#include "SortingFloor.h"
+#include "FreightChannel.h"
 #include "FreightMode.generated.h"
 
 class AFreightMode;
@@ -42,6 +42,7 @@ class AFreightHUD : public AHUD
 public:
     virtual void DrawHUD() override;
 private:
+    void DrawChannel(const AFreightMode& Mode,float Scale);
     void DrawSorting(const AFreightMode& Mode,float Scale);
     void DrawAttention(const Freight::Watchman& G,FVector Position,float Scale);
 };
@@ -55,6 +56,7 @@ public:
     virtual void StartPlay() override;
     virtual void Tick(float DeltaSeconds) override;
     Sorting::Passage Sort;
+    Freight::Channel AdviceLine;
     bool HasSorting=false,InSorting=false;
     Freight::Run Run;
     Freight::Link Link;
@@ -71,6 +73,7 @@ private:
     void BuildSorting();
     void TickSorting(float Dt,APlayerController* PC);
     UStaticMeshComponent* SpawnWatchman(const FVector& Where);
+    void TickChannel(float Dt,APlayerController* PC);
     void TickInspector(float Dt,APlayerController* PC);
     Freight::Gait InspectorGait;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> InspectorBody;

@@ -810,7 +810,7 @@
       "state": {
         "transaction": "Question, local challenge, search on lost contact. A report costs first-race time and calls for a number at Return.",
         "persistence": "Transfer run. Only the completed lead returns to the rescue file.",
-        "ai_knowledge": "Bell gives only the east grille location to a free inspector. Live contact overrides the bell. Search goes to the last observed position."
+        "ai_knowledge": "Bell gives only the east grille location to a free inspector. Live contact overrides the bell. Search goes to the last observed position. A face-on stop in uniform earns a badge warning before a check. Passing normally or staying out of sight does not."
       },
       "interruptions": [
         "Backtrack",
@@ -824,7 +824,8 @@
         "Check contact loss and a report before first race",
         "Ring at different points in the round",
         "Compare with same walk without the response",
-        "Ensure a challenge survives the bell"
+        "Ensure a challenge survives the bell",
+        "Compare walking, sustained face-on stop, moving away on warning and occluded stop"
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -869,6 +870,52 @@
         "Try without a vest or phrase",
         "Verify roster recovery and repeat input",
         "Finish both departure choices"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "freight.channel",
+      "kind": "dialogue",
+      "provenance": "original_extension",
+      "intent": "Let the player choose when to get help and how explicit the answer should be",
+      "trigger": "V or D-pad right during the untimed approach or waiting phase",
+      "action": "Ask once for context, again for instructions",
+      "visual": {
+        "foreshadow": "Radio prompt in the header",
+        "impact": "Two caption lines and an optional follow-up",
+        "aftermath": "Normal objective and local interaction hints stay visible"
+      },
+      "audio": {
+        "origin": "Private channel",
+        "response": "Radio click. No recorded speech.",
+        "non_audio_equivalent": "Speaker and both lines in text"
+      },
+      "timing": {
+        "start_event": "V or D-pad right during the untimed approach or waiting phase",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "targets_pending_playtest"
+      },
+      "state": {
+        "transaction": "Change only the temporary caption",
+        "persistence": "Discard on transition or timeout",
+        "ai_knowledge": "Private call. The inspector keeps moving and does not hear it."
+      },
+      "interruptions": [
+        "Inspection",
+        "Use station",
+        "Start race",
+        "Open file",
+        "Enter yard",
+        "Reload"
+      ],
+      "verification": [
+        "Request each clue before and after changes in equipment",
+        "Verify no puzzle unlock or time pause",
+        "Verify crew and control sources",
+        "Interrupt advice with danger and check the prompt returns afterwards"
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"

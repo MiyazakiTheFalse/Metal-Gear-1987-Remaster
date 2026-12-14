@@ -1,5 +1,5 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/FreightRules.h"
-#include "../unreal/MGRemaster/Source/MGRemaster/Private/SortingFloor.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Private/FreightChannel.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/FreightGait.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/FreightLink.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/FoundrySuit.h"
@@ -404,6 +404,66 @@ static void Handover(int Hz){
         assert(R.Outcome()==(Take?2u:1u) && !R.OfferRelief());
     }
 }
+static void ChannelTest(int Hz){
+    using namespace Sorting;
+    Passage P;
+    Run R;
+    Channel C;
+    const double Dt=1./Hz;
+    auto Request=[&](bool Inside=false){
+        assert(Channel::Available(R,P,true));
+        C.Ask(Advice(R,P,true,Inside));
+        assert(C.Active()&&C.Call.Question&&C.Call.Answer&&C.Call.Detail);
+    };
+    Request();
+    assert(!C.Direct && std::strstr(C.Call.Answer,"Control"));
+    Request();assert(C.Direct && std::strstr(C.Call.Detail,"scales"));
+    for(int I=0;I<8*Hz;++I)C.Tick(Dt,true);
+    assert(!C.Active() && !C.Direct && !P.Weighed && !R.CanBluff());
+    P.Focus=Scales;
+    Request();
+    assert(!C.Direct && std::strstr(C.Call.Answer,"East"));
+    assert(P.Use(Scales,R));
+    P.Focus=Peg;
+    Request(true);
+    assert(!C.Direct && std::strstr(C.Call.Answer,"weren't assigned"));
+    C.Close();
+    R.Crew=true;
+    Request(true);assert(std::strstr(C.Call.Answer,"yesterday"));
+    assert(P.Use(Peg,R));
+    P.Focus=-1;
+    Request();
+    assert(!C.Direct && !R.CanRelieve() && std::strstr(C.Call.Detail,"phone"));
+    assert(P.Use(Phone,R));
+    Request();assert(!C.Direct && R.CanRelieve());
+    C.Tick(Dt,false);assert(!C.Active());
+    R.Reports=1;
+    Request();assert(!R.CanRelieve() && std::strstr(C.Call.Detail,"register"));
+    R.Use(Station::Register);
+    Request();assert(R.CanRelieve() && std::strstr(C.Call.Detail,"Intercom"));
+    assert(R.OfferRelief() && !Channel::Available(R,P,false));
+
+    Run Disguised;Disguised.Vest=true;
+    Passage Stationary;
+    auto& G=Stationary.Inspector;
+    // Face the inspector from the receiving end of the inspection lane.
+    G.Start(Inspection,false,1);
+    const double X=G.X,Y=G.Y+148;
+    for(int I=0;I<Hz;++I)Stationary.Observe(Disguised,Dt,X,Y,0,true);
+    assert(Stationary.BadgeWarning() && G.State==Mood::Round);
+    assert(!Channel::Available(Disguised,Stationary,true));
+    auto Pass=Stationary;
+    Pass.Observe(Disguised,Dt,X,Y,315,true);
+    assert(!Pass.BadgeWarning() && Pass.Inspector.State==Mood::Round);
+    auto Hidden=Stationary;
+    for(int I=0;I<Hz*6;++I)Hidden.Observe(Disguised,Dt,X,Y,0,false);
+    assert(!Hidden.BadgeWarning() && Hidden.Inspector.State==Mood::Round);
+    for(int I=0;I<Hz*4;++I)Stationary.Observe(Disguised,Dt,X,Y,0,true);
+    assert(G.State==Mood::Challenge && !Disguised.Reports);
+    assert(!Channel::Available(Disguised,Stationary,true));
+    Stationary.Observe(Disguised,Dt,X,Y,0,false);
+    assert(G.State==Mood::Search && !Channel::Available(Disguised,Stationary,true));
+}
 static void SortingRoutes(){
     assert(WalkSort(0,false,false).count({160,0})==0);
     assert(WalkSort(0,true,false).count({160,0}));
@@ -414,7 +474,7 @@ static void SortingRoutes(){
     for(Cell C:{Cell{-1960,-1100},{-1900,-1680},{-480,-1100},{160,0}})assert(Issue.count(C));
     auto South=WalkSort(1,false,false);
     assert(South.count({160,0})&&South.count({-1460,860}));
-    for(int Hz:{30,60,120}){InspectionTest(Hz);Scenarios(Hz);WatchResponse(Hz);Handover(Hz);}
+    for(int Hz:{30,60,120}){InspectionTest(Hz);Scenarios(Hz);WatchResponse(Hz);Handover(Hz);ChannelTest(Hz);}
     for(int Hz:{30,60,120})for(bool Tag:{false,true}){
         Sorting::Passage P;
         Run R;R.Caller=Tag;
