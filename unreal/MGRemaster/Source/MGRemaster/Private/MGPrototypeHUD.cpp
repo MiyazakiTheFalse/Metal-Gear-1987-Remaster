@@ -175,7 +175,7 @@ void AMGPrototypeHUD::DrawHUD()
             const auto S=Mission->GetOpeningProgress();
             for(const auto& B:Opening::Blocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
             for(const auto& B:Ventilation::Blocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
-            if(!Opening::Has(S,Opening::VentOff))Plot(-6200,-1760,1440,840,HudAmber);
+            if(!Opening::Has(S,Opening::VentOff))Plot(-6200,-1770,1760,860,HudAmber);
             if(!Opening::Has(S,Opening::GasMask))Plot(Ventilation::Mask.X,Ventilation::Mask.Y,80,80,HudGreen);
             if(!Opening::Has(S,Opening::GasRation))Plot(Ventilation::Ration.X,Ventilation::Ration.Y,70,70,HudGreen);
             if(!Opening::Gate1(S))Plot(-7200,0,48,400,HudAmber);
