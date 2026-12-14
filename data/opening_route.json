@@ -9,7 +9,8 @@
     "opening.ventilation",
     "opening.bell_house",
     "opening.east_landing",
-    "opening.yard_link"
+    "opening.yard_link",
+    "opening.coast"
   ],
   "bits": {
     "brief": 1,
@@ -97,6 +98,14 @@
       "via": "released passage to supplies",
       "require": 519,
       "reverse": true
+    },
+    {
+      "id": "coast.yard",
+      "from": "opening.coast",
+      "to": "opening.perimeter",
+      "require": 1,
+      "reverse": true,
+      "via": "dry road or shallows; shared inner yard opening"
     }
   ],
   "capture": {
@@ -140,5 +149,27 @@
     "release": "West office opens the 1F through route. Both stubs are approachable before release.",
     "reload": "Checkpoint on 1F. Lift parked downstairs. Keep yard_link and existing card, rescue and inventory state.",
     "recovery": "Centre stairs are independent of the lift, Card 2 and yard release. East stairs and upper door share the ordinary transfer gate."
+  },
+  "exterior": {
+    "area_m": [
+      25,
+      20
+    ],
+    "start": [
+      -11800,
+      0
+    ],
+    "wet_bounds_cm": [
+      -11000,
+      -9700,
+      -900,
+      100
+    ],
+    "optional_waders": true,
+    "truck_01": "Rear access; waders cache",
+    "truck_02": "Rear and south side openings; readable supply manifest",
+    "guard": "One dry-road patrol plus existing yard guards",
+    "save": "Additive bWadersOwned; original opening flags and capture requirements unchanged",
+    "effect": "Wet movement multiplier .55 without waders; .85 equipped. Moving wet noise +.28/+ .03. Combat noise not reduced. No unavoidable damage."
   }
 }
