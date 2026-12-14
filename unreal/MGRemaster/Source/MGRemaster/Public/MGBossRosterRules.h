@@ -38,13 +38,14 @@ struct State {
     unsigned Progress=0, Actor=0, Lane=0, Cycle=0;
     unsigned DisabledMask=0;
     bool Credited=false, OptionalBypass=false;
+    unsigned ActorCredits[4]={0,0,0,0};
     bool ValidSequence=false;
     unsigned SequenceLength=0;
     explicit State(Id id):Kind(id){}
     bool Done()const{return Current==Phase::Complete;}
     bool CanCommit(const Input& in)const{
         const auto s=Get(Kind);
-        if(!in.Engaged||!in.SafeRoute||(s.RequiresTool&&!in.ToolReady))return false;
+        if((Kind==Id::CowardDuck&&Progress>=s.Goals)||!in.Engaged||!in.SafeRoute||(s.RequiresTool&&!in.ToolReady))return false;
         if(Kind==Id::TX55&&(!ValidSequence||!in.SourceSequenceVerified))return false;
         // TX-55 is an environmental security cycle, not a sentient actor.
         return in.Observed||Kind==Id::TX55;
@@ -92,11 +93,11 @@ struct State {
            !in.Engaged||!in.ExposureClear||Kind==Id::TX55)return false;
         if(Get(Kind).RequiresTool&&!in.ToolReady)return false;
         if(Kind==Id::FireTrooper&&!in.HazardClear)return false;
-        if(Kind==Id::CowardDuck&&!in.HostagesSafe)return false;
+        if(Kind==Id::CowardDuck&&(!in.HostagesSafe||Progress>=Get(Kind).Goals))return false;
         if(Kind==Id::Mercenaries||Kind==Id::BloodyBrad){
             if(target!=Actor||(DisabledMask&(1u<<Actor)))return false;
             // Brad pair each take two alternating valid credits; no simultaneous attacks.
-            if(Kind==Id::Mercenaries||Progress>=2)DisabledMask|=1u<<Actor;
+            if(++ActorCredits[Actor]>=(Kind==Id::Mercenaries?1u:2u))DisabledMask|=1u<<Actor;
         }
         Credited=true;++Progress;
         if(Progress>=Get(Kind).Goals){
