@@ -147,3 +147,6 @@ a downloadable executable.
 
 ## Surveillance design gate
 [Doctrine 008 — Surveillance, placement and counterplay](docs/DOCTRINE_008_SURVEILLANCE.md) is mandatory for camera placement, route fairness, audiovisual feedback, and original-edition provenance. No camera may be added without a placement contract and a resource-free route or a specifically verified original exception. Camera and item records are maintained in the design register; source-stage implementation is not playtest sign-off.
+
+### Campaign-wide design and connectivity
+The [campaign graph](data/campaign_graph.json), [balance model](data/campaign_balance.json), [current portal graph](data/current_portals.json), [return journey ledger](data/backtracking_contracts.json) and [Easter egg ledger](data/easter_eggs.csv) are the integrated design baseline. [Doctrine 019](docs/DOCTRINE_019_CAMPAIGN_BALANCE.md) binds pressure and available equipment to story progression; [Doctrine 021](docs/DOCTRINE_021_BACKTRACKING.md) requires purposeful, recoverable return routes. These do not claim exact J2ME topology. The equivalent JavaScript contract audit passed 416 enumerated coarse states; the Python preflight is authored and the Unreal build remains unverified. Transfer 047 now uses an explicit quay-return option preserving the Snake snapshot.
