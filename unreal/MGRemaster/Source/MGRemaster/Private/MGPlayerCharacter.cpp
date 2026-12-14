@@ -7,6 +7,7 @@
 #include "MGGuardDog.h"
 #include "MGSecurityCamera.h"
 #include "MGEquipmentComponent.h"
+#include "MGSocialStealthRules.h"
 #include "MGPersonalKitRules.h"
 
 #include "Camera/CameraComponent.h"
@@ -524,9 +525,16 @@ float AMGPlayerCharacter::GetDisguiseVisibility(float Base,bool Calm,double Dist
     return Wardrobe::Recognition(Base,Uniforms.Worn==Wardrobe::Maintenance,
         Wardrobe::Industrial(Here.X,Here.Y),Calm,Ordinary,Distance);
 }
+bool AMGPlayerCharacter::IsSociallyCompliant() const{
+    const bool Ordinary=Health>0.f&&!bAiming&&!bIsProne&&!bIsCrouched&&!bInCover&&!IsSprinting()&&!bWading&&!bCodecOpen&&!bOpeningCinematic&&
+        !Evasion.Running()&&!IsBoxActive()&&!IsBinocularActive()&&Uniforms.Remaining<=0.f&&GetCharacterMovement()->IsMovingOnGround()&&
+        Equipment&&!Equipment->IsItemWindowOpen()&&!Equipment->IsWeaponWindowOpen();
+    return SocialStealth::Relaxed(Uniforms.Worn==Wardrobe::Enemy,Uniforms.EnemyOwned&&Equipment&&!Equipment->IsConfiscated(),
+        Equipment&&Equipment->GetEquippedWeaponIndex()==0,Ordinary,CombatNoiseTimer>0.f||QuietShotTimer>0.f);
+}
 bool AMGPlayerCharacter::CanChangeUniform() const
 {
-    if(!GetWorld() || Evasion.Running() || bAiming || bIsProne || bIsCrouched || bInCover || bSprinting ||
+    if(!GetWorld() || IsCombatAlertActive() || Evasion.Running() || bAiming || bIsProne || bIsCrouched || bInCover || bSprinting ||
        bCodecOpen || GetVelocity().Size2D()>15.f || CombatNoiseTimer>0.f || QuietShotTimer>0.f ||
        (Equipment && (Equipment->IsItemWindowOpen() || Equipment->IsWeaponWindowOpen())))return false;
     if(const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))

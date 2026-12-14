@@ -3,6 +3,7 @@
 #include "GameFramework/Actor.h"
 #include "MGRescueRankRules.h"
 #include "MGBellHouseRules.h"
+#include "MGSocialStealthRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -151,6 +152,15 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* UpperHazard=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* UpperBeam=nullptr;
     UPROPERTY(Transient) AMGMachinegunKid* UpperBoss=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* SocialGate=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* SocialReserve=nullptr;
+    UPROPERTY(Transient) class AMGGuardActor* SocialSentry=nullptr;
+    void CreateSocialPost();
+    void RefreshSocialPost();
+    void TickSocialPost(float Dt,AMGPlayerCharacter* Player);
+    bool SocialEligible(const AMGPlayerCharacter* Player) const;
+    bool InteractSocialPost(AMGPlayerCharacter* Player);
+    SocialStealth::Inspection SocialInspection;
     void CreateUpperWing();
     void RefreshUpperWing();
     void TickUpperWing(float Dt,AMGPlayerCharacter* Player);

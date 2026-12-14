@@ -306,8 +306,8 @@
       "basis": "MSX B2 entrance + MGS3 disguise",
       "acceptance": "Correct attire gate; not universal immunity; suspicion and change privacy",
       "status": "partial",
-      "evidence": "Wardrobe ownership; maintenance recognition",
-      "verification": "unverified"
+      "evidence": "Existing wardrobe plus opt-in social sentry, contextual enemy-uniform recognition, explicit live inspection, actual line of sight, wrong outfit/weapon/posture denial, interruptible check and optional supply post with safe egress. No canonical B2 entrance yet; runtime navigation, balance and art pending.",
+      "verification": "source_checked"
     },
     {
       "id": "UTILITY",

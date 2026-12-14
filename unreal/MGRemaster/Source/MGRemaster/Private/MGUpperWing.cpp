@@ -1,5 +1,6 @@
 #include "MGGrayFoxMission.h"
 #include "MGUpperWingRules.h"
+#include "MGSocialStealthRules.h"
 #include "MGAnnexRules.h"
 #include "MGMachinegunKid.h"
 #include "MGPlayerCharacter.h"
@@ -13,7 +14,7 @@
 #include "GameFramework/DamageType.h"
 #include "Kismet/GameplayStatics.h"
 namespace {
-enum Action { BlastPickup, InfraredPickup, PowerSwitch, ReserveCheck, ChutePickup, SmgPickup };
+enum Action { BlastPickup, InfraredPickup, PowerSwitch, ReserveCheck, ChutePickup, SmgPickup, SocialCheck, SocialSupply };
 }
 void AMGGrayFoxMission::CreateUpperWing(){
     using namespace UpperWing;
@@ -25,6 +26,7 @@ void AMGGrayFoxMission::CreateUpperWing(){
         if(A)A->Tags.Add(TEXT("MG_Breachable"));return A;
     };
     UpperEntry=Gate(11400,-500);
+    CreateSocialPost();
     UpperArenaGate=Gate(14400,0);UpperExitGate=Gate(16700,0);
     auto Cache=[this](Point P,int Marks){
         auto* A=SpawnBlock(TEXT("Station"),FVector(P.X,P.Y,-38),FVector(.7,.7,1.24),true);
@@ -76,6 +78,7 @@ void AMGGrayFoxMission::RefreshUpperWing(){
     auto Remove=[](AStaticMeshActor*& A){if(IsValid(A))A->Destroy();A=nullptr;};
     if(!Annex3::LandingOpen(AnnexProgress))return;
     Remove(UpperEntry);
+    RefreshSocialPost();
     if(Has(UpperProgress,Blast))Remove(UpperBlast);
     if(Has(UpperProgress,Infrared))Remove(UpperInfrared);
     if(Has(UpperProgress,PowerOff)){
@@ -93,6 +96,11 @@ void AMGGrayFoxMission::RefreshUpperWing(){
 }
 int32 AMGGrayFoxMission::FocusedUpper(const AMGPlayerCharacter* Player) const{
     if(!Player||!Annex3::LandingOpen(AnnexProgress))return INDEX_NONE;
+    const auto At=Player->GetActorLocation();
+    if(SocialStealth::InPost(At.X,At.Y,At.Z)){
+        if(!SocialInspection.Open&&CanReach(Player,SocialGate,185))return SocialCheck;
+        if(SocialInspection.Open&&At.Y>1500&&CanReach(Player,SocialReserve,185))return SocialSupply;
+    }
     if(UpperWing::Prepared(UpperProgress)&&CanReach(Player,UpperSmg,185))return SmgPickup;
     if(CanReach(Player,UpperBlast,185))return BlastPickup;
     if(CanReach(Player,UpperInfrared,185))return InfraredPickup;
@@ -103,6 +111,8 @@ int32 AMGGrayFoxMission::FocusedUpper(const AMGPlayerCharacter* Player) const{
 }
 FString AMGGrayFoxMission::UpperPrompt(int32 A) const{
     switch(A){
+    case SocialCheck:return SocialInspection.Left>0.f?TEXT("INSPECTION / STAND STILL"):TEXT("E / X   Present uniform at service post");
+    case SocialSupply:return TEXT("E / X   Check service ammunition reserve");
     case SmgPickup:return TEXT("E / X   Take submachine gun (optional)");
     case BlastPickup:return TEXT("E / X   Take blast suit");
     case InfraredPickup:return TEXT("E / X   Take infrared goggles");
@@ -123,6 +133,13 @@ bool AMGGrayFoxMission::CommitUpper(uint32 Bit,AMGPlayerCharacter* Player){
 bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
     using namespace UpperWing;
     switch(A){
+    case SocialCheck:return InteractSocialPost(Player);
+    case SocialSupply:
+        if(!SocialInspection.Open||Player->GetActorLocation().Y<=1500||!CanReach(Player,SocialReserve,185))return false;
+        if(bUnderAlert||!Player->IsSociallyCompliant()){Player->NotifyFeedback(TEXT("SERVICE RESERVE / CLEARANCE REQUIRED"),TEXT("denied"));return true;}
+        if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){SaveProgress(Player);Player->NotifyFeedback(TEXT("SERVICE RESERVE / AMMUNITION REFILLED"),TEXT("select"));}
+        else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
+        return true;
     case SmgPickup:
         if(auto* P=Cast<AMGEquipmentPickup>(UpperSmg)){
             if(Prepared(UpperProgress)&&P->TryAward(Player->GetEquipment())&&CommitUpper(Smg,Player))
@@ -155,6 +172,7 @@ void AMGGrayFoxMission::TickUpperWing(float Dt,AMGPlayerCharacter* Player){
     if(!Player||Player->GetHealth()<=0||!Annex3::LandingOpen(AnnexProgress))return;
     if(IsValid(UpperBoss)&&UpperBoss->IsDefeated()&&!Has(UpperProgress,KidDefeated))
         CommitUpper(KidDefeated,Player);
+    TickSocialPost(Dt,Player);
     const auto At=Player->GetActorLocation();
     const bool Powered=!Has(UpperProgress,PowerOff);
     UpperBeamAlert=Powered?FMath::Max(0.f,UpperBeamAlert-Dt):0.f;

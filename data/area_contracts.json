@@ -1716,7 +1716,8 @@
       "topology": {
         "adjacency": [
           "annex3.service_landing",
-          "upper.barracks"
+          "upper.barracks",
+          "upper.social_post"
         ],
         "gates": [
           "Uniform opens east wing; side walks or power isolation; beam hold expires"
@@ -2594,6 +2595,93 @@
         "CCTV occlusion and retained alarm",
         "Camera and crouch clearances",
         "Reload"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "upper.social_post",
+      "stage": "Optional utility service personnel post",
+      "beat_ids": [
+        "upper.preparation",
+        "annex3.hidden_uniform"
+      ],
+      "provenance": "remake_addition_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "8 x 10.5m side bay; one stationary sentry; no required gate or progression bypass.",
+      "arrival": {
+        "entry": "Utility wall opening x11800–12200 at y1000",
+        "safe_observation": "Main corridor outside post sensing bounds",
+        "first_goal": "Read uniform check sign, choose to enter or bypass",
+        "landmark": "Marked inspection strip and personnel shutter"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.utility"
+        ],
+        "gates": [
+          "Existing uniform acquisition for utility access; voluntary transient inspection"
+        ],
+        "choices": [
+          "Bypass",
+          "Wear correct uniform, stow weapon and submit to inspection",
+          "Leave at any time"
+        ],
+        "camera_clearance": "UE verification pending"
+      },
+      "visual": {
+        "forewarning": "Personnel sign",
+        "reveal": "Sentry and reserve",
+        "spatial_readability": "Door label and marked waiting area"
+      },
+      "audio": {
+        "sources": [
+          "Original inspection cue",
+          "Existing alert and interaction cues"
+        ],
+        "occlusion": "Real trace required for inspection; guard confined to local sensing",
+        "non_audio_equivalent": "Check prompt and caption"
+      },
+      "risk": {
+        "safe_points": [
+          "Main corridor",
+          "Return through open entrance"
+        ],
+        "exposure_windows": [
+          "Inspection while stationary",
+          "Suspicious posture or nearby scrutiny"
+        ],
+        "pressure": "One fixed actor; no wave or mandatory delay"
+      },
+      "timing": {
+        "trigger": "Explicit interaction while compliant and in reach",
+        "hint_policy": "Reason on denial",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "CHECK, acceptance and interruption text",
+        "control_plan": "Item use, select no weapon, E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Movement",
+          "Alert",
+          "Wrong outfit",
+          "Weapon selected",
+          "Reload"
+        ],
+        "recovery": "Retreat through same entrance; unconditional outward gate operation"
+      },
+      "tests": [
+        "No uniform substitute",
+        "Weapon selected",
+        "Aim/sprint/crouch",
+        "Alert and close recognition",
+        "Interrupted and successful inspection",
+        "Downed sentry cannot authorize",
+        "Return and reload",
+        "Mandatory utility route unchanged"
       ],
       "test_evidence": []
     }

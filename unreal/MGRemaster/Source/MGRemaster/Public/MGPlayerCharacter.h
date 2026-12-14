@@ -92,6 +92,8 @@ public:
     bool IsBoxCameraConcealed(bool Calm,bool Tracked,double Distance) const;
     float GetChaffRadarSeconds() const { return ChaffRadarSeconds; }
     float GetDisguiseVisibility(float Base,bool Calm,double Distance) const;
+    UFUNCTION(BlueprintPure, Category="Equipment|Disguise")
+    bool IsSociallyCompliant() const;
     bool HasMaintenanceUniform() const { return Uniforms.Owned; }
     uint8 GetWornUniform() const { return static_cast<uint8>(Uniforms.Worn); }
     float GetUniformChangeRemaining() const { return Uniforms.Remaining; }

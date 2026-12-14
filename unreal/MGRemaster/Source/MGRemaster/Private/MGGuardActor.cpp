@@ -1,6 +1,7 @@
 #include "MGGuardActor.h"
 #include "MGFoundry.h"
 #include "MGMercenaryRules.h"
+#include "MGSocialStealthRules.h"
 #include "EngineUtils.h"
 #include "Sound/SoundBase.h"
 
@@ -52,6 +53,7 @@ void AMGGuardActor::PlaySecurityCue(const TCHAR* Cue,float Volume){
     const FString Ref=FString::Printf(TEXT("/Game/Feedback/%s.%s"),Cue,Cue);
     if(auto* Sound=LoadObject<USoundBase>(nullptr,*Ref))UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorLocation(),Volume);
 }
+void AMGGuardActor::ConfigureSocialSentry(){bSocialSentry=true;Tags.Add(TEXT("MG_SocialSentry"));}
 void AMGGuardActor::ConfigureOpeningSecurity(bool Resting){
     bSecurityEnabled=true;bResting=Resting;
     if(Resting){Tags.Add(TEXT("MG_Resting"));ProxyBody->SetRelativeRotation(FRotator(0,0,18));}
@@ -118,6 +120,7 @@ void AMGGuardActor::HearWallKnock(const FVector& SoundLocation, const FVector& W
 
 void AMGGuardActor::MoveToward(const FVector& Destination, float Speed, float DeltaSeconds)
 {
+    if(bSocialSentry)return; // fixed authored inspection post; no pursuit into mandatory route
     const FVector Goal=IsMercenary()?FVector(MercenaryStore::X(Destination.X),MercenaryStore::Y(Destination.Y),GetActorLocation().Z):Destination;
     const FVector Diff = (Goal - GetActorLocation()).GetSafeNormal2D();
     if (Diff.IsNearlyZero()) return;
@@ -358,7 +361,15 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     if(WakeDelay>0.f)return;
     Frame.hearing_range_m = GuardPerception::HearingRange(bAcousticBlocked,Noise);
     Frame.visibility = Player->GetDisguiseVisibility(Player->GetVisibilityFactor(),AwarenessState==0,Distance);
+    if(bSocialSentry){
+        const auto At=Player->GetActorLocation();
+        const bool Local=SocialStealth::InPost(At.X,At.Y,At.Z);
+        // Neither clothes nor civilian behaviour erase confirmed combat memory.
+        Frame.visibility=SocialStealth::Recognition(Player->GetVisibilityFactor(),Local,Player->IsSociallyCompliant(),bCombatMemory||Suspicion>=.68f,Distance);
+        if(!Local){Frame.visibility=0.f;Frame.noise=0.f;}
+    }
     Frame.noise = GuardPerception::HearingNoise(bAcousticBlocked,Noise);
+    if(bSocialSentry){const auto At=Player->GetActorLocation();if(!SocialStealth::InPost(At.X,At.Y,At.Z))Frame.noise=0.f;}
     Frame.suspicion = Suspicion;
     Frame.delta_seconds = DeltaSeconds;
     Frame.line_of_sight = bHasLineOfSight ? 1u : 0u;
@@ -430,7 +441,9 @@ void AMGGuardActor::Tick(float DeltaSeconds)
         for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It)
             if(*It!=this&&It->IsMercenary()&&!It->IsIncapacitated()&&It->IsWindingUpAttack()){bTeamTurn=false;break;}
     }
-    const bool bCanStrike=bTeamTurn&&!IsReporting()&&AwarenessState==3 && StaggerSeconds<=0.f &&
+    const auto PlayerAt=Player->GetActorLocation();
+    const bool bLocalStrike=!bSocialSentry||SocialStealth::InPost(PlayerAt.X,PlayerAt.Y,PlayerAt.Z);
+    const bool bCanStrike=bLocalStrike&&bTeamTurn&&!IsReporting()&&AwarenessState==3 && StaggerSeconds<=0.f &&
         AttackCooldown<=0.f && GuardPerception::CanStrike(bHasLineOfSight&&bClearStrike,bFacingStrike,Distance);
     if(!bCanStrike) AttackWindup=0.f;
     else if(AttackWindup<=0.f) AttackWindup=.35f;
@@ -445,6 +458,11 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     }
 
     if (StaggerSeconds > 0.f || IsReporting()) return;
+    if(bSocialSentry){
+        // Return to the posted west-facing orientation when calm. Never move into the utility corridor.
+        const FRotator Goal=AwarenessState>=2?(LastKnownPlayerPosition-GetActorLocation()).Rotation():FRotator(0,180,0);
+        SetActorRotation(FMath::RInterpTo(GetActorRotation(),FRotator(0,Goal.Yaw,0),DeltaSeconds,4.f));return;
+    }
     // Noise investigations are interruptible by real detection/alert.
     if (AdvanceNoiseInvestigation(DeltaSeconds))
     {
