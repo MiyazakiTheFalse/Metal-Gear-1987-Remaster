@@ -1,0 +1,198 @@
+#include "MGGrayFoxMission.h"
+#include "MGOpeningRules.h"
+#include "MGGrayFoxSaveGame.h"
+#include "MGPlayerCharacter.h"
+#include "MGEquipmentComponent.h"
+#include "MGGuardActor.h"
+#include "MGFoundry.h"
+#include "Camera/CameraActor.h"
+#include "Components/PointLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "mg_legacy_core.h"
+
+namespace {
+const FString OpeningSlot=TEXT("GrayFoxSliceV1"); // existing transfer and rescue slot
+enum Target { PickupPistol, CardOne, PickupFood, CardTwo, RescuePrisoner, CapturePoint, Count };
+constexpr Opening::Bit Bits[]={Opening::Weapon,Opening::Card1,Opening::Ration,Opening::Card2,Opening::Intel};
+}
+void AMGGrayFoxMission::CreateOpening(){
+    using namespace Opening;
+    SpawnBlock(TEXT("Floor"),FVector(-6600,0,-150),FVector(60,20,1),true);
+    for(const auto& B:Blocks)
+        SpawnBlock(TEXT("Annex3Structure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
+    auto Gate=[this](int X){
+        auto* A=SpawnBlock(TEXT("Annex3Gate"),FVector(X,0,90),FVector(.48,4,3.8),true);
+        if(A)A->Tags.Add(TEXT("MG_Breachable"));
+        return A;
+    };
+    OpeningGate1=Gate(-7200);OpeningGate2=Gate(-5200);
+    const Point Points[]={Opening::Pistol,FirstCard,Opening::Food,SecondCard,Opening::Prisoner,Opening::Capture};
+    OpeningTargets.SetNumZeroed(Count);
+    for(int32 I=0;I<Count;++I){
+        const auto& P=Points[I];
+        const bool Person=I==RescuePrisoner;
+        auto* A=SpawnBlock(TEXT("Station"),FVector(P.X,P.Y,Person?-11:-38),
+                            Person?FVector(.5,.5,1.78):FVector(.7,.7,1.24),true);
+        OpeningTargets[I]=A;
+        if(A){
+            A->Tags.Add(TEXT("MG_Breachable"));
+            if(Person)MGFoundry::DressRunner(A->GetStaticMeshComponent());
+            else MGFoundry::DressConsole(A->GetStaticMeshComponent(),I==CardOne?1:I==CardTwo?2:3,false);
+        }
+    }
+    // Keep the first cinematic/observation refuge outside all patrol perception ranges.
+    for(const auto& G:Guards)
+        GetWorld()->SpawnActor<AMGGuardActor>(FVector(G.X,G.Y,-11),FRotator(0,0,0));
+    for(int X=-9300;X<=-3900;X+=600){
+        auto* L=NewObject<UPointLightComponent>(this);
+        L->SetWorldLocation(FVector(X,0,230));
+        L->SetIntensityUnits(ELightUnits::Lumens);L->SetIntensity(6800);
+        L->SetAttenuationRadius(1050);L->SetCastShadows(false);
+        L->SetLightColor(X<-7800?FLinearColor(.66f,.82f,1.f):FLinearColor(.92f,.88f,.74f));
+        L->RegisterComponent();
+    }
+    RefreshOpening();
+}
+void AMGGrayFoxMission::RefreshOpening(){
+    auto Remove=[](AStaticMeshActor*& A){if(IsValid(A))A->Destroy();A=nullptr;};
+    if(Opening::Gate1(OpeningProgress))Remove(OpeningGate1);
+    if(Opening::Gate2(OpeningProgress))Remove(OpeningGate2);
+    for(int32 I=0;I<CapturePoint;++I)
+        if(OpeningTargets.IsValidIndex(I)&&Opening::Has(OpeningProgress,Bits[I]))Remove(OpeningTargets[I]);
+}
+void AMGGrayFoxMission::InitializeOpening(AMGPlayerCharacter* Player){
+    using namespace Opening;
+    const auto P=Anchor(OpeningProgress);
+    Player->SetActorLocation(FVector(P.X,P.Y,-11),false,nullptr,ETeleportType::TeleportPhysics);
+    CurrentLocation=Player->GetActorLocation();
+    if(auto* E=Player->GetEquipment())
+        E->RestoreOpeningInventory(Has(OpeningProgress,Weapon),Has(OpeningProgress,Card1),
+            Has(OpeningProgress,Card2),OpeningAmmo,OpeningRations);
+    bPlayerInitialised=true;
+    auto* PC=Cast<APlayerController>(Player->GetController());
+    if(PC)PC->SetControlRotation(FRotator(-8,0,0));
+    if(!Has(OpeningProgress,Brief)){
+        if(PC){
+            const FVector Eye(-9510,650,225),Focus(-8500,0,20);
+            OpeningCamera=GetWorld()->SpawnActor<ACameraActor>(Eye,(Focus-Eye).Rotation());
+            if(IsValid(OpeningCamera)){
+                IntroRemaining=12.f;
+                Player->SetOpeningCinematic(true);
+                PC->SetViewTarget(OpeningCamera);
+                return;
+            }
+        }
+        FinishOpeningIntro(Player);
+    }else{
+        Dialogue=TEXT("Operation Intrude N313 / checkpoint restored.");
+        DialogueTimeRemaining=4.f;
+    }
+}
+FString AMGGrayFoxMission::GetOpeningIntroText() const {
+    if(IntroRemaining>8.f)return TEXT("1995 / OUTER HEAVEN\nGray Fox: Command... I've found something. [Signal lost]");
+    if(IntroRemaining>4.f)return TEXT("BIG BOSS: Snake, this is Operation Intrude N313. Find Gray Fox.");
+    return TEXT("SNAKE: Understood. I'll find a way inside.");
+}
+void AMGGrayFoxMission::FinishOpeningIntro(AMGPlayerCharacter* Player){
+    IntroRemaining=0;
+    Player->SetOpeningCinematic(false);
+    if(auto* PC=Cast<APlayerController>(Player->GetController()))PC->SetViewTarget(Player);
+    if(IsValid(OpeningCamera))OpeningCamera->Destroy();
+    OpeningCamera=nullptr;
+    OpeningProgress=Opening::Acquire(OpeningProgress,Opening::Brief);
+    if(!SaveOpening(Player))Player->NotifyFeedback(TEXT("CHECKPOINT NOT SAVED / RETRY AT NEXT PICKUP"),TEXT("denied"));
+    Dialogue=TEXT("BIG BOSS: Avoid patrols. Find equipment in the yard.");
+    DialogueTimeRemaining=6.f;
+}
+void AMGGrayFoxMission::TickOpening(float Dt,AMGPlayerCharacter* Player){
+    if(!Player)return;
+    CurrentLocation=Player->GetActorLocation();
+    UpdateGuardAlert();
+    if(IntroRemaining>0.f){
+        const float Before=IntroRemaining;
+        IntroRemaining=FMath::Max(0.f,IntroRemaining-FMath::Max(0.f,Dt));
+        if(Before>8.f&&IntroRemaining<=8.f&&IsValid(OpeningCamera)){
+            const FVector Eye(-9350,-700,210),Focus(-8830,0,-10);
+            OpeningCamera->SetActorLocationAndRotation(Eye,(Focus-Eye).Rotation());
+        }
+        if(IntroRemaining<=0.f)FinishOpeningIntro(Player);
+    }
+}
+int32 AMGGrayFoxMission::FocusedOpening(const AMGPlayerCharacter* Player) const {
+    for(int32 I=0;I<OpeningTargets.Num();++I)
+        if(CanReach(Player,OpeningTargets[I],I==RescuePrisoner?210.f:185.f))return I;
+    return INDEX_NONE;
+}
+FString AMGGrayFoxMission::OpeningPrompt(const AMGPlayerCharacter* Player) const {
+    if(IsOpeningIntro())return TEXT("E / X   Skip briefing");
+    switch(FocusedOpening(Player)){
+    case PickupPistol:return TEXT("E / X   Recover test stun pistol");
+    case CardOne:return TEXT("E / X   Take Card 1");
+    case PickupFood:return TEXT("E / X   Take ration (optional)");
+    case CardTwo:return TEXT("E / X   Take Card 2");
+    case RescuePrisoner:return TEXT("E / X   Speak to prisoner (optional)");
+    case CapturePoint:return TEXT("E / X   Inspect security transfer point");
+    default:return FString();
+    }
+}
+FString AMGGrayFoxMission::OpeningObjective() const{
+    if(IsOpeningIntro())return TEXT("Operation Intrude N313");
+    if(!Opening::Has(OpeningProgress,Opening::Weapon))return TEXT("Search the yard for equipment.");
+    if(!Opening::Has(OpeningProgress,Opening::Card1))return TEXT("Find Card 1 and enter the security wing.");
+    if(!Opening::Has(OpeningProgress,Opening::Card2))return TEXT("Explore the security wing. Find Card 2.");
+    return TEXT("Investigate the transfer point beyond the east gate.");
+}
+bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
+    if(!Player||!Player->GetEquipment()||!Opening::Valid(OpeningProgress)||
+       (bCapture&&!Opening::CanCapture(OpeningProgress)))return false;
+    auto* E=Player->GetEquipment();
+    auto* Save=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
+    if(!Save)return false;
+    OpeningAmmo=FMath::Clamp(E->GetStunRounds(),0,8);
+    OpeningRations=FMath::Clamp(E->GetRationCount(),0,1);
+    Save->SchemaVersion=2;
+    Save->bOpeningCampaign=true;
+    Save->OpeningProgress=OpeningProgress;
+    Save->OpeningAmmo=OpeningAmmo;
+    Save->OpeningRations=OpeningRations;
+    Save->MissionFlags=bCapture?uint32(MG_FOX_CAPTURED|MG_FOX_CONFISCATED):0u;
+    Save->CheckpointLocation=bCapture?FVector(-950,0,-11):Player->GetActorLocation();
+    return UGameplayStatics::SaveGameToSlot(Save,OpeningSlot,0);
+}
+bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
+    if(!Player||Player->GetHealth()<=0)return false;
+    if(IsOpeningIntro()){FinishOpeningIntro(Player);return true;}
+    const int32 I=FocusedOpening(Player);
+    if(I==INDEX_NONE)return false;
+    if(I==CapturePoint){
+        if(!Opening::CanCapture(OpeningProgress))return false;
+        if(bUnderAlert){Player->NotifyFeedback(TEXT("BREAK CONTACT BEFORE INSPECTING"),TEXT("denied"));return true;}
+        // Durable inventory snapshot BEFORE travel. Failed writes never strand Snake.
+        if(!SaveOpening(Player,true)){
+            Player->NotifyFeedback(TEXT("CAPTURE CHECKPOINT FAILED / RETRY"),TEXT("denied"));return true;
+        }
+        Player->NotifyFeedback(TEXT("SECURITY TRANSFER / CONTACT LOST"),TEXT("denied"));
+        UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,TEXT("FromOpeningCapture"));
+        return true;
+    }
+    const auto Next=Opening::Acquire(OpeningProgress,Bits[I]);
+    if(Next==OpeningProgress)return true;
+    auto* E=Player->GetEquipment();
+    if(!E)return false;
+    if(I==PickupPistol&&!E->AwardWeapon(TEXT("STUN"),8))return false;
+    if(I==PickupFood&&!E->AwardItem(TEXT("RATION"),1))return false;
+    OpeningProgress=Next;
+    E->SetOpeningCards(Opening::Has(Next,Opening::Card1),Opening::Has(Next,Opening::Card2));
+    if(I==RescuePrisoner){
+        Dialogue=TEXT("PRISONER: They moved a FOXHOUND operative to the secret cells.");
+        DialogueTimeRemaining=6.f;
+    }else Player->NotifyFeedback(I==PickupPistol?TEXT("STUN PISTOL / OPEN WEAPON WINDOW TO EQUIP"):
+        I==CardOne?TEXT("CARD 1 / FIRST GATE OPEN"):I==CardTwo?TEXT("CARD 2 / TRANSFER ACCESS"):TEXT("RATION ACQUIRED"),TEXT("select"));
+    RefreshOpening();
+    if(!SaveOpening(Player))Player->NotifyFeedback(TEXT("CHECKPOINT WRITE FAILED"),TEXT("denied"));
+    return true;
+}
