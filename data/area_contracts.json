@@ -1542,7 +1542,8 @@
       "topology": {
         "adjacency": [
           "opening.perimeter",
-          "opening.transfer"
+          "opening.transfer",
+          "opening.ventilation"
         ],
         "gates": [
           "Weapon and Card 1 open gate; Card 2 opens east transfer; retreat west"
@@ -1923,6 +1924,87 @@
         "No duplicate pickups"
       ],
       "test_evidence": []
+    },
+    {
+      "id": "opening.ventilation",
+      "stage": "s02 / B1 security wing",
+      "beat_ids": [
+        "opening.ventilation_loop"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "18 x 12 m, flat provisional topology; 4m west and 3m east airlocks, 5.2m divider; preserve both card gates",
+      "arrival": {
+        "entry": "Both airlocks off the south boundary of existing security corridor",
+        "safe_observation": "Mask station and vestibules before marked hazard",
+        "first_goal": "Choose main route, mask or isolation",
+        "landmark": "Labeled ventilation duct and control"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.security"
+        ],
+        "gates": [
+          "Existing Card 1 and weapon only"
+        ],
+        "choices": [
+          "Main route without mask",
+          "Gas route with mask",
+          "Isolate from east vestibule; return freely"
+        ],
+        "camera_clearance": "Standing clearance checked statically; both shoulder views in UE pending"
+      },
+      "visual": {
+        "forewarning": "GAS/MASK signs at door",
+        "reveal": "Industrial store, extraction ducts, airlock baffle and threshold strips",
+        "spatial_readability": "Clean-air and active/isolated gas phase labels; expanded radar"
+      },
+      "audio": {
+        "sources": [
+          "Existing UI and injury cues"
+        ],
+        "occlusion": "Native UE test required",
+        "non_audio_equivalent": "Text and threshold geometry"
+      },
+      "risk": {
+        "safe_points": [
+          "West and east vestibules; ordinary security corridor"
+        ],
+        "exposure_windows": [
+          "First pulse after 1.25s then 4 damage per .5s if unprotected"
+        ],
+        "pressure": "Optional hazard; mask or isolation removes exposure"
+      },
+      "timing": {
+        "trigger": "Enter gas boundary",
+        "hint_policy": "Contextual prompts; no forced camera",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Gas state and item prompts",
+        "control_plan": "Existing E/X, item window and use controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Death/reload",
+          "Alert pursuit",
+          "Unequip mask",
+          "Full ration capacity"
+        ],
+        "recovery": "Both exits; existing safe checkpoint anchors; no mandatory health cost"
+      },
+      "tests": [
+        "71 legal state connectivity",
+        "Each airlock reachable; no gate bypass",
+        "Mask/vent/cache save and capture restoration",
+        "Controller and keyboard, signage, actual camera"
+      ],
+      "test_evidence": [
+        "tools/test_ventilation_rules.cpp",
+        "tools/validate_ventilation_layout.py"
+      ]
     }
   ]
 }
