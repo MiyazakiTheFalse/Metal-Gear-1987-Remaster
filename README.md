@@ -55,7 +55,7 @@ On your UE5.7 Windows host, from the repository root:
 .\scripts\prepare_content.ps1 -UnrealRoot 'C:\Program Files\Epic Games\UE_5.7' -Launch
 ```
 
-This imports and validates native `Content/` packages, opens `/Game/Maps/OuterHeavenTest` for Play-in-Editor, and preserves the runtime-generated map and existing art. See [Content instructions](unreal/MGRemaster/Content/README.md). The packaging script calls the same preparation step. Generated assets are prototype content; the actual editor execution has not been verified here.
+This imports and validates native `Content/` packages, opens `/Game/Maps/OuterHeavenTest` for Play-in-Editor, and preserves the runtime-generated map and existing art. See [Content instructions](unreal/MGRemaster/Content/README.md). The packaging script calls the same preparation step. Generated assets are prototype content; the actual editor execution has not been verified here. For independent asset iteration pass `-Module shoot_gunner_audio,player_audio` without `-Launch`; dependency-aware [content catalog](tools/content_catalog.py) preserves all native paths and requires full closure for launch/package.
 
 ## Windows packaging
 
