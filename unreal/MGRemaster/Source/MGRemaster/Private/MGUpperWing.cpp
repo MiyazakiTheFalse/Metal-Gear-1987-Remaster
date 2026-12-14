@@ -118,7 +118,7 @@ bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
 }
 void AMGGrayFoxMission::TickUpperWing(float Dt,AMGPlayerCharacter* Player){
     using namespace UpperWing;
-    if(!Player||!Annex3::LandingOpen(AnnexProgress))return;
+    if(!Player||Player->GetHealth()<=0||!Annex3::LandingOpen(AnnexProgress))return;
     if(IsValid(UpperBoss)&&UpperBoss->IsDefeated()&&!Has(UpperProgress,KidDefeated))
         CommitUpper(KidDefeated,Player);
     const auto At=Player->GetActorLocation();
