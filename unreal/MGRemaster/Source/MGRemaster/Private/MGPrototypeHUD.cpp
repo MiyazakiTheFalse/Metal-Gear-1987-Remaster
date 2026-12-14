@@ -65,7 +65,7 @@ void AMGPrototypeHUD::DrawHUD()
     }
     // Safe margins and relative placement matter on 720p and widescreen.
     DrawRect(HudPanel, Margin, Margin, 310.f * UiScale, 98.f * UiScale);
-    DrawText(TEXT("SOLID SNAKE / FOXHOUND"), HudGreen,
+    DrawText(FString::Printf(TEXT("SOLID SNAKE / CLASS %u"),Mission?Mission->GetRescueClass():1u), HudGreen,
              Margin + 12.f * UiScale, Margin + 8.f * UiScale,
              nullptr, 0.91f * UiScale, false);
     DrawText(TEXT("LIFE"), FLinearColor::White,
@@ -73,10 +73,10 @@ void AMGPrototypeHUD::DrawHUD()
              nullptr, 0.84f * UiScale, false);
     DrawBar(this, Margin + 65.f * UiScale, Margin + 39.f * UiScale,
             224.f * UiScale, 10.f * UiScale,
-            Player->GetHealth() / 100.f,
+            Player->GetHealth() / Player->GetMaxHealth(),
             Player->GetHealth() <= 28.f ? HudRed : HudGreen);
-    DrawText(FString::Printf(TEXT("%3.0f / 100    %s"),
-             Player->GetHealth(), *Player->GetPostureText()), HudMuted,
+    DrawText(FString::Printf(TEXT("%3.0f / %.0f    %s"),
+             Player->GetHealth(),Player->GetMaxHealth(), *Player->GetPostureText()), HudMuted,
              Margin + 12.f * UiScale, Margin + 62.f * UiScale,
              nullptr, 0.78f * UiScale, false);
 
