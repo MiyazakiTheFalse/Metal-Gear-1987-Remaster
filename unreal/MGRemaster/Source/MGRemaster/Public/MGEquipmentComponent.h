@@ -45,6 +45,11 @@ public:
 
     void SetConfiscated(bool bSeized);
     void SetMaintenanceOwned(bool bOwned);
+    void SetEnemyOwned(bool bOwned);
+    void RestoreAnnexEquipment(int32 Ammo,int32 Rations,bool Card,bool Charge);
+    void SyncAnnexItems(bool Card,bool Charge);
+    bool ResupplyAnnex();
+    int32 GetRationCount() const;
     bool IsAvailable(const FMGEquipmentEntry& Entry) const;
     void OpenWeaponWindow();
     void CloseWeaponWindow();
