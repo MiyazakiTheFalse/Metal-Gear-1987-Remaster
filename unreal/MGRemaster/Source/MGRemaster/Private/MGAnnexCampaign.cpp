@@ -135,7 +135,11 @@ bool AMGGrayFoxMission::CommitAnnex(uint32 Bit,AMGPlayerCharacter* Player){
     auto* E=Player->GetEquipment();
     if(Bit==Gear){
         E->RestoreAnnexEquipment(bOpeningCampaign?OpeningAmmo:8,bOpeningCampaign?OpeningRations:1,false,false);
-        if(bOpeningCampaign)E->SetOpeningCards(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2));
+        if(bOpeningCampaign){
+            E->SetOpeningCards(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2));
+            bUnwantedTransmitter=true;
+            E->SetTransmitterOwned(true);
+        }
     }
     else E->SyncAnnexItems(Has(AnnexProgress,Card),Has(AnnexProgress,Charge)&&!Has(AnnexProgress,Breach));
     RefreshAnnex();
