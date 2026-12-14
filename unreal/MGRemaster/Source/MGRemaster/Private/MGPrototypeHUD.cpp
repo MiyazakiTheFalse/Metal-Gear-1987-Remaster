@@ -7,6 +7,7 @@
 #include "MGGuardActor.h"
 #include "MGPlayerCharacter.h"
 #include "Engine/Canvas.h"
+#include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -68,11 +69,15 @@ void AMGPrototypeHUD::DrawHUD()
     // Actual guard awareness drives radar vs threat overlay.
     int32 MaxThreat = 0;
     float MaxSuspicion = 0.f;
+    float Recovery = 0.f;
+    bool bAttackWarning=false;
     for (TActorIterator<AMGGuardActor> Guard(GetWorld()); Guard; ++Guard)
     {
         if (Guard->IsIncapacitated()) continue;
         MaxThreat = FMath::Max(MaxThreat, static_cast<int32>(Guard->GetAwarenessState()));
         MaxSuspicion = FMath::Max(MaxSuspicion, Guard->GetSuspicion());
+        Recovery=FMath::Max(Recovery,Guard->GetRecoveryRemaining());
+        bAttackWarning|=Guard->IsWindingUpAttack();
     }
 
     const float RadarSize = 170.f * UiScale;
@@ -82,10 +87,13 @@ void AMGPrototypeHUD::DrawHUD()
     if (MaxThreat >= 2)
     {
         const FLinearColor ThreatColor = MaxThreat >= 3 ? HudRed : HudAmber;
-        DrawText(MaxThreat >= 3 ? TEXT("ALERT") : TEXT("EVASION"), ThreatColor,
+        DrawText(MaxThreat >= 3 ? TEXT("! ALERT") : TEXT("EVASION"), ThreatColor,
                  RadarX + 22.f * UiScale, RadarY + 14.f * UiScale,
                  nullptr, 1.12f * UiScale, false);
-        DrawText(TEXT("RADAR OFFLINE"), HudMuted,
+        const FString ThreatDetail=bAttackWarning?TEXT("! STRIKE / EVADE"):
+            MaxThreat==2&&Recovery>5.f?FString::Printf(TEXT("SEARCH  %02d"),FMath::CeilToInt(Recovery-5.f)):
+            MaxThreat==3?TEXT("BREAK CONTACT"):TEXT("RADAR OFFLINE");
+        DrawText(ThreatDetail, bAttackWarning?HudRed:HudMuted,
                  RadarX + 15.f * UiScale, RadarY + 55.f * UiScale,
                  nullptr, 0.74f * UiScale, false);
         DrawBar(this, RadarX + 12.f * UiScale, RadarY + 99.f * UiScale,
@@ -94,7 +102,9 @@ void AMGPrototypeHUD::DrawHUD()
     }
     else
     {
-        DrawText(MaxThreat == 1 ? TEXT("RADAR / CAUTION") : TEXT("RADAR / NORMAL"),
+        const FString RadarLabel=MaxThreat==1?
+            (Recovery>0.f?FString::Printf(TEXT("CAUTION  %02d"),FMath::CeilToInt(Recovery)):TEXT("? INVESTIGATING")):TEXT("RADAR / NORMAL");
+        DrawText(RadarLabel,
                  MaxThreat == 1 ? HudAmber : HudGreen,
                  RadarX + 8.f * UiScale, RadarY + 8.f * UiScale,
                  nullptr, 0.75f * UiScale, false);
@@ -146,6 +156,25 @@ void AMGPrototypeHUD::DrawHUD()
                 MarkPoint(Guard->GetActorLocation(),Colour,5.f);
                 MarkPoint(Guard->GetActorLocation()+Guard->GetActorForwardVector()*125.,Colour,2.f);
             }
+    }
+
+    // Familiar MGS punctuation, but never an X-ray through solid geometry.
+    if(APlayerController* PC=GetOwningPlayerController()){
+        FVector View; FRotator Rotation; PC->GetPlayerViewPoint(View,Rotation);
+        for(TActorIterator<AMGGuardActor> Guard(GetWorld());Guard;++Guard){
+            const auto State=Guard->GetAwarenessState();
+            if(!State||Guard->IsIncapacitated()||FVector::Dist2D(Guard->GetActorLocation(),Player->GetActorLocation())>1500.f)continue;
+            const FVector Head=Guard->GetActorLocation()+FVector(0,0,100);
+            FCollisionQueryParams Query(SCENE_QUERY_STAT(MGGuardCue),false,Player);
+            Query.AddIgnoredActor(*Guard);
+            if(GetWorld()->LineTraceTestByChannel(View,Head,ECC_Visibility,Query))continue;
+            FVector2D Screen;
+            if(!PC->ProjectWorldLocationToScreen(Head,Screen) ||
+                Screen.X<Margin||Screen.X>Width-Margin||Screen.Y<Margin||Screen.Y>Height-Margin)continue;
+            const bool Danger=State>=3||Guard->IsWindingUpAttack();
+            DrawText(Danger?TEXT("!"):TEXT("?"),Danger?HudRed:HudAmber,
+                Screen.X-7.f*UiScale,Screen.Y-22.f*UiScale,nullptr,1.5f*UiScale,false);
+        }
     }
 
     if (Mission)
