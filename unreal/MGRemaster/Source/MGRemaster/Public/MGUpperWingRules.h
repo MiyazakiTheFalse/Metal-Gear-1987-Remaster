@@ -1,0 +1,33 @@
+#pragma once
+#include <algorithm>
+#include <cmath>
+// Provisional connected 3D layout; not asserted as original J2ME coordinates.
+namespace UpperWing {
+enum Bit : unsigned { Blast=1, Infrared=2, PowerOff=4, KidDefeated=8, Parachute=16 };
+constexpr bool Has(unsigned s,Bit b){return (s&b)!=0;}
+constexpr bool Prepared(unsigned s){return Has(s,Blast)&&Has(s,Infrared);}
+constexpr bool Valid(unsigned s){return !(s&~31u)&&(!Has(s,KidDefeated)||Prepared(s))&&(!Has(s,Parachute)||Has(s,KidDefeated));}
+constexpr unsigned Next(unsigned s,Bit b){const auto n=s|unsigned(b);return Valid(s)&&Valid(n)?n:s;}
+struct Point{int X,Y;};
+struct Block{int X,Y,W,D,H;};
+inline constexpr Point BlastBox{12150,-700}, IRBox{12200,670}, Switch{12700,670},
+    Reserve{14000,-680}, Kid{15900,0}, ChuteBox{17100,620};
+inline constexpr int MinX=11400, MaxX=17800;
+inline constexpr Block Blocks[]={
+    {14600,-1000,6400,40,380},{14600,1000,6400,40,380},
+    {11400,500,40,1000,380},{17800,0,40,2000,380},
+    {12400,0,220,560,220},{12700,-520,180,220,145},
+    {13200,650,200,200,220},{13700,-650,180,200,145},
+    {14400,-600,40,800,380},{14400,600,40,800,380},
+    {14900,-440,220,250,220},{14900,440,220,250,220},
+    {15300,-740,180,200,145},{15300,740,180,200,145},
+    {16400,-700,200,180,145},{16400,700,200,180,145},
+    {16700,-600,40,800,380},{16700,600,40,800,380}
+};
+constexpr bool InHazard(double x,double y){return x>13100&&x<13700&&y>-340&&y<340;}
+constexpr bool Engaged(bool before,double x,double y){return x>(before?14280:14470)&&x<16670&&y>-960&&y<960;}
+constexpr int LaneY(unsigned lane){return lane%3==0?0:lane%3==1?-230:230;}
+constexpr Point Anchor(unsigned s){
+    return Has(s,Parachute)?Point{17000,0}:Has(s,KidDefeated)?Point{16550,0}:Prepared(s)?Point{14000,0}:Point{11650,-500};
+}
+}
