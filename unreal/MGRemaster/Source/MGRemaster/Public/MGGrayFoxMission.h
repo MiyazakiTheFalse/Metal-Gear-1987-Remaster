@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "MGRescueRankRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -11,6 +12,7 @@ class UStaticMesh;
 class UPointLightComponent;
 class ACameraActor;
 class AMGMachinegunKid;
+class AMGRescuePrisoner;
 
 /**
  * Self-contained, provisional Gray Fox prison greybox.
@@ -42,6 +44,9 @@ public:
     FString GetPhaseText() const;
     void RestartMission();
     void StartNewCampaign();
+    bool ResolvePrisoner(AMGRescuePrisoner* Prisoner,AMGPlayerCharacter* Player,bool Harm);
+    unsigned GetRescueClass() const {return Rescue.Class();}
+    unsigned GetRescueCount() const {return RescueRank::Count(Rescue.Rescued);}
     bool IsOpening() const {return bOpeningActive;}
     bool IsOpeningIntro() const {return bOpeningActive&&IntroRemaining>0.f;}
     uint32 GetOpeningProgress() const {return OpeningProgress;}
@@ -55,6 +60,11 @@ public:
 private:
     bool bOpeningCampaign=false,bOpeningActive=false,bOpeningRestored=false;
     bool bCheckpointReadOnly=false;
+    RescueRank::State Rescue;
+    UPROPERTY(Transient) TArray<AMGRescuePrisoner*> RescuePrisoners;
+    void CreateRescuePrisoners(bool OpeningZone);
+    AMGRescuePrisoner* FocusedRescue(const AMGPlayerCharacter* Player) const;
+    void RestoreRescueRank(AMGPlayerCharacter* Player) const;
     uint32 OpeningProgress=0;
     int32 OpeningAmmo=0,OpeningRations=0;
     float IntroRemaining=0.f;
