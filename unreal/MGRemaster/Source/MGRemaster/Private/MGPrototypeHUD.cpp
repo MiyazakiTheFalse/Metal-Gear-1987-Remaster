@@ -74,9 +74,12 @@ void AMGPrototypeHUD::DrawHUD()
     for (TActorIterator<AMGGuardActor> Guard(GetWorld()); Guard; ++Guard)
     {
         if (Guard->IsIncapacitated()) continue;
-        MaxThreat = FMath::Max(MaxThreat, static_cast<int32>(Guard->GetAwarenessState()));
-        MaxSuspicion = FMath::Max(MaxSuspicion, Guard->GetSuspicion());
-        Recovery=FMath::Max(Recovery,Guard->GetRecoveryRemaining());
+        const int32 LocalThreat=static_cast<int32>(Guard->GetAwarenessState());
+        if(LocalThreat>MaxThreat){MaxThreat=LocalThreat;Recovery=0.f;MaxSuspicion=0.f;}
+        if(LocalThreat==MaxThreat){
+            Recovery=FMath::Max(Recovery,Guard->GetRecoveryRemaining());
+            MaxSuspicion=FMath::Max(MaxSuspicion,Guard->GetSuspicion());
+        }
         bAttackWarning|=Guard->IsWindingUpAttack();
     }
 
@@ -90,9 +93,9 @@ void AMGPrototypeHUD::DrawHUD()
         DrawText(MaxThreat >= 3 ? TEXT("! ALERT") : TEXT("EVASION"), ThreatColor,
                  RadarX + 22.f * UiScale, RadarY + 14.f * UiScale,
                  nullptr, 1.12f * UiScale, false);
-        const FString ThreatDetail=bAttackWarning?TEXT("! STRIKE / EVADE"):
+        const FString ThreatDetail=bAttackWarning?FString(TEXT("! STRIKE / EVADE")):
             MaxThreat==2&&Recovery>5.f?FString::Printf(TEXT("SEARCH  %02d"),FMath::CeilToInt(Recovery-5.f)):
-            MaxThreat==3?TEXT("BREAK CONTACT"):TEXT("RADAR OFFLINE");
+            FString(MaxThreat==3?TEXT("BREAK CONTACT"):TEXT("RADAR OFFLINE"));
         DrawText(ThreatDetail, bAttackWarning?HudRed:HudMuted,
                  RadarX + 15.f * UiScale, RadarY + 55.f * UiScale,
                  nullptr, 0.74f * UiScale, false);
@@ -103,7 +106,7 @@ void AMGPrototypeHUD::DrawHUD()
     else
     {
         const FString RadarLabel=MaxThreat==1?
-            (Recovery>0.f?FString::Printf(TEXT("CAUTION  %02d"),FMath::CeilToInt(Recovery)):TEXT("? INVESTIGATING")):TEXT("RADAR / NORMAL");
+            (Recovery>0.f?FString::Printf(TEXT("CAUTION  %02d"),FMath::CeilToInt(Recovery)):FString(TEXT("? INVESTIGATING"))):FString(TEXT("RADAR / NORMAL"));
         DrawText(RadarLabel,
                  MaxThreat == 1 ? HudAmber : HudGreen,
                  RadarX + 8.f * UiScale, RadarY + 8.f * UiScale,
