@@ -1,5 +1,6 @@
 #include "MGGrayFoxMission.h"
 #include "MGAnnexRules.h"
+#include "MGOpeningRules.h"
 #include "MGShotmaker.h"
 #include "MGSecurityCamera.h"
 #include "MGEquipmentComponent.h"
@@ -128,7 +129,10 @@ bool AMGGrayFoxMission::CommitAnnex(uint32 Bit,AMGPlayerCharacter* Player){
     if(Bit==Uniform&&!Player->AcquireEnemyUniform())return false;
     AnnexProgress=NextFlags;
     auto* E=Player->GetEquipment();
-    if(Bit==Gear)E->RestoreAnnexEquipment(8,1,false,false);
+    if(Bit==Gear){
+        E->RestoreAnnexEquipment(bOpeningCampaign?OpeningAmmo:8,bOpeningCampaign?OpeningRations:1,false,false);
+        if(bOpeningCampaign)E->SetOpeningCards(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2));
+    }
     else E->SyncAnnexItems(Has(AnnexProgress,Card),Has(AnnexProgress,Charge)&&!Has(AnnexProgress,Breach));
     RefreshAnnex();
     SaveProgress(Player);
@@ -151,7 +155,7 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
         return true;
     case Recover:
         if(CommitAnnex(Gear,Player))
-            Player->NotifyFeedback(TEXT("EQUIPMENT RECOVERED / RB WEAPONS, AIM AND FIRE"),TEXT("rescue"));
+            Player->NotifyFeedback(TEXT("EQUIPMENT RECOVERED / CHECK AMMO RESERVE, RB WEAPONS"),TEXT("rescue"));
         return true;
     case Resupply:
         RefreshAnnex();
