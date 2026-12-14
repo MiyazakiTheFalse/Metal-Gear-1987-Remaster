@@ -66,3 +66,6 @@ Before approval ask: **What is the player trying to do? What can they reasonably
 - Validators can check contract completeness and format. They **cannot** substitute for Unity/Unreal playtesting, subjective pacing studies or licensed final art. The build gate must report this honestly.
 
 **Adoption note (2026-11-18):** Established as a project-wide engineering and game-design policy. Existing source-only systems are candidates for audit, not automatically compliant or completed.
+
+## Surveillance design gate
+[Doctrine 008 — Surveillance, placement and counterplay](DOCTRINE_008_SURVEILLANCE.md) is mandatory for camera placement, route fairness, audiovisual feedback, and original-edition provenance. No camera may be added without a placement contract and a resource-free route or a specifically verified original exception. Camera and item records are maintained in the design register; source-stage implementation is not playtest sign-off.
