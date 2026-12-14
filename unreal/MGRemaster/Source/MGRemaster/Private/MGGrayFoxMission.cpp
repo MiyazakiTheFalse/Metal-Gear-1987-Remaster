@@ -722,7 +722,11 @@ uint32 AMGGrayFoxMission::GetHintLevel() const
 
 FString AMGGrayFoxMission::GetPhaseText() const
 {
-    if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y))return TEXT("B1 / VENTILATION AND CHEMICAL STORE");
+    if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y)){
+        if(Opening::Has(OpeningProgress,Opening::VentOff))return TEXT("B1 / CHEMICAL STORE — VENT ISOLATED");
+        if(Ventilation::InGas(CurrentLocation.X,CurrentLocation.Y))return bGasWarning?TEXT("B1 / TOXIC AIR — MASK REQUIRED"):TEXT("B1 / TOXIC AIR — MASK ACTIVE");
+        return TEXT("B1 / CLEAN-AIR VESTIBULE");
+    }
     if(bOpeningActive)return CurrentLocation.X<-7200?TEXT("OUTER HEAVEN / PERIMETER"):CurrentLocation.X<-5200?TEXT("SECURITY WING"):TEXT("TRANSFER CORRIDOR");
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>11420)return CurrentLocation.X>=16700?TEXT("ROOF EQUIPMENT STORE"):CurrentLocation.X>=14400?TEXT("MACHINEGUN KID / BARRACKS"):TEXT("UTILITY AND SECURITY WING");
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>10020)return TEXT("UPPER-FLOOR SERVICE LANDING");
