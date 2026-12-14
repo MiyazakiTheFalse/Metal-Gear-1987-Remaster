@@ -17,9 +17,10 @@
       "awards": [
         "card1",
         "gas_mask",
-        "handgun"
+        "handgun",
+        "mine"
       ],
-      "layout": "Truck yard / perimeter; patrol timing, optional truck searches",
+      "layout": "Truck yard / perimeter; patrol timing, optional truck searches; source-comparative game mine store before later vehicle encounter.",
       "recovery": "Safe landing approach; return to trucks",
       "status": "Design only",
       "source_room": null,
