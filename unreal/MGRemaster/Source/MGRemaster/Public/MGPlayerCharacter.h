@@ -36,7 +36,9 @@ public:
     float GetEquipmentTimeScale() const { return EquipmentTimeScale; }
     float GetNoiseFactor() const;
     float GetHealth() const { return Health; }
-    void RestoreTransferHealth(float Value) { Health=FMath::IsFinite(Value)?FMath::Clamp(Value,1.f,100.f):100.f; }
+    float GetMaxHealth() const {return MaxHealth;}
+    void SetRescueClass(unsigned Rank,bool RestoreFull=false);
+    void RestoreTransferHealth(float Value) { Health=FMath::IsFinite(Value)?FMath::Clamp(Value,1.f,MaxHealth):MaxHealth; }
     bool IsProne() const { return bIsProne; }
     bool IsInCover() const { return bInCover; }
     // Read by animation blueprints once the finished character rig is imported.
@@ -136,6 +138,7 @@ private:
     float ShoulderSign = 1.f;
     int32 QualityPreset = 0;
     float Health = 100.f;
+    float MaxHealth = 100.f;
     float MeleeNextTime = 0.f;
     float LastMeleeTime = -100.f;
     float MeleeVisualTimer = 0.f;
