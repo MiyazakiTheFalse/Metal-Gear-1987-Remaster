@@ -1,8 +1,10 @@
 """Unreal Editor Python import. Preserve hand-authored replacements."""
 from pathlib import Path
+import json
 import unreal
 root = Path(__file__).resolve().parents[1] / "build" / "feedback_wav"
-names = ("camera_warn","camera_alarm","camera_jam","boss_aim","boss_strike","boss_recover","boss_wide_aim","boss_wide_strike","boss_search","boss_reposition","boss_hit","boss_defeat")
+manifest = json.loads((root.parents[1] / "unreal" / "MGRemaster" / "Content" / "ContentManifest.json").read_text(encoding="utf-8"))
+names = tuple(r["package"].rsplit("/", 1)[-1] for r in manifest["required"] if r["type"] == "SoundWave")
 for name in names:
     package = "/Game/Feedback/" + name
     if unreal.EditorAssetLibrary.does_asset_exist(package):
