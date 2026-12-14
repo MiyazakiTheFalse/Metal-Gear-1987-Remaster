@@ -21,12 +21,14 @@ int main(){
             if(id==Id::TX55){
                 assert(!s.CanCommit(in));assert(!s.ConfigureSequence(3,false));assert(s.ConfigureSequence(3,true));
                 for(unsigned i=0;i<3;++i){
+                    while(s.Current==Phase::Recover)s.Step(dt,in);
                     until(s,Phase::Recover,in,dt);assert(!s.Credit(in,true));assert(!s.Sabotage(in,i+1,true));
                     assert(s.Sabotage(in,i,true));assert(!s.Sabotage(in,i,true));
                     if(!s.Done())until(s,Phase::Observe,in,dt);
                 }
             }else{
                 for(unsigned i=0;i<spec.Goals;++i){
+                    while(s.Current==Phase::Recover)s.Step(dt,in);
                     until(s,Phase::Recover,in,dt);
                     assert(!s.Credit(in,false,s.Actor));
                     if(id==Id::CowardDuck){auto bad=in;bad.HostagesSafe=false;assert(!s.Credit(bad,true,s.Actor));}
