@@ -14,3 +14,6 @@ Inspect face at gameplay and close-up distances; silhouette from front/side/back
 
 ## Solid Snake
 [Solid Snake performance contract](SOLID_SNAKE_PERFORMANCE.md) governs the protagonist with the same care as the roster. Early-career 1995 identity, not Old Snake. An authored presentation layer now feeds the existing procedural model and exposes Blueprint-readable pose inputs for the final rig. Character identity never overrides player agency or silently changes damage, stealth or movement. The engine-neutral test passed locally; imported final rig, cinematic animation and VO remain pending.
+
+## Modular content ownership
+The [native content manifest](../unreal/MGRemaster/Content/ContentManifest.json) assigns existing launch assets to eight dependency-resolved modules and reserves separate future character/encounter roots. Share rigs, common materials and modular props where suitable; keep unique performance assets in their own feature packs. Do not move native paths, remove existing content, duplicate shared assets, or make pending production packs required for the current launch. Partial module preparation is explicitly not a complete game package. See [Content instructions](../unreal/MGRemaster/Content/README.md).
