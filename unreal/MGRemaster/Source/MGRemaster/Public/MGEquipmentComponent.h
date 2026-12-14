@@ -44,6 +44,9 @@ public:
     FString GetEquipmentFeedback() const { return FeedbackSeconds > 0.f ? Feedback : FString(); }
 
     void SetConfiscated(bool bSeized);
+    void SetRescueClass(unsigned Rank);
+    int32 GetAmmoCapacity() const;
+    int32 GetRationCapacity() const;
     void RestoreOpeningInventory(bool Weapon,bool Card1,bool Card2,int32 Ammo,int32 Rations);
     void SetOpeningCards(bool Card1,bool Card2);
     void SyncUpperItems(bool Blast,bool Infrared,bool Parachute);
@@ -79,6 +82,7 @@ private:
     UPROPERTY()
     TArray<FMGEquipmentEntry> Items;
 
+    unsigned RescueClass=1;
     int32 WeaponSelection = 0;
     int32 ItemSelection = 0;
     int32 EquippedWeapon = 0;
