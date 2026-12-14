@@ -929,6 +929,10 @@ void AMGPlayerCharacter::UseItem()
             if(Id==FName(TEXT("UNIFORM_FIELD"))){RequestUniform(Wardrobe::Field);return;}
             if(Id==FName(TEXT("UNIFORM_MAINT"))){RequestUniform(Wardrobe::Maintenance);return;}
             if(Id==FName(TEXT("UNIFORM_ENEMY"))){RequestUniform(Wardrobe::Enemy);return;}
+            if(Id==FName(TEXT("INFRARED"))){NotifyFeedback(TEXT("INFRARED / EQUIPPED GOGGLES REVEAL BEAMS"),TEXT("select"));return;}
+            if(Id==FName(TEXT("BLAST_SUIT"))||Id==FName(TEXT("PARACHUTE"))){
+                NotifyFeedback(TEXT("ROOF TRAVERSAL EQUIPMENT / KEEP FOR LATER"),TEXT("select"));return;
+            }
             if(Id==FName(TEXT("CHAFF"))){
                 if(!Equipment->IsAvailable(Items[Index])){NotifyFeedback(TEXT("NO CHAFF AVAILABLE"),TEXT("denied"));return;}
                 TArray<AMGSecurityCamera*> Targets;
