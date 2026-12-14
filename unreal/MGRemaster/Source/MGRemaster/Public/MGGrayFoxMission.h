@@ -22,6 +22,7 @@ public:
     virtual void Tick(float DeltaSeconds) override;
 
     bool TryInteract(AMGPlayerCharacter* Player);
+    void PersistUniform(AMGPlayerCharacter* Player);
     bool HasEquipmentConfiscated() const;
     uint32 GetMissionFlags() const { return Flags; }
     bool HasCrewLine() const { return bCrewLine; }
@@ -70,10 +71,14 @@ private:
     AStaticMeshActor* GalleryEast=nullptr;
     UPROPERTY(Transient)
     UPointLightComponent* LineLamp=nullptr;
+    UPROPERTY(Transient)
+    AStaticMeshActor* UniformLocker=nullptr;
+    bool bSavedMaintenance=false;
+    uint8 SavedUniform=0;
     bool bCrewLine=false;
     bool bCopiedSeal=false;
     bool bHeardTape=false;
-    enum class EOptionalItem : uint8 { None, Seal, Tag, Line, WestDoor, EastDoor };
+    enum class EOptionalItem : uint8 { None, Seal, Tag, Line, WestDoor, EastDoor, Uniform };
     EOptionalItem FocusedItem(const AMGPlayerCharacter* Player) const;
     uint32 TransferOutcome = 0;
     uint32 Flags = 0;
