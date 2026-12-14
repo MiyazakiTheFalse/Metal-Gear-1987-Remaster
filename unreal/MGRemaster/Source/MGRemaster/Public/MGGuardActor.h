@@ -22,6 +22,8 @@ public:
     bool IsIncapacitated() const { return bIncapacitated; }
     uint32 GetAwarenessState() const { return AwarenessState; }
     float GetSuspicion() const { return Suspicion; }
+    bool IsWindingUpAttack() const { return AttackWindup > 0.f; }
+    float GetRecoveryRemaining() const { return RecoveryRemaining; }
     // Sound stimulus carries a world location, never Snake's position.
     void HearWallKnock(const FVector& SoundLocation, const FVector& WallNormal, float HearingRadius, AActor* SoundInstigator);
     bool IsInvestigatingNoise() const { return DistractionPhase != EDistractionPhase::None; }
@@ -60,5 +62,11 @@ private:
     float Health = 100.f;
     float StaggerSeconds = 0.f;
     float AttackCooldown = 0.f;
+    float AttackWindup = 0.f;
+    // Confirmation memory is distinct from current sight and ordinary sound.
+    bool bCombatMemory = false;
+    float LostSightSeconds = 0.f;
+    float RecoveryRemaining = 0.f;
+    float FootstepInvestigationCooldown = 0.f;
     uint32 AwarenessState = 0;
 };
