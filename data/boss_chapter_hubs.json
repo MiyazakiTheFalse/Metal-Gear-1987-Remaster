@@ -73,7 +73,7 @@
         "boss_kid"
       ],
       "optional_award": [],
-      "spokes": "Training corridor and ammunition supplier, staggered cover, safe lateral routes, reversible lift connection.",
+      "spokes": "Connected service landing → utility equipment → floor/beam hazard and optional isolation → reserve → barracks → parachute cache. Elevator and full canonical loadout pending.",
       "intro": {
         "id": "boss.machinegun_kid.intro",
         "direction": "Reveal through equipment preparation and purposeful movement; brief line from Kid.",
@@ -86,8 +86,8 @@
         "control": "retain; optional safe scene later",
         "commit": "gameplay milestone first; no scene-owned reward"
       },
-      "return_path": "Return to B1 lift, then roof via actual parachute supplier.",
-      "status": "Portable AI",
+      "return_path": "Reverse through arena and service landing to original annex; no defeated boss respawn. Roof access pending.",
+      "status": "Source actor and arena; prototype stun weapon, procedural model, generated audio; engine unverified",
       "verification": "Unverified"
     },
     {
