@@ -92,6 +92,7 @@ void AMGGrayFoxMission::RefreshAnnex(){
     if(Has(AnnexProgress,Uniform))Remove(AnnexUniform);
     if(LandingOpen(AnnexProgress))Remove(AnnexLandingGate);
     RefreshUpperWing();
+    if(LandingOpen(AnnexProgress))CreateRescuePrisoners(false);
 }
 bool AMGGrayFoxMission::CameraHoldsAccess(int32 I) const {
     return AnnexCameras.IsValidIndex(I)&&IsValid(AnnexCameras[I])&&AnnexCameras[I]->HoldsAccess();
@@ -148,7 +149,7 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
         if(!LandingOpen(AnnexProgress))return false;
         if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){
             SaveProgress(Player);
-            Player->NotifyFeedback(TEXT("RESERVE / 8 STUN ROUNDS"),TEXT("select"));
+            Player->NotifyFeedback(FString::Printf(TEXT("RESERVE / %d STUN ROUNDS"),Player->GetEquipment()->GetAmmoCapacity()),TEXT("select"));
         }else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
         return true;
     case LandingBriefAction:
@@ -164,7 +165,7 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
         RefreshAnnex();
         if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){
             SaveProgress(Player);
-            Player->NotifyFeedback(TEXT("EMERGENCY AMMO REFILLED / 8"),TEXT("select"));
+            Player->NotifyFeedback(FString::Printf(TEXT("EMERGENCY AMMO REFILLED / %d"),Player->GetEquipment()->GetAmmoCapacity()),TEXT("select"));
         }
         else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
         return true;
