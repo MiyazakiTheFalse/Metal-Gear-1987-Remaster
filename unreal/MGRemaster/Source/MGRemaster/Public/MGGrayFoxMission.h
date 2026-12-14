@@ -41,6 +41,7 @@ public:
     FString GetMissionLogText() const;
     FString GetPhaseText() const;
     void RestartMission();
+    void StartNewCampaign();
     bool IsOpening() const {return bOpeningActive;}
     bool IsOpeningIntro() const {return bOpeningActive&&IntroRemaining>0.f;}
     uint32 GetOpeningProgress() const {return OpeningProgress;}
