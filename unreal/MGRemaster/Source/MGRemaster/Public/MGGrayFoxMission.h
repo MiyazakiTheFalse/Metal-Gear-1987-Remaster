@@ -54,6 +54,7 @@ public:
 
 private:
     bool bOpeningCampaign=false,bOpeningActive=false,bOpeningRestored=false;
+    bool bCheckpointReadOnly=false;
     uint32 OpeningProgress=0;
     int32 OpeningAmmo=0,OpeningRations=0;
     float IntroRemaining=0.f;
