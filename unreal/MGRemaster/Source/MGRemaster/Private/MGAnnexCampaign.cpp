@@ -1,0 +1,140 @@
+#include "MGGrayFoxMission.h"
+#include "MGAnnexRules.h"
+#include "MGShotmaker.h"
+#include "MGEquipmentComponent.h"
+#include "MGPlayerCharacter.h"
+#include "MGFoundry.h"
+#include "Components/PointLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/World.h"
+#include "mg_legacy_core.h"
+
+namespace {
+enum Action { Recover=0, Resupply, TakeCard, TakeCharge, OpenPanel, TakeUniform };
+}
+void AMGGrayFoxMission::CreateAnnex(){
+    // One contiguous Snake level. No level reload, actor substitution or separate demo.
+    SpawnBlock(TEXT("Annex3Floor"),FVector(7800,0,-150),FVector(44,20,1),true);
+    for(const auto& B:Annex3::Blocks)
+        SpawnBlock(TEXT("Annex3Structure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
+    auto Gate=[this](int X,int Y,int Width){
+        auto* A=SpawnBlock(TEXT("Annex3Gate"),FVector(X,Y,90),FVector(.48,Width*.01,3.8),true);
+        if(A)A->Tags.Add(TEXT("MG_Breachable")); // don't attach cover to removable doors
+        return A;
+    };
+    AnnexEntry=Gate(5600,0,400);
+    AnnexArenaGate=Gate(6800,0,400);
+    AnnexVictoryGate=Gate(8500,0,400);
+    AnnexCardGate=Gate(8950,0,400);
+    AnnexPanel=SpawnBlock(TEXT("WeakWall_Annex"),FVector(Annex3::WeakPanel.X,Annex3::WeakPanel.Y,90),
+        FVector(.4,2,3.8),true);
+    auto Cache=[this](Annex3::Point P,FName Tag,int Marks){
+        auto* A=SpawnBlock(Tag,FVector(P.X,P.Y,-38),FVector(.7,.7,1.24),true);
+        if(A){A->Tags.Add(TEXT("MG_Breachable"));MGFoundry::DressConsole(A->GetStaticMeshComponent(),Marks,false);}
+        return A;
+    };
+    AnnexArmoury=Cache(Annex3::Armoury,TEXT("Annex3Armoury"),1);
+    AnnexCard=Cache(Annex3::CardBox,TEXT("Annex3Card"),3);
+    AnnexCharge=Cache(Annex3::ChargeBox,TEXT("Annex3Charge"),2);
+    AnnexUniform=Cache(Annex3::UniformBox,TEXT("Annex3Uniform"),3);
+    // Provisional scene lighting. Lamps reinforce decision points and cover.
+    for(const FVector P:{FVector(5900,0,215),FVector(6300,-470,215),FVector(7100,0,215),
+        FVector(7850,0,215),FVector(8300,0,215),FVector(8750,-450,215),
+        FVector(9160,200,215),FVector(9750,-550,215)}){
+        auto* Light=NewObject<UPointLightComponent>(this);
+        Light->SetWorldLocation(P);Light->SetIntensityUnits(ELightUnits::Lumens);
+        Light->SetIntensity(6200);Light->SetAttenuationRadius(1000);
+        Light->SetLightColor(FLinearColor(.78f,.88f,1.f));Light->SetCastShadows(false);
+        Light->RegisterComponent();
+    }
+}
+const AMGShotmaker* AMGGrayFoxMission::GetAnnexBoss() const {
+    return IsValid(AnnexBoss)?AnnexBoss:nullptr;
+}
+bool AMGGrayFoxMission::IsAnnexBossActive() const {
+    return IsValid(AnnexBoss)&&AnnexBoss->IsEngaged();
+}
+void AMGGrayFoxMission::RefreshAnnex(){
+    using namespace Annex3;
+    auto Remove=[](AStaticMeshActor*& A){if(IsValid(A))A->Destroy();A=nullptr;};
+    if(Flags&MG_FOX_LEFT_PRISON)Remove(AnnexEntry);
+    if(Has(AnnexProgress,Gear)){
+        if(!Has(AnnexProgress,Defeated)&&!IsValid(AnnexBoss)){
+            AnnexBoss=GetWorld()->SpawnActor<AMGShotmaker>(FVector(Boss.X,Boss.Y,-11),FRotator(0,180,0));
+        }
+        if(IsValid(AnnexBoss)||Has(AnnexProgress,Defeated))Remove(AnnexArenaGate);
+    }
+    if(Has(AnnexProgress,Defeated))Remove(AnnexVictoryGate);
+    if(Has(AnnexProgress,Card)){Remove(AnnexCard);Remove(AnnexCardGate);}
+    if(Has(AnnexProgress,Charge))Remove(AnnexCharge);
+    if(Has(AnnexProgress,Breach))Remove(AnnexPanel);
+    if(Has(AnnexProgress,Uniform))Remove(AnnexUniform);
+}
+int32 AMGGrayFoxMission::FocusedAnnex(const AMGPlayerCharacter* Player) const {
+    using namespace Annex3;
+    if(!Player||!bPlayerInitialised||!(Flags&MG_FOX_LEFT_PRISON))return INDEX_NONE;
+    if(CanReach(Player,AnnexArmoury,190)){
+        if(!Has(AnnexProgress,Gear))return Recover;
+        if(!Has(AnnexProgress,Defeated))return Resupply;
+    }
+    if(Has(AnnexProgress,Defeated)&&!Has(AnnexProgress,Card)&&CanReach(Player,AnnexCard,185))return TakeCard;
+    if(Has(AnnexProgress,Card)&&!Has(AnnexProgress,Charge)&&CanReach(Player,AnnexCharge,185))return TakeCharge;
+    if(Has(AnnexProgress,Card)&&!Has(AnnexProgress,Breach)&&CanReach(Player,AnnexPanel,200))return OpenPanel;
+    if(Has(AnnexProgress,Breach)&&!Has(AnnexProgress,Uniform)&&CanReach(Player,AnnexUniform,185))return TakeUniform;
+    return INDEX_NONE;
+}
+FString AMGGrayFoxMission::AnnexPrompt(int32 A) const {
+    switch(A){
+    case Recover:return TEXT("E / X   Recover confiscated equipment");
+    case Resupply:return TEXT("E / X   Check emergency ammunition reserve");
+    case TakeCard:return TEXT("E / X   Recover security card 3");
+    case TakeCharge:return TEXT("E / X   Take the breach charge");
+    case OpenPanel:return Annex3::Has(AnnexProgress,Annex3::Charge)?
+        TEXT("E / X   Use charge on the repaired panel"):TEXT("Repaired panel / breach charge required");
+    case TakeUniform:return TEXT("E / X   Recover the enemy uniform");
+    default:return FString();
+    }
+}
+bool AMGGrayFoxMission::CommitAnnex(uint32 Bit,AMGPlayerCharacter* Player){
+    using namespace Annex3;
+    const auto NextFlags=Next(AnnexProgress,static_cast<Annex3::Bit>(Bit));
+    if(!Player||!(Flags&MG_FOX_LEFT_PRISON)||NextFlags==AnnexProgress||!Player->GetEquipment())return false;
+    if(Bit==Uniform&&!Player->AcquireEnemyUniform())return false;
+    AnnexProgress=NextFlags;
+    auto* E=Player->GetEquipment();
+    if(Bit==Gear)E->RestoreAnnexEquipment(8,1,false,false);
+    else E->SyncAnnexItems(Has(AnnexProgress,Card),Has(AnnexProgress,Charge)&&!Has(AnnexProgress,Breach));
+    RefreshAnnex();
+    SaveProgress(Player);
+    return true;
+}
+bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
+    using namespace Annex3;
+    switch(A){
+    case Recover:
+        if(CommitAnnex(Gear,Player))
+            Player->NotifyFeedback(TEXT("EQUIPMENT RECOVERED / RB WEAPONS, AIM AND FIRE"),TEXT("rescue"));
+        return true;
+    case Resupply:
+        RefreshAnnex();
+        if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex())
+            Player->NotifyFeedback(TEXT("EMERGENCY AMMO REFILLED / 8"),TEXT("select"));
+        else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
+        return true;
+    case TakeCard:
+        if(CommitAnnex(Card,Player))Player->NotifyFeedback(TEXT("CARD 3 / SECURITY STORE ACCESS"),TEXT("select"));
+        return true;
+    case TakeCharge:
+        if(CommitAnnex(Charge,Player))Player->NotifyFeedback(TEXT("BREACH CHARGE / LOOK FOR ALTERED CONCRETE"),TEXT("select"));
+        return true;
+    case OpenPanel:
+        if(!CommitAnnex(Breach,Player))Player->NotifyFeedback(TEXT("BREACH CHARGE REQUIRED"),TEXT("denied"));
+        else{Player->LeaveCover();Player->NotifyFeedback(TEXT("CONCEALED EQUIPMENT ROOM OPEN"),TEXT("breach"));}
+        return true;
+    case TakeUniform:
+        if(CommitAnnex(Uniform,Player))Player->NotifyFeedback(TEXT("ENEMY UNIFORM / LB ITEMS, SELECT, Y TO CHANGE"),TEXT("rescue"));
+        return true;
+    default:return false;
+    }
+}
