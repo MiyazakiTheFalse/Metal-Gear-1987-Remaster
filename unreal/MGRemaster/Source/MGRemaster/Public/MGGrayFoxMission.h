@@ -71,7 +71,9 @@ private:
     FString OpeningObjective() const;
     bool SaveOpening(AMGPlayerCharacter* Player,bool Capture=false);
     uint32 UpperProgress=0;
-    float UpperHazardCooldown=0.f;
+    float UpperHazardCooldown=0.f,UpperBeamAlert=0.f;
+    FVector UpperPrevious=FVector::ZeroVector;
+    bool bUpperPrevious=false;
     UPROPERTY(Transient) AStaticMeshActor* UpperEntry=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* UpperArenaGate=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* UpperExitGate=nullptr;
