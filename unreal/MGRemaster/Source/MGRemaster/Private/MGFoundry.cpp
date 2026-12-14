@@ -336,8 +336,14 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
             Batch(Foundry::Zinc,S*28,92,4,51,5,170);
             Batch(Foundry::Black,S*14,96,10,5,4,24);
         }
-        Batch(Foundry::Navy,0,96,61,76,9,24);
-        Batch(Foundry::Linen,0,102,61,30,2,8);
+        Batch(Foundry::Black,0,94,62,84,8,28);
+        Batch(Foundry::Linen,0,101,82,45,2,7);
+        Batch.Build();
+    }
+    else if (Tag==TEXT("UniformKit"))
+    {
+        Batch(Foundry::Navy,0,0,0,76,9,24);
+        Batch(Foundry::Linen,0,6,0,30,2,8);
         Batch.Build();
     }
     else if (Tag==TEXT("AnnexBlock"))
