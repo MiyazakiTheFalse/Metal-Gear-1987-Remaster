@@ -299,7 +299,7 @@ void AMGGrayFoxMission::BeginPlay()
         const uint32 R=Legacy ? ((F & MG_FOX_LEFT_PRISON) ?
             uint32(Tideworks::Intake|Tideworks::Relay|Tideworks::Quay) : 0u) : Save->ServiceFlags;
         if(!Legacy&&Save->SchemaVersion==2&&Save->bOpeningCampaign&&Opening::Valid(Save->OpeningProgress)){
-            const bool PreCapture=F==0&&R==0&&Save->AnnexProgress==0;
+            const bool PreCapture=F==0&&R==0&&Save->AnnexProgress==0&&Save->UpperProgress==0;
             if(PreCapture||((F&MG_FOX_CAPTURED)&&Opening::CanCapture(Save->OpeningProgress))){
                 bOpeningCampaign=true;
                 bOpeningRestored=PreCapture;
