@@ -43,6 +43,9 @@ public:
     int32 AnnexRations=1;
     UPROPERTY(SaveGame)
     int32 AnnexChaff=2;
+    // Snapshot used only for an explicit return from optional Transfer 047.
+    UPROPERTY(SaveGame)
+    float TransferReturnHealth=100.f;
     UPROPERTY(SaveGame)
     FVector CheckpointLocation = FVector(-950.f, 0.f, -11.f);
 };
