@@ -16,6 +16,10 @@ PC-first, Switch-targeted modern 3D remake of the supplied Connect2Media **J2ME 
 
 [Remake delivery tracker](docs/REMAKE_TRACKER.md) tracks 46 work packages with dependencies and acceptance criteria. [Machine-readable backlog](data/remake_backlog.json). Current additions: optional unique prisoner rescues with class-linked caps and the unwanted transmitter. [Implementation and evidence](docs/RESCUE_AND_TRANSMITTER.md).
 
+## Coastal approach
+
+[Building 1 coastal supply road](docs/B1_COAST.md) extends the opening before the existing yard: two explorable lorries, shallow-water equipment choice, dry return and original splash cues. Existing Bell House and capture gates retained. Source tests only; native Unreal verification pending.
+
 ## Current continuous source route
 
 Fresh game now starts with a skippable 12-second briefing, perimeter infiltration and physical equipment acquisition, then captures Snake and hands over to the existing prison slice. After Shoot Gunner the new utility wing leads to Machinegun Kid and a physical parachute pickup. Existing checkpoints resume; press F10 twice to back up the existing checkpoint and start a new campaign. [Continuity, tests and remaining gaps](docs/OPENING_TO_MACHINEGUN_KID.md). Native UE build and actual gameplay remain unverified.
