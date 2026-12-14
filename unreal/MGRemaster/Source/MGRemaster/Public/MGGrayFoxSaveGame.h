@@ -31,5 +31,9 @@ public:
     bool bCrewLine = false;
 
     UPROPERTY(SaveGame)
+    bool bMaintenanceUniform=false;
+    UPROPERTY(SaveGame)
+    uint8 WornUniform=0;
+    UPROPERTY(SaveGame)
     FVector CheckpointLocation = FVector(-950.f, 0.f, -11.f);
 };
