@@ -8,6 +8,10 @@ PC-first, Switch-targeted modern 3D remake of the supplied Connect2Media **J2ME 
 
 > **Current status: source-only vertical slice.** The first external UE5.9 compile failed (exit code 6); a successful engine compile or package has **not** been confirmed. There is no playable Windows .exe or Switch build yet. A UE-capable build host is needed to produce PC playtest packages; testers will not need the editor.
 
+## Delivery tracker
+
+[Remake delivery tracker](docs/REMAKE_TRACKER.md) tracks 46 work packages with dependencies and acceptance criteria. [Machine-readable backlog](data/remake_backlog.json). Current additions: optional unique prisoner rescues with class-linked caps and the unwanted transmitter. [Implementation and evidence](docs/RESCUE_AND_TRANSMITTER.md).
+
 ## Current continuous source route
 
 Fresh game now starts with a skippable 12-second briefing, perimeter infiltration and physical equipment acquisition, then captures Snake and hands over to the existing prison slice. After Shoot Gunner the new utility wing leads to Machinegun Kid and a physical parachute pickup. Existing checkpoints resume; press F10 twice to back up the existing checkpoint and start a new campaign. [Continuity, tests and remaining gaps](docs/OPENING_TO_MACHINEGUN_KID.md). Native UE build and actual gameplay remain unverified.
