@@ -34,7 +34,7 @@ def prepare_map(package):
 
 # Selective module execution, dependency order resolved independently in editor.
 # The existing import scripts retain their original standalone entry points.
-audio_prepared = False
+audio_importer = None
 for module in selection["modules"]:
     kind = module["kind"]
     unreal.log("Preparing content module: " + module["id"])
@@ -43,10 +43,10 @@ for module in selection["modules"]:
     elif kind == "mesh":
         run("unreal/MGRemaster/Python/import_greybox_assets.py")
     elif kind == "audio":
-        if not audio_prepared:
-            importer = runpy.run_path(str(repo / "tools/import_surveillance_audio.py"))
-            importer["import_cues"](audio_names(selection))
-            audio_prepared = True
+        if audio_importer is None:
+            audio_importer = runpy.run_path(str(repo / "tools/import_surveillance_audio.py"))["import_cues"]
+        audio_importer(audio_names({"required": [row for row in selection["required"]
+                                                  if row["module"] == module["id"]]}))
     elif kind == "map":
         for row in selection["required"]:
             if row["module"] == module["id"]:
