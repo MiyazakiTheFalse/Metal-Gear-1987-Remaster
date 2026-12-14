@@ -8,6 +8,7 @@
 #include "MGShotmaker.h"
 #include "MGSecurityCamera.h"
 #include "MGAnnexRules.h"
+#include "MGOpeningRules.h"
 #include "MGPlayerCharacter.h"
 #include "Engine/Canvas.h"
 #include "Engine/World.h"
@@ -52,6 +53,14 @@ void AMGPrototypeHUD::DrawHUD()
     const float UiScale = FMath::Clamp(Height / 900.f, 0.76f, 1.20f);
     const UMGEquipmentComponent* Equip = Player->GetEquipment();
 
+    if(Mission&&Mission->IsOpeningIntro()){
+        DrawRect(FLinearColor::Black,0,0,Width,Height*.13f);
+        DrawRect(FLinearColor::Black,0,Height*.77f,Width,Height*.23f);
+        DrawText(TEXT("OPERATION INTRUDE N313"),HudGreen,Margin,Height*.035f,nullptr,1.35f*UiScale,false);
+        DrawText(Mission->GetOpeningIntroText(),FLinearColor::White,Margin,Height*.80f,nullptr,1.05f*UiScale,false);
+        DrawText(TEXT("E / X   SKIP"),HudMuted,Margin,Height*.94f,nullptr,.85f*UiScale,false);
+        return;
+    }
     // Safe margins and relative placement matter on 720p and widescreen.
     DrawRect(HudPanel, Margin, Margin, 310.f * UiScale, 98.f * UiScale);
     DrawText(TEXT("SOLID SNAKE / FOXHOUND"), HudGreen,
@@ -132,12 +141,13 @@ void AMGPrototypeHUD::DrawHUD()
         DrawRect(FLinearColor(0.05f, 0.13f, 0.13f, 1.f), X0, Y0, RW, RH);
         // The inset follows the current district. Omit contacts beyond its
         // bounds rather than pinning every distant actor to the right edge.
-        const bool Security=Player->GetActorLocation().X>=5600.;
+        const bool OpeningZone=Mission&&Mission->IsOpening();
+        const bool Security=!OpeningZone&&Player->GetActorLocation().X>=5600.;
         const bool Annex=Player->GetActorLocation().X>1400.&&!Security;
-        const float Left=Security?5600.f:Annex?1400.f:-1250.f;
+        const float Left=OpeningZone?float(Opening::MinX):Security?5600.f:Annex?1400.f:-1250.f;
         const bool Landing=Player->GetActorLocation().X>10020.f||(Mission&&Annex3::LandingOpen(Mission->GetAnnexProgress()));
-        const float Span=Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
-        const float Half=Security?1000.f:Annex?1600.f:500.f;
+        const float Span=OpeningZone?float(Opening::MaxX-Opening::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
+        const float Half=OpeningZone?float(Opening::Half):Security?1000.f:Annex?1600.f:500.f;
         const float CentreY=Annex?-360.f:0.f;
         auto Plot=[&](float X,float Y,float W,float D,FLinearColor Color)
         {
@@ -148,7 +158,12 @@ void AMGPrototypeHUD::DrawHUD()
         };
         const uint32 State=Mission ? Mission->GetServiceFlags() : 0;
         const uint32 Progress=Mission?Mission->GetAnnexProgress():0;
-        if(Security){
+        if(OpeningZone){
+            const auto S=Mission->GetOpeningProgress();
+            for(const auto& B:Opening::Blocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
+            if(!Opening::Gate1(S))Plot(-7200,0,48,400,HudAmber);
+            if(!Opening::Gate2(S))Plot(-5200,0,48,400,HudAmber);
+        }else if(Security){
             for(const auto& B:Annex3::Blocks)Plot(B.X,B.Y,B.W,B.D,HudMuted);
             if(!Annex3::Has(Progress,Annex3::Gear))Plot(6800,0,48,400,HudAmber);
             if(!Annex3::Has(Progress,Annex3::Defeated))Plot(8500,0,48,400,HudAmber);
@@ -175,7 +190,7 @@ void AMGPrototypeHUD::DrawHUD()
             if(Gallery::West(State)&&Mission&&!Mission->HasCrewLine())
                 Plot(Gallery::Desk.X,Gallery::Desk.Y,115,115,HudAmber);
         }
-        if (!Annex&&!Security)
+        if (!OpeningZone&&!Annex&&!Security)
             for (int X : {-300,470,1400})
                 for (int S : {-1,1}) Plot(X,S*322,40,355,HudMuted);
         for (const auto& C : Tideworks::Controls)
