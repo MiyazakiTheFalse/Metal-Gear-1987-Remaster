@@ -12,7 +12,8 @@
       "earned": [
         "card1",
         "gas_mask",
-        "handgun"
+        "handgun",
+        "mine"
       ],
       "optional": [
         "binoculars",
@@ -198,7 +199,8 @@
       "narrative": "Infiltrate deeper into fortress",
       "entry_requirements": [
         "mine_detector",
-        "enemy_uniform"
+        "enemy_uniform",
+        "mine"
       ],
       "earned": [
         "boss_tank",
@@ -208,7 +210,7 @@
       "challenge": "Minefield then vehicle encounter then identity gate",
       "learning": "Hazard observation before named fight; uniform only at appropriate checkpoint",
       "metagame": "Disguise grants access, does not bypass combat or camera",
-      "recovery": "Required encounter tool supplier before gate; actual weapon dependency pending",
+      "recovery": "Guaranteed game-mine reserve before encounter; refill and retreat; exact original J2ME supplier room pending.",
       "verification": "Unverified"
     },
     {
