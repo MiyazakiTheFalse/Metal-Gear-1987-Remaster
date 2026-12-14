@@ -282,8 +282,8 @@ void AMGPrototypeHUD::DrawHUD()
                     const float A=2.f*PI*I/24.f,B=2.f*PI*(I+1)/24.f;
                     FVector2D P,Q;
                     const FVector Ground=Boss->GetAimGround();
-                    if(GetOwningPlayerController()->ProjectWorldLocationToScreen(Ground+FVector(FMath::Cos(A)*110.f,FMath::Sin(A)*110.f,0),P)&&
-                       GetOwningPlayerController()->ProjectWorldLocationToScreen(Ground+FVector(FMath::Cos(B)*110.f,FMath::Sin(B)*110.f,0),Q))
+                    if(GetOwningPlayerController()->ProjectWorldLocationToScreen(Ground+FVector(FMath::Cos(A)*Boss->AttackRadius(),FMath::Sin(A)*Boss->AttackRadius(),0),P)&&
+                       GetOwningPlayerController()->ProjectWorldLocationToScreen(Ground+FVector(FMath::Cos(B)*Boss->AttackRadius(),FMath::Sin(B)*Boss->AttackRadius(),0),Q))
                         DrawLine(P.X,P.Y,Q.X,Q.Y,HudRed,1.5f);
                 }
                 FVector2D Aim;
