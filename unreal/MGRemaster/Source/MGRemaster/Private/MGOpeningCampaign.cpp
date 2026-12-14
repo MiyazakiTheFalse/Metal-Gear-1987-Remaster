@@ -1,5 +1,6 @@
 #include "MGGrayFoxMission.h"
 #include "MGOpeningRules.h"
+#include "MGExteriorRules.h"
 #include "MGGrayFoxSaveGame.h"
 #include "MGPlayerCharacter.h"
 #include "MGEquipmentComponent.h"
@@ -56,12 +57,14 @@ void AMGGrayFoxMission::CreateOpening(){
         L->SetLightColor(X<-7800?FLinearColor(.66f,.82f,1.f):FLinearColor(.92f,.88f,.74f));
         L->RegisterComponent();
     }
+    CreateExterior();
     CreateOpeningVentilation();
     CreateBellHouse();
     RefreshOpening();
 }
 void AMGGrayFoxMission::RefreshOpening(){
     auto Remove=[](AStaticMeshActor*& A){if(IsValid(A))A->Destroy();A=nullptr;};
+    RefreshExterior();
     RefreshOpeningVentilation();
     RefreshBellHouse();
     if(Opening::Gate1(OpeningProgress))Remove(OpeningGate1);
@@ -73,19 +76,20 @@ void AMGGrayFoxMission::InitializeOpening(AMGPlayerCharacter* Player){
     using namespace Opening;
     // Move the platform before movement resolves its current walkable base.
     Player->GetCharacterMovement()->AddTickPrerequisiteActor(this);
-    const auto P=Anchor(OpeningProgress);
+    const auto P=(OpeningProgress&~unsigned(Brief))==0?Point{Exterior::StartX,Exterior::StartY}:Anchor(OpeningProgress);
     Player->SetActorLocation(FVector(P.X,P.Y,-11),false,nullptr,ETeleportType::TeleportPhysics);
     CurrentLocation=Player->GetActorLocation();
     if(auto* E=Player->GetEquipment())
         E->RestoreOpeningInventory(Has(OpeningProgress,Weapon),Has(OpeningProgress,Card1),
             Has(OpeningProgress,Card2),OpeningAmmo,OpeningRations);
     if(Player->GetEquipment())Player->GetEquipment()->SetGasMaskOwned(Has(OpeningProgress,GasMask));
+    if(Player->GetEquipment())Player->GetEquipment()->SetWadersOwned(bWadersOwned);
     bPlayerInitialised=true;
     auto* PC=Cast<APlayerController>(Player->GetController());
     if(PC)PC->SetControlRotation(FRotator(-8,0,0));
     if(!Has(OpeningProgress,Brief)){
         if(PC){
-            const FVector Eye(-9510,650,225),Focus(-8500,0,20);
+            const FVector Eye(-12000,-740,300),Focus(-10200,200,20);
             OpeningCamera=GetWorld()->SpawnActor<ACameraActor>(Eye,(Focus-Eye).Rotation());
             if(IsValid(OpeningCamera)){
                 IntroRemaining=12.f;
@@ -128,7 +132,7 @@ void AMGGrayFoxMission::TickOpening(float Dt,AMGPlayerCharacter* Player){
         const float Before=IntroRemaining;
         IntroRemaining=FMath::Max(0.f,IntroRemaining-FMath::Max(0.f,Dt));
         if(Before>8.f&&IntroRemaining<=8.f&&IsValid(OpeningCamera)){
-            const FVector Eye(-9350,-700,210),Focus(-8830,0,-10);
+            const FVector Eye(-11920,-600,210),Focus(-11800,0,-10);
             OpeningCamera->SetActorLocationAndRotation(Eye,(Focus-Eye).Rotation());
         }
         if(IntroRemaining<=0.f)FinishOpeningIntro(Player);
@@ -141,6 +145,8 @@ int32 AMGGrayFoxMission::FocusedOpening(const AMGPlayerCharacter* Player) const 
 }
 FString AMGGrayFoxMission::OpeningPrompt(const AMGPlayerCharacter* Player) const {
     if(IsOpeningIntro())return TEXT("E / X   Skip briefing");
+    const int32 Ext=FocusedExterior(Player);
+    if(Ext!=INDEX_NONE)return ExteriorPrompt(Ext);
     const int32 Vent=FocusedVentilation(Player);
     if(Vent!=INDEX_NONE)return VentilationPrompt(Vent);
     const auto Use=FocusedBellHouse(Player);
@@ -165,6 +171,7 @@ FString AMGGrayFoxMission::OpeningObjective() const{
             TEXT("East stairs to Transfer. The yard return is open downstairs."):
             TEXT("East stairs to Transfer. West office opens the yard return.");
     }
+    if(CurrentLocation.X<-9600)return TEXT("Reach the inner yard. Dry road or shallow-water approach; inspect lorries.");
     if(!Opening::Has(OpeningProgress,Opening::Weapon))return TEXT("Search the yard for equipment.");
     if(!Opening::Has(OpeningProgress,Opening::Card1))return TEXT("Find Card 1 and enter the security wing.");
     if(!Opening::Has(OpeningProgress,Opening::Card2))return TEXT("Explore the security wing. Find Card 2.");
@@ -181,6 +188,7 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
     Save->SchemaVersion=2;
     Save->bOpeningCampaign=true;
     Save->OpeningProgress=OpeningProgress;
+    Save->bWadersOwned=bWadersOwned;
     Save->RescuedPrisoners=Rescue.Rescued;
     Save->HarmedPrisoners=Rescue.Harmed;
     Save->OpeningAmmo=OpeningAmmo;
@@ -192,6 +200,8 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
 bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
     if(!Player||Player->GetHealth()<=0)return false;
     if(IsOpeningIntro()){FinishOpeningIntro(Player);return true;}
+    const int32 Ext=FocusedExterior(Player);
+    if(Ext!=INDEX_NONE)return InteractExterior(Player,Ext);
     const int32 Vent=FocusedVentilation(Player);
     if(Vent!=INDEX_NONE)return InteractVentilation(Player,Vent);
     const auto Use=FocusedBellHouse(Player);
