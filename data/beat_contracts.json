@@ -1066,10 +1066,10 @@
       "provenance": "remake_adaptation_pending_j2me",
       "intent": "Readable attack and counterattack; original identity",
       "trigger": "Enter arena after gear flag",
-      "action": "Observe opening telegraph, evade or take cover, counter during recovery. Later cycles shift firing angle during existing cooldown.",
+      "action": "Observe marked attack radius; move, evade or use cover, then counter during readable recovery. Boss chooses authored alternate firing angle using last observed evidence.",
       "visual": {
         "foreshadow": "Boss silhouette and cover",
-        "impact": "Aim lock and recovery HUD",
+        "impact": "Projected attack region, warning and recovery bars, muzzle-obstruction reticle; existing boss silhouette and cover.",
         "aftermath": "Victory gate and cleared arena"
       },
       "audio": {
@@ -1098,7 +1098,8 @@
       "verification": [
         "Retreat; zero ammo and resupply; missed shot; checkpoint; no through-wall damage",
         "Both shoulders, controller and muted audio; 30/60/120 Hz",
-        "Test later cooldown reposition while Snake blocks path, cover from both firing angles, retreat and re-entry, and unchanged save flags."
+        "Test later cooldown reposition while Snake blocks path, cover from both firing angles, retreat and re-entry, and unchanged save flags.",
+        "Test collision-respecting Space / aim+B step, neutral/held directions, stance transitions, blocked muzzle with no ammo consumption, and full versus micro retreat."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
