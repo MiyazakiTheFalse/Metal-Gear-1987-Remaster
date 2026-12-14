@@ -1462,7 +1462,8 @@
       "topology": {
         "adjacency": [
           "opening.security",
-          "opening.yard_link"
+          "opening.yard_link",
+          "opening.coast"
         ],
         "gates": [
           "Three guard zones; optional ration; no equipment before pickups"
@@ -2261,6 +2262,90 @@
         "tools/test_bell_house.cpp",
         "tools/test_bell_art.cpp",
         "tools/validate_bell_house.py"
+      ]
+    },
+    {
+      "id": "opening.coast",
+      "stage": "s01 / coastal supply road",
+      "beat_ids": [
+        "opening.coastal_approach"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "25 x 20 m provisional flat shoreline and shallow water; no true swimming; legacy yard retained",
+      "arrival": {
+        "entry": "Safe west insertion after briefing",
+        "safe_observation": "Dry shore outside initial patrol approach",
+        "first_goal": "Observe road, choose approach, reach yard",
+        "landmark": "Numbered supply lorries and Building 1 sign"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.perimeter"
+        ],
+        "gates": [
+          "Briefing; no additional mandatory equipment"
+        ],
+        "choices": [
+          "Dry road",
+          "Shallows",
+          "Optional waders and vehicle manifest"
+        ],
+        "camera_clearance": "42 cm static horizontal clearance tested; roof and actual shoulder camera pending"
+      },
+      "visual": {
+        "forewarning": "Signs, road markings and visible water boundary",
+        "reveal": "Olive cargo lorries with windows, wheels, roof, slatted cargo interior and lighting",
+        "spatial_readability": "Physical openings, signs and expanded radar"
+      },
+      "audio": {
+        "sources": [
+          "Original water splash cues",
+          "Existing guard and UI feedback"
+        ],
+        "occlusion": "Actual mix and attenuation pending",
+        "non_audio_equivalent": "Water and item status captions"
+      },
+      "risk": {
+        "safe_points": [
+          "Insertion shore",
+          "Dry route",
+          "Truck cover"
+        ],
+        "exposure_windows": [
+          "Road patrol and noisy unprotected shallows"
+        ],
+        "pressure": "Optional speed/noise cost; no mandatory damage"
+      },
+      "timing": {
+        "trigger": "Enter shallow area",
+        "hint_policy": "Contextual HUD and manifest",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Signs and status text",
+        "control_plan": "Existing movement, item window and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse movement",
+          "Unequip",
+          "Save failure"
+        ],
+        "recovery": "Dry road and reversible yard connection; initial safe anchor"
+      },
+      "tests": [
+        "Four static routes",
+        "Waders ownership and equipped distinction",
+        "Water speed/noise rules",
+        "Actual engine camera/collision and save"
+      ],
+      "test_evidence": [
+        "tools/test_exterior_rules.cpp",
+        "tools/validate_exterior_layout.py"
       ]
     }
   ]
