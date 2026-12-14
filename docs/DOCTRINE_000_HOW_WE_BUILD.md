@@ -27,7 +27,7 @@ Every new object, outfit, pickup, guard, hazard, room, interaction, event, cinem
 - **Who:** player character, owner, relevant NPCs, observers and authority over state.
 - **Why:** diegetic logic, player value, narrative or mechanical function, trade-offs, and franchise evidence.
 - **How:** inputs, cues, animation, audio, AI response, state transaction, dependencies, persistence, interruption and testing.
-Mark each as source-faithful, later-series homage or original extension. A missing source fact is a blocker for fidelity claims; it is not a licence to fabricate. Use the beat/area registries for linked implementation and the specialist design bible for feature-specific detail. Existing contracts are audit candidates, not retrospectively certified. [Doctrine 006](DOCTRINE_006_UNIFORMS_AND_PLACEMENT.md) is the initial outfit/placement exemplar.
+Mark each as source-faithful, later-series homage or original extension. A missing source fact is a blocker for fidelity claims; it is not a licence to fabricate. Use the beat/area registries for linked implementation and the specialist design bible for feature-specific detail. Existing contracts are audit candidates, not retrospectively certified. [Doctrine 007](DOCTRINE_007_DESIGN_REGISTER_AND_DIFFICULTY.md) adds the game-wide spreadsheet-compatible register and Normal difficulty acceptance gates; every new placement or player-facing entity requires an entry and linked evidence before sign-off. [Doctrine 006](DOCTRINE_006_UNIFORMS_AND_PLACEMENT.md) is the initial outfit/placement exemplar.
 
 ## Precedence and resolution of conflicts
 
