@@ -435,6 +435,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
             Annex3::Has(AnnexProgress,Annex3::Card),
             Annex3::Has(AnnexProgress,Annex3::Charge)&&!Annex3::Has(AnnexProgress,Annex3::Breach),SavedChaff);
     if(Player->GetEquipment()){
+        Player->GetEquipment()->SetPersonalKit(bOpeningCampaign&&Annex3::Has(AnnexProgress,Annex3::Gear));
         Player->GetEquipment()->SetTransmitterOwned(bUnwantedTransmitter);
         Player->GetEquipment()->SetSilencerOwned(Annex3::Has(AnnexProgress,Annex3::Gear)&&bSilencerOwned);
         Player->GetEquipment()->SetCardboardOwned(Annex3::Has(AnnexProgress,Annex3::Gear)&&bCardboardOwned);

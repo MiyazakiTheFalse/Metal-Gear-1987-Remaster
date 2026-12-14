@@ -448,6 +448,16 @@ void AMGPrototypeHUD::DrawHUD()
                     X+BoxWidth-62.f*UiScale,Y+8.f*UiScale,nullptr,.65f*UiScale,false);
             if(!bWeapon && Entries.IsValidIndex(Selection)){
                 const auto Id=Entries[Selection].Id;
+                if(Id==FName(TEXT("CIGARETTES"))){
+                    const float InfoX=X+BoxWidth+8.f*UiScale;
+                    const float InfoW=FMath::Min(310.f*UiScale,Width-InfoX-Margin);
+                    if(InfoW>220.f*UiScale){
+                        DrawRect(HudPanel,InfoX,Y,InfoW,95.f*UiScale);
+                        DrawText(TEXT("PERSONAL EFFECTS"),HudGreen,InfoX+9*UiScale,Y+8*UiScale,nullptr,.86f*UiScale,false);
+                        DrawText(TEXT("No tactical or health benefit"),FLinearColor::White,InfoX+9*UiScale,Y+35*UiScale,nullptr,.72f*UiScale,false);
+                        DrawText(TEXT("Release LB / TAB; Y to inspect"),HudMuted,InfoX+9*UiScale,Y+61*UiScale,nullptr,.72f*UiScale,false);
+                    }
+                }
                 if(Id==FName(TEXT("UNIFORM_FIELD")) || Id==FName(TEXT("UNIFORM_MAINT")) || Id==FName(TEXT("UNIFORM_ENEMY"))){
                     const bool Maintenance=Id==FName(TEXT("UNIFORM_MAINT"));
                     const bool Enemy=Id==FName(TEXT("UNIFORM_ENEMY"));

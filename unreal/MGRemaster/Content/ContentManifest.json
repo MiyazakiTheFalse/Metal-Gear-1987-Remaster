@@ -277,6 +277,12 @@
       "type": "SoundWave",
       "extension": ".uasset",
       "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/pack_inspect",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
     }
   ],
   "optional": {

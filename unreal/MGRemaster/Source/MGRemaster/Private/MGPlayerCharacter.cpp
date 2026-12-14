@@ -6,6 +6,7 @@
 #include "MGGuardActor.h"
 #include "MGSecurityCamera.h"
 #include "MGEquipmentComponent.h"
+#include "MGPersonalKitRules.h"
 
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
@@ -1025,6 +1026,27 @@ void AMGPlayerCharacter::UseItem()
         const int32 Index=Equipment->GetEquippedItemIndex();
         if(Items.IsValidIndex(Index)){
             const auto Id=Items[Index].Id;
+            if(Id==FName(TEXT("CIGARETTES"))){
+                // Optional inventory character detail, not a health/timer modifier.
+                // No smoking animation, reward, time dilation or forced dialogue.
+                const bool Busy=bAiming||bInCover||bIsProne||bPendingProne||bWading||bCodecOpen||
+                    bSprinting||IsBoxActive()||IsBinocularActive()||Uniforms.Remaining>0.f;
+                const bool Still=GetVelocity().Size2D()<8.f&&FMath::Abs(MoveForwardIntent)<.05f&&FMath::Abs(MoveRightIntent)<.05f;
+                bool Calm=!IsCombatAlertActive();
+                for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It)
+                    if(!It->IsIncapacitated()&&It->GetAwarenessState()>=1&&
+                        FVector::DistSquared(It->GetActorLocation(),GetActorLocation())<FMath::Square(1200.))Calm=false;
+                for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)
+                    if(It->IsWatchingPlayer()||It->Threat()>0)Calm=false;
+                if(const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+                    if(Mission->IsAnnexBossActive())Calm=false;
+                if(!PersonalKit::CanInspect(Equipment->IsItemEquipped(Id),Health>0.f,
+                    GetCharacterMovement()->IsMovingOnGround(),Busy,Calm,Still)){
+                    NotifyFeedback(TEXT("PERSONAL KIT / INSPECT WHEN SAFE AND STILL"),NAME_None);return;
+                }
+                NotifyFeedback(TEXT("CIGARETTES / PERSONAL EFFECTS. NO TACTICAL USE."),TEXT("pack_inspect"));
+                return;
+            }
             if(Id==FName(TEXT("BINOCULARS"))){
                 if(bBinocularActive){ExitBinoculars();NotifyFeedback(TEXT("OPTICS STOWED"),TEXT("select"));return;}
                 if(!CanUseBinoculars()||IsCombatAlertActive()||FMath::Abs(MoveForwardIntent)>.1f||FMath::Abs(MoveRightIntent)>.1f){

@@ -105,6 +105,7 @@ void AMGGrayFoxMission::InitializeOpening(AMGPlayerCharacter* Player){
         E->RestoreOpeningInventory(Has(OpeningProgress,Weapon),Has(OpeningProgress,Card1),
             Has(OpeningProgress,Card2),OpeningAmmo,OpeningRations);
     if(Player->GetEquipment())Player->GetEquipment()->SetGasMaskOwned(Has(OpeningProgress,GasMask));
+    if(Player->GetEquipment())Player->GetEquipment()->SetPersonalKit(true);
     if(Player->GetEquipment())Player->GetEquipment()->SetWadersOwned(bWadersOwned);
     if(Player->GetEquipment())Player->GetEquipment()->SetBinocularsOwned(bBinocularsOwned);
     if(Player->GetEquipment())Player->GetEquipment()->SetSilencerOwned(bSilencerOwned);

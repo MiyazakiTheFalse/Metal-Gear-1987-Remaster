@@ -51,6 +51,7 @@ public:
     bool IsGasMaskEquipped() const;
     void SetWadersOwned(bool Owned);
     void SetBinocularsOwned(bool Owned);
+    void SetPersonalKit(bool bCampaign);
     void SetSilencerOwned(bool Owned);
     void SetCardboardOwned(bool Owned);
     bool IsWadersEquipped() const;

@@ -138,6 +138,7 @@ bool AMGGrayFoxMission::CommitAnnex(uint32 Bit,AMGPlayerCharacter* Player){
     auto* E=Player->GetEquipment();
     if(Bit==Gear){
         E->RestoreAnnexEquipment(bOpeningCampaign?OpeningAmmo:8,bOpeningCampaign?OpeningRations:1,false,false);
+        E->SetPersonalKit(bOpeningCampaign);
         if(bOpeningCampaign){
             E->SetOpeningCards(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2));
             E->SetWadersOwned(bWadersOwned);
