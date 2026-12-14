@@ -12,5 +12,5 @@ namespace MGFoundry
     bool DressRunner(UStaticMeshComponent* Mesh,bool Relief=false);
     bool DressHanger(UStaticMeshComponent* Mesh);
     void Stride(UStaticMeshComponent* Mesh,const Freight::Gait& Gait);
-    void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow);
+    void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow,float HeadYaw=0.f);
 }
