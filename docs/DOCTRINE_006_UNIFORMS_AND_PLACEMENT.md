@@ -1,5 +1,5 @@
 # DOCTRINE 006 — Uniforms, disguises and equipment placement
-Status: design contract; subordinate to Doctrine 000 and integrated experience / spatial structure doctrines. Original MSX2 references are comparative until the supplied J2ME edition is verified. No gameplay implementation or playtest is implied by this document.
+Status: design contract and source prototype on the wardrobe feature branch; subordinate to Doctrine 000 and integrated experience / spatial structure doctrines. Original MSX2 references are comparative until the supplied J2ME edition is verified. Engine compilation, animation, balancing and playtest remain pending. The standalone wardrobe transaction test was compiled and run with g++ C++17 (30/60/120 Hz cases), independently of Unreal.
 
 ## Authority and scope
 Every outfit, item, NPC, encounter and UI interaction must answer WHAT, WHEN, WHERE, WHO, WHY and HOW before implementation. Record source/provenance, player-facing consequences, dependencies, interruptions, persistence, and acceptance tests. Classify each as faithful adaptation, later-series homage, or original extension; original extensions must preserve original progression and demonstrate a distinct player benefit. Unverified source coordinates must never be invented as historical fact.
