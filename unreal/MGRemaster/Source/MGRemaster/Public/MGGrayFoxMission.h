@@ -69,6 +69,14 @@ private:
     void CreateRescuePrisoners(bool OpeningZone);
     AMGRescuePrisoner* FocusedRescue(const AMGPlayerCharacter* Player) const;
     void RestoreRescueRank(AMGPlayerCharacter* Player) const;
+    bool bWadersOwned=false;
+    UPROPERTY(Transient) AStaticMeshActor* ExteriorWaders=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* ExteriorManifest=nullptr;
+    void CreateExterior();
+    void RefreshExterior();
+    int32 FocusedExterior(const AMGPlayerCharacter* Player) const;
+    FString ExteriorPrompt(int32 Action) const;
+    bool InteractExterior(AMGPlayerCharacter* Player,int32 Action);
     uint32 OpeningProgress=0;
     int32 OpeningAmmo=0,OpeningRations=0;
     float IntroRemaining=0.f;
