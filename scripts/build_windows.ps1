@@ -60,7 +60,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Editor compilation failed' }
 $AudioScript = Join-Path $Repo 'tools\import_surveillance_audio.py'
 & $Editor $Project -run=pythonscript "-script=$AudioScript" -unattended -nop4 -NullRHI
 if ($LASTEXITCODE -ne 0) { throw 'Feedback import failed' }
-foreach ($Cue in @('camera_warn','camera_alarm','camera_jam','boss_aim','boss_strike','boss_recover')) {
+foreach ($Cue in @('camera_warn','camera_alarm','camera_jam','boss_aim','boss_strike','boss_recover','boss_wide_aim','boss_wide_strike','boss_search','boss_reposition','boss_hit','boss_defeat')) {
     if (-not (Test-Path (Join-Path $Repo "unreal\MGRemaster\Content\Feedback\$Cue.uasset"))) {
         throw "Required audiovisual asset missing: $Cue"
     }
