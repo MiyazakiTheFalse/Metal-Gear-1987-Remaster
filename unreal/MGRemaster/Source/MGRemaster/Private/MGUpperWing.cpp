@@ -1,0 +1,142 @@
+#include "MGGrayFoxMission.h"
+#include "MGUpperWingRules.h"
+#include "MGAnnexRules.h"
+#include "MGMachinegunKid.h"
+#include "MGPlayerCharacter.h"
+#include "MGEquipmentComponent.h"
+#include "MGFoundry.h"
+#include "Components/PointLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/World.h"
+#include "GameFramework/DamageType.h"
+#include "Kismet/GameplayStatics.h"
+namespace {
+enum Action { BlastPickup, InfraredPickup, PowerSwitch, ReserveCheck, ChutePickup };
+}
+void AMGGrayFoxMission::CreateUpperWing(){
+    using namespace UpperWing;
+    SpawnBlock(TEXT("Annex3Floor"),FVector(14600,0,-150),FVector(64,20,1),true);
+    for(const auto& B:Blocks)
+        SpawnBlock(TEXT("Annex3Structure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
+    auto Gate=[this](int X,int Y){
+        auto* A=SpawnBlock(TEXT("Annex3Gate"),FVector(X,Y,90),FVector(.48,4,3.8),true);
+        if(A)A->Tags.Add(TEXT("MG_Breachable"));return A;
+    };
+    UpperEntry=Gate(11400,-500);
+    UpperArenaGate=Gate(14400,0);UpperExitGate=Gate(16700,0);
+    auto Cache=[this](Point P,int Marks){
+        auto* A=SpawnBlock(TEXT("Station"),FVector(P.X,P.Y,-38),FVector(.7,.7,1.24),true);
+        if(A){A->Tags.Add(TEXT("MG_Breachable"));MGFoundry::DressConsole(A->GetStaticMeshComponent(),Marks,false);}
+        return A;
+    };
+    UpperBlast=Cache(BlastBox,1);UpperInfrared=Cache(IRBox,2);
+    UpperPower=Cache(Switch,3);UpperReserve=Cache(Reserve,1);UpperChute=Cache(ChuteBox,3);
+    UpperHazard=SpawnBlock(TEXT("Annex3Gate"),FVector(13400,0,-96),FVector(6,6.8,.04),false);
+    UpperBeam=SpawnBlock(TEXT("Annex3Gate"),FVector(13880,0,-12),FVector(.045,6.8,.045),false);
+    if(IsValid(UpperBeam))UpperBeam->SetActorHiddenInGame(true);
+    // Physical markings at both sides remain visible without goggles.
+    for(int Y:{-350,350})
+        SpawnBlock(TEXT("Station"),FVector(13880,Y,-64),FVector(.18,.18,.72),true);
+    for(int X=11700;X<17800;X+=700){
+        auto* L=NewObject<UPointLightComponent>(this);
+        L->SetWorldLocation(FVector(X,0,230));L->SetIntensityUnits(ELightUnits::Lumens);
+        L->SetIntensity(6700);L->SetAttenuationRadius(1050);L->SetCastShadows(false);
+        L->SetLightColor(X<14400?FLinearColor(.90f,.80f,.58f):FLinearColor(.76f,.88f,1.f));
+        L->RegisterComponent();
+    }
+}
+const AMGMachinegunKid* AMGGrayFoxMission::GetMachinegunKid() const{return IsValid(UpperBoss)?UpperBoss:nullptr;}
+void AMGGrayFoxMission::RefreshUpperWing(){
+    using namespace UpperWing;
+    auto Remove=[](AStaticMeshActor*& A){if(IsValid(A))A->Destroy();A=nullptr;};
+    if(!Annex3::LandingOpen(AnnexProgress))return;
+    Remove(UpperEntry);
+    if(Has(UpperProgress,Blast))Remove(UpperBlast);
+    if(Has(UpperProgress,Infrared))Remove(UpperInfrared);
+    if(Has(UpperProgress,PowerOff)){
+        if(IsValid(UpperHazard))UpperHazard->SetActorHiddenInGame(true);
+        if(IsValid(UpperBeam))UpperBeam->SetActorHiddenInGame(true);
+    }
+    if(Prepared(UpperProgress)){
+        if(!Has(UpperProgress,KidDefeated)&&!IsValid(UpperBoss))
+            UpperBoss=GetWorld()->SpawnActor<AMGMachinegunKid>(FVector(Kid.X,Kid.Y,-11),FRotator(0,180,0));
+        if(IsValid(UpperBoss)||Has(UpperProgress,KidDefeated))Remove(UpperArenaGate);
+    }
+    if(Has(UpperProgress,KidDefeated))Remove(UpperExitGate);
+    if(Has(UpperProgress,Parachute))Remove(UpperChute);
+}
+int32 AMGGrayFoxMission::FocusedUpper(const AMGPlayerCharacter* Player) const{
+    if(!Player||!Annex3::LandingOpen(AnnexProgress))return INDEX_NONE;
+    if(CanReach(Player,UpperBlast,185))return BlastPickup;
+    if(CanReach(Player,UpperInfrared,185))return InfraredPickup;
+    if(CanReach(Player,UpperPower,185))return PowerSwitch;
+    if(CanReach(Player,UpperReserve,185))return ReserveCheck;
+    if(UpperWing::Has(UpperProgress,UpperWing::KidDefeated)&&CanReach(Player,UpperChute,185))return ChutePickup;
+    return INDEX_NONE;
+}
+FString AMGGrayFoxMission::UpperPrompt(int32 A) const{
+    switch(A){
+    case BlastPickup:return TEXT("E / X   Take blast suit");
+    case InfraredPickup:return TEXT("E / X   Take infrared goggles");
+    case PowerSwitch:return UpperWing::Has(UpperProgress,UpperWing::PowerOff)?TEXT("Power isolated"):TEXT("E / X   Isolate electrical security");
+    case ReserveCheck:return TEXT("E / X   Check ammunition reserve");
+    case ChutePickup:return TEXT("E / X   Take parachute");
+    default:return FString();
+    }
+}
+bool AMGGrayFoxMission::CommitUpper(uint32 Bit,AMGPlayerCharacter* Player){
+    using namespace UpperWing;
+    const auto NextFlags=Next(UpperProgress,static_cast<UpperWing::Bit>(Bit));
+    if(!Player||!Player->GetEquipment()||!Annex3::LandingOpen(AnnexProgress)||NextFlags==UpperProgress)return false;
+    UpperProgress=NextFlags;
+    Player->GetEquipment()->SyncUpperItems(Has(UpperProgress,Blast),Has(UpperProgress,Infrared),Has(UpperProgress,Parachute));
+    RefreshUpperWing();SaveProgress(Player);return true;
+}
+bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
+    using namespace UpperWing;
+    switch(A){
+    case BlastPickup:
+        if(CommitUpper(Blast,Player))Player->NotifyFeedback(TEXT("BLAST SUIT / ROOF EQUIPMENT"),TEXT("select"));
+        return true;
+    case InfraredPickup:
+        if(CommitUpper(Infrared,Player))Player->NotifyFeedback(TEXT("INFRARED / EQUIP TO REVEAL SECURITY BEAM"),TEXT("select"));
+        return true;
+    case PowerSwitch:
+        if(CommitUpper(PowerOff,Player))Player->NotifyFeedback(TEXT("POWER ISOLATED / FLOOR AND BEAM OFF"),TEXT("select"));
+        return true;
+    case ReserveCheck:
+        if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){
+            SaveProgress(Player);Player->NotifyFeedback(TEXT("RESERVE / 8 STUN ROUNDS"),TEXT("select"));
+        }else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
+        return true;
+    case ChutePickup:
+        if(CommitUpper(Parachute,Player))Player->NotifyFeedback(TEXT("PARACHUTE RECOVERED / ROOF ROUTE PENDING"),TEXT("rescue"));
+        return true;
+    default:return false;
+    }
+}
+void AMGGrayFoxMission::TickUpperWing(float Dt,AMGPlayerCharacter* Player){
+    using namespace UpperWing;
+    if(!Player||!Annex3::LandingOpen(AnnexProgress))return;
+    if(IsValid(UpperBoss)&&UpperBoss->IsDefeated()&&!Has(UpperProgress,KidDefeated))
+        CommitUpper(KidDefeated,Player);
+    const auto At=Player->GetActorLocation();
+    const bool Powered=!Has(UpperProgress,PowerOff);
+    if(IsValid(UpperBeam))UpperBeam->SetActorHiddenInGame(!Powered||!Player->GetEquipment()||!Player->GetEquipment()->IsInfraredEquipped());
+    UpperHazardCooldown=FMath::Max(0.f,UpperHazardCooldown-Dt);
+    if(Powered&&InHazard(At.X,At.Y)&&UpperHazardCooldown<=0){
+        UpperHazardCooldown=.85f;
+        Player->NotifyFeedback(TEXT("LIVE FLOOR / MOVE TO SIDE WALKWAY OR ISOLATE POWER"),TEXT("camera_alarm"));
+        UGameplayStatics::ApplyDamage(Player,8.f,nullptr,this,UDamageType::StaticClass());
+    }
+    // Beam is an observation aid in this prototype; no invisible damage or false alarm.
+}
+FString AMGGrayFoxMission::UpperObjective() const{
+    using namespace UpperWing;
+    if(!Has(UpperProgress,Blast))return TEXT("Explore utility wing. Locate blast suit.");
+    if(!Has(UpperProgress,Infrared))return TEXT("Locate infrared goggles in the north store.");
+    if(!Has(UpperProgress,KidDefeated))return TEXT("Cross the security wing. Defeat Machinegun Kid.");
+    if(!Has(UpperProgress,Parachute))return TEXT("Recover the parachute beyond the arena.");
+    return TEXT("Test route complete. Roof access pending; return west freely.");
+}
