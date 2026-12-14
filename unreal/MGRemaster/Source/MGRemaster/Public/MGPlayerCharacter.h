@@ -30,6 +30,7 @@ public:
     float GetEquipmentTimeScale() const { return EquipmentTimeScale; }
     float GetNoiseFactor() const;
     float GetHealth() const { return Health; }
+    void RestoreTransferHealth(float Value) { Health=FMath::IsFinite(Value)?FMath::Clamp(Value,1.f,100.f):100.f; }
     bool IsProne() const { return bIsProne; }
     bool IsInCover() const { return bInCover; }
     // Read by animation blueprints once the finished character rig is imported.
