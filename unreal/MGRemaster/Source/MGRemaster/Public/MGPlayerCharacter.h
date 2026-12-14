@@ -23,6 +23,7 @@ public:
     virtual void Tick(float DeltaSeconds) override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
+    void SetOpeningCinematic(bool Active);
     bool IsAiming() const { return bAiming; }
     bool IsEvading() const { return Evasion.Running(); }
     float GetEvadeCooldown() const { return Evasion.Cooldown; }
@@ -114,6 +115,7 @@ private:
 
     UPROPERTY(EditAnywhere, Category="Controls|Time")
     float EquipmentTimeScale = 0.20f; // Engineering default, not a canonical franchise speed.
+    bool bOpeningCinematic=false;
     bool bCodecOpen = false;
     bool bIsProne = false;
     bool bPendingProne = false;
