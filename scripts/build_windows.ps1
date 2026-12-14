@@ -1,4 +1,4 @@
-# Windows package builder: requires Windows, UE5.7, VS C++ and Rust MSVC.
+# Windows package builder: requires Windows, UE5.9 (primary), VS C++ and Rust MSVC.
 # Does not use paid GitHub CI. Produces a locally archived test build.
 [CmdletBinding()]
 param(
