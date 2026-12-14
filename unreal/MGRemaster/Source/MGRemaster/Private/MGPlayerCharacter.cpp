@@ -108,6 +108,12 @@ void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void AMGPlayerCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if(Evasion.Running())AddMovementInput(EvadeDirection,1.f);
+    if(Evasion.Step(DeltaSeconds)){
+        GetCharacterMovement()->StopMovementImmediately();
+        ConsumeMovementInputVector();
+        UpdateMovementState();
+    }
     CombatNoiseTimer = FMath::Max(0.f, CombatNoiseTimer - DeltaSeconds);
     ChaffRadarSeconds=FMath::Max(0.f,ChaffRadarSeconds-DeltaSeconds);
     MeleeVisualTimer = FMath::Max(0.f, MeleeVisualTimer - DeltaSeconds);
@@ -231,6 +237,7 @@ void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAction("Sprint", IE_Pressed, this, &AMGPlayerCharacter::SprintStart);
     Input->BindAction("Sprint", IE_Released, this, &AMGPlayerCharacter::SprintStop);
     Input->BindAction("Crouch", IE_Pressed, this, &AMGPlayerCharacter::CrouchToggle);
+    Input->BindAction("Evade", IE_Pressed, this, &AMGPlayerCharacter::StartEvade);
     Input->BindAction("ShoulderSwap", IE_Pressed, this, &AMGPlayerCharacter::ShoulderSwap);
     Input->BindAction("Fire", IE_Pressed, this, &AMGPlayerCharacter::FireStun);
     Input->BindAction("GraphicsPreset", IE_Pressed, this, &AMGPlayerCharacter::CycleGraphicsQuality);
@@ -253,6 +260,8 @@ void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 }
 void AMGPlayerCharacter::MoveForward(float Value)
 {
+    MoveForwardIntent=Value;
+    if(Evasion.Running())return;
     if (Controller && !FMath::IsNearlyZero(Value))
     {
         const FRotator Yaw(0.f, Controller->GetControlRotation().Yaw, 0.f);
@@ -277,6 +286,8 @@ void AMGPlayerCharacter::MoveForward(float Value)
 }
 void AMGPlayerCharacter::MoveRight(float Value)
 {
+    MoveRightIntent=Value;
+    if(Evasion.Running())return;
     if (Controller && !FMath::IsNearlyZero(Value))
     {
         const FRotator Yaw(0.f, Controller->GetControlRotation().Yaw, 0.f);
@@ -318,6 +329,7 @@ void AMGPlayerCharacter::AimStart()
 void AMGPlayerCharacter::AimStop() { bAiming = false; UpdateMovementState(); }
 void AMGPlayerCharacter::SprintStart()
 {
+    if(Evasion.Running())return;
     if (!bAiming && !bIsCrouched && !bIsProne)
     {
         if (bInCover) LeaveCover();
@@ -328,6 +340,9 @@ void AMGPlayerCharacter::SprintStart()
 void AMGPlayerCharacter::SprintStop() { bSprinting = false; UpdateMovementState(); }
 void AMGPlayerCharacter::CrouchToggle()
 {
+    // Existing B / Ctrl crouch input becomes a contextual evade when aiming.
+    if(bAiming){StartEvade();return;}
+    if(Evasion.Running())return;
     bSprinting = false;
     if (bIsProne)
     {
@@ -357,6 +372,11 @@ void AMGPlayerCharacter::UpdateMovementState()
     UCharacterMovementComponent* Movement = GetCharacterMovement();
     Movement->bOrientRotationToMovement = !bAiming && !bInCover;
     Movement->bUseControllerDesiredRotation = bAiming && !bInCover;
+    Movement->MaxAcceleration=Evasion.Running()?Combat::EvadeAcceleration:Combat::NormalAcceleration;
+    if(Evasion.Running()){
+        Movement->MaxWalkSpeed=Movement->MaxWalkSpeedCrouched=Combat::EvadeSpeed;
+        return;
+    }
     Movement->MaxWalkSpeed = bIsProne ? 95.f :
         (bInCover ? 120.f : (bIsCrouched ? 170.f :
             (bAiming ? 210.f : (bSprinting ? 600.f : 350.f))));
@@ -366,7 +386,7 @@ void AMGPlayerCharacter::UpdateMovementState()
 float AMGPlayerCharacter::GetNoiseFactor() const
 {
     const float Speed = GetVelocity().Size2D();
-    if (CombatNoiseTimer > 0.f) return 0.95f;
+    if (Evasion.Running() || CombatNoiseTimer > 0.f) return 0.95f;
     if (Speed < 15.f) return 0.f;
     if (bIsProne) return 0.035f;
     if (bInCover) return 0.10f;
@@ -408,7 +428,7 @@ float AMGPlayerCharacter::GetDisguiseVisibility(float Base,bool Calm,double Dist
 }
 bool AMGPlayerCharacter::CanChangeUniform() const
 {
-    if(!GetWorld() || bAiming || bIsProne || bIsCrouched || bInCover || bSprinting ||
+    if(!GetWorld() || Evasion.Running() || bAiming || bIsProne || bIsCrouched || bInCover || bSprinting ||
        bCodecOpen || GetVelocity().Size2D()>15.f || CombatNoiseTimer>0.f ||
        (Equipment && (Equipment->IsItemWindowOpen() || Equipment->IsWeaponWindowOpen())))return false;
     if(const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
@@ -439,6 +459,7 @@ void AMGPlayerCharacter::RequestUniform(unsigned Id)
 }
 void AMGPlayerCharacter::Interact()
 {
+    if(Evasion.Running())return;
     if (AMGGrayFoxMission* Mission = Cast<AMGGrayFoxMission>(
         UGameplayStatics::GetActorOfClass(this, AMGGrayFoxMission::StaticClass())))
     {
@@ -479,6 +500,7 @@ void AMGPlayerCharacter::RestartRescue()
 
 FString AMGPlayerCharacter::GetPostureText() const
 {
+    if (Evasion.Running()) return TEXT("EVADING");
     if (bIsProne) return TEXT("PRONE");
     if (bInCover) return TEXT("WALL COVER");
     if (bIsCrouched) return TEXT("CROUCHED");
@@ -572,6 +594,7 @@ bool AMGPlayerCharacter::ExitProneSafely()
 }
 void AMGPlayerCharacter::ToggleProne()
 {
+    if(Evasion.Running())return;
     if (bIsProne) { ExitProneSafely(); return; }
     if (bPendingProne) return;
     bSprinting = false;
@@ -699,6 +722,7 @@ void AMGPlayerCharacter::KnockOnWall()
 
 void AMGPlayerCharacter::ToggleCover()
 {
+    if(Evasion.Running())return;
     if (bInCover)
     {
         LeaveCover();
@@ -710,9 +734,55 @@ void AMGPlayerCharacter::ToggleCover()
     }
 }
 
+void AMGPlayerCharacter::StartEvade()
+{
+    if(!Controller||Health<=0.f||Evasion.Running()||Evasion.Cooldown>0.f||
+       !GetCharacterMovement()->IsMovingOnGround()||bCodecOpen||
+       (Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen())))return;
+    if(bIsProne&&!ExitProneSafely())return;
+    if(!Evasion.Start(true))return;
+    bPendingProne=false;
+    Uniforms.Cancel();
+    if(bInCover)LeaveCover();
+    bSprinting=false;
+    CoverReattachCooldown=Combat::EvadeCooldown;
+    const FRotationMatrix Basis(FRotator(0.f,Controller->GetControlRotation().Yaw,0.f));
+    EvadeDirection=(Basis.GetUnitAxis(EAxis::X)*MoveForwardIntent+
+        Basis.GetUnitAxis(EAxis::Y)*MoveRightIntent).GetSafeNormal2D();
+    if(EvadeDirection.IsNearlyZero())EvadeDirection=-Basis.GetUnitAxis(EAxis::X);
+    GetCharacterMovement()->StopMovementImmediately();
+    ConsumeMovementInputVector();
+    UpdateMovementState();
+    AddMovementInput(EvadeDirection,1.f);
+    NotifyFeedback(TEXT("EVASIVE STEP"),NAME_None);
+}
+bool AMGPlayerCharacter::ResolveAim(FHitResult& Hit,bool& bBlocked) const
+{
+    bBlocked=false;
+    if(!GetWorld()||!FollowCamera)return false;
+    const FVector CameraStart=FollowCamera->GetComponentLocation();
+    const FVector CameraEnd=CameraStart+FollowCamera->GetForwardVector()*14000.f;
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(MGStunAim),true,this);
+    FHitResult CameraHit;
+    const bool bCameraHit=GetWorld()->LineTraceSingleByChannel(CameraHit,CameraStart,CameraEnd,ECC_Visibility,Query);
+    const FVector Target=bCameraHit?CameraHit.ImpactPoint:CameraEnd;
+    const FVector Muzzle=GetActorLocation()+FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()*.45);
+    const FVector Direction=(Target-Muzzle).GetSafeNormal();
+    const bool bMuzzleHit=GetWorld()->LineTraceSingleByChannel(Hit,Muzzle,Target+Direction*Combat::AimClearance,ECC_Visibility,Query);
+    bBlocked=Combat::MuzzleBlocked(bCameraHit,bMuzzleHit,CameraHit.GetActor()==Hit.GetActor());
+    return bMuzzleHit;
+}
+bool AMGPlayerCharacter::IsAimObstructed() const
+{
+    if(!bAiming||Evasion.Running())return false;
+    FHitResult Hit;bool bBlocked=false;
+    ResolveAim(Hit,bBlocked);
+    return bBlocked;
+}
 void AMGPlayerCharacter::FireStun()
 {
-    if (!GetWorld() || !Controller) return;
+    if (!GetWorld() || !Controller || Evasion.Running() || bCodecOpen ||
+        (Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen()))) return;
     if (!bAiming)
     {
         NotifyFeedback(TEXT("HOLD AIM BEFORE FIRING"), TEXT("denied"));
@@ -724,6 +794,9 @@ void AMGPlayerCharacter::FireStun()
             TEXT("WEAPONS CONFISCATED") : TEXT("NO WEAPON EQUIPPED"), TEXT("denied"));
         return;
     }
+    FHitResult MuzzleHit;bool bBlocked=false;
+    const bool bHit=ResolveAim(MuzzleHit,bBlocked);
+    if(bBlocked){NotifyFeedback(TEXT("MUZZLE BLOCKED — REPOSITION"),TEXT("denied"));return;}
     if (!Equipment->ConsumeStunRound())
     {
         NotifyFeedback(TEXT("OUT OF AMMUNITION"), TEXT("denied"));
@@ -731,20 +804,8 @@ void AMGPlayerCharacter::FireStun()
     }
     NotifyFeedback(TEXT("STUN ROUND FIRED"), TEXT("stun"));
     CombatNoiseTimer = 0.55f;
-    // Camera ray determines crosshair target; a second ray enforces obstruction
-    // between the character and target. Prototype nonlethal incapacitation only.
-    const FVector CameraStart = FollowCamera->GetComponentLocation();
-    const FVector CameraEnd = CameraStart + FollowCamera->GetForwardVector() * 14000.f;
-    FCollisionQueryParams Params(SCENE_QUERY_STAT(MGStunAim), true, this);
-    FHitResult CameraHit;
-    const bool bCameraHit = GetWorld()->LineTraceSingleByChannel(CameraHit, CameraStart, CameraEnd, ECC_Visibility, Params);
-    const FVector Target = bCameraHit ? CameraHit.ImpactPoint : CameraEnd;
-    const FVector Muzzle = GetActorLocation() + FVector(0.f, 0.f, 45.f);
-    FHitResult MuzzleHit;
-    if (GetWorld()->LineTraceSingleByChannel(MuzzleHit, Muzzle, Target, ECC_Visibility, Params) && MuzzleHit.GetActor())
-    {
-        UGameplayStatics::ApplyDamage(MuzzleHit.GetActor(), 100.f, Controller, this, UDamageType::StaticClass());
-    }
+    if(bHit&&MuzzleHit.GetActor())
+        UGameplayStatics::ApplyDamage(MuzzleHit.GetActor(),100.f,Controller,this,UDamageType::StaticClass());
 }
 
 void AMGPlayerCharacter::NotifyFeedback(const FString& Message, FName CueName)
@@ -762,6 +823,7 @@ void AMGPlayerCharacter::NotifyFeedback(const FString& Message, FName CueName)
 }
 void AMGPlayerCharacter::WeaponWindowStart()
 {
+    if(Evasion.Running())return;
     if (bCodecOpen) return;
     if (Equipment)
     {
@@ -784,6 +846,7 @@ void AMGPlayerCharacter::WeaponWindowStop()
 }
 void AMGPlayerCharacter::ItemWindowStart()
 {
+    if(Evasion.Running())return;
     if (bCodecOpen) return;
     if (Equipment)
     {
@@ -816,6 +879,7 @@ void AMGPlayerCharacter::SelectionNext()
 }
 void AMGPlayerCharacter::UseItem()
 {
+    if(Evasion.Running())return;
     if(Equipment && !Equipment->IsItemWindowOpen() && !Equipment->IsWeaponWindowOpen()){
         const auto& Items=Equipment->GetItems();
         const int32 Index=Equipment->GetEquippedItemIndex();
@@ -852,6 +916,7 @@ void AMGPlayerCharacter::UseItem()
 }
 void AMGPlayerCharacter::MeleeAttack()
 {
+    if(Evasion.Running())return;
     if (!GetWorld() || !Controller) return;
     if (bInCover) { KnockOnWall(); return; }
     if (bIsProne)
@@ -905,6 +970,12 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
     const float Accepted = Super::TakeDamage(Amount, Event, Instigator, Causer);
     if (Amount <= 0.f || Health <= 0.f) return Accepted;
     Uniforms.Cancel();
+    if(Evasion.Running()){
+        Evasion.Cancel();
+        GetCharacterMovement()->StopMovementImmediately();
+        ConsumeMovementInputVector();
+        UpdateMovementState();
+    }
     Health = FMath::Max(0.f, Health - Amount);
     NotifyFeedback(Health <= 0.f ? TEXT("SNAKE DOWN — RELOADING CHECKPOINT")
                                   : TEXT("INJURED — TAKE COVER"), TEXT("hurt"));
@@ -949,6 +1020,7 @@ void AMGPlayerCharacter::ApplyMenuTimeState()
 
 void AMGPlayerCharacter::ToggleCodec()
 {
+    if(Evasion.Running())return;
     if (!GetWorld()) return;
     if (bCodecOpen)
     {
