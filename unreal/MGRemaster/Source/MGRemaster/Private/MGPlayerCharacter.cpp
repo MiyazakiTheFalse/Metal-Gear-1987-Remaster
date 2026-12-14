@@ -949,6 +949,11 @@ void AMGPlayerCharacter::UseItem()
             if(Id==FName(TEXT("UNIFORM_FIELD"))){RequestUniform(Wardrobe::Field);return;}
             if(Id==FName(TEXT("UNIFORM_MAINT"))){RequestUniform(Wardrobe::Maintenance);return;}
             if(Id==FName(TEXT("UNIFORM_ENEMY"))){RequestUniform(Wardrobe::Enemy);return;}
+            if(Id==FName(TEXT("TRANSMITTER"))){
+                if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+                    if(Mission->DiscardTransmitter(this)){NotifyFeedback(TEXT("TRANSMITTER DISCARDED / NORMAL CCTV SENSITIVITY"),TEXT("select"));return;}
+                NotifyFeedback(TEXT("TRANSMITTER UNAVAILABLE"),TEXT("denied"));return;
+            }
             if(Id==FName(TEXT("INFRARED"))){NotifyFeedback(TEXT("INFRARED / EQUIPPED GOGGLES REVEAL BEAMS"),TEXT("select"));return;}
             if(Id==FName(TEXT("BLAST_SUIT"))||Id==FName(TEXT("PARACHUTE"))){
                 NotifyFeedback(TEXT("ROOF TRAVERSAL EQUIPMENT / KEEP FOR LATER"),TEXT("select"));return;
