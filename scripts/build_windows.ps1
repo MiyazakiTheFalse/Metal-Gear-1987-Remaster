@@ -36,11 +36,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Exterior layout regression failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Bell House layout regression failed' }
 & python (Join-Path $Repo 'tools\validate_remake_backlog.py')
 if ($LASTEXITCODE -ne 0) { throw 'Remake delivery tracker validation failed' }
-& cargo test --manifest-path $Manifest
-if ($LASTEXITCODE -ne 0) { throw 'Rust tests failed' }
-Write-Host 'Building Rust gameplay core...'
-& cargo build --release --manifest-path $Manifest
-if ($LASTEXITCODE -ne 0) { throw "Rust build failed: $LASTEXITCODE" }
+& python (Join-Path $Repo 'tools\run_portable_cpp_tests.py')
+if ($LASTEXITCODE -ne 0) { throw 'Portable C++ gameplay tests failed' }
+Write-Host 'Testing and building explicit Windows x64 Rust gameplay core...'
+& (Join-Path $Repo 'scripts\build_rust_windows.ps1') -RunTests
 # One native content path for both editor test and packaging.
 & (Join-Path $Repo 'scripts\prepare_content.ps1') -UnrealRoot $UnrealRoot -SkipRustBuild
 Write-Host 'Cooking, staging and packaging Unreal...'

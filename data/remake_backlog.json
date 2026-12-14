@@ -26,7 +26,7 @@
       "basis": "Current first-test exit 6; build diagnosis",
       "acceptance": "Clean Editor build; open map; no missing native packages",
       "status": "blocked",
-      "evidence": "Current .uproject EngineAssociation is 5.9; earlier 5.7 integration notes differ. Actual installed engine and complete build log required.",
+      "evidence": "Current .uproject EngineAssociation is 5.9; earlier 5.7 integration notes differ. Actual installed engine and complete build log required. Packaging now uses the shared explicit x64 Rust build, portable inventory test is included, diagnostic log captures Rust prebuild, and current build guide targets UE5.9. External host still required.",
       "verification": "unverified"
     },
     {

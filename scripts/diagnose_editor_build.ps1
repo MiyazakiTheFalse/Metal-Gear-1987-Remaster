@@ -18,7 +18,13 @@ if ((Get-Command git -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $
 }
 $Meta | Set-Content -LiteralPath $Log -Encoding UTF8
 if (!$SkipRustBuild) {
-    & (Join-Path $Repo 'scripts\build_rust_windows.ps1')
+    try {
+        & (Join-Path $Repo 'scripts\build_rust_windows.ps1') *>&1 | Tee-Object -FilePath $Log -Append
+    } catch {
+        "Rust prebuild failed: $_" | Add-Content -LiteralPath $Log
+        Write-Host "Full build log: $Log"
+        throw
+    }
 }
 # Explicitly capture Unity/PCH issues in a second build only if needed; first use standard configuration.
 # Native tools sometimes write warnings to stderr; preserve them and use actual exit code.
