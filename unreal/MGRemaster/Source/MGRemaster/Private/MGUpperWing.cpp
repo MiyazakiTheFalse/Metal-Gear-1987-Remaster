@@ -64,6 +64,8 @@ void AMGGrayFoxMission::CreateUpperWing(){
         for(int X:{11900,12600,13300,14000})
             SpawnBlock(TEXT("Station"),FVector(X,Y,52),FVector(.48,.16,.86),false);
     }
+    // Barracks floor markings identify the cover exercise, outside collision.
+    for(int Y:{-440,440})SpawnBlock(TEXT("Station"),FVector(15400,Y,-97),FVector(1.5,1.8,.04),false);
     // Physical markings at both sides remain visible without goggles.
     for(int Y:{-350,350})
         SpawnBlock(TEXT("Station"),FVector(13880,Y,-64),FVector(.18,.18,.72),true);

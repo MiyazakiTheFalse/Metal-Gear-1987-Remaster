@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+#include "MGKidRules.h"
 
 // Portable encounter decision core for future authored actors. Never reads
 // hidden transforms, invents supplies, or spawns/teleports actors.
@@ -61,7 +62,8 @@ struct State {
     }
     Cue Step(float dt,const Input& in){
         if(Done()||!std::isfinite(dt)||dt<=0)return {};
-        const auto s=Get(Kind);
+        auto s=Get(Kind);
+        if(Kind==Id::MachinegunKid){const auto P=KidRules::For(Progress);s.Warn=P.Warn;s.Active=P.Active;s.Recover=P.Recover;s.Move=P.Move;}
         if(!in.Engaged){Current=Phase::Observe;Left=0;Credited=false;return {};}
         if(Current==Phase::Observe){
             if(!CanCommit(in))return {};

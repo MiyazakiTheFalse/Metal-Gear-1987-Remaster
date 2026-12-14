@@ -4,6 +4,7 @@
 #include "MGFoundry.h"
 #include "MGGrayFoxMission.h"
 #include "MGGuardActor.h"
+#include "MGMachinegunKid.h"
 #include "MGGuardDog.h"
 #include "MGSecurityCamera.h"
 #include "MGEquipmentComponent.h"
@@ -1167,7 +1168,22 @@ void AMGPlayerCharacter::MeleeAttack()
         NotifyFeedback(Target->IsIncapacitated() ?
             TEXT("GUARD INCAPACITATED") : TEXT("MELEE IMPACT"), TEXT("impact"));
     }
-    else NotifyFeedback(TEXT("UNARMED STRIKE — NO TARGET"), TEXT("whoosh"));
+    else{
+        // Optional zero-ammo approach to this boss only; same authored contact
+        // distance, facing and visibility checks as the ordinary melee action.
+        for(TActorIterator<AMGMachinegunKid> It(GetWorld());It;++It){
+            if(It->IsDefeated()||!It->IsEngaged())continue;
+            const FVector Diff=It->GetActorLocation()-Origin;
+            const double Dot=FVector::DotProduct(Forward.GetSafeNormal2D(),Diff.GetSafeNormal2D());
+            if(!KidRules::MeleeContact(true,FMath::Abs(Diff.Z)<110.,Diff.Size2D(),Dot))continue;
+            FHitResult Hit;FCollisionQueryParams Q(SCENE_QUERY_STAT(MGUnarmedKidLOS),false,this);
+            const bool Clear=!GetWorld()->LineTraceSingleByChannel(Hit,Origin+FVector(0,0,44),
+                It->GetActorLocation()+FVector(0,0,44),ECC_Visibility,Q)||Hit.GetActor()==*It;
+            if(!Clear)continue;
+            UGameplayStatics::ApplyDamage(*It,35.f,Controller,this,UDamageType::StaticClass());return;
+        }
+        NotifyFeedback(TEXT("UNARMED STRIKE — NO TARGET"),TEXT("whoosh"));
+    }
 }
 float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
                                      AController* Instigator, AActor* Causer)

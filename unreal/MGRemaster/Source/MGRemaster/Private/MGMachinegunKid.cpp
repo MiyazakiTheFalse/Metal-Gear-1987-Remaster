@@ -45,7 +45,7 @@ void AMGMachinegunKid::Tick(float Dt){
     auto* Player=Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0));
     if(!Player||Player->GetHealth()<=0)return;
     const auto At=Player->GetActorLocation();
-    bEngaged=UpperWing::Engaged(bEngaged,At.X,At.Y);
+    bEngaged=FMath::Abs(At.Z-GetActorLocation().Z)<110.&&UpperWing::Engaged(bEngaged,At.X,At.Y);
     BossRoster::Input In;In.Engaged=bEngaged;In.Observed=Visible(Player);
     // Fixed authored room, reversible west threshold, multiple cover lanes.
     In.SafeRoute=true;In.ExposureClear=In.Observed;
@@ -53,22 +53,22 @@ void AMGMachinegunKid::Tick(float Dt){
     const auto Before=Fight.Current;
     Fight.Step(Dt,In);
     if(Fight.Current==Phase::Telegraph&&Before!=Phase::Telegraph){
+        CommittedProgress=Fight.Progress;
         LockedDirection=(At-GetActorLocation()).GetSafeNormal2D();
         SetActorRotation(LockedDirection.Rotation());
-        Cue(TEXT("kid_aim"));
-        Player->NotifyFeedback(TEXT("MACHINEGUN KID / SUPPRESSION INCOMING — COVER"),NAME_None);
+        Cue(CommittedProgress==0?TEXT("kid_aim"):TEXT("kid_pressure"));
+        Player->NotifyFeedback(CommittedProgress==0?TEXT("MACHINEGUN KID / SUPPRESSION — COVER"):CommittedProgress<3?TEXT("MACHINEGUN KID / WIDE BURST — BREAK SIGHT"):TEXT("MACHINEGUN KID / FINAL BURST — COVER"),NAME_None);
     }
     if(Fight.Current==Phase::Active){
-        if(Before!=Phase::Active){Pulses=0;PulseLeft=0;}
-        PulseLeft-=Dt;
-        if(PulseLeft<=0&&Pulses<3){
-            ++Pulses;PulseLeft+=.32f;
+        if(Before!=Phase::Active)Burst.Reset();
+        const auto Pattern=KidRules::For(CommittedProgress);
+        if(Burst.Step(Dt,Pattern)){
             Cue(TEXT("kid_burst"));
             const FVector D=(At-GetActorLocation()).GetSafeNormal2D();
-            // A committed game-space cone, no tracking or damage through cover.
-            if(bEngaged&&Visible(Player)&&FVector::DotProduct(D,LockedDirection)>.96&&
-               FVector::Dist2D(At,GetActorLocation())<1900.)
-                UGameplayStatics::ApplyDamage(Player,9.f,nullptr,this,UDamageType::StaticClass());
+            // Locked, visible game-space attack; no retargeting within a burst.
+            if(KidRules::CanHit(bEngaged,Visible(Player),FMath::Abs(At.Z-GetActorLocation().Z)<110.,
+                FVector::Dist2D(At,GetActorLocation()),FVector::DotProduct(D,LockedDirection),CommittedProgress))
+                UGameplayStatics::ApplyDamage(Player,Pattern.Damage,nullptr,this,UDamageType::StaticClass());
             if(Player->GetHealth()<=0)return;
         }
     }
@@ -93,7 +93,7 @@ float AMGMachinegunKid::TakeDamage(float Amount,const FDamageEvent& Event,AContr
     auto* Player=Cast<AMGPlayerCharacter>(Causer);
     if(!Player||Amount<=0||Fight.Done())return 0;
     const auto P=Player->GetActorLocation();
-    BossRoster::Input In;In.Engaged=UpperWing::Engaged(bEngaged,P.X,P.Y);In.ExposureClear=Visible(Player);
+    BossRoster::Input In;In.Engaged=FMath::Abs(P.Z-GetActorLocation().Z)<110.&&UpperWing::Engaged(bEngaged,P.X,P.Y);In.ExposureClear=Visible(Player);
     if(!Fight.Credit(In,true)){
         Player->NotifyFeedback(TEXT("WAIT FOR HIS RELOAD"),TEXT("denied"));return 0;
     }
@@ -107,7 +107,7 @@ float AMGMachinegunKid::TakeDamage(float Amount,const FDamageEvent& Event,AContr
 FString AMGMachinegunKid::PhaseText()const{
     using BossRoster::Phase;
     switch(Fight.Current){
-    case Phase::Telegraph:return TEXT("SUPPRESSION INCOMING / COVER");
+    case Phase::Telegraph:return CommittedProgress==0?TEXT("SUPPRESSION / COVER"):CommittedProgress<3?TEXT("WIDE BURST / BREAK SIGHT"):TEXT("FINAL BURST / COVER");
     case Phase::Active:return TEXT("BURST / STAY BEHIND COVER");
     case Phase::Recover:return Fight.Credited?TEXT("HIT CONFIRMED"):TEXT("RELOAD / COUNTER");
     case Phase::Reposition:return TEXT("CHANGING FIRING LANE");

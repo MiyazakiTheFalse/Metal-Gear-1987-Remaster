@@ -337,8 +337,8 @@
       "basis": "MSX boss + MGS4 cover and evasion",
       "acceptance": "Distinct pressure, fair safe paths, reload, alternate approaches, save",
       "status": "partial",
-      "evidence": "Actor, pulse/reload and parachute store",
-      "verification": "unverified"
+      "evidence": "Three progress-linked suppression patterns with distinct telegraphs, bounded pulse scheduler, unchanged four recovery credits, late recovery relief, wider swept lanes and new solid cover, handgun/SMG/optional contact melee, retreat/resupply, original pressure cue. UE navigation, weapon balance and character animation pending.",
+      "verification": "source_checked"
     },
     {
       "id": "MOVEMENT",

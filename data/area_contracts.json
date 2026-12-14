@@ -1810,14 +1810,15 @@
           "Requires blast suit and infrared ownership; retreat west to reserve"
         ],
         "choices": [
-          "Observe",
-          "Proceed",
-          "Return if before capture"
+          "Observe from west",
+          "Use staggered solid cover and counter during reload",
+          "Optional close-range recovery contact",
+          "Retreat for reserve"
         ],
         "camera_clearance": "UE capsule, both shoulders and line trace required"
       },
       "visual": {
-        "forewarning": "Room geometry and readable gate",
+        "forewarning": "Distinct phase text and audio, solid cover and clear west retreat",
         "reveal": "Four recovery hits, warning and suppression",
         "spatial_readability": "Radar, caption, cover silhouette"
       },
@@ -1836,7 +1837,7 @@
         "exposure_windows": [
           "Observe before commitment"
         ],
-        "pressure": "Requires blast suit and infrared ownership; retreat west to reserve"
+        "pressure": "Three committed suppression patterns, four recovery credits; no compulsory hit"
       },
       "timing": {
         "trigger": "Requires blast suit and infrared ownership; retreat west to reserve",
@@ -1861,7 +1862,11 @@
         "Proximity and facing",
         "Reverse path",
         "Save/load",
-        "No duplicate pickups"
+        "No duplicate pickups",
+        "All three stages, no line-of-sight damage",
+        "Handgun only, SMG no extra credit, melee actual contact",
+        "Retreat during telegraph and active, reload from checkpoint",
+        "Lane swept movement and clear side routes"
       ],
       "test_evidence": []
     },
