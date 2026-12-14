@@ -17,8 +17,9 @@ public:
     bool Jam();
     uint32 Threat()const{return State.Threat();}
     float Suspicion()const{return State.Suspicion;}
-    float Recovery()const{return State.Confirmed?FMath::Max(0.f,8.f-State.Lost):0.f;}
+    float Recovery()const{return State.Confirmed?FMath::Max(0.f,10.f-State.Lost):0.f;}
     bool IsDisabled()const{return State.Disabled>0;}
+    bool IsWatchingPlayer()const{return bWatching;}
     bool HoldsAccess()const{return State.HoldsAccess();}
     int32 Index()const{return PlacementIndex;}
     FVector Direction()const;
@@ -31,4 +32,5 @@ private:
     Surveillance::State State;
     int32 PlacementIndex=0;
     float Elapsed=0;
+    bool bWatching=false;
 };
