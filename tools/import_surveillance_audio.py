@@ -2,7 +2,7 @@
 from pathlib import Path
 import unreal
 root = Path(__file__).resolve().parents[1] / "build" / "feedback_wav"
-names = ("camera_warn","camera_alarm","camera_jam","boss_aim","boss_strike","boss_recover")
+names = ("camera_warn","camera_alarm","camera_jam","boss_aim","boss_strike","boss_recover","boss_wide_aim","boss_wide_strike","boss_search","boss_reposition","boss_hit","boss_defeat")
 for name in names:
     package = "/Game/Feedback/" + name
     if unreal.EditorAssetLibrary.does_asset_exist(package):
