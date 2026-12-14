@@ -116,13 +116,13 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
     if (bPendingProne && bIsCrouched && !bIsProne)
         EnterProneAfterCrouch();
 
-    if(Equipment)Equipment->SetMaintenanceOwned(Uniforms.Owned);
+    if(Equipment){Equipment->SetMaintenanceOwned(Uniforms.Owned);Equipment->SetEnemyOwned(Uniforms.EnemyOwned);}
     const int UniformResult=Uniforms.Tick(DeltaSeconds,Uniforms.Remaining<=0.f || CanChangeUniform());
     if(UniformResult<0) NotifyFeedback(TEXT("UNIFORM CHANGE INTERRUPTED"),TEXT("denied"));
     else if(UniformResult>0){
         if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
             Mission->PersistUniform(this);
-        NotifyFeedback(Uniforms.Worn==Wardrobe::Maintenance?TEXT("MAINTENANCE COVERALLS EQUIPPED"):TEXT("FIELD FATIGUES EQUIPPED"),TEXT("select"));
+        NotifyFeedback(Uniforms.Worn==Wardrobe::Enemy?TEXT("ENEMY UNIFORM EQUIPPED"):Uniforms.Worn==Wardrobe::Maintenance?TEXT("MAINTENANCE COVERALLS EQUIPPED"):TEXT("FIELD FATIGUES EQUIPPED"),TEXT("select"));
     }
     if (GetMesh())
     {
@@ -133,7 +133,7 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
             bVisualSeized = bSeized;
             VisualUniform=GetWornUniform();
             bHasFoundrySuit=Uniforms.Worn==Wardrobe::Maintenance ?
-                MGFoundry::DressMaintenance(PrototypeBody) : MGFoundry::DressSuit(PrototypeBody,false,bSeized);
+                MGFoundry::DressMaintenance(PrototypeBody) : MGFoundry::DressSuit(PrototypeBody,Uniforms.Worn==Wardrobe::Enemy,bSeized);
         }
         if (!bHasRig && bHasFoundrySuit)
         {
@@ -385,10 +385,16 @@ bool AMGPlayerCharacter::AcquireMaintenanceUniform()
     if(Equipment)Equipment->SetMaintenanceOwned(true);
     return true;
 }
-void AMGPlayerCharacter::RestoreUniform(bool Owned,uint8 Worn)
+bool AMGPlayerCharacter::AcquireEnemyUniform()
 {
-    Uniforms.Restore(Owned,Worn);
-    if(Equipment)Equipment->SetMaintenanceOwned(Owned);
+    if(!Uniforms.AcquireEnemy())return false;
+    if(Equipment)Equipment->SetEnemyOwned(true);
+    return true;
+}
+void AMGPlayerCharacter::RestoreUniform(bool Owned,uint8 Worn,bool EnemyOwned)
+{
+    Uniforms.Restore(Owned,Worn,EnemyOwned);
+    if(Equipment){Equipment->SetMaintenanceOwned(Owned);Equipment->SetEnemyOwned(EnemyOwned);}
 }
 float AMGPlayerCharacter::GetDisguiseVisibility(float Base,bool Calm,double Distance) const
 {
@@ -403,6 +409,8 @@ bool AMGPlayerCharacter::CanChangeUniform() const
     if(!GetWorld() || bAiming || bIsProne || bIsCrouched || bInCover || bSprinting ||
        bCodecOpen || GetVelocity().Size2D()>15.f || CombatNoiseTimer>0.f ||
        (Equipment && (Equipment->IsItemWindowOpen() || Equipment->IsWeaponWindowOpen())))return false;
+    if(const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+        if(Mission->IsAnnexBossActive())return false;
     for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It){
         if(It->IsIncapacitated())continue;
         if(It->GetAwarenessState()>=3)return false;
@@ -811,6 +819,7 @@ void AMGPlayerCharacter::UseItem()
             const auto Id=Items[Index].Id;
             if(Id==FName(TEXT("UNIFORM_FIELD"))){RequestUniform(Wardrobe::Field);return;}
             if(Id==FName(TEXT("UNIFORM_MAINT"))){RequestUniform(Wardrobe::Maintenance);return;}
+            if(Id==FName(TEXT("UNIFORM_ENEMY"))){RequestUniform(Wardrobe::Enemy);return;}
         }
     }
     if (!Equipment || Equipment->IsConfiscated())
