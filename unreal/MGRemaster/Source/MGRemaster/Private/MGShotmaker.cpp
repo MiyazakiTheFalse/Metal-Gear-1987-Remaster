@@ -33,12 +33,13 @@ void AMGShotmaker::Tick(float Dt){
     auto* Player=Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0));
     if(!Player)return;
     const FVector At=Player->GetActorLocation();
-    bEngaged=At.X>6870 && At.X<8480 && FMath::Abs(At.Y)<960;
+    bEngaged=Combat::Engaged(bEngaged,At.X,At.Y);
     const FVector Eye=GetActorLocation()+FVector(0,0,55);
     const FVector Target=At+FVector(0,0,Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()*.40);
     FCollisionQueryParams Query(SCENE_QUERY_STAT(ShotmakerLOS),false,this);
     FHitResult Hit;
     const bool Visible=!GetWorld()->LineTraceSingleByChannel(Hit,Eye,Target,ECC_Visibility,Query)||Hit.GetActor()==Player;
+    if(bEngaged&&Visible){LastObserved=Target;bHasObserved=true;}
     const auto PlayCue=[this,Eye](const TCHAR* Ref){
         if(auto* Sound=LoadObject<USoundBase>(nullptr,Ref))UGameplayStatics::PlaySoundAtLocation(this,Sound,Eye,.85f);
     };
@@ -46,7 +47,7 @@ void AMGShotmaker::Tick(float Dt){
     // Shift only in the non-attacking cooldown; swept movement cannot cross cover.
     if(bEngaged && Fight.State==Annex3::Phase::Cooling && Fight.Hits>0){
         const FVector Here=GetActorLocation();
-        const FVector Next(Annex3::Boss.X,Annex3::RepositionY(Fight.Hits),Here.Z);
+        const FVector Next(Annex3::Boss.X,PlannedY,Here.Z);
         const FVector Offset=Next-Here;
         if(Offset.Size2D()>5.){
             const FVector Move=Offset.GetSafeNormal2D()*FMath::Min(Offset.Size2D(),double(Annex3::RepositionSpeed*FMath::Max(0.f,Dt)));
@@ -54,10 +55,26 @@ void AMGShotmaker::Tick(float Dt){
             SetActorRotation(Move.Rotation());
         }
     }
+    const auto Before=Fight.State;
     const auto Event=Fight.Step(Dt,bEngaged,Visible);
+    if(Before!=Annex3::Phase::Cooling&&Fight.State==Annex3::Phase::Cooling&&Fight.Hits>0){
+        // Choose among already-authored safe firing positions using only observed evidence.
+        PlannedY=float(Annex3::RepositionY(Fight.Hits));
+        if(bHasObserved){
+            auto Score=[&](float Y){
+                FHitResult CoverHit;
+                const FVector Origin(Annex3::Boss.X,Y,Eye.Z);
+                const bool Clear=!GetWorld()->LineTraceSingleByChannel(CoverHit,Origin,LastObserved,ECC_Visibility,Query)
+                    || CoverHit.GetActor()==Player;
+                return (Clear?500.:0.)+FMath::Abs(Y-GetActorLocation().Y);
+            };
+            if(Score(-PlannedY)>Score(PlannedY))PlannedY=-PlannedY;
+        }
+    }
     if(Event==Annex3::Event::Aim){
         PlayCue(TEXT("/Game/Feedback/boss_aim.boss_aim"));
         LockedPoint=At;
+        LockedGround=At-FVector(0,0,Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-2.f);
         SetActorRotation((At-GetActorLocation()).GetSafeNormal2D().Rotation());
         Player->NotifyFeedback(Fight.Hits==0?TEXT("SHOOT GUNNER / AIM LOCKED — MOVE OR TAKE COVER"):TEXT("SHOOT GUNNER / NEW FIRING ANGLE — EVADE"),NAME_None);
     }else if(Event==Annex3::Event::Strike){
@@ -85,6 +102,16 @@ float AMGShotmaker::TakeDamage(float Amount,const FDamageEvent& Event,AControlle
         Player->NotifyFeedback(TEXT("SHOOT GUNNER DEFEATED"),TEXT("rescue"));
     }else Player->NotifyFeedback(TEXT("CLEAN HIT — PREPARE FOR THE NEXT ATTACK"),TEXT("impact"));
     return Super::TakeDamage(Amount,Event,Instigator,Causer);
+}
+float AMGShotmaker::PhaseFraction()const{
+    using Annex3::Phase;
+    if(Fight.State==Phase::Telegraphing)return FMath::Clamp(Fight.Left/Annex3::TelegraphFor(Fight.Hits),0.f,1.f);
+    if(Fight.State==Phase::Recovering){
+        // A confirmed hit increments Hits; this recovery began on the previous cycle.
+        const unsigned Cycle=Fight.HitThisWindow&&Fight.Hits?Fight.Hits-1:Fight.Hits;
+        return FMath::Clamp(Fight.Left/Annex3::RecoveryFor(Cycle),0.f,1.f);
+    }
+    return 0.f;
 }
 FString AMGShotmaker::PhaseText()const{
     using Annex3::Phase;
