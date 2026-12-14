@@ -232,6 +232,11 @@ bool DressSuit(UStaticMeshComponent* Mesh,bool bPatrol,bool bSeized)
     return FBodyBuilder().Build(Batch,bPatrol ? Foundry::Petrol : Foundry::Moss,bSeized);
 }
 
+bool DressMaintenance(UStaticMeshComponent* Mesh)
+{
+    FBatch Batch(Mesh);
+    return FBodyBuilder().Build(Batch,Foundry::Navy,true);
+}
 bool DressRunner(UStaticMeshComponent* Mesh,bool Relief)
 {
     FBatch Batch(Mesh);
@@ -323,6 +328,17 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         else if(Tag==TEXT("SortFloor")) Sorting::Art(Batch,AddLight);
         else Foundry::Annex(Batch,AddLight,Tag==TEXT("LinkFloor"));
         Batch.Build(-Origin);
+    }
+    else if (Tag==TEXT("UniformLocker"))
+    {
+        Batch(Foundry::Iron,0,0,0,110,180,196);
+        for(int S:{-1,1}){
+            Batch(Foundry::Zinc,S*28,92,4,51,5,170);
+            Batch(Foundry::Black,S*14,96,10,5,4,24);
+        }
+        Batch(Foundry::Navy,0,96,61,76,9,24);
+        Batch(Foundry::Linen,0,102,61,30,2,8);
+        Batch.Build();
     }
     else if (Tag==TEXT("AnnexBlock"))
         Mesh->SetVisibility(false,false);
