@@ -140,6 +140,10 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
         UpdateMovementState();
     }
     CombatNoiseTimer = FMath::Max(0.f, CombatNoiseTimer - DeltaSeconds);
+    const bool bRepeatAllowed=Health>0.f&&Controller&&bAiming&&!bOpeningCinematic&&!Evasion.Running()&&!bCodecOpen&&
+        Equipment&&Equipment->IsSmgEquipped()&&Equipment->GetSmgRounds()>0&&
+        !Equipment->IsWeaponWindowOpen()&&!Equipment->IsItemWindowOpen()&&!IsAimObstructed();
+    if(FireInputState.Step(DeltaSeconds,bRepeatAllowed))FireStun();
     ChaffRadarSeconds=FMath::Max(0.f,ChaffRadarSeconds-DeltaSeconds);
     MeleeVisualTimer = FMath::Max(0.f, MeleeVisualTimer - DeltaSeconds);
     WallKnockVisualTimer = FMath::Max(0.f, WallKnockVisualTimer - DeltaSeconds);
@@ -277,7 +281,8 @@ void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAction("Crouch", IE_Pressed, this, &AMGPlayerCharacter::CrouchToggle);
     Input->BindAction("Evade", IE_Pressed, this, &AMGPlayerCharacter::StartEvade);
     Input->BindAction("ShoulderSwap", IE_Pressed, this, &AMGPlayerCharacter::ShoulderSwap);
-    Input->BindAction("Fire", IE_Pressed, this, &AMGPlayerCharacter::FireStun);
+    Input->BindAction("Fire", IE_Pressed, this, &AMGPlayerCharacter::FirePressed);
+    Input->BindAction("Fire", IE_Released, this, &AMGPlayerCharacter::FireReleased);
     Input->BindAction("GraphicsPreset", IE_Pressed, this, &AMGPlayerCharacter::CycleGraphicsQuality);
     Input->BindAction("Interact", IE_Pressed, this, &AMGPlayerCharacter::Interact);
     Input->BindAction("RestartRescue", IE_Pressed, this, &AMGPlayerCharacter::RestartRescue);
@@ -379,7 +384,7 @@ void AMGPlayerCharacter::AimStart()
     bSprinting = false;
     UpdateMovementState();
 }
-void AMGPlayerCharacter::AimStop() { bAiming = false; UpdateMovementState(); }
+void AMGPlayerCharacter::AimStop() { FireInputState.Release(); bAiming = false; UpdateMovementState(); }
 void AMGPlayerCharacter::SprintStart()
 {
     if(bOpeningCinematic)return;
@@ -851,9 +856,17 @@ bool AMGPlayerCharacter::IsAimObstructed() const
     ResolveAim(Hit,bBlocked);
     return bBlocked;
 }
+void AMGPlayerCharacter::FirePressed()
+{
+    FireInputState.Press(Equipment&&Equipment->IsSmgEquipped()&&bAiming&&Health>0.f&&
+        !bOpeningCinematic&&!Evasion.Running()&&!bCodecOpen&&
+        !Equipment->IsWeaponWindowOpen()&&!Equipment->IsItemWindowOpen());
+    FireStun();
+}
+void AMGPlayerCharacter::FireReleased(){FireInputState.Release();}
 void AMGPlayerCharacter::FireStun()
 {
-    if(bOpeningCinematic)return;
+    if(bOpeningCinematic||Health<=0.f)return;
     if (!GetWorld() || !Controller || Evasion.Running() || bCodecOpen ||
         (Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen()))) return;
     if (!bAiming)
@@ -877,7 +890,7 @@ void AMGPlayerCharacter::FireStun()
         return;
     }
     FireVisualTimer=.16f;
-    NotifyFeedback(bSmg?TEXT("SMG FIRED"):TEXT("HANDGUN FIRED"), TEXT("stun"));
+    NotifyFeedback(bSmg?TEXT("SMG FIRED"):TEXT("HANDGUN FIRED"), bSmg?TEXT("smg_fire"):TEXT("handgun_fire"));
     CombatNoiseTimer = bSmg?0.95f:0.55f;
     if(bHit&&MuzzleHit.GetActor())
         UGameplayStatics::ApplyDamage(MuzzleHit.GetActor(),100.f,Controller,this,UDamageType::StaticClass());

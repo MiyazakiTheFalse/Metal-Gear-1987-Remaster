@@ -32,5 +32,9 @@ def prepare_equipment_catalog(repo):
         expected = {r["Name"] for r in csv.DictReader(source)}
     actual = {str(n) for n in unreal.DataTableFunctionLibrary.get_data_table_row_names(table)}
     if not expected <= actual:
-        raise RuntimeError("Equipment table missing stable IDs: " + str(sorted(expected - actual)))
+        # Existing asset is artist-owned. Export, merge only missing rows, then import.
+        # Do not overwrite edits: missing IDs are actionable rather than silently reset.
+        missing = sorted(expected - actual)
+        unreal.log_warning("Add missing catalogue rows in Content Drawer: " + str(missing))
+        raise RuntimeError("Equipment table missing stable IDs: " + str(missing))
     unreal.log("Equipment catalog validated: " + str(len(actual)) + " rows")

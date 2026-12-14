@@ -235,6 +235,18 @@
       "type": "DataTable",
       "extension": ".uasset",
       "module": "equipment_catalog"
+    },
+    {
+      "package": "/Game/Feedback/handgun_fire",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/smg_fire",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
     }
   ],
   "optional": {

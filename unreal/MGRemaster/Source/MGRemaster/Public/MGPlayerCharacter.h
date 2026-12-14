@@ -5,6 +5,7 @@
 #include "MGWardrobeRules.h"
 #include "MGCombatRules.h"
 #include "MGSnakePerformance.h"
+#include "MGFireInputRules.h"
 #include "MGPlayerCharacter.generated.h"
 
 class USpringArmComponent;
@@ -159,6 +160,9 @@ private:
     void SprintStop();
     void CrouchToggle();
     void ShoulderSwap();
+    FireInput::State FireInputState;
+    void FirePressed();
+    void FireReleased();
     void FireStun();
     void Interact();
     void RestartRescue();
