@@ -13,7 +13,8 @@
     "annex3.shoot_gunner",
     "annex3.card_store",
     "annex3.charge_store",
-    "annex3.uniform_room"
+    "annex3.uniform_room",
+    "annex3.service_landing"
   ],
   "edges": [
     {
@@ -329,6 +330,30 @@
       ],
       "kind": "physical",
       "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.landing.out",
+      "from": "annex3.uniform_room",
+      "to": "annex3.service_landing",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.landing.back",
+      "from": "annex3.service_landing",
+      "to": "annex3.uniform_room",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
     }
   ],
   "mode_transitions": [
