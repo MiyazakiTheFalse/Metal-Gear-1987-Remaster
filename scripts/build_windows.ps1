@@ -24,6 +24,10 @@ if ($LASTEXITCODE -ne 0) { throw "Source contract tests failed: $LASTEXITCODE" }
 if ($LASTEXITCODE -ne 0) { throw "Beat contract validation failed: $LASTEXITCODE" }
 & python (Join-Path $Repo 'tools\validate_area_contracts.py')
 if ($LASTEXITCODE -ne 0) { throw "Area contract validation failed: $LASTEXITCODE" }
+& python (Join-Path $Repo 'tools\validate_design_register.py')
+if ($LASTEXITCODE -ne 0) { throw 'Design register validation failed' }
+& cargo test --manifest-path $Manifest
+if ($LASTEXITCODE -ne 0) { throw 'Rust tests failed' }
 Write-Host 'Building Rust gameplay core...'
 & cargo build --release --manifest-path $Manifest
 if ($LASTEXITCODE -ne 0) { throw "Rust build failed: $LASTEXITCODE" }
@@ -42,6 +46,21 @@ if (-not (Test-Path $Surface)) {
     }
     if (-not (Test-Path $Surface)) {
         Write-Warning 'Field material unavailable. Packaging with flat-colour fallback.'
+    }
+}
+# Original audio cues are generated and imported on the build host.
+& python (Join-Path $Repo 'tools\generate_surveillance_audio.py')
+if ($LASTEXITCODE -ne 0) { throw 'Feedback WAV generation failed' }
+$Editor = Join-Path $UnrealRoot 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+$Build = Join-Path $UnrealRoot 'Engine\Build\BatchFiles\Build.bat'
+& $Build MGRemasterEditor Win64 Development "-Project=$Project" -WaitMutex
+if ($LASTEXITCODE -ne 0) { throw 'Editor compilation failed' }
+$AudioScript = Join-Path $Repo 'tools\import_surveillance_audio.py'
+& $Editor $Project -run=pythonscript "-script=$AudioScript" -unattended -nop4 -NullRHI
+if ($LASTEXITCODE -ne 0) { throw 'Feedback import failed' }
+foreach ($Cue in @('camera_warn','camera_alarm','camera_jam','boss_aim','boss_strike','boss_recover')) {
+    if (-not (Test-Path (Join-Path $Repo "unreal\MGRemaster\Content\Feedback\$Cue.uasset"))) {
+        throw "Required audiovisual asset missing: $Cue"
     }
 }
 Write-Host 'Cooking, staging and packaging Unreal...'
