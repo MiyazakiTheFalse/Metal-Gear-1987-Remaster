@@ -11,7 +11,7 @@ constexpr unsigned Next(unsigned s,Bit bit){
 }
 struct Point { int X,Y; };
 constexpr Point Anchor(unsigned s){
-    return Has(s,Breach)?Point{9240,-430}:Has(s,Card)?Point{8770,0}:
+    return Has(s,Breach)?Point{9240,-600}:Has(s,Card)?Point{8770,0}:
         Has(s,Defeated)?Point{8300,650}:Has(s,Gear)?Point{6120,0}:Point{5180,800};
 }
 struct Block { int X,Y,W,D,H; };
@@ -25,11 +25,10 @@ inline constexpr Block Blocks[]={
     {8150,-800,200,180,140},{8150,800,200,180,140},
     {8500,-600,40,800,380},{8500,600,40,800,380},
     {8950,-600,40,800,380},{8950,600,40,800,380},
-    {9400,-850,40,300,380},{9400,150,40,1300,380},{9700,800,600,40,380},
-    {9590,270,40,1060,380}
+    {9400,-850,40,300,380},{9400,250,40,1500,380}
 };
 inline constexpr Point Entry{5600,0}, Armoury{6100,-560}, Boss{8000,0}, CardBox{8750,-560},
-    ChargeBox{9160,650}, WeakPanel{9400,-500}, UniformBox{9750,-560};
+    ChargeBox{9160,650}, WeakPanel{9400,-600}, UniformBox{9750,-560};
 constexpr float Telegraph=1.15f, Recovery=2.4f, Cooldown=.85f;
 enum class Phase { Ready, Telegraphing, Recovering, Cooling, Defeated };
 enum class Event { None, Aim, Strike };
