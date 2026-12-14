@@ -261,7 +261,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     Frame.vision_range_m = 12.f;
     Frame.vision_half_angle_deg = 55.f;
     Frame.hearing_range_m = 11.f;
-    Frame.visibility = Player->GetVisibilityFactor();
+    Frame.visibility = Player->GetDisguiseVisibility(Player->GetVisibilityFactor(),AwarenessState<2,Distance);
     Frame.noise = Player->GetNoiseFactor();
     Frame.suspicion = Suspicion;
     Frame.delta_seconds = DeltaSeconds;
