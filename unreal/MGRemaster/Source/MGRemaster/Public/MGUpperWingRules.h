@@ -25,6 +25,15 @@ inline constexpr Block Blocks[]={
     {16700,-600,40,800,380},{16700,600,40,800,380}
 };
 constexpr bool InHazard(double x,double y){return x>13100&&x<13700&&y>-340&&y<340;}
+// The beam detects a crossing in either direction, including a long frame.
+// Use actual segment intersection, not a per-frame proximity hit.
+inline bool CrossesBeam(double x0,double y0,double x1,double y1){
+    constexpr double X=13880.;
+    if((x0<X)==(x1<X)||x0==x1)return false;
+    const double t=(X-x0)/(x1-x0);
+    const double y=y0+(y1-y0)*t;
+    return y>-340.&&y<340.;
+}
 constexpr bool Engaged(bool before,double x,double y){return x>(before?14280:14470)&&x<16670&&y>-960&&y<960;}
 constexpr int LaneY(unsigned lane){return lane%3==0?0:lane%3==1?-230:230;}
 constexpr Point Anchor(unsigned s){
