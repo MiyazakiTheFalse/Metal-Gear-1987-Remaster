@@ -1623,6 +1623,49 @@
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
+    },
+    {
+      "id": "opening.ventilation_loop",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Equipment-led alternate route with a reversible hazard and meaningful optional supply",
+      "trigger": "Opening Card 1 and weapon acquired",
+      "action": "Discover gas mask, equip or isolate ventilation, explore supply store, exit via either airlock",
+      "visual": {
+        "foreshadow": "Physical GAS/MASK signs and respirator station before hazard",
+        "impact": "Clean-air vestibules, marked threshold, overhead ducts, local light and phase HUD",
+        "aftermath": "Vent isolation changes lighting and hazard state; cache remains if full"
+      },
+      "audio": {
+        "origin": "Existing denial, selection and injury cues",
+        "response": "Exposure and successful isolation feedback",
+        "non_audio_equivalent": "Persistent phase text and item prompts; no colour-only requirement"
+      },
+      "timing": {
+        "start_event": "Enter marked gas bounds without equipped mask",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Opening bits 64/128/256 additive, no new capture gate",
+        "persistence": "Gas mask confiscated and restored with gear; ventilation and cache state saved",
+        "ai_knowledge": "No special gas-based enemy knowledge or patrol immunity"
+      },
+      "interruptions": [
+        "Leave either airlock",
+        "Equip or unequip mask",
+        "Save/reload",
+        "Ration capacity full"
+      ],
+      "verification": [
+        "71 static legal states",
+        "Exposure pulse at 30/60/120 Hz",
+        "UE collision, camera, LOS, signage, audio, reload and alert pursuit"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked"
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",
