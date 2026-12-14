@@ -6,7 +6,7 @@ struct Block{int X,Y,W,D,H;};
 inline constexpr int MinX=-12100,MaxX=-9600,Half=1000;
 inline constexpr int StartX=-11800,StartY=0;
 inline constexpr int WadersX=-11450,WadersY=650;
-inline constexpr int ManifestX=-10050,ManifestY=650;
+inline constexpr int ManifestX=-10200,ManifestY=650;
 inline constexpr Block Blocks[]={
     {-10850,-1000,2500,40,380},{-10850,1000,2500,40,380},
     {-12100,0,40,2000,380},
