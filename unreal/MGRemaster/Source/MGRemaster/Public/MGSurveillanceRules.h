@@ -4,8 +4,8 @@
 namespace Surveillance {
 struct Placement { const char* Id; int X,Y,Z; float Yaw,Phase; unsigned Needs; };
 inline constexpr Placement Cameras[]={
-    {"cctv.annex.card",8890,-880,155,135.f,0.f,3u},
-    {"cctv.annex.charge",9320,880,155,-135.f,3.0f,7u}
+    {"cctv.annex.card",8890,-958,155,135.f,0.f,3u},
+    {"cctv.annex.charge",9320,958,155,-135.f,3.0f,7u}
 };
 constexpr float Period=8.f, Arc=46.f, Range=650.f, HalfCone=21.f;
 constexpr float Warn=.28f, Confirm=1.f, JamTime=8.f, PulseTime=5.f;
@@ -32,7 +32,7 @@ struct State{
         if(Confirmed){
             if(visible)Lost=0;
             else Lost+=dt;
-            if(Lost>=8.f){Confirmed=false;Lost=0;Suspicion=0;}
+            if(Lost>=10.f){Confirmed=false;Lost=0;Suspicion=0;}
         }
         return raised;
     }
