@@ -9,6 +9,8 @@ from pathlib import Path
 RATE = 48000
 OUT = Path(__file__).resolve().parents[1] / "build" / "feedback_wav"
 CUES = {
+    "water_splash": (.32, [(0,.15,220,90,.12),(.04,.22,720,310,.09)], .85),
+    "water_soft": (.21, [(0,.12,150,65,.10)], .62),
     "denied": (.20, [(0,.18,380,230,.65)], .02),
     "select": (.19, [(0,.15,440,660,.5)], .015),
     "menu": (.10, [(0,.08,520,600,.35)], .015),
