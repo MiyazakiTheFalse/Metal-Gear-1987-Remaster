@@ -47,7 +47,8 @@ int main(){
         p.Record(a.Style,false);p.Record(a.Style,false);a=p.Select(1.15f);assert(a.Style==BossTactics::Attack::Area&&a.Warning>=1.7f);
         p.Record(a.Style,false);assert(p.Select(1.15f).Style==BossTactics::Attack::Precision);
         BossTactics::Memory m;m.Observe();for(int i=0;i<int(hz);++i)m.Lose(dt);assert(m.BeginSearch()&&!m.BeginSearch());
-        for(int i=0;i<int(5*hz);++i)m.Lose(dt);assert(!m.Known);
+        for(int i=0;i<int(5*hz);++i){m.Lose(dt);}
+        assert(!m.Known);
         assert(!BossTactics::CanStrike(false,0,150));assert(!BossTactics::CanStrike(true,151,150));
         std::printf("Roster rules: %.0f Hz passed\n",hz);
     }
