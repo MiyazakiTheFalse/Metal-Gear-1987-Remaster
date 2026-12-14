@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "source": "Provisional original adaptation; not verified J2ME topology",
+  "mode": "separate pre-capture world; fresh game or explicitly confirmed F10",
+  "rooms": [
+    "opening.perimeter",
+    "opening.security",
+    "opening.transfer"
+  ],
+  "bits": {
+    "brief": 1,
+    "weapon": 2,
+    "card1": 4,
+    "card2": 8,
+    "ration": 16,
+    "intel": 32
+  },
+  "edges": [
+    {
+      "from": "opening.perimeter",
+      "to": "opening.security",
+      "require": 7,
+      "reverse": true
+    },
+    {
+      "from": "opening.security",
+      "to": "opening.transfer",
+      "require": 15,
+      "reverse": true
+    }
+  ],
+  "capture": {
+    "from": "opening.transfer",
+    "to": "prison.snake_cell",
+    "require": 15,
+    "conditions": [
+      "out of alert",
+      "durable save success"
+    ],
+    "save": "Existing GrayFoxSliceV1 schema 2; weapon ownership, actual ammo/rations and cards"
+  },
+  "opening_cinematic": {
+    "duration": 12,
+    "skip": "E/X",
+    "style": "two authored camera shots with subtitles; no recorded voice or finished sequence",
+    "required": 1
+  },
+  "recovery": "Explicit reserve after weapon pickup; optional ration and intel; safe milestone anchors; no mandatory shot. F10 twice backs up checkpoint before fresh game. Existing valid rescue save loads normally.",
+  "endpoint": "Upper-wing parachute cache after Machinegun Kid; roof not connected."
+}
