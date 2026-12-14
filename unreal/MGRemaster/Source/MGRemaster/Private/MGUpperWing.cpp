@@ -80,7 +80,7 @@ FString AMGGrayFoxMission::UpperPrompt(int32 A) const{
     case BlastPickup:return TEXT("E / X   Take blast suit");
     case InfraredPickup:return TEXT("E / X   Take infrared goggles");
     case PowerSwitch:return UpperWing::Has(UpperProgress,UpperWing::PowerOff)?TEXT("Power isolated"):TEXT("E / X   Isolate electrical security");
-    case ReserveCheck:return TEXT("E / X   Check ammunition reserve");
+    case ReserveCheck:return UpperBeamAlert>0.f?TEXT("LOCAL SECURITY HOLD / WAIT"):TEXT("E / X   Check ammunition reserve");
     case ChutePickup:return TEXT("E / X   Take parachute");
     default:return FString();
     }
@@ -106,6 +106,7 @@ bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
         if(CommitUpper(PowerOff,Player))Player->NotifyFeedback(TEXT("POWER ISOLATED / FLOOR AND BEAM OFF"),TEXT("select"));
         return true;
     case ReserveCheck:
+        if(UpperBeamAlert>0.f){Player->NotifyFeedback(TEXT("LOCAL SECURITY HOLD / WAIT FOR RESET"),TEXT("denied"));return true;}
         if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){
             SaveProgress(Player);Player->NotifyFeedback(TEXT("RESERVE / 8 STUN ROUNDS"),TEXT("select"));
         }else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
@@ -123,6 +124,12 @@ void AMGGrayFoxMission::TickUpperWing(float Dt,AMGPlayerCharacter* Player){
         CommitUpper(KidDefeated,Player);
     const auto At=Player->GetActorLocation();
     const bool Powered=!Has(UpperProgress,PowerOff);
+    UpperBeamAlert=Powered?FMath::Max(0.f,UpperBeamAlert-Dt):0.f;
+    if(Powered&&bUpperPrevious&&CrossesBeam(UpperPrevious.X,UpperPrevious.Y,At.X,At.Y)){
+        UpperBeamAlert=4.f;
+        Player->NotifyFeedback(TEXT("SECURITY BEAM / SUPPLY LOCK FOR 4 SECONDS"),TEXT("camera_warn"));
+    }
+    UpperPrevious=At;bUpperPrevious=true;
     if(IsValid(UpperBeam))UpperBeam->SetActorHiddenInGame(!Powered||!Player->GetEquipment()||!Player->GetEquipment()->IsInfraredEquipped());
     UpperHazardCooldown=FMath::Max(0.f,UpperHazardCooldown-Dt);
     if(Powered&&InHazard(At.X,At.Y)&&UpperHazardCooldown<=0){
@@ -130,7 +137,7 @@ void AMGGrayFoxMission::TickUpperWing(float Dt,AMGPlayerCharacter* Player){
         Player->NotifyFeedback(TEXT("LIVE FLOOR / MOVE TO SIDE WALKWAY OR ISOLATE POWER"),TEXT("camera_alarm"));
         UGameplayStatics::ApplyDamage(Player,8.f,nullptr,this,UDamageType::StaticClass());
     }
-    // Beam is an observation aid in this prototype; no invisible damage or false alarm.
+    // The beam only delays the optional reserve; it never seals a player in the arena.
 }
 FString AMGGrayFoxMission::UpperObjective() const{
     using namespace UpperWing;
