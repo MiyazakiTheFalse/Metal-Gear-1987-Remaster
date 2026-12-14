@@ -44,6 +44,8 @@ public:
     FString GetEquipmentFeedback() const { return FeedbackSeconds > 0.f ? Feedback : FString(); }
 
     void SetConfiscated(bool bSeized);
+    void RestoreOpeningInventory(bool Weapon,bool Card1,bool Card2,int32 Ammo,int32 Rations);
+    void SetOpeningCards(bool Card1,bool Card2);
     void SetMaintenanceOwned(bool bOwned);
     void SetEnemyOwned(bool bOwned);
     void RestoreAnnexEquipment(int32 Ammo,int32 Rations,bool Card,bool Charge,int32 Chaff=2);
