@@ -20,9 +20,9 @@
         "handgun",
         "mine"
       ],
-      "layout": "Truck yard / perimeter; patrol timing, optional truck searches; source-comparative game mine store before later vehicle encounter.",
+      "layout": "Fresh-game perimeter, short camera briefing and test stun weapon, Card 1; gas mask and mine still pending.",
       "recovery": "Safe landing approach; return to trucks",
-      "status": "Design only",
+      "status": "Source prototype; incomplete",
       "source_room": null,
       "verification": "Unverified"
     },
@@ -40,9 +40,9 @@
         "plastic",
         "grenade_launcher"
       ],
-      "layout": "Elevator hub; camera lesson, gas, power control, optional four-guard encounter",
+      "layout": "Card 2 and optional prisoner intel. True floors/lift, gas, box, remote missile, plastic, launcher and Four Mercenaries pending.",
       "recovery": "Lift landings; revisit stores with new cards",
-      "status": "Design only",
+      "status": "Source prototype; incomplete",
       "source_room": null,
       "verification": "Unverified"
     },
@@ -57,9 +57,9 @@
         "smg",
         "captured"
       ],
-      "layout": "Return loop; rescue cells; capture at authored story gate, not random detection",
+      "layout": "Authored capture terminal, durable snapshot; true return loop, SMG and full scene pending.",
       "recovery": "Pre-capture save; snapshot owned gear",
-      "status": "Design only",
+      "status": "Source prototype; incomplete",
       "source_room": null,
       "verification": "Unverified"
     },
@@ -125,7 +125,7 @@
         "blast_suit",
         "enemy_uniform"
       ],
-      "layout": "Existing charge/hidden uniform; expand source-anchored loop, dogs, supplies",
+      "layout": "Hidden uniform, service landing, blast suit pickup in utility wing; dogs and original spiral route pending.",
       "recovery": "Return to armoury/lift; no finite charge softlock",
       "status": "Source prototype; incomplete",
       "source_room": null,
@@ -143,9 +143,9 @@
         "parachute",
         "boss_kid"
       ],
-      "layout": "Electric floor and tripwire puzzles; cover encounter",
+      "layout": "Infrared pickup, live floor, security beam, optional isolation, Machinegun Kid actor and parachute store; true floor/elevator topology pending.",
       "recovery": "Elevator hub; revisit lower stores",
-      "status": "Design only",
+      "status": "Source prototype; incomplete",
       "source_room": null,
       "verification": "Unverified"
     },
