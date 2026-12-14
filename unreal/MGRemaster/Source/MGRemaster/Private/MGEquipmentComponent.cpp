@@ -1,5 +1,6 @@
 #include "MGEquipmentComponent.h"
 #include "MGRescueRankRules.h"
+#include "MGInventoryRules.h"
 
 UMGEquipmentComponent::UMGEquipmentComponent()
 {
@@ -29,7 +30,12 @@ void UMGEquipmentComponent::BeginPlay()
         {FName(TEXT("PARACHUTE")), TEXT("PARACHUTE"), 0, false, false},
         {FName(TEXT("TRANSMITTER")), TEXT("UNKNOWN TRANSMITTER"), 0, false, false},
         {FName(TEXT("GAS_MASK")), TEXT("GAS MASK"), 0, false, false},
-        {FName(TEXT("WADERS")), TEXT("WADERS"), 0, false, false}
+        {FName(TEXT("WADERS")), TEXT("WADERS"), 0, false, false},
+        {FName(TEXT("CARD4")), TEXT("KEYCARD 4"), 0, false, false},
+        {FName(TEXT("CARD5")), TEXT("KEYCARD 5"), 0, false, false},
+        {FName(TEXT("CARD6")), TEXT("KEYCARD 6"), 0, false, false},
+        {FName(TEXT("CARD7")), TEXT("KEYCARD 7"), 0, false, false},
+        {FName(TEXT("CARD8")), TEXT("KEYCARD 8"), 0, false, false}
     };
     // A captured Snake cannot use pre-capture weapons or items. Test entries are
     // deliberately marked provisional rather than claims about J2ME inventory.
@@ -114,6 +120,8 @@ void UMGEquipmentComponent::RestoreOpeningInventory(bool Weapon,bool Card1,bool 
         if(E.Id==FName(TEXT("CHAFF"))){E.bOwned=false;E.Quantity=0;}
     }
     SetOpeningCards(Card1,Card2);
+    if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
+    if(Weapons.IsValidIndex(EquippedWeapon)&&!IsAvailable(Weapons[EquippedWeapon]))EquippedWeapon=0;
 }
 void UMGEquipmentComponent::SyncUpperItems(bool Blast,bool Infrared,bool Parachute)
 {
@@ -122,6 +130,7 @@ void UMGEquipmentComponent::SyncUpperItems(bool Blast,bool Infrared,bool Parachu
         if(E.Id==FName(TEXT("INFRARED")))E.bOwned=Infrared;
         if(E.Id==FName(TEXT("PARACHUTE")))E.bOwned=Parachute;
     }
+    if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
 }
 bool UMGEquipmentComponent::IsInfraredEquipped() const
 {
@@ -207,7 +216,9 @@ void UMGEquipmentComponent::MoveSelection(int32 Delta)
     if (bWeaponWindowOpen) { List=&Weapons; Index=&WeaponSelection; }
     else if (bItemWindowOpen) { List=&Items; Index=&ItemSelection; }
     if (!List || List->IsEmpty()) return;
-    *Index = (*Index + Delta + List->Num()) % List->Num();
+    // Skip inaccessible entries; NONE always provides a valid exit from selection.
+    *Index = InventoryRules::NextAvailable(*Index,List->Num(),Delta,
+        [this,List](int I){return IsAvailable((*List)[I]);});
 }
 bool UMGEquipmentComponent::TrySelectEquipped(bool bWeapon)
 {
@@ -265,9 +276,15 @@ bool UMGEquipmentComponent::AwardItem(FName Id, int32 Count)
     for (FMGEquipmentEntry& E : Items)
         if (E.Id == Id && Id != FName(TEXT("NONE")))
         {
-            E.bOwned = true;
-            E.Quantity = FMath::Clamp(E.Quantity + Count, 0, Id==FName(TEXT("RATION"))?GetRationCapacity():999);
-            return true;
+            if(!E.bConsumable){
+                if(E.bOwned)return false;
+                E.bOwned=true; E.Quantity=0; return true;
+            }
+            const int32 Cap=Id==FName(TEXT("RATION"))?GetRationCapacity():
+                Id==FName(TEXT("CHAFF"))?2:Id==FName(TEXT("CHARGE"))?1:999;
+            const int32 Next=InventoryRules::AddClamped(E.Quantity,Count,Cap);
+            if(Next<=E.Quantity)return false;
+            E.bOwned=true; E.Quantity=Next; return true;
         }
     return false;
 }
@@ -277,9 +294,10 @@ bool UMGEquipmentComponent::AwardWeapon(FName Id, int32 Ammo)
     for (FMGEquipmentEntry& E : Weapons)
         if (E.Id == Id && Id != FName(TEXT("NONE")))
         {
-            E.bOwned = true;
-            E.Quantity = FMath::Clamp(E.Quantity + Ammo, 0, Id==FName(TEXT("STUN"))?GetAmmoCapacity():999);
-            return true;
+            const int32 Next=InventoryRules::AddClamped(E.Quantity,Ammo,
+                Id==FName(TEXT("STUN"))?GetAmmoCapacity():999);
+            if(E.bOwned&&Next<=E.Quantity)return false;
+            E.bOwned=true; E.Quantity=Next; return true;
         }
     return false;
 }
@@ -288,4 +306,18 @@ bool UMGEquipmentComponent::IsBlastSuitEquipped() const
 {
     return !bConfiscated&&Items.IsValidIndex(EquippedItem)&&
         Items[EquippedItem].Id==FName(TEXT("BLAST_SUIT"))&&IsAvailable(Items[EquippedItem]);
+}
+
+bool UMGEquipmentComponent::HasItem(FName Id) const
+{
+    for(const auto& Entry:Items)if(Entry.Id==Id)return IsAvailable(Entry);
+    return false;
+}
+bool UMGEquipmentComponent::HasKeycard(int32 Number) const
+{
+    return InventoryRules::ValidCard(Number)&&HasItem(FName(*FString::Printf(TEXT("CARD%d"),Number)));
+}
+bool UMGEquipmentComponent::IsItemEquipped(FName Id) const
+{
+    return Items.IsValidIndex(EquippedItem)&&Items[EquippedItem].Id==Id&&IsAvailable(Items[EquippedItem]);
 }

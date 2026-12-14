@@ -67,6 +67,9 @@ public:
     int32 GetChaffCount() const;
     bool ConsumeChaff();
     bool IsAvailable(const FMGEquipmentEntry& Entry) const;
+    bool HasItem(FName Id) const;
+    bool HasKeycard(int32 Number) const;
+    bool IsItemEquipped(FName Id) const;
     void OpenWeaponWindow();
     void CloseWeaponWindow();
     void OpenItemWindow();

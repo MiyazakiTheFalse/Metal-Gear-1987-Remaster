@@ -50,7 +50,7 @@
       "basis": "MSX inventory + MGS equipment windows",
       "acceptance": "No duplicate or missing item across capture/reload/transfer; caps and empty-state tested",
       "status": "partial",
-      "evidence": "Rank-aware stun/ration capacities, actual reserve refill, compatible capture and checkpoint clamps; generic inventory/weapon migration remains.",
+      "evidence": "Rank-aware stun/ration capacities, actual reserve refill, compatible capture and checkpoint clamps; generic inventory/weapon migration remains.; bounded overflow-safe awards, duplicate nonconsumable rejection, owned-only cycling, stale selection cleanup and stable ID queries. Generic save migration still pending.",
       "verification": "source_checked"
     },
     {
@@ -78,8 +78,8 @@
       "basis": "MSX doors + MGS1 contextual interaction",
       "acceptance": "Wrong card cannot open; earlier cards remain valid; reverse routes",
       "status": "partial",
-      "evidence": "Cards 1–3 prototype",
-      "verification": "unverified"
+      "evidence": "Cards 1–3 prototype; stable Card 4–8 registry entries (unowned), exact numbered availability query. Physical later pickups/doors and persistence remain pending.",
+      "verification": "source_checked"
     },
     {
       "id": "WEAPONS",

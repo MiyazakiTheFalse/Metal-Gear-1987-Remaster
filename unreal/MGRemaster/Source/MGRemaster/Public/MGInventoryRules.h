@@ -1,0 +1,23 @@
+#pragma once
+namespace InventoryRules {
+constexpr bool ValidCard(int n){return n>=1&&n<=8;}
+// Avoid integer overflow on corrupt or oversized pickup quantities.
+constexpr int AddClamped(int current,int amount,int cap){
+    if(cap<=0)return 0;
+    const int base=current<0?0:current>cap?cap:current;
+    if(amount<=0)return base;
+    return amount>=cap-base?cap:base+amount;
+}
+template<class Predicate>
+int NextAvailable(int current,int count,int delta,Predicate available){
+    if(count<=0)return 0;
+    if(current<0||current>=count)current=0;
+    if(delta==0)return available(current)?current:0;
+    const int step=delta<0?-1:1;
+    for(int i=0;i<count;++i){
+        current=(current+step+count)%count;
+        if(available(current))return current;
+    }
+    return 0;
+}
+}
