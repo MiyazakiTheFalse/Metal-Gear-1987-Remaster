@@ -46,6 +46,8 @@ public:
     void SetConfiscated(bool bSeized);
     void RestoreOpeningInventory(bool Weapon,bool Card1,bool Card2,int32 Ammo,int32 Rations);
     void SetOpeningCards(bool Card1,bool Card2);
+    void SyncUpperItems(bool Blast,bool Infrared,bool Parachute);
+    bool IsInfraredEquipped() const;
     void SetMaintenanceOwned(bool bOwned);
     void SetEnemyOwned(bool bOwned);
     void RestoreAnnexEquipment(int32 Ammo,int32 Rations,bool Card,bool Charge,int32 Chaff=2);
