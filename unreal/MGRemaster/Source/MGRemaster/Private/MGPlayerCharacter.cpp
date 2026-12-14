@@ -257,6 +257,7 @@ void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAction("GraphicsPreset", IE_Pressed, this, &AMGPlayerCharacter::CycleGraphicsQuality);
     Input->BindAction("Interact", IE_Pressed, this, &AMGPlayerCharacter::Interact);
     Input->BindAction("RestartRescue", IE_Pressed, this, &AMGPlayerCharacter::RestartRescue);
+    Input->BindAction("NewCampaign", IE_Pressed, this, &AMGPlayerCharacter::RequestNewCampaign);
     Input->BindAction("MissionLog", IE_Pressed, this, &AMGPlayerCharacter::ToggleMissionLog);
     Input->BindAction("WeaponWindow", IE_Pressed, this, &AMGPlayerCharacter::WeaponWindowStart);
     Input->BindAction("WeaponWindow", IE_Released, this, &AMGPlayerCharacter::WeaponWindowStop);
@@ -519,6 +520,18 @@ void AMGPlayerCharacter::ToggleMissionLog()
     if (!bCodecOpen) bShowMissionLog = !bShowMissionLog;
 }
 
+void AMGPlayerCharacter::RequestNewCampaign()
+{
+    if(!GetWorld())return;
+    const double Now=GetWorld()->GetRealTimeSeconds();
+    if(NewCampaignConfirmUntil<=0.||Now>NewCampaignConfirmUntil){
+        NewCampaignConfirmUntil=Now+5.;
+        NotifyFeedback(TEXT("PRESS F10 AGAIN WITHIN 5 SECONDS / BACK UP CHECKPOINT AND START NEW"),TEXT("denied"));
+        return;
+    }
+    if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+        Mission->StartNewCampaign();
+}
 void AMGPlayerCharacter::RestartRescue()
 {
     if (AMGGrayFoxMission* Mission = Cast<AMGGrayFoxMission>(
