@@ -21,12 +21,12 @@ struct State{
         return Suspicion>=Warn?1u:0u;
     }
     bool Jam(float time){if(!std::isfinite(time)||time<=0||Disabled>=time)return false;Disabled=time;return true;}
-    bool Step(float dt,bool visible){
+    bool Step(float dt,bool visible,bool transmitter=false){
         if(!std::isfinite(dt)||dt<=0)return false;
         dt=std::min(dt,.1f);
         Disabled=std::max(0.f,Disabled-dt);
         visible=visible&&Disabled<=0;
-        Suspicion=std::clamp(Suspicion+dt*(visible?0.9f:-.9f),0.f,1.f);
+        Suspicion=std::clamp(Suspicion+dt*(visible?(transmitter?1.125f:.9f):-.9f),0.f,1.f);
         const bool raised=!Confirmed&&Suspicion>=Confirm;
         if(raised)Confirmed=true;
         if(Confirmed){
