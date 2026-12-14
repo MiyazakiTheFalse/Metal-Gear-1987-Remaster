@@ -27,7 +27,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Unreal editor compilation failed' }
 if (Test-Path $Stamp) { Remove-Item $Stamp }
 $Script = Join-Path $Repo 'tools\prepare_unreal_content.py'
 # Full editor mode is needed for LevelEditorSubsystem's map creation.
-$Arguments = @('"' + $Project + '"', '-unattended', '-nop4', '-nosplash', '-NoSound', ('-ExecutePythonScript="' + $Script + '"'))
+$Arguments = @(('"' + $Project + '"'), '-unattended', '-nop4', '-nosplash', '-NoSound', ('-ExecutePythonScript="' + $Script + '"'))
 $Proc = Start-Process -FilePath $Editor -ArgumentList $Arguments -Wait -PassThru
 if ($Proc.ExitCode -ne 0 -or !(Test-Path $Stamp)) { throw 'Native content preparation failed; check Unreal Saved/Logs.' }
 $Result = Get-Content $Stamp -Raw | ConvertFrom-Json
@@ -35,5 +35,5 @@ $Expected = (Get-Content (Join-Path $Repo 'unreal\MGRemaster\Content\ContentMani
 if ($Result.validated.Count -ne $Expected.Count) { throw 'Incomplete native content preparation' }
 Write-Host "Validated $($Result.validated.Count) native Unreal packages."
 if ($Launch) {
- Start-Process -FilePath $Editor -ArgumentList @('"' + $Project + '"','/Game/Maps/OuterHeavenTest')
+ Start-Process -FilePath $Editor -ArgumentList @(('"' + $Project + '"'), '/Game/Maps/OuterHeavenTest')
 }
