@@ -22,7 +22,10 @@ void UMGEquipmentComponent::BeginPlay()
         {FName(TEXT("CARD3")), TEXT("CARD 3"), 0, false, false},
         {FName(TEXT("CHARGE")), TEXT("BREACH CHARGE"), 0, false, true},
         {FName(TEXT("CHAFF")), TEXT("CHAFF"), 0, false, true},
-        {FName(TEXT("CARD2")), TEXT("KEYCARD 2"), 0, false, false}
+        {FName(TEXT("CARD2")), TEXT("KEYCARD 2"), 0, false, false},
+        {FName(TEXT("BLAST_SUIT")), TEXT("BLAST SUIT"), 0, false, false},
+        {FName(TEXT("INFRARED")), TEXT("INFRARED GOGGLES"), 0, false, false},
+        {FName(TEXT("PARACHUTE")), TEXT("PARACHUTE"), 0, false, false}
     };
     // A captured Snake cannot use pre-capture weapons or items. Test entries are
     // deliberately marked provisional rather than claims about J2ME inventory.
@@ -78,6 +81,19 @@ void UMGEquipmentComponent::RestoreOpeningInventory(bool Weapon,bool Card1,bool 
         if(E.Id==FName(TEXT("CHAFF"))){E.bOwned=false;E.Quantity=0;}
     }
     SetOpeningCards(Card1,Card2);
+}
+void UMGEquipmentComponent::SyncUpperItems(bool Blast,bool Infrared,bool Parachute)
+{
+    for(auto& E:Items){
+        if(E.Id==FName(TEXT("BLAST_SUIT")))E.bOwned=Blast;
+        if(E.Id==FName(TEXT("INFRARED")))E.bOwned=Infrared;
+        if(E.Id==FName(TEXT("PARACHUTE")))E.bOwned=Parachute;
+    }
+}
+bool UMGEquipmentComponent::IsInfraredEquipped() const
+{
+    return !bConfiscated&&Items.IsValidIndex(EquippedItem)&&
+        Items[EquippedItem].Id==FName(TEXT("INFRARED"))&&IsAvailable(Items[EquippedItem]);
 }
 void UMGEquipmentComponent::SetMaintenanceOwned(bool bOwned)
 {
