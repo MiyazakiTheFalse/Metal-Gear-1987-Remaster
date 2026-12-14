@@ -803,6 +803,7 @@ FString AMGGrayFoxMission::GetObjectiveText() const
 FString AMGGrayFoxMission::GetPacingHint() const
 {
     if(bOpeningActive&&CurrentLocation.Y>=1000)return BellHint();
+    if(bOpeningActive&&CurrentLocation.X<-9600)return bWadersOwned?TEXT("Equip waders for the shallow route; the dry road remains open."):TEXT("Lorry 01 holds optional waders. Observe the road patrol before crossing.");
     if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y))return Opening::Has(OpeningProgress,Opening::VentOff)?TEXT("Ventilation isolated. Both exits lead back to security."):TEXT("Gas mask equipped protects you. Both airlocks remain open.");
     if(bOpeningActive)return IsOpeningIntro()?TEXT("E / X   Skip briefing"):TEXT("Observe patrols. Use cover and check supply consoles.");
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>11420){
