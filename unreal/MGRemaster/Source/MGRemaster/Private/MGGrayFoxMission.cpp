@@ -114,7 +114,10 @@ void AMGGrayFoxMission::CreateGreybox()
     for(const auto& B:Gallery::Walls){
         const bool bLocker=B.X==4700 && B.Y==-1790;
         auto* Part=SpawnBlock(bLocker?TEXT("UniformLocker"):TEXT("AnnexBlock"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
-        if(bLocker)UniformLocker=Part;
+        if(bLocker){
+            UniformLocker=Part;
+            UniformKit=SpawnBlock(TEXT("UniformKit"),FVector(B.X,B.Y+96,59),FVector(.76,.09,.24),false);
+        }
         if(B.X==Gallery::Desk.X && B.Y==Gallery::Desk.Y)Switchboard=Part;
     }
     auto AddDoor=[this](const Tideworks::Rect& D){
@@ -200,7 +203,7 @@ int32 AMGGrayFoxMission::FocusedStation(const AMGPlayerCharacter* Player) const
 AMGGrayFoxMission::EOptionalItem AMGGrayFoxMission::FocusedItem(const AMGPlayerCharacter* Player) const
 {
     if((Flags&MG_FOX_EXIT_WALL_BREACHED)&&!(Flags&MG_FOX_LEFT_PRISON)){
-        if(Gallery::Inside(Player->GetActorLocation().X,Player->GetActorLocation().Y) &&
+        if(Gallery::West(ServiceFlags) && Gallery::Inside(Player->GetActorLocation().X,Player->GetActorLocation().Y) &&
            !Player->HasMaintenanceUniform() && CanReach(Player,UniformLocker,180.f))return EOptionalItem::Uniform;
         if(!bCrewLine && Gallery::West(ServiceFlags) && CanReach(Player,Switchboard,174.f))return EOptionalItem::Line;
         if(CanReach(Player,GalleryWest,186.f))return EOptionalItem::WestDoor;
@@ -337,6 +340,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
         PC->SetControlRotation(FRotator(-8.f, 0.f, 0.f));
     bPlayerInitialised = true;
     Player->RestoreUniform(bSavedMaintenance,SavedUniform);
+    if(bSavedMaintenance && IsValid(UniformKit)){UniformKit->Destroy();UniformKit=nullptr;}
 
     if (!bHasLoadedSave)
     {
@@ -460,6 +464,8 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
     }
     if(Item==EOptionalItem::Uniform){
         if(Player->AcquireMaintenanceUniform()){
+            bSavedMaintenance=true;
+            if(IsValid(UniformKit)){UniformKit->Destroy();UniformKit=nullptr;}
             SaveProgress(Player);
             Player->NotifyFeedback(TEXT("MAINT. COVERALLS / LB ITEMS, SELECT, Y TO CHANGE"),TEXT("select"));
         }
