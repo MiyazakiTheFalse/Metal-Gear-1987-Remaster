@@ -259,6 +259,18 @@
       "type": "SoundWave",
       "extension": ".uasset",
       "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/box_rustle",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Greybox/cardboard_085",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "geometry"
     }
   ],
   "optional": {

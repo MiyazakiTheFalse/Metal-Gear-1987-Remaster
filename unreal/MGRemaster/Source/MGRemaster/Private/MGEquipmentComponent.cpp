@@ -38,7 +38,8 @@ void UMGEquipmentComponent::BeginPlay()
         {FName(TEXT("CARD6")), TEXT("KEYCARD 6"), 0, false, false},
         {FName(TEXT("CARD7")), TEXT("KEYCARD 7"), 0, false, false},
         {FName(TEXT("CARD8")), TEXT("KEYCARD 8"), 0, false, false},
-        {FName(TEXT("SILENCER")), TEXT("SILENCER"), 0, false, false}
+        {FName(TEXT("SILENCER")), TEXT("SILENCER"), 0, false, false},
+        {FName(TEXT("CARDBOARD_BOX")), TEXT("CARDBOARD BOX"), 0, false, false}
     };
     // Native Content Drawer labels are presentation only: never grant ownership,
     // change slot order, or override mission-controlled quantities.
@@ -363,5 +364,10 @@ bool UMGEquipmentComponent::ConsumeSmgRound(){
 
 void UMGEquipmentComponent::SetSilencerOwned(bool Owned){
     for(auto& E:Items)if(E.Id==FName(TEXT("SILENCER")))E.bOwned=Owned;
+    if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
+}
+
+void UMGEquipmentComponent::SetCardboardOwned(bool Owned){
+    for(auto& E:Items)if(E.Id==FName(TEXT("CARDBOARD_BOX")))E.bOwned=Owned;
     if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
 }

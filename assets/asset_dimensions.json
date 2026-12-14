@@ -130,6 +130,17 @@
         "doctrine"
       ],
       "purpose": "originally authored period-plausible equipment proxy, not confirmed source object"
+    },
+    {
+      "id": "cardboard_085",
+      "kind": "box",
+      "w": 0.85,
+      "d": 0.85,
+      "h": 1.1,
+      "refs": [
+        "doctrine"
+      ],
+      "purpose": "Original packing carton proxy, centred on crouched capsule"
     }
   ]
 }

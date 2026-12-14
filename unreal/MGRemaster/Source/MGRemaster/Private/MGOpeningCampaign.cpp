@@ -107,6 +107,7 @@ void AMGGrayFoxMission::InitializeOpening(AMGPlayerCharacter* Player){
     if(Player->GetEquipment())Player->GetEquipment()->SetGasMaskOwned(Has(OpeningProgress,GasMask));
     if(Player->GetEquipment())Player->GetEquipment()->SetWadersOwned(bWadersOwned);
     if(Player->GetEquipment())Player->GetEquipment()->SetSilencerOwned(bSilencerOwned);
+    if(Player->GetEquipment())Player->GetEquipment()->SetCardboardOwned(bCardboardOwned);
     bPlayerInitialised=true;
     auto* PC=Cast<APlayerController>(Player->GetController());
     if(PC)PC->SetControlRotation(FRotator(-8,0,0));
@@ -216,6 +217,7 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
     Save->OpeningProgress=OpeningProgress;
     Save->bWadersOwned=bWadersOwned;
     Save->bSilencerOwned=bSilencerOwned;
+    Save->bCardboardOwned=bCardboardOwned;
     Save->bMercenariesDefeated=bMercenariesDefeated;
     Save->RescuedPrisoners=Rescue.Rescued;
     Save->HarmedPrisoners=Rescue.Harmed;

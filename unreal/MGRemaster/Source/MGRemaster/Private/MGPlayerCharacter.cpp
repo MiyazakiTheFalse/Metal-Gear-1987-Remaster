@@ -52,6 +52,13 @@ AMGPlayerCharacter::AMGPlayerCharacter()
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     if (Cylinder.Succeeded()) PrototypeBody->SetStaticMesh(Cylinder.Object);
 
+    CardboardMesh=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CardboardBox"));
+    CardboardMesh->SetupAttachment(GetCapsuleComponent());
+    CardboardMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> BoxShape(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    if(BoxShape.Succeeded())CardboardMesh->SetStaticMesh(BoxShape.Object);
+    CardboardMesh->SetRelativeScale3D(FVector(.85,.85,1.1));
+    CardboardMesh->SetHiddenInGame(true);
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
     CameraBoom->SetupAttachment(RootComponent);
     CameraBoom->TargetArmLength = 420.f;
@@ -80,6 +87,9 @@ void AMGPlayerCharacter::SetRescueClass(unsigned Rank,bool RestoreFull){
 void AMGPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
+    if(auto* Shape=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Greybox/cardboard_085.cardboard_085"))){
+        CardboardMesh->SetStaticMesh(Shape);CardboardMesh->SetRelativeScale3D(FVector::OneVector);
+    }
     bVisualSeized = !Equipment || Equipment->IsConfiscated();
     bHasFoundrySuit = MGFoundry::DressSuit(PrototypeBody, false, bVisualSeized);
     if (GEngine && GEngine->GetGameUserSettings())
@@ -117,6 +127,9 @@ void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void AMGPlayerCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if(bBoxRequested&&!IsBoxActive())ExitBox();
+    BoxSettled=Cardboard::Settle(BoxSettled,DeltaSeconds,IsBoxActive()&&GetVelocity().Size2D()<8.f&&
+        FMath::Abs(MoveForwardIntent)<.05f&&FMath::Abs(MoveRightIntent)<.05f);
     const auto WaterAt=GetActorLocation();
     const bool Wet=Exterior::InWater(WaterAt.X,WaterAt.Y);
     const bool Waders=Equipment&&Equipment->IsWadersEquipped();
@@ -194,7 +207,9 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
         {
             MGFoundry::Pose(PrototypeBody,Performance.Lean,Performance.Bow,Performance.HeadYaw);
         }
-        PrototypeBody->SetHiddenInGame(bHasRig, true);
+        PrototypeBody->SetHiddenInGame(bHasRig||IsBoxActive(), true);
+        GetMesh()->SetHiddenInGame(IsBoxActive(),true);
+        CardboardMesh->SetHiddenInGame(!IsBoxActive(),true);
         PrototypeBody->SetVisibility(!bHasFoundrySuit, false);
     }
 
@@ -380,6 +395,7 @@ void AMGPlayerCharacter::LookUpRate(float Value)
 
 void AMGPlayerCharacter::AimStart()
 {
+    if(bBoxRequested)ExitBox();
     if(bOpeningCinematic)return;
     bAiming = true;
     bSprinting = false;
@@ -388,6 +404,7 @@ void AMGPlayerCharacter::AimStart()
 void AMGPlayerCharacter::AimStop() { FireInputState.Release(); bAiming = false; UpdateMovementState(); }
 void AMGPlayerCharacter::SprintStart()
 {
+    if(bBoxRequested)ExitBox();
     if(bOpeningCinematic)return;
     if(Evasion.Running())return;
     if (!bAiming && !bIsCrouched && !bIsProne)
@@ -400,6 +417,7 @@ void AMGPlayerCharacter::SprintStart()
 void AMGPlayerCharacter::SprintStop() { bSprinting = false; UpdateMovementState(); }
 void AMGPlayerCharacter::CrouchToggle()
 {
+    if(bBoxRequested)ExitBox();
     if(bOpeningCinematic)return;
     // Existing B / Ctrl crouch input becomes a contextual evade when aiming.
     if(bAiming){StartEvade();return;}
@@ -446,6 +464,7 @@ void AMGPlayerCharacter::UpdateMovementState()
     // Crouched/prone cover must not bypass the current slow movement cap.
     Movement->MaxWalkSpeedCrouched = bIsProne ? 95.f : (bInCover ? 120.f : 170.f);
     Movement->MaxWalkSpeed*=Terrain;Movement->MaxWalkSpeedCrouched*=Terrain;
+    if(IsBoxActive())Movement->MaxWalkSpeed=Movement->MaxWalkSpeedCrouched=85.f;
 }
 float AMGPlayerCharacter::GetNoiseFactor() const
 {
@@ -480,6 +499,7 @@ void AMGPlayerCharacter::RestoreUniform(bool Owned,uint8 Worn,bool EnemyOwned)
 }
 float AMGPlayerCharacter::GetDisguiseVisibility(float Base,bool Calm,double Distance) const
 {
+    if(IsBoxActive())return Cardboard::Visibility(Base,IsBoxConcealed(Calm,Distance));
     const auto Here=GetActorLocation();
     const bool Ordinary=!bAiming && !bIsProne && !bIsCrouched && !bInCover &&
         !IsSprinting() && CombatNoiseTimer<=0.f && QuietShotTimer<=0.f && GetVelocity().Size2D()>45.f;
@@ -668,6 +688,7 @@ bool AMGPlayerCharacter::ExitProneSafely()
 }
 void AMGPlayerCharacter::ToggleProne()
 {
+    if(bBoxRequested)ExitBox();
     if(bOpeningCinematic)return;
     if(Evasion.Running())return;
     if (bIsProne) { ExitProneSafely(); return; }
@@ -797,6 +818,7 @@ void AMGPlayerCharacter::KnockOnWall()
 
 void AMGPlayerCharacter::ToggleCover()
 {
+    if(bBoxRequested)ExitBox();
     if(bOpeningCinematic)return;
     if(Evasion.Running())return;
     if (bInCover)
@@ -812,6 +834,7 @@ void AMGPlayerCharacter::ToggleCover()
 
 void AMGPlayerCharacter::StartEvade()
 {
+    if(bBoxRequested)ExitBox();
     if(bOpeningCinematic)return;
     if(!Controller||Health<=0.f||Evasion.Running()||Evasion.Cooldown>0.f||
        !GetCharacterMovement()->IsMovingOnGround()||bCodecOpen||
@@ -866,7 +889,7 @@ void AMGPlayerCharacter::FirePressed()
 void AMGPlayerCharacter::FireReleased(){FireInputState.Release();}
 void AMGPlayerCharacter::FireStun()
 {
-    if(bOpeningCinematic||Health<=0.f)return;
+    if(bOpeningCinematic||Health<=0.f||IsBoxActive())return;
     if (!GetWorld() || !Controller || Evasion.Running() || bCodecOpen ||
         (Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen()))) return;
     if (!bAiming)
@@ -979,6 +1002,14 @@ void AMGPlayerCharacter::UseItem()
         const int32 Index=Equipment->GetEquippedItemIndex();
         if(Items.IsValidIndex(Index)){
             const auto Id=Items[Index].Id;
+            if(Id==FName(TEXT("CARDBOARD_BOX"))){
+                if(bBoxRequested){ExitBox();NotifyFeedback(TEXT("BOX REMOVED"),TEXT("select"));return;}
+                if(!Equipment->IsItemEquipped(Id)||!bIsCrouched||bIsProne||bInCover||bAiming||bWading||bCodecOpen||IsCombatAlertActive()){
+                    NotifyFeedback(TEXT("BOX / CROUCH IN A CALM DRY AREA"),TEXT("denied"));return;
+                }
+                bBoxRequested=true;BoxSettled=0.f;FireInputState.Release();UpdateMovementState();
+                NotifyFeedback(TEXT("BOX / STOP IN MARKED STORAGE BAY"),TEXT("box_rustle"));return;
+            }
             if(Id==FName(TEXT("UNIFORM_FIELD"))){RequestUniform(Wardrobe::Field);return;}
             if(Id==FName(TEXT("UNIFORM_MAINT"))){RequestUniform(Wardrobe::Maintenance);return;}
             if(Id==FName(TEXT("UNIFORM_ENEMY"))){RequestUniform(Wardrobe::Enemy);return;}
@@ -1021,6 +1052,7 @@ void AMGPlayerCharacter::UseItem()
 }
 void AMGPlayerCharacter::MeleeAttack()
 {
+    if(bBoxRequested)ExitBox();
     if(bOpeningCinematic)return;
     if(Evasion.Running())return;
     if (!GetWorld() || !Controller) return;
@@ -1166,4 +1198,20 @@ void AMGPlayerCharacter::CycleGraphicsQuality()
         const TCHAR* Labels[] = {TEXT("Performance"), TEXT("Balanced"), TEXT("High"), TEXT("Ultra")};
         GEngine->AddOnScreenDebugMessage(91, 4.f, FColor::White, FString::Printf(TEXT("Graphics: %s"), Labels[QualityPreset]));
     }
+}
+
+bool AMGPlayerCharacter::IsBoxActive() const{
+    return bBoxRequested&&Equipment&&Equipment->IsItemEquipped(TEXT("CARDBOARD_BOX"))&&Health>0.f&&
+        bIsCrouched&&!bIsProne&&!bInCover&&!bAiming&&!bWading&&!bOpeningCinematic&&!bCodecOpen&&!Evasion.Running();
+}
+bool AMGPlayerCharacter::IsBoxConcealed(bool Calm,double Distance) const{
+    const auto At=GetActorLocation();
+    return Cardboard::Concealed(IsBoxActive(),Cardboard::Zone(At.X,At.Y,At.Z),BoxSettled>=.8f,Calm,Distance);
+}
+bool AMGPlayerCharacter::IsBoxCameraConcealed(bool Calm,bool Tracked,double Distance) const{
+    const auto At=GetActorLocation();
+    return Cardboard::CameraConcealed(IsBoxActive(),Cardboard::Zone(At.X,At.Y,At.Z),BoxSettled>=.8f,Calm,Tracked,Distance);
+}
+void AMGPlayerCharacter::ExitBox(){
+    bBoxRequested=false;BoxSettled=0.f;UpdateMovementState();
 }

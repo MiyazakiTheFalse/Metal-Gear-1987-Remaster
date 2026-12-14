@@ -55,8 +55,9 @@ void AMGSecurityCamera::Tick(float Dt){
     const FVector Target=At+FVector(0,0,Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()*.4);
     const bool Clear=!GetWorld()->LineTraceSingleByChannel(Hit,Origin,Target,ECC_Visibility,Query)||Hit.GetActor()==Player;
     const unsigned Before=State.Threat();
-    bWatching=!IsDisabled()&&Surveillance::InView(Dot,Delta.Size2D(),Clear);
     const bool Tracking=Player->GetEquipment()&&Player->GetEquipment()->HasTransmitter();
+    bWatching=!IsDisabled()&&Surveillance::InView(Dot,Delta.Size2D(),Clear)&&
+        !Player->IsBoxCameraConcealed(Before==0,Tracking,Delta.Size2D());
     const bool Raised=State.Step(Dt,bWatching,Tracking);
     Lamp->SetLightColor(IsDisabled()?FLinearColor(.12,.38,1):Threat()>=2?FLinearColor(1,.045,.025):Threat()==1?FLinearColor(1,.55,.03):FLinearColor(.12,1,.35));
     if(Raised||(!Before&&Threat()==1)){

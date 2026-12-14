@@ -7,6 +7,7 @@
 #include "MGSnakePerformance.h"
 #include "MGFireInputRules.h"
 #include "MGStealthFeedbackRules.h"
+#include "MGBoxRules.h"
 #include "MGPlayerCharacter.generated.h"
 
 class USpringArmComponent;
@@ -82,6 +83,10 @@ public:
     void NotifyFeedback(const FString& Message, FName CueName = NAME_None);
 
     float GetVisibilityFactor() const;
+    UFUNCTION(BlueprintPure, Category="Equipment")
+    bool IsBoxActive() const;
+    bool IsBoxConcealed(bool Calm,double Distance) const;
+    bool IsBoxCameraConcealed(bool Calm,bool Tracked,double Distance) const;
     float GetChaffRadarSeconds() const { return ChaffRadarSeconds; }
     float GetDisguiseVisibility(float Base,bool Calm,double Distance) const;
     bool HasMaintenanceUniform() const { return Uniforms.Owned; }
@@ -116,6 +121,11 @@ private:
     UStaticMeshComponent* PrototypeBody;
     UPROPERTY(VisibleAnywhere, Category="Equipment")
     UMGEquipmentComponent* Equipment;
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Equipment", meta=(AllowPrivateAccess="true"))
+    UStaticMeshComponent* CardboardMesh;
+    bool bBoxRequested=false;
+    float BoxSettled=0.f;
+    void ExitBox();
 
     UPROPERTY(EditAnywhere, Category="Controls|Time")
     float EquipmentTimeScale = 0.20f; // Engineering default, not a canonical franchise speed.

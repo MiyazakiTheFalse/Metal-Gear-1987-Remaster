@@ -51,6 +51,7 @@ public:
     bool IsGasMaskEquipped() const;
     void SetWadersOwned(bool Owned);
     void SetSilencerOwned(bool Owned);
+    void SetCardboardOwned(bool Owned);
     bool IsWadersEquipped() const;
     int32 GetAmmoCapacity() const;
     int32 GetRationCapacity() const;

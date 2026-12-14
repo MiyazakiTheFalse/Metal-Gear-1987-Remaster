@@ -48,6 +48,9 @@ void AMGGrayFoxMission::CreateAnnex(){
     AnnexUniform=Cache(Annex3::UniformBox,TEXT("Annex3Uniform"),3);
     AnnexLandingReserve=Cache(Annex3::LandingReserve,TEXT("Annex3Reserve"),1);
     AnnexLandingBrief=Cache(Annex3::LandingBrief,TEXT("Annex3Brief"),2);
+    // Storage-bay markings are non-colliding; no alternate path or new cover.
+    SpawnBlock(TEXT("Station"),FVector(8735,525,-97),FVector(3.3,5.5,.04),false);
+    SpawnBlock(TEXT("Station"),FVector(9185,-525,-97),FVector(3.3,5.5,.04),false);
     // Provisional scene lighting. Lamps reinforce decision points and cover.
     for(const FVector P:{FVector(5900,0,215),FVector(6300,-470,215),FVector(7100,0,215),
         FVector(7850,0,215),FVector(8300,0,215),FVector(8750,-450,215),
@@ -139,6 +142,7 @@ bool AMGGrayFoxMission::CommitAnnex(uint32 Bit,AMGPlayerCharacter* Player){
             E->SetOpeningCards(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2));
             E->SetWadersOwned(bWadersOwned);
             E->SetSilencerOwned(bSilencerOwned);
+            E->SetCardboardOwned(bCardboardOwned);
             E->SetGasMaskOwned(Opening::Has(OpeningProgress,Opening::GasMask));
             bUnwantedTransmitter=true;
             E->SetTransmitterOwned(true);

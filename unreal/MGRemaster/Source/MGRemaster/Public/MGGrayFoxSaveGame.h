@@ -64,6 +64,8 @@ public:
     UPROPERTY(SaveGame)
     bool bSilencerOwned=false;
     UPROPERTY(SaveGame)
+    bool bCardboardOwned=false;
+    UPROPERTY(SaveGame)
     bool bMercenariesDefeated=false;
     UPROPERTY(SaveGame)
     int32 OpeningAmmo=0;

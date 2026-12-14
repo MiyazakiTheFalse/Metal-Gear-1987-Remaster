@@ -71,6 +71,8 @@ private:
     void RestoreRescueRank(AMGPlayerCharacter* Player) const;
     bool bWadersOwned=false;
     bool bSilencerOwned=false;
+    bool bCardboardOwned=false;
+    UPROPERTY(Transient) AStaticMeshActor* LoftBoxCache=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* OpeningSilencer=nullptr;
     bool bMercenariesDefeated=false;
     UPROPERTY(Transient) TArray<class AMGGuardActor*> Mercenaries;
@@ -104,7 +106,7 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* YardShutter=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* ReturnDesk=nullptr;
     UPROPERTY(Transient) UPointLightComponent* ReturnLamp=nullptr;
-    enum class EBellUse : uint8 { None, Call, Board, Ride, Busy, Release, Released, Yard, Card };
+    enum class EBellUse : uint8 { None, Call, Board, Ride, Busy, Release, Released, Yard, Card, Box };
     void CreateBellHouse();
     void RefreshBellHouse();
     void TickServiceCar(float Dt, AMGPlayerCharacter* Player);

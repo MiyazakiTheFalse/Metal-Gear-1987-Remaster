@@ -2,6 +2,8 @@
 #include "MGFoundry.h"
 #include "MGGuardActor.h"
 #include "MGPlayerCharacter.h"
+#include "MGEquipmentComponent.h"
+#include "MGEquipmentPickup.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -65,6 +67,14 @@ void AMGGrayFoxMission::CreateBellHouse(){
         MGFoundry::DressConsole(ReturnDesk->GetStaticMeshComponent(),1,false);
     }
 
+    if(!bCardboardOwned){
+        if(auto* P=GetWorld()->SpawnActor<AMGEquipmentPickup>(FVector(-7890,2660,LoftZ+62),FRotator::ZeroRotator)){
+            P->EquipmentId=TEXT("CARDBOARD_BOX");P->Quantity=1;
+            P->GetStaticMeshComponent()->SetWorldScale3D(FVector(.7,.7,1.24));
+            MGFoundry::DressBlock(P->GetStaticMeshComponent(),TEXT("Station"));
+            MGFoundry::DressConsole(P->GetStaticMeshComponent(),1,false);LoftBoxCache=P;
+        }
+    }
     // A solid backing, readable lettering and repeated numbers remain when
     // power state changes. Signs are separate from the moving door meshes.
     auto Sign=[this](FVector At,float Yaw,const TCHAR* Label){
@@ -95,6 +105,7 @@ void AMGGrayFoxMission::CreateBellHouse(){
     Sign(FVector(SecurityX,2030,LoftZ+282),90,TEXT("1F / SECURITY"));
     Sign(FVector(TransferX,2030,LoftZ+282),90,TEXT("1F / TRANSFER"));
     Sign(FVector(-7220,2910,LoftZ+282),0,TEXT("RETURN OFFICE"));
+    Sign(FVector(-8118,2780,LoftZ+175),0,TEXT("PACKING / BOXES"));
     Sign(FVector(Desk.X,Desk.Y,LoftZ+175),-90,TEXT("YARD RELEASE"));
     for(int Side:{-1,1}){
         const float Yaw=Side<0?180.f:0.f;
@@ -153,6 +164,7 @@ AMGGrayFoxMission::EBellUse AMGGrayFoxMission::FocusedBellHouse(const AMGPlayerC
     if(!Top&&!YardOpen(OpeningProgress)&&CanReach(Player,YardShutter,185.f))return EBellUse::Yard;
     if(!Opening::Gate1(OpeningProgress))return EBellUse::None;
     if(Top&&!EastOpen(OpeningProgress)&&CanReach(Player,LoftCardDoor,185.f))return EBellUse::Card;
+    if(Top&&!bCardboardOwned&&CanReach(Player,LoftBoxCache,180.f))return EBellUse::Box;
     if(Top&&CanReach(Player,ReturnDesk,180.f))
         return YardOpen(OpeningProgress)?EBellUse::Released:EBellUse::Release;
     if(!IsValid(CarBase)||!IsValid(CarBottomDoor)||!IsValid(CarTopDoor))return EBellUse::None;
@@ -170,6 +182,7 @@ AMGGrayFoxMission::EBellUse AMGGrayFoxMission::FocusedBellHouse(const AMGPlayerC
 
 FString AMGGrayFoxMission::BellPrompt(EBellUse Use) const{
     switch(Use){
+    case EBellUse::Box:return TEXT("E / X   Take cardboard box (optional)");
     case EBellUse::Ride:return ServiceCar.AtTop?TEXT("E / X   Descend to Security / noisy brake"):TEXT("E / X   Ascend to Bell House / noisy brake");
     case EBellUse::Call:return TEXT("E / X   Call lift / noisy brake");
     case EBellUse::Board:return TEXT("Step into the middle of the lift to ride");
@@ -184,6 +197,19 @@ FString AMGGrayFoxMission::BellPrompt(EBellUse Use) const{
 
 bool AMGGrayFoxMission::InteractBellHouse(AMGPlayerCharacter* Player,EBellUse Use){
     using namespace BellHouse;
+    if(Use==EBellUse::Box){
+        auto* P=Cast<AMGEquipmentPickup>(LoftBoxCache);
+        if(!P||bCardboardOwned||!Player||!Player->GetEquipment()||!CanReach(Player,P,180.f))return false;
+        if(!P->TryAward(Player->GetEquipment()))return true;
+        bCardboardOwned=true;
+        if(!SaveOpening(Player)){
+            bCardboardOwned=false;Player->GetEquipment()->SetCardboardOwned(false);
+            P->ApplyCollectedState(false);
+            Player->NotifyFeedback(TEXT("BOX NOT SAVED / TRY AGAIN"),TEXT("denied"));return true;
+        }
+        P->Destroy();LoftBoxCache=nullptr;
+        Player->NotifyFeedback(TEXT("BOX / SELECT ITEM, CROUCH, Y TO HIDE"),TEXT("select"));return true;
+    }
     if(Use==EBellUse::Release){
         const unsigned Before=OpeningProgress;
         OpeningProgress=Release(Before);
