@@ -10,6 +10,7 @@
 #include "MGGuardActor.h"
 #include "MGAnnexRules.h"
 #include "MGOpeningRules.h"
+#include "MGUpperWingRules.h"
 #include "MGShotmaker.h"
 #include "MGSecurityCamera.h"
 #include "MGEquipmentComponent.h"
@@ -229,6 +230,8 @@ FString AMGGrayFoxMission::InteractionPrompt(const AMGPlayerCharacter* Player) c
 {
     if (!Player || !bPlayerInitialised) return FString();
     if(bOpeningActive)return OpeningPrompt(Player);
+    const int32 UpperAction=FocusedUpper(Player);
+    if(UpperAction!=INDEX_NONE)return UpperPrompt(UpperAction);
     const int32 AnnexAction=FocusedAnnex(Player);
     if(AnnexAction!=INDEX_NONE)return AnnexPrompt(AnnexAction);
     if ((Flags & MG_FOX_LEFT_PRISON) && FocusedStation(Player)==int32(UE_ARRAY_COUNT(Tideworks::Controls))-1)
@@ -322,6 +325,7 @@ void AMGGrayFoxMission::BeginPlay()
                 SavedAnnexAmmo=FMath::Clamp(Save->AnnexAmmo,0,8);
                 SavedAnnexRations=FMath::Clamp(Save->AnnexRations,0,1);
                 SavedChaff=FMath::Clamp(Save->AnnexChaff,0,2);
+                if(Annex3::LandingOpen(AnnexProgress)&&UpperWing::Valid(Save->UpperProgress))UpperProgress=Save->UpperProgress;
             }
             SavedUniform=Wardrobe::Valid(Save->WornUniform,bSavedMaintenance,Annex3::Has(AnnexProgress,Annex3::Uniform))
                 ?Save->WornUniform:0;
@@ -329,6 +333,9 @@ void AMGGrayFoxMission::BeginPlay()
             const auto Spawn=Gallery::Resume(R,F,bCrewLine);
             const auto AnnexAnchor=Annex3::Anchor(AnnexProgress);
             SavedPosition=AnnexProgress?FVector(AnnexAnchor.X,AnnexAnchor.Y,-11):FVector(Spawn.X,Spawn.Y,-11);
+            if(UpperProgress){
+                const auto P=UpperWing::Anchor(UpperProgress);SavedPosition=FVector(P.X,P.Y,-11);
+            }
             // Only explicit optional-mode return overrides the canonical milestone anchor.
             // Ordinary death/reload still uses the validated progression checkpoint.
             bReturningFromTransfer=GetWorld()->URL.HasOption(TEXT("ReturnFrom047")) &&
@@ -392,6 +399,9 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
         Player->GetEquipment()->RestoreAnnexEquipment(SavedAnnexAmmo,SavedAnnexRations,
             Annex3::Has(AnnexProgress,Annex3::Card),
             Annex3::Has(AnnexProgress,Annex3::Charge)&&!Annex3::Has(AnnexProgress,Annex3::Breach),SavedChaff);
+    if(Player->GetEquipment())Player->GetEquipment()->SyncUpperItems(
+        UpperWing::Has(UpperProgress,UpperWing::Blast),UpperWing::Has(UpperProgress,UpperWing::Infrared),
+        UpperWing::Has(UpperProgress,UpperWing::Parachute));
     if(bOpeningCampaign&&Player->GetEquipment()&&Annex3::Has(AnnexProgress,Annex3::Gear))
         Player->GetEquipment()->SetOpeningCards(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2));
     if(bSavedMaintenance && IsValid(UniformKit)){UniformKit->Destroy();UniformKit=nullptr;}
@@ -420,6 +430,7 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
     Save->OpeningAmmo=OpeningAmmo;
     Save->OpeningRations=OpeningRations;
     Save->AnnexProgress=AnnexProgress;
+    Save->UpperProgress=UpperProgress;
     Save->TransferReturnHealth=Player?Player->GetHealth():100.f;
     if(Annex3::Has(AnnexProgress,Annex3::Gear)&&Player&&Player->GetEquipment()){
         SavedAnnexAmmo=FMath::Clamp(Player->GetEquipment()->GetStunRounds(),0,8);
@@ -520,6 +531,8 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
 {
     if (!bPlayerInitialised || !Player) return false;
     if(bOpeningActive)return InteractOpening(Player);
+    const int32 UpperAction=FocusedUpper(Player);
+    if(UpperAction!=INDEX_NONE)return InteractUpper(Player,UpperAction);
     const int32 AnnexAction=FocusedAnnex(Player);
     if(AnnexAction!=INDEX_NONE)return InteractAnnex(Player,AnnexAction);
     const auto Item=FocusedItem(Player);
@@ -662,6 +675,7 @@ uint32 AMGGrayFoxMission::GetHintLevel() const
 FString AMGGrayFoxMission::GetPhaseText() const
 {
     if(bOpeningActive)return CurrentLocation.X<-7200?TEXT("OUTER HEAVEN / PERIMETER"):CurrentLocation.X<-5200?TEXT("SECURITY WING"):TEXT("TRANSFER CORRIDOR");
+    if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>11420)return CurrentLocation.X>=16700?TEXT("ROOF EQUIPMENT STORE"):CurrentLocation.X>=14400?TEXT("MACHINEGUN KID / BARRACKS"):TEXT("UTILITY AND SECURITY WING");
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>10020)return TEXT("UPPER-FLOOR SERVICE LANDING");
     if(CurrentLocation.X>=5600 && (Flags&MG_FOX_LEFT_PRISON))return TEXT("SECURITY ANNEX");
     switch (GetPacingPhase())
@@ -721,13 +735,19 @@ FString AMGGrayFoxMission::GetObjectiveText() const
     if(!Has(AnnexProgress,Charge))return TEXT("Search the security store for a breach charge.");
     if(!Has(AnnexProgress,Breach))return TEXT("Find the repaired panel in the east wall.");
     if(!Has(AnnexProgress,Uniform))return TEXT("Inspect the concealed equipment room.");
-    return CurrentLocation.X>10020?TEXT("Current test route complete. Inspect directory, resupply or return west."):
+    if(CurrentLocation.X>11420)return UpperObjective();
+    return CurrentLocation.X>10020?TEXT("Continue east to the utility wing; reserve available."):
         TEXT("Enemy uniform recovered. Continue east to the service landing.");
 }
 
 FString AMGGrayFoxMission::GetPacingHint() const
 {
     if(bOpeningActive)return IsOpeningIntro()?TEXT("E / X   Skip briefing"):TEXT("Observe patrols. Use cover and check supply consoles.");
+    if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>11420){
+        if(CurrentLocation.X<14400)return TEXT("Power switch or side walkway. Equipment in both stores.");
+        if(!UpperWing::Has(UpperProgress,UpperWing::KidDefeated))return TEXT("Avoid suppression. Counter during reload. Reserve west.");
+        return TEXT("Parachute store east. Return west at any time.");
+    }
     const uint32 Level = GetHintLevel();
     if (!Level) return FString();
     if (!(Flags & MG_FOX_FIRST_WALL_BREACHED))
@@ -747,7 +767,7 @@ FString AMGGrayFoxMission::GetPacingHint() const
         if(!Has(AnnexProgress,Charge))return TEXT("The next store holds the charge.");
         if(!Has(AnnexProgress,Breach))return TEXT("Look for altered concrete in the east wall.");
         if(!Has(AnnexProgress,Uniform))return TEXT("Inspect the concealed cache.");
-        return CurrentLocation.X>10020?TEXT("Return west at any time. Upper-floor encounter is not yet connected."):TEXT("The service landing is through the east door.");
+        return CurrentLocation.X>10020?TEXT("Utility wing east; return west at any time."):TEXT("The service landing is through the east door.");
     }
     if (Gallery::Inside(CurrentLocation.X,CurrentLocation.Y))
         return bCrewLine?TEXT("The crew can back up the register entry."):TEXT("Find the two reels beneath three amber strips.");
@@ -891,6 +911,7 @@ void AMGGrayFoxMission::Tick(float Dt)
     if (Player)
     {
         CurrentLocation=Player->GetActorLocation();
+        TickUpperWing(Dt,Player);
         if(IsValid(AnnexBoss)&&AnnexBoss->IsDefeated()&&!Annex3::Has(AnnexProgress,Annex3::Defeated))CommitAnnex(Annex3::Defeated,Player);
         if ((Flags & MG_FOX_EXIT_WALL_BREACHED) && !(Flags & MG_FOX_LEFT_PRISON))
             CommitService(Gallery::Enter(ServiceFlags,CurrentLocation.X,CurrentLocation.Y),Player);
