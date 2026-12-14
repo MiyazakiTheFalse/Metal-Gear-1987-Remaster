@@ -15,7 +15,9 @@ void UMGEquipmentComponent::BeginPlay()
     Items = {
         {FName(TEXT("NONE")), TEXT("NO ITEM"), 0, true, false},
         {FName(TEXT("RATION")), TEXT("RATION [TEST]"), 1, true, true},
-        {FName(TEXT("CARD1")), TEXT("KEYCARD 1 [TEST]"), 0, false, false}
+        {FName(TEXT("CARD1")), TEXT("KEYCARD 1 [TEST]"), 0, false, false},
+        {FName(TEXT("UNIFORM_FIELD")), TEXT("FIELD FATIGUES"), 0, true, false},
+        {FName(TEXT("UNIFORM_MAINT")), TEXT("MAINT. COVERALLS"), 0, false, false}
     };
     // A captured Snake cannot use pre-capture weapons or items. Test entries are
     // deliberately marked provisional rather than claims about J2ME inventory.
@@ -50,10 +52,15 @@ void UMGEquipmentComponent::SetConfiscated(bool bSeized)
 }
 bool UMGEquipmentComponent::IsAvailable(const FMGEquipmentEntry& Entry) const
 {
-    return Entry.bOwned && (Entry.Id == FName(TEXT("NONE")) || !bConfiscated)
+    const bool bClothing=Entry.Id==FName(TEXT("UNIFORM_FIELD")) || Entry.Id==FName(TEXT("UNIFORM_MAINT"));
+    return Entry.bOwned && (Entry.Id == FName(TEXT("NONE")) || bClothing || !bConfiscated)
            && (!Entry.bConsumable || Entry.Quantity > 0);
 }
 
+void UMGEquipmentComponent::SetMaintenanceOwned(bool bOwned)
+{
+    for(auto& Entry:Items) if(Entry.Id==FName(TEXT("UNIFORM_MAINT"))) Entry.bOwned=bOwned;
+}
 void UMGEquipmentComponent::OpenWeaponWindow()
 {
     bItemWindowOpen = false;
