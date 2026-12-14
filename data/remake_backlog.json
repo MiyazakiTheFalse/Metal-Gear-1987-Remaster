@@ -162,8 +162,8 @@
       "basis": "MSX approach + MGS1 dock",
       "acceptance": "Safe skip, unarmed start, sightline lesson and enterable supply trucks",
       "status": "partial",
-      "evidence": "Flat perimeter and subtitle briefing",
-      "verification": "unverified"
+      "evidence": "Coastal shallow-water approach, two enterable supply lorries, optional persistent waders, distinct splash/noise and speed, dry return to existing yard. True swimming and finished insertion scene, UE playtest pending. docs/B1_COAST.md",
+      "verification": "source_checked"
     },
     {
       "id": "EARLY",
@@ -180,7 +180,7 @@
       "basis": "MSX pre-capture route + MGS2 traversal",
       "acceptance": "Physical item placement before dependencies; optional rescue paths; return loop",
       "status": "partial",
-      "evidence": "Two gates, three patrols, optional intel, two-airlock chemical store, mask, ventilation isolation and a reversible loft with a supply shortcut. Remaining rooms, tools and UE playtests pending.",
+      "evidence": "Two gates, three patrols, optional intel, two-airlock chemical store, mask, ventilation isolation and a reversible loft with a supply shortcut. Remaining rooms, tools and UE playtests pending. Coastal supply route now joins the existing yard; no required gate changed.",
       "verification": "source_checked"
     },
     {
@@ -617,8 +617,8 @@
       "basis": "Original silhouettes + MGS4/V grounded performance",
       "acceptance": "Native imported rigs, distinct motion, LOD, collision and capture approval",
       "status": "partial",
-      "evidence": "Procedural and optional adapters",
-      "verification": "unverified"
+      "evidence": "Procedural and optional adapters; restored Foundry, Tideworks and Sorting art sink reference semantics; original coastal lorry and water dressing. Native rig and engine art review pending.",
+      "verification": "source_checked"
     },
     {
       "id": "AUDIO",
@@ -631,8 +631,8 @@
       "basis": "MGS alert/codec and boss motif language",
       "acceptance": "Permission-cleared recorded/created assets, mix, captions and engine proof",
       "status": "partial",
-      "evidence": "28 generated placeholder cues",
-      "verification": "unverified"
+      "evidence": "30 generated placeholder cue definitions, including separate water splashes; final ambient mix and voices pending.",
+      "verification": "source_checked"
     },
     {
       "id": "MENU",
