@@ -45,6 +45,13 @@ void AMGGrayFoxMission::CreateOpeningVentilation(){
     }
     Sign(FVector(Mask.X,Mask.Y,57),90.f,TEXT("RESPIRATOR"));
     Sign(FVector(Vent.X,Vent.Y,57),90.f,TEXT("VENT ISOLATION"));
+    Sign(FVector(Ration.X,Ration.Y,57),90.f,TEXT("EMERGENCY SUPPLY"));
+    // Overhead trunk and wall-mounted extraction units establish room function.
+    SpawnBlock(TEXT("VentDuct"),FVector(-6200,-2080,220),FVector(15,.6,.45),false);
+    for(int X:{-6800,-6200,-5600}){
+        SpawnBlock(TEXT("VentExtractor"),FVector(X,-2150,125),FVector(1.2,.35,1.2),false);
+        SpawnBlock(TEXT("VentDuct"),FVector(X,-1930,220),FVector(.45,3,.35),false);
+    }
     for(int X=-7000;X<=-5400;X+=160){
         SpawnBlock(TEXT("VentThreshold"),FVector(X,-1340,-97),FVector(.8,.12,.035),false);
     }
