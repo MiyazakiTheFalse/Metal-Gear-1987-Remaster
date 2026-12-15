@@ -22,8 +22,10 @@ An optional HD texture pack is planned as a separately downloadable pak.
 
 Platform limits:
 - PC: run multiple GPU/CPU targets through a performance and thermal test matrix.
-- Nintendo Switch: lower-spec platform-specific profile, subject to official SDK,
-  Nintendo approval, and an actual console devkit test. Do not promise parity.
+- Steam Deck: secondary compatibility target; validate physical controller, 1280x800 UI and hardware frame pacing.
+- PS5 and Xbox Series X/S: prospective console targets; authorised SDK and hardware checks required.
+- Nintendo Switch 2: stretch target; official SDK, profiling and devkit required. Original Switch, Android and iOS excluded.
+- [Platform policy](PLATFORM_POLICY.md) governs all profiles.
 
 The quality difference should be render quality, not game mechanics: all presets
 should retain the same enemy logic, mission script, controls and save compatibility.
