@@ -2,6 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "MGInventoryRules.h"
+#include "Templates/Function.h"
 #include "MGEquipmentComponent.generated.h"
 
 USTRUCT(BlueprintType)
@@ -97,6 +99,7 @@ public:
     int32 GetStunRounds() const { return GetHandgunRounds(); } // legacy checkpoint callers
 
     // Designed for eventual room/item pickup and mission SaveGame integration.
+    InventoryRules::AwardResult AwardDurably(FName Id,int32 Count,bool bWeapon,TFunctionRef<bool()> Save);
     bool AwardItem(FName ItemId, int32 Count);
     bool AwardWeapon(FName WeaponId, int32 Ammo);
     void SetFeedback(const FString& Message);

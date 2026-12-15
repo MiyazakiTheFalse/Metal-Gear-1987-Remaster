@@ -202,12 +202,12 @@ bool AMGGrayFoxMission::InteractBellHouse(AMGPlayerCharacter* Player,EBellUse Us
     if(Use==EBellUse::Box){
         auto* P=Cast<AMGEquipmentPickup>(LoftBoxCache);
         if(!P||bCardboardOwned||!Player||!Player->GetEquipment()||!CanReach(Player,P,180.f))return false;
-        if(!P->TryAward(Player->GetEquipment()))return true;
-        bCardboardOwned=true;
-        if(!SaveOpening(Player)){
-            bCardboardOwned=false;Player->GetEquipment()->SetCardboardOwned(false);
-            P->ApplyCollectedState(false);
-            Player->NotifyFeedback(TEXT("BOX NOT SAVED / TRY AGAIN"),TEXT("denied"));return true;
+        const auto Result=P->TryAwardDurably(Player->GetEquipment(),[&]{
+            return Keycards::Commit(bCardboardOwned,true,[&]{return SaveOpening(Player);});
+        });
+        if(Result!=InventoryRules::AwardResult::Committed){
+            if(Result==InventoryRules::AwardResult::SaveFailed)Player->NotifyFeedback(TEXT("BOX NOT SAVED / TRY AGAIN"),TEXT("denied"));
+            return true;
         }
         P->Destroy();LoftBoxCache=nullptr;
         Player->NotifyFeedback(TEXT("BOX / SELECT ITEM, CROUCH, Y TO HIDE"),TEXT("select"));return true;

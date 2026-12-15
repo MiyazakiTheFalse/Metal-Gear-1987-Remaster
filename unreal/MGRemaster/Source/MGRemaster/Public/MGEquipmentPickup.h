@@ -1,6 +1,8 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Engine/StaticMeshActor.h"
+#include "MGInventoryRules.h"
+#include "Templates/Function.h"
 #include "MGEquipmentPickup.generated.h"
 
 class UMGEquipmentComponent;
@@ -21,7 +23,7 @@ public:
     UFUNCTION(BlueprintPure, Category="Equipment")
     bool IsCollected() const { return bCollected; }
     // Native mission interaction only; no free Blueprint grants or overlap pickup.
-    bool TryAward(UMGEquipmentComponent* Equipment);
+    InventoryRules::AwardResult TryAwardDurably(UMGEquipmentComponent* Equipment,TFunctionRef<bool()> Save);
     void ApplyCollectedState(bool bValue);
 private:
     UPROPERTY(Transient)

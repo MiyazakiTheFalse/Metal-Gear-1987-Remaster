@@ -297,6 +297,18 @@ bool UMGEquipmentComponent::ConsumeRation()
     SanitizeSelections();
     return true;
 }
+InventoryRules::AwardResult UMGEquipmentComponent::AwardDurably(FName Id,int32 Count,bool bWeapon,TFunctionRef<bool()> Save)
+{
+    using InventoryRules::AwardResult;
+    if(bConfiscated||Id.IsNone()||Id==FName(TEXT("NONE")))return AwardResult::Rejected;
+    auto& Entries=bWeapon?Weapons:Items;
+    for(auto& Entry:Entries)if(Entry.Id==Id){
+        // AwardItem/Weapon only mutate this entry. Save must not refresh actors
+        // or alter inventory; the caller performs presentation afterwards.
+        return InventoryRules::DurableAward(Entry,[&]{return bWeapon?AwardWeapon(Id,Count):AwardItem(Id,Count);},Save);
+    }
+    return AwardResult::Rejected;
+}
 bool UMGEquipmentComponent::AwardItem(FName Id, int32 Count)
 {
     if (Count <= 0) return false;

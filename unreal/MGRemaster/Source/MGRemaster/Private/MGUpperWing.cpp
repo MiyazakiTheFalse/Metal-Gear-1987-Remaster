@@ -9,6 +9,7 @@
 #include "MGEquipmentComponent.h"
 #include "MGFoundry.h"
 #include "MGEquipmentPickup.h"
+#include "MGKeycardRules.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMeshActor.h"
@@ -126,9 +127,11 @@ bool AMGGrayFoxMission::CommitUpper(uint32 Bit,AMGPlayerCharacter* Player){
     using namespace UpperWing;
     const auto NextFlags=Next(UpperProgress,static_cast<UpperWing::Bit>(Bit));
     if(!Player||!Player->GetEquipment()||!Annex3::LandingOpen(AnnexProgress)||NextFlags==UpperProgress)return false;
-    UpperProgress=NextFlags;
+    if(!Keycards::Commit(UpperProgress,NextFlags,[&]{return SaveProgress(Player);})){
+        Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / PROGRESS RETAINED FOR RETRY"),TEXT("denied"));return false;
+    }
     Player->GetEquipment()->SyncUpperItems(Has(UpperProgress,Blast),Has(UpperProgress,Infrared),Has(UpperProgress,Parachute));
-    RefreshUpperWing();SaveProgress(Player);return true;
+    RefreshUpperWing();return true;
 }
 bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
     using namespace UpperWing;
@@ -147,8 +150,16 @@ bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
         return true;
     case SmgPickup:
         if(auto* P=Cast<AMGEquipmentPickup>(UpperSmg)){
-            if(Prepared(UpperProgress)&&P->TryAward(Player->GetEquipment())&&CommitUpper(Smg,Player))
+            const auto NextFlags=Next(UpperProgress,Smg);
+            if(!Prepared(UpperProgress)||NextFlags==UpperProgress)return true;
+            const auto Result=P->TryAwardDurably(Player->GetEquipment(),[&]{
+                return Keycards::Commit(UpperProgress,NextFlags,[&]{return SaveProgress(Player);});
+            });
+            if(Result==InventoryRules::AwardResult::Committed){
+                RefreshUpperWing();
                 Player->NotifyFeedback(TEXT("SMG / INDEPENDENT AMMUNITION"),TEXT("select"));
+            }else if(Result==InventoryRules::AwardResult::SaveFailed)
+                Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / CACHE RETAINED"),TEXT("denied"));
         }
         return true;
     case BlastPickup:

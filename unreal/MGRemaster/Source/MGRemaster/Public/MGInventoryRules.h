@@ -1,5 +1,14 @@
 #pragma once
 namespace InventoryRules {
+enum class AwardResult { Rejected, SaveFailed, Committed };
+// The checkpoint sees the proposed stock. Presentation occurs only after success.
+template<class Stock,class Award,class Save>
+AwardResult DurableAward(Stock& stock,Award award,Save save){
+    const Stock before=stock;
+    if(!award()){stock=before;return AwardResult::Rejected;}
+    if(!save()){stock=before;return AwardResult::SaveFailed;}
+    return AwardResult::Committed;
+}
 constexpr bool ValidCard(int n){return n>=1&&n<=8;}
 // Avoid integer overflow on corrupt or oversized pickup quantities.
 constexpr int AddClamped(int current,int amount,int cap){

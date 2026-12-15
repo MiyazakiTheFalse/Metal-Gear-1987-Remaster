@@ -15,12 +15,13 @@ AMGEquipmentPickup::AMGEquipmentPickup()
     Tags.Add(TEXT("MG_Breachable"));
 }
 
-bool AMGEquipmentPickup::TryAward(UMGEquipmentComponent* Equipment)
+InventoryRules::AwardResult AMGEquipmentPickup::TryAwardDurably(UMGEquipmentComponent* Equipment,TFunctionRef<bool()> Save)
 {
-    if(bCollected||!Equipment||Equipment->IsConfiscated()||EquipmentId.IsNone())return false;
-    if(!(bWeapon?Equipment->AwardWeapon(EquipmentId,Quantity):Equipment->AwardItem(EquipmentId,Quantity)))return false;
-    ApplyCollectedState(true);
-    return true;
+    using InventoryRules::AwardResult;
+    if(bCollected||!Equipment||Equipment->IsConfiscated()||EquipmentId.IsNone())return AwardResult::Rejected;
+    const auto Result=Equipment->AwardDurably(EquipmentId,Quantity,bWeapon,Save);
+    if(Result==AwardResult::Committed)ApplyCollectedState(true);
+    return Result;
 }
 
 void AMGEquipmentPickup::ApplyCollectedState(bool bValue)

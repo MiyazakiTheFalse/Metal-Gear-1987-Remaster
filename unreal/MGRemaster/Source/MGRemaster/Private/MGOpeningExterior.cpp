@@ -3,6 +3,7 @@
 #include "MGPlayerCharacter.h"
 #include "MGEquipmentComponent.h"
 #include "MGEquipmentPickup.h"
+#include "MGKeycardRules.h"
 #include "MGOpeningRules.h"
 #include "MGGuardActor.h"
 #include "MGFoundry.h"
@@ -97,12 +98,13 @@ bool AMGGrayFoxMission::InteractExterior(AMGPlayerCharacter* Player,int32 Action
     }
     if(Action==2&&!bBinocularsOwned){
         auto* P=Cast<AMGEquipmentPickup>(ExteriorBinoculars);
-        if(!P||!CanReach(Player,P,175.f)||!P->TryAward(Player->GetEquipment()))return false;
-        bBinocularsOwned=true;
-        if(!SaveOpening(Player)){
-            bBinocularsOwned=false;Player->GetEquipment()->SetBinocularsOwned(false);
-            P->ApplyCollectedState(false);
-            Player->NotifyFeedback(TEXT("OPTICS NOT SAVED / TRY AGAIN"),TEXT("denied"));return true;
+        if(!P||!CanReach(Player,P,175.f))return false;
+        const auto Result=P->TryAwardDurably(Player->GetEquipment(),[&]{
+            return Keycards::Commit(bBinocularsOwned,true,[&]{return SaveOpening(Player);});
+        });
+        if(Result!=InventoryRules::AwardResult::Committed){
+            if(Result==InventoryRules::AwardResult::SaveFailed)Player->NotifyFeedback(TEXT("OPTICS NOT SAVED / TRY AGAIN"),TEXT("denied"));
+            return true;
         }
         RefreshExterior();Player->NotifyFeedback(TEXT("BINOCULARS / SELECT ITEM AND USE WHILE STILL"),TEXT("select"));return true;
     }

@@ -246,12 +246,14 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
     if(!bSilencerOwned&&Opening::Gate2(OpeningProgress)&&CanReach(Player,OpeningSilencer,185.f)){
         if(!bMercenariesDefeated){Player->NotifyFeedback(TEXT("SECURE STORE / CLEAR FOUR GUARDS OR BYPASS"),TEXT("denied"));return true;}
         if(auto* Pickup=Cast<AMGEquipmentPickup>(OpeningSilencer)){
-            if(Pickup->TryAward(Player->GetEquipment())){
-                bSilencerOwned=true;
+            const auto Result=Pickup->TryAwardDurably(Player->GetEquipment(),[&]{
+                return Keycards::Commit(bSilencerOwned,true,[&]{return SaveOpening(Player);});
+            });
+            if(Result==InventoryRules::AwardResult::Committed){
                 RefreshOpening();
                 Player->NotifyFeedback(TEXT("SILENCER / EQUIP IN ITEMS FOR HANDGUN"),TEXT("select"));
-                if(!SaveOpening(Player))Player->NotifyFeedback(TEXT("CHECKPOINT WRITE FAILED"),TEXT("denied"));
-            }
+            }else if(Result==InventoryRules::AwardResult::SaveFailed)
+                Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / CACHE RETAINED"),TEXT("denied"));
         }
         return true;
     }
@@ -292,16 +294,21 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
         Player->NotifyFeedback(I==CardOne?(Opening::Gate1(Next)?TEXT("CARD 1 / FIRST GATE OPEN"):TEXT("CARD 1 / LOCATE WEAPON CACHE")):TEXT("CARD 2 / TRANSFER ACCESS"),TEXT("select"));
         return true;
     }
-    if(I==PickupPistol){
-        auto* Pickup=Cast<AMGEquipmentPickup>(OpeningTargets[I]);
-        if(!Pickup||!Pickup->TryAward(E))return false;
-    }
-    if(I==PickupFood){
-        if(E->GetRationCount()>=E->GetRationCapacity()){
+    if(I==PickupPistol||I==PickupFood){
+        if(I==PickupFood&&E->GetRationCount()>=E->GetRationCapacity()){
             Player->NotifyFeedback(TEXT("RATION CAPACITY FULL / CACHE LEFT IN PLACE"),TEXT("denied"));return true;
         }
         auto* Pickup=Cast<AMGEquipmentPickup>(OpeningTargets[I]);
-        if(!Pickup||!Pickup->TryAward(E))return false;
+        if(!Pickup)return false;
+        const auto Result=Pickup->TryAwardDurably(E,[&]{
+            return Keycards::Commit(OpeningProgress,Next,[&]{return SaveOpening(Player);});
+        });
+        if(Result==InventoryRules::AwardResult::Committed){
+            RefreshOpening();
+            Player->NotifyFeedback(I==PickupPistol?TEXT("HANDGUN / OPEN WEAPON WINDOW TO EQUIP"):TEXT("RATION ACQUIRED"),TEXT("select"));
+        }else if(Result==InventoryRules::AwardResult::SaveFailed)
+            Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / CACHE RETAINED"),TEXT("denied"));
+        return true;
     }
     OpeningProgress=Next;
     E->SetOpeningCards(Opening::Has(Next,Opening::Card1),Opening::Has(Next,Opening::Card2));
