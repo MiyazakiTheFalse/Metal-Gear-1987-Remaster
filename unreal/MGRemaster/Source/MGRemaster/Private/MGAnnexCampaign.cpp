@@ -8,6 +8,8 @@
 #include "MGGuardDog.h"
 #include "Components/TextRenderComponent.h"
 #include "MGEquipmentComponent.h"
+#include "MGSecurityDoor.h"
+#include "MGKeycardRules.h"
 #include "MGPlayerCharacter.h"
 #include "MGFoundry.h"
 #include "Components/PointLightComponent.h"
@@ -17,7 +19,7 @@
 #include "mg_legacy_core.h"
 
 namespace {
-enum Action { Recover=0, Resupply, TakeCard, TakeCharge, OpenPanel, TakeUniform, LandingReserveAction, LandingBriefAction, KennelLogAction, BasementLogAction };
+enum Action { Recover=0, Resupply, TakeCard, TakeCharge, OpenPanel, TakeUniform, LandingReserveAction, LandingBriefAction, KennelLogAction, BasementLogAction, CardGateDenied };
 }
 void AMGGrayFoxMission::CreateAnnex(){
     // One contiguous Snake level. No level reload, actor substitution or separate demo.
@@ -37,7 +39,7 @@ void AMGGrayFoxMission::CreateAnnex(){
     AnnexEntry=Gate(5600,0,400);
     AnnexArenaGate=Gate(6800,0,400);
     AnnexVictoryGate=Gate(8500,0,400);
-    AnnexCardGate=Gate(8950,0,400);
+    AnnexCardGate=CreateNumberedDoor(FVector(8950,0,90),FVector(.48,4,3.8),3);
     AnnexPanel=SpawnBlock(TEXT("WeakWall_Annex"),FVector(Annex3::WeakPanel.X,Annex3::WeakPanel.Y,90),
         FVector(.4,2,3.8),true);
     auto Cache=[this](Annex3::Point P,FName Tag,int Marks){
@@ -94,7 +96,8 @@ void AMGGrayFoxMission::RefreshAnnex(){
         if(IsValid(AnnexBoss)||Has(AnnexProgress,Defeated))Remove(AnnexArenaGate);
     }
     if(Has(AnnexProgress,Defeated))Remove(AnnexVictoryGate);
-    if(Has(AnnexProgress,Card)){Remove(AnnexCard);Remove(AnnexCardGate);}
+    if(Has(AnnexProgress,Card))Remove(AnnexCard);
+    if(auto* Door=Cast<AMGSecurityDoor>(AnnexCardGate))Door->ApplyCardState(Keycards::Existing(false,false,Has(AnnexProgress,Card)),Valid(AnnexProgress));
     if(Has(AnnexProgress,Charge))Remove(AnnexCharge);
     if(Has(AnnexProgress,Breach))Remove(AnnexPanel);
     if(Has(AnnexProgress,Uniform))Remove(AnnexUniform);
@@ -124,6 +127,7 @@ int32 AMGGrayFoxMission::FocusedAnnex(const AMGPlayerCharacter* Player) const {
     if(Has(AnnexProgress,Card)&&!Has(AnnexProgress,Charge)&&CanReach(Player,AnnexCharge,185))return TakeCharge;
     if(Has(AnnexProgress,Card)&&!Has(AnnexProgress,Breach)&&CanReach(Player,AnnexPanel,200))return OpenPanel;
     if(Has(AnnexProgress,Breach)&&!Has(AnnexProgress,Uniform)&&CanReach(Player,AnnexUniform,185))return TakeUniform;
+    if(Has(AnnexProgress,Defeated)&&!Has(AnnexProgress,Card)&&IsValid(AnnexCardGate)&&FMath::Abs(Player->GetActorLocation().Z-AnnexCardGate->GetActorLocation().Z)<150.&&CanReach(Player,AnnexCardGate,185))return CardGateDenied;
     return INDEX_NONE;
 }
 FString AMGGrayFoxMission::AnnexPrompt(int32 A) const {
@@ -134,6 +138,7 @@ FString AMGGrayFoxMission::AnnexPrompt(int32 A) const {
     case LandingBriefAction:return TEXT("E / X   Read upper-floor service directory");
     case Recover:return TEXT("E / X   Recover confiscated equipment");
     case Resupply:return TEXT("E / X   Check emergency ammunition reserve");
+    case CardGateDenied:return TEXT("CARD 03 REQUIRED / CHECK SECURITY STORE");
     case TakeCard:return CameraHoldsAccess(0)?TEXT("SECURITY LOCKDOWN / BREAK CONTACT"):TEXT("E / X   Recover security card 3");
     case TakeCharge:return CameraHoldsAccess(1)?TEXT("SECURITY LOCKDOWN / BREAK CONTACT"):TEXT("E / X   Take the breach charge");
     case OpenPanel:return Annex3::Has(AnnexProgress,Annex3::Charge)?
@@ -146,6 +151,13 @@ bool AMGGrayFoxMission::CommitAnnex(uint32 Bit,AMGPlayerCharacter* Player){
     using namespace Annex3;
     const auto NextFlags=Next(AnnexProgress,static_cast<Annex3::Bit>(Bit));
     if(!Player||!(Flags&MG_FOX_LEFT_PRISON)||NextFlags==AnnexProgress||!Player->GetEquipment())return false;
+    if(Bit==Card){
+        if(!Keycards::Commit(AnnexProgress,NextFlags,[&]{return SaveProgress(Player);})){
+            Player->NotifyFeedback(TEXT("CARD CHECKPOINT FAILED / CACHE RETAINED"),TEXT("denied"));return false;
+        }
+        Player->GetEquipment()->SyncAnnexItems(true,false);
+        RefreshAnnex();return true;
+    }
     if(Bit==Uniform&&!Player->AcquireEnemyUniform())return false;
     AnnexProgress=NextFlags;
     auto* E=Player->GetEquipment();
@@ -203,7 +215,9 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
         }
         else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
         return true;
+    case CardGateDenied:Player->NotifyFeedback(TEXT("CARD 03 REQUIRED / CHECK SECURITY STORE"),TEXT("denied"));return true;
     case TakeCard:
+        if(!CanReach(Player,AnnexCard,185))return false;
         if(CameraHoldsAccess(0)){Player->NotifyFeedback(TEXT("LOCKDOWN / EVADE AND WAIT"),TEXT("denied"));return true;}
         if(CommitAnnex(Card,Player))Player->NotifyFeedback(TEXT("CARD 3 / SECURITY STORE ACCESS"),TEXT("select"));
         return true;

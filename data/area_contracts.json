@@ -1199,7 +1199,8 @@
         "All legal prerequisite states",
         "Forward and reverse route; no pickup through wall",
         "Safe observation and recovery; controller and both shoulders",
-        "Save/load including optional Vale"
+        "Save/load including optional Vale",
+        "Exact Card 3 ownership; failed save leaves cache and door unchanged; earlier cards remain owned; return gate stays open"
       ],
       "test_evidence": []
     },
@@ -1281,7 +1282,8 @@
         "All legal prerequisite states",
         "Forward and reverse route; no pickup through wall",
         "Safe observation and recovery; controller and both shoulders",
-        "Save/load including optional Vale"
+        "Save/load including optional Vale",
+        "Exact Card 3 ownership; failed save leaves cache and door unchanged; earlier cards remain owned; return gate stays open"
       ],
       "test_evidence": []
     },

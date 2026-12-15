@@ -18,6 +18,8 @@ public:
     bool HasAccess(const UMGEquipmentComponent* Equipment) const;
     UFUNCTION(BlueprintCallable, Category="Access")
     void ApplyUnlockedState(bool bUnlocked);
+    // Mission-authoritative persistent access; card numbers are exact, not ranks.
+    void ApplyCardState(uint32 OwnedMask,bool bPrerequisite);
     UFUNCTION(BlueprintPure, Category="Access")
     bool IsUnlocked() const { return bOpen; }
 protected:

@@ -79,7 +79,7 @@
       "basis": "MSX doors + MGS1 contextual interaction",
       "acceptance": "Wrong card cannot open; earlier cards remain valid; reverse routes",
       "status": "partial",
-      "evidence": "Cards 1–3 prototype; stable Card 4–8 registry entries (unowned), exact numbered availability query. Physical later pickups/doors and persistence remain pending. Native configurable security door actor used by both opening gates; mission-authoritative unlock state disables visibility and collision; later door placement and UE validation pending. The mobile pickups for Cards 1–4 are in 1/27, 3/35, 4/30 and 1/34 respectively. See docs/J2ME_ROOM_AUDIT.md for the return route.",
+      "evidence": "Cards 1–3 prototype; stable Card 4–8 registry entries (unowned), exact numbered availability query. Physical later pickups/doors and persistence remain pending. Native configurable security door actor used by both opening gates; mission-authoritative unlock state disables visibility and collision; later door placement and UE validation pending. The mobile pickups for Cards 1–4 are in 1/27, 3/35, 4/30 and 1/34 respectively. See docs/J2ME_ROOM_AUDIT.md for the return route. Unified four existing numbered doors with exact card-state access and persistent two-sided labels, explicit locked prompts; Cards 1–3 checkpoint before ownership/geometry mutation, failed save preserves cache, Transfer 047 validates opening flags. Card 4 catalogue and design identify separate courtyard room 1/34 via 1/12; physical placement and later cards gated on landing/source verification. Portable regression authored; UE pending.",
       "verification": "source_checked"
     },
     {

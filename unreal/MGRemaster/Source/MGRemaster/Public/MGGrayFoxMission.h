@@ -215,6 +215,7 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* BasementDirectory=nullptr;
     void CreateBasementReturn();
     void RefreshBasementReturn();
+    AStaticMeshActor* CreateNumberedDoor(const FVector& At,const FVector& Scale,int32 Card,bool bAddSigns=true);
     void CreateAnnex();
     void RefreshAnnex();
     int32 FocusedAnnex(const AMGPlayerCharacter* Player) const;

@@ -4,6 +4,8 @@
 #include "MGPlayerCharacter.h"
 #include "MGEquipmentComponent.h"
 #include "MGEquipmentPickup.h"
+#include "MGSecurityDoor.h"
+#include "MGKeycardRules.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -59,7 +61,7 @@ void AMGGrayFoxMission::CreateBellHouse(){
     CarBase=Solid({Car.X,Car.Y,CarSize,CarSize,40},GroundZ-40,TEXT("LiftPlatform"));
     CarBottomDoor=Door(LowerGate,GroundZ);
     CarTopDoor=Door(UpperGate,LoftZ);
-    LoftCardDoor=Door(CardGate,LoftZ);
+    LoftCardDoor=CreateNumberedDoor(FVector(CardGate.X,CardGate.Y,LoftZ+CardGate.H*.5),FVector(CardGate.W,CardGate.D,CardGate.H)*.01,2,false);
     YardShutter=Door(YardGate,GroundZ);
     ReturnDesk=Solid({Desk.X,Desk.Y,88,74,124},LoftZ,TEXT("Station"));
     if(ReturnDesk){
@@ -134,7 +136,7 @@ void AMGGrayFoxMission::RefreshBellHouse(){
     const bool Ready=IsValid(CarBase)&&IsValid(CarBottomDoor)&&IsValid(CarTopDoor);
     SetBellDoor(CarBottomDoor,Ready&&ServiceCar.Open(false));
     SetBellDoor(CarTopDoor,Ready&&ServiceCar.Open(true));
-    SetBellDoor(LoftCardDoor,EastOpen(OpeningProgress));
+    if(auto* D=Cast<AMGSecurityDoor>(LoftCardDoor))D->ApplyCardState(Keycards::Existing(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2),false),EastOpen(OpeningProgress));
     SetBellDoor(YardShutter,YardOpen(OpeningProgress));
     if(IsValid(ReturnLamp))ReturnLamp->SetLightColor(YardOpen(OpeningProgress)?
         FLinearColor(.65f,1.f,.86f):FLinearColor(1.f,.76f,.42f));

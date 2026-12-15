@@ -7,6 +7,7 @@
 #include "MGGuardActor.h"
 #include "MGFoundry.h"
 #include "MGSecurityDoor.h"
+#include "MGKeycardRules.h"
 #include "MGEquipmentPickup.h"
 #include "Camera/CameraActor.h"
 #include "Components/PointLightComponent.h"
@@ -28,17 +29,8 @@ void AMGGrayFoxMission::CreateOpening(){
     SpawnBlock(TEXT("OpeningFloor"),FVector(-6600,0,-150),FVector(60,20,1),true);
     for(const auto& B:Blocks)
         SpawnBlock(TEXT("OpeningStructure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
-    auto Gate=[this](int X,int Card)->AStaticMeshActor*{
-        auto* A=GetWorld()->SpawnActor<AMGSecurityDoor>(FVector(X,0,90),FRotator::ZeroRotator);
-        if(A){
-            A->RequiredCard=Card;
-            A->GetStaticMeshComponent()->SetWorldScale3D(FVector(.48,4,3.8));
-            A->Tags.Add(TEXT("ServiceShutter"));
-            MGFoundry::DressBlock(A->GetStaticMeshComponent(),TEXT("ServiceShutter"));
-        }
-        return A;
-    };
-    OpeningGate1=Gate(-7200,1);OpeningGate2=Gate(-5200,2);
+    OpeningGate1=CreateNumberedDoor(FVector(-7200,0,90),FVector(.48,4,3.8),1);
+    OpeningGate2=CreateNumberedDoor(FVector(-5200,0,90),FVector(.48,4,3.8),2);
     const Point Points[]={Opening::Pistol,FirstCard,Opening::Food,SecondCard,Opening::Prisoner,Opening::Capture,Opening::Reserve};
     OpeningTargets.SetNumZeroed(Count);
     for(int32 I=0;I<Count;++I){
@@ -92,8 +84,9 @@ void AMGGrayFoxMission::RefreshOpening(){
     RefreshOpeningVentilation();
     RefreshBellHouse();
     // Existing progression bits remain authoritative, including Gate 1's weapon prerequisite.
-    if(auto* Door=Cast<AMGSecurityDoor>(OpeningGate1))Door->ApplyUnlockedState(Opening::Gate1(OpeningProgress));
-    if(auto* Door=Cast<AMGSecurityDoor>(OpeningGate2))Door->ApplyUnlockedState(Opening::Gate2(OpeningProgress));
+    const unsigned Cards=Keycards::Existing(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2),false);
+    if(auto* Door=Cast<AMGSecurityDoor>(OpeningGate1))Door->ApplyCardState(Cards,Opening::Gate1(OpeningProgress));
+    if(auto* Door=Cast<AMGSecurityDoor>(OpeningGate2))Door->ApplyCardState(Cards,Opening::Gate2(OpeningProgress));
     for(int32 I=0;I<CapturePoint;++I)
         if(OpeningTargets.IsValidIndex(I)&&Opening::Has(OpeningProgress,Bits[I]))Remove(OpeningTargets[I]);
 }
@@ -192,7 +185,12 @@ FString AMGGrayFoxMission::OpeningPrompt(const AMGPlayerCharacter* Player) const
     case RescuePrisoner:return TEXT("E / X   Speak to prisoner (optional)");
     case CapturePoint:return TEXT("E / X   Inspect security transfer point");
     case ReservePoint:return Opening::Has(OpeningProgress,Opening::Weapon)?TEXT("E / X   Check ammunition reserve"):TEXT("Recover the weapon first");
-    default:return FString();
+    default:
+        if(!Opening::Gate1(OpeningProgress)&&IsValid(OpeningGate1)&&FMath::Abs(Player->GetActorLocation().Z-OpeningGate1->GetActorLocation().Z)<150.&&CanReach(Player,OpeningGate1,185.f))
+            return Opening::Has(OpeningProgress,Opening::Card1)?TEXT("CARD 01 / RECOVER HANDGUN FIRST"):TEXT("CARD 01 REQUIRED");
+        if(!Opening::Gate2(OpeningProgress)&&IsValid(OpeningGate2)&&FMath::Abs(Player->GetActorLocation().Z-OpeningGate2->GetActorLocation().Z)<150.&&CanReach(Player,OpeningGate2,185.f))
+            return TEXT("CARD 02 REQUIRED");
+        return FString();
     }
 }
 FString AMGGrayFoxMission::OpeningObjective() const{
@@ -258,7 +256,11 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
         return true;
     }
     const int32 I=FocusedOpening(Player);
-    if(I==INDEX_NONE)return false;
+    if(I==INDEX_NONE){
+        const auto Prompt=OpeningPrompt(Player);
+        if(Prompt.StartsWith(TEXT("CARD 0"))){Player->NotifyFeedback(Prompt,TEXT("denied"));return true;}
+        return false;
+    }
     if(I==CapturePoint){
         if(!Opening::CanCapture(OpeningProgress))return false;
         if(bUnderAlert){Player->NotifyFeedback(TEXT("BREAK CONTACT BEFORE INSPECTING"),TEXT("denied"));return true;}
@@ -281,6 +283,15 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
     if(Next==OpeningProgress)return true;
     auto* E=Player->GetEquipment();
     if(!E)return false;
+    if(I==CardOne||I==CardTwo){
+        if(!Keycards::Commit(OpeningProgress,Next,[&]{return SaveOpening(Player);})){
+            Player->NotifyFeedback(TEXT("CARD CHECKPOINT FAILED / CACHE RETAINED"),TEXT("denied"));return true;
+        }
+        E->SetOpeningCards(Opening::Has(Next,Opening::Card1),Opening::Has(Next,Opening::Card2));
+        RefreshOpening();
+        Player->NotifyFeedback(I==CardOne?(Opening::Gate1(Next)?TEXT("CARD 1 / FIRST GATE OPEN"):TEXT("CARD 1 / LOCATE WEAPON CACHE")):TEXT("CARD 2 / TRANSFER ACCESS"),TEXT("select"));
+        return true;
+    }
     if(I==PickupPistol){
         auto* Pickup=Cast<AMGEquipmentPickup>(OpeningTargets[I]);
         if(!Pickup||!Pickup->TryAward(E))return false;

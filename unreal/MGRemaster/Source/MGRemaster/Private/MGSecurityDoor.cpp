@@ -1,5 +1,6 @@
 #include "MGSecurityDoor.h"
 #include "MGEquipmentComponent.h"
+#include "MGKeycardRules.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "UObject/ConstructorHelpers.h"
@@ -29,4 +30,8 @@ void AMGSecurityDoor::ApplyUnlockedState(bool bUnlocked)
     Mesh->SetCollisionProfileName(bOpen?TEXT("NoCollision"):TEXT("BlockAll"));
     Mesh->SetVisibility(!bOpen,true);
     if(bChanged)OnAccessStateChanged(bOpen);
+}
+
+void AMGSecurityDoor::ApplyCardState(uint32 OwnedMask,bool bPrerequisite){
+    ApplyUnlockedState(Keycards::Opens(OwnedMask,RequiredCard,bPrerequisite));
 }
