@@ -7,6 +7,15 @@ inline constexpr unsigned OpeningMask=7u, UpperMask=24u, KnownMask=31u;
 constexpr unsigned Count(unsigned mask){
     unsigned n=0;for(;mask;mask>>=1)n+=mask&1u;return n;
 }
+// Keep the shipped site mask separate from the four-class policy. Later
+// source-verified sites can extend the mask without changing the cadence.
+constexpr unsigned ClassForCounts(unsigned rescued,unsigned harmed){
+    const int promotions=int(std::min(rescued,15u)/5);
+    return unsigned(std::clamp(1+promotions-int(std::min(harmed,4u)),1,4));
+}
+constexpr unsigned AllowedMask(bool openingProvenance,bool upperUnlocked){
+    return (openingProvenance?OpeningMask:0u)|(upperUnlocked?UpperMask:0u);
+}
 struct State {
     unsigned Rescued=0,Harmed=0;
     constexpr bool Valid()const{return !((Rescued|Harmed)&~KnownMask)&&!(Rescued&Harmed);}
@@ -18,9 +27,25 @@ struct State {
     }
     constexpr unsigned Class()const{
         // General cadence; current first act offers five eligible prisoners.
-        return unsigned(std::clamp(1+int(Count(Rescued)/5)-int(Count(Harmed)),1,4));
+        return ClassForCounts(Count(Rescued),Count(Harmed));
     }
 };
+constexpr State Restore(unsigned rescued,unsigned harmed,unsigned allowed){
+    const unsigned safe=allowed&KnownMask;
+    return {rescued&safe,harmed&safe&~rescued};
+}
+// Save sees the proposed state, but the actor and inventory are changed only
+// after durable success. Failed saves leave the site pending.
+template<class Save> bool ResolveDurably(State& state,unsigned id,bool harm,Save save){
+    const State old=state;
+    if(!state.Resolve(id,harm))return false;
+    if(save())return true;
+    state=old;return false;
+}
+constexpr float LifeAfterRank(float life,float previousCap,float nextCap){
+    return std::clamp(life+std::max(0.f,nextCap-previousCap),0.f,nextCap);
+}
+constexpr bool SameFloor(double dz){return dz>-110.&&dz<110.;}
 constexpr int AmmoCap(unsigned rank){return 8+4*(int(std::clamp(rank,1u,4u))-1);}
 constexpr int RationCap(unsigned rank){return int(std::clamp(rank,1u,4u));}
 constexpr float LifeCap(unsigned rank){return 100.f+20.f*(std::clamp(rank,1u,4u)-1);}

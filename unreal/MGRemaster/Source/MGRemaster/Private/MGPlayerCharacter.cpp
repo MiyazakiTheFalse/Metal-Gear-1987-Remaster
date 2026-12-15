@@ -91,7 +91,7 @@ AMGPlayerCharacter::AMGPlayerCharacter()
 void AMGPlayerCharacter::SetRescueClass(unsigned Rank,bool RestoreFull){
     const float Previous=MaxHealth;
     MaxHealth=RescueRank::LifeCap(Rank);
-    Health=RestoreFull?MaxHealth:FMath::Clamp(Health+FMath::Max(0.f,MaxHealth-Previous),0.f,MaxHealth);
+    Health=RestoreFull?MaxHealth:RescueRank::LifeAfterRank(Health,Previous,MaxHealth);
     if(Equipment)Equipment->SetRescueClass(Rank);
 }
 void AMGPlayerCharacter::BeginPlay()

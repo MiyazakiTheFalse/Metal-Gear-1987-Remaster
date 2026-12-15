@@ -289,7 +289,7 @@ private:
     void InitializePlayerIfReady();
     bool ApplyAction(uint32 Action, AMGPlayerCharacter* Player);
     void RestoreVisualState();
-    void SaveProgress(AMGPlayerCharacter* Player);
+    bool SaveProgress(AMGPlayerCharacter* Player,float ProjectedHealth=-1.f);
     bool CanReach(const AMGPlayerCharacter* Player, const AActor* Target,
                   float MaxDistanceCm) const;
     uint32 GetPacingPhase() const;

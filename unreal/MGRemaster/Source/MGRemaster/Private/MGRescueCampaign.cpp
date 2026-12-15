@@ -20,7 +20,7 @@ void AMGGrayFoxMission::CreateRescuePrisoners(bool OpeningZone){
 AMGRescuePrisoner* AMGGrayFoxMission::FocusedRescue(const AMGPlayerCharacter* Player) const{
     if(!Player||IsOpeningIntro())return nullptr;
     for(auto* P:RescuePrisoners)
-        if(IsValid(P)&&Rescue.Pending(P->GetRescueId())&&CanReach(Player,P,190.f))return P;
+        if(IsValid(P)&&Rescue.Pending(P->GetRescueId())&&RescueRank::SameFloor(P->GetActorLocation().Z-Player->GetActorLocation().Z)&&CanReach(Player,P,190.f))return P;
     return nullptr;
 }
 void AMGGrayFoxMission::RestoreRescueRank(AMGPlayerCharacter* Player) const{
@@ -30,18 +30,24 @@ bool AMGGrayFoxMission::ResolvePrisoner(AMGRescuePrisoner* P,AMGPlayerCharacter*
     if(bCheckpointReadOnly||!bPlayerInitialised||!IsValid(P)||!Player||
        Player->GetHealth()<=0||IsOpeningIntro()||!RescuePrisoners.Contains(P))return false;
     const unsigned Id=P->GetRescueId();
+    if(!RescueRank::SameFloor(P->GetActorLocation().Z-Player->GetActorLocation().Z))return false;
     if(!Harm&&!CanReach(Player,P,190.f))return false;
     if(!Harm&&bUnderAlert){
         Player->NotifyFeedback(TEXT("BREAK CONTACT BEFORE RESCUING"),TEXT("denied"));
         return true;
     }
     const unsigned Before=Rescue.Class();
-    if(!Rescue.Resolve(Id,Harm))return false;
+    if(!Rescue.Pending(Id))return false;
+    if(!RescueRank::ResolveDurably(Rescue,Id,Harm,[&](){
+        const float NextHealth=RescueRank::LifeAfterRank(Player->GetHealth(),Player->GetMaxHealth(),RescueRank::LifeCap(Rescue.Class()));
+        return SaveProgress(Player,NextHealth);
+    })){
+        Player->NotifyFeedback(TEXT("RESCUE CHECKPOINT FAILED / PRISONER STILL PRESENT"),TEXT("denied"));return false;
+    }
     Player->SetRescueClass(Rescue.Class());
     RescuePrisoners.Remove(P);P->Destroy();
-    SaveProgress(Player);
     if(Harm){
-        Player->NotifyFeedback(TEXT("PRISONER INJURED / RESCUE LOST"),TEXT("denied"));
+        Player->NotifyFeedback(FString::Printf(TEXT("PRISONER INJURED / RESCUE LOST / CLASS %u"),Rescue.Class()),TEXT("denied"));
         return true;
     }
     for(const auto& Site:RescueRank::Sites)if(Site.Id==Id){

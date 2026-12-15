@@ -65,7 +65,7 @@
       "basis": "MSX five-rescue progression; MGSV optional rescue routes",
       "acceptance": "Distinct rescue IDs, class 1–4, health/capacity reflect rank; repeat/rescue/harm/reload tested",
       "status": "partial",
-      "evidence": "Five distinct optional sites and persistent rescue/harm masks; class 2 reachable; life and capacity implemented. Class 3/4 require later prisoners; full rescue performance and UE tests pending. See docs/RESCUE_AND_TRANSMITTER.md.",
+      "evidence": "Five distinct optional sites and persistent rescue/harm masks; class 2 reachable; life and capacity implemented. Class 3/4 require later prisoners; full rescue performance and UE tests pending. See docs/RESCUE_AND_TRANSMITTER.md. Durable rescue/harm transaction: checkpoint write precedes removal and rank changes; failure restores pending state with no healing or inventory clamp; same-floor reach; validated origin/annex save masks and Transfer 047 rescue/harm/transmitter verification. Four-class threshold/cap policy tested independently; class 3/4 physical sites still source-gated. Added existing rescue/transmitter and new transaction regression targets.",
       "verification": "source_checked"
     },
     {

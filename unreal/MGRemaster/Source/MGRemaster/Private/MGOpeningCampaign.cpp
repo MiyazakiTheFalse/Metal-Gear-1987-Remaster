@@ -216,8 +216,8 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
     auto* E=Player->GetEquipment();
     auto* Save=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
     if(!Save)return false;
-    OpeningAmmo=FMath::Clamp(E->GetHandgunRounds(),0,E->GetAmmoCapacity());
-    OpeningRations=FMath::Clamp(E->GetRationCount(),0,E->GetRationCapacity());
+    const int32 NextAmmo=FMath::Clamp(E->GetHandgunRounds(),0,RescueRank::AmmoCap(Rescue.Class()));
+    const int32 NextRations=FMath::Clamp(E->GetRationCount(),0,RescueRank::RationCap(Rescue.Class()));
     Save->SchemaVersion=2;
     Save->bOpeningCampaign=true;
     Save->OpeningProgress=OpeningProgress;
@@ -228,12 +228,13 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
     Save->bMercenariesDefeated=bMercenariesDefeated;
     Save->RescuedPrisoners=Rescue.Rescued;
     Save->HarmedPrisoners=Rescue.Harmed;
-    Save->OpeningAmmo=OpeningAmmo;
-    Save->OpeningRations=OpeningRations;
+    Save->OpeningAmmo=NextAmmo;
+    Save->OpeningRations=NextRations;
     if(!bCapture){Save->EquippedWeaponId=E->GetEquippedWeaponId();Save->EquippedItemId=E->GetEquippedItemId();}
     Save->MissionFlags=bCapture?uint32(MG_FOX_CAPTURED|MG_FOX_CONFISCATED):0u;
     Save->CheckpointLocation=bCapture?FVector(-950,0,-11):Player->GetActorLocation();
-    return UGameplayStatics::SaveGameToSlot(Save,OpeningSlot,0);
+    if(!UGameplayStatics::SaveGameToSlot(Save,OpeningSlot,0))return false;
+    OpeningAmmo=NextAmmo;OpeningRations=NextRations;return true;
 }
 bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
     if(!Player||Player->GetHealth()<=0)return false;

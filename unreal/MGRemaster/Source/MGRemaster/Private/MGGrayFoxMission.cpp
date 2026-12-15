@@ -315,10 +315,13 @@ void AMGGrayFoxMission::BeginPlay()
         const uint32 R=Legacy ? ((F & MG_FOX_LEFT_PRISON) ?
             uint32(Tideworks::Intake|Tideworks::Relay|Tideworks::Quay) : 0u) : Save->ServiceFlags;
         if(!ForceOpening&&!Legacy&&Save->SchemaVersion==2){
-            const unsigned Allowed=(F==0)?RescueRank::OpeningMask:
-                (Annex3::LandingOpen(Save->AnnexProgress)?RescueRank::KnownMask:RescueRank::OpeningMask);
-            Rescue.Rescued=Save->RescuedPrisoners&Allowed;
-            Rescue.Harmed=Save->HarmedPrisoners&Allowed&~Rescue.Rescued;
+            const bool OpeningProvenance=Save->bOpeningCampaign&&Opening::Valid(Save->OpeningProgress)&&
+                ((F==0&&R==0&&Save->AnnexProgress==0&&Save->UpperProgress==0)||
+                 (bValid&&(F&MG_FOX_CAPTURED)&&Opening::CanCapture(Save->OpeningProgress)));
+            const bool UpperUnlocked=bValid&&(F&MG_FOX_LEFT_PRISON)&&Tideworks::Valid(R)&&(R&Tideworks::Quay)&&
+                Annex3::LandingOpen(Save->AnnexProgress);
+            Rescue=RescueRank::Restore(Save->RescuedPrisoners,Save->HarmedPrisoners,
+                RescueRank::AllowedMask(OpeningProvenance,UpperUnlocked));
         }
         if(!Legacy&&Save->SchemaVersion==2&&Save->bOpeningCampaign&&Opening::Valid(Save->OpeningProgress)){
             const bool PreCapture=F==0&&R==0&&Save->AnnexProgress==0&&Save->UpperProgress==0;
@@ -474,13 +477,13 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     }
 }
 
-void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
+bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedHealth)
 {
-    if(bCheckpointReadOnly)return;
-    if(bOpeningActive){SaveOpening(Player);return;}
+    if(bCheckpointReadOnly)return false;
+    if(bOpeningActive)return SaveOpening(Player);
     UMGGrayFoxSaveGame* Save = Cast<UMGGrayFoxSaveGame>(
         UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
-    if (!Save) return;
+    if (!Save) return false;
     Save->bOpeningCampaign=bOpeningCampaign;
     Save->OpeningProgress=OpeningProgress;
     Save->bWadersOwned=bWadersOwned;
@@ -495,14 +498,15 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
     Save->RescuedPrisoners=Rescue.Rescued;
     Save->HarmedPrisoners=Rescue.Harmed;
     Save->bUnwantedTransmitter=bUnwantedTransmitter;
-    Save->TransferReturnHealth=Player?Player->GetHealth():100.f;
+    Save->TransferReturnHealth=ProjectedHealth>=0.f?ProjectedHealth:Player?Player->GetHealth():100.f;
+    int32 NextAmmo=SavedAnnexAmmo,NextRations=SavedAnnexRations,NextChaff=SavedChaff,NextSmg=SavedSmgAmmo;
     if(Annex3::Has(AnnexProgress,Annex3::Gear)&&Player&&Player->GetEquipment()){
-        SavedAnnexAmmo=FMath::Clamp(Player->GetEquipment()->GetStunRounds(),0,RescueRank::AmmoCap(Rescue.Class()));
-        SavedAnnexRations=FMath::Clamp(Player->GetEquipment()->GetRationCount(),0,RescueRank::RationCap(Rescue.Class()));
-        SavedChaff=FMath::Clamp(Player->GetEquipment()->GetChaffCount(),0,2);
+        NextAmmo=FMath::Clamp(Player->GetEquipment()->GetStunRounds(),0,RescueRank::AmmoCap(Rescue.Class()));
+        NextRations=FMath::Clamp(Player->GetEquipment()->GetRationCount(),0,RescueRank::RationCap(Rescue.Class()));
+        NextChaff=FMath::Clamp(Player->GetEquipment()->GetChaffCount(),0,2);
     }
-    if(Player&&Player->GetEquipment()&&UpperWing::Has(UpperProgress,UpperWing::Smg))SavedSmgAmmo=Player->GetEquipment()->GetSmgRounds();
-    Save->SmgAmmo=SavedSmgAmmo;
+    if(Player&&Player->GetEquipment()&&UpperWing::Has(UpperProgress,UpperWing::Smg))NextSmg=FMath::Clamp(Player->GetEquipment()->GetSmgRounds(),0,2*RescueRank::AmmoCap(Rescue.Class()));
+    Save->SmgAmmo=NextSmg;
     if(Player&&Player->GetEquipment()){
         Save->EquippedWeaponId=Player->GetEquipment()->GetEquippedWeaponId();
         Save->EquippedItemId=Player->GetEquipment()->GetEquippedItemId();
@@ -510,9 +514,9 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
         Save->EquippedWeaponId=SavedWeaponId;
         Save->EquippedItemId=SavedItemId;
     }
-    Save->AnnexAmmo=SavedAnnexAmmo;
-    Save->AnnexRations=SavedAnnexRations;
-    Save->AnnexChaff=SavedChaff;
+    Save->AnnexAmmo=NextAmmo;
+    Save->AnnexRations=NextRations;
+    Save->AnnexChaff=NextChaff;
     Save->bMaintenanceUniform=Player?Player->HasMaintenanceUniform():bSavedMaintenance;
     Save->WornUniform=Player?Player->GetWornUniform():SavedUniform;
     Save->TransferOutcome=TransferOutcome;
@@ -523,8 +527,11 @@ void AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player)
     Save->ServiceFlags=ServiceFlags;
     Save->MissionFlags = Flags;
     Save->CheckpointLocation = Player ? Player->GetActorLocation() : CellStart;
-    if (!UGameplayStatics::SaveGameToSlot(Save, SaveSlot, 0))
-        UE_LOG(LogTemp, Warning, TEXT("Gray Fox: could not save mission checkpoint"));
+    if (!UGameplayStatics::SaveGameToSlot(Save, SaveSlot, 0)){
+        UE_LOG(LogTemp, Warning, TEXT("Gray Fox: could not save mission checkpoint"));return false;
+    }
+    SavedAnnexAmmo=NextAmmo;SavedAnnexRations=NextRations;SavedChaff=NextChaff;SavedSmgAmmo=NextSmg;
+    return true;
 }
 
 bool AMGGrayFoxMission::ApplyAction(uint32 Action, AMGPlayerCharacter* Player)
@@ -678,10 +685,10 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
             }
             // A second interaction explicitly opts into the playable cutaway.
             // Upgrade a legacy checkpoint here, before leaving the mission world.
-            SaveProgress(Player);
+            if(!SaveProgress(Player)){Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));return true;}
             const auto* Saved=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
             if (!Saved || !Freight::CompletedRescue(Saved->SchemaVersion,Saved->MissionFlags,Saved->ServiceFlags)
-                || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->bMercenariesDefeated!=bMercenariesDefeated || Saved->bBinocularsOwned!=bBinocularsOwned || Saved->bCardboardOwned!=bCardboardOwned || Saved->bSilencerOwned!=bSilencerOwned || Saved->SmgAmmo!=SavedSmgAmmo || (Player->GetEquipment()&&(Saved->EquippedWeaponId!=Player->GetEquipment()->GetEquippedWeaponId()||Saved->EquippedItemId!=Player->GetEquipment()->GetEquippedItemId())) || Saved->UpperProgress!=UpperProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
+                || Saved->RescuedPrisoners!=Rescue.Rescued || Saved->HarmedPrisoners!=Rescue.Harmed || Saved->bUnwantedTransmitter!=bUnwantedTransmitter || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->bMercenariesDefeated!=bMercenariesDefeated || Saved->bBinocularsOwned!=bBinocularsOwned || Saved->bCardboardOwned!=bCardboardOwned || Saved->bSilencerOwned!=bSilencerOwned || Saved->SmgAmmo!=SavedSmgAmmo || (Player->GetEquipment()&&(Saved->EquippedWeaponId!=Player->GetEquipment()->GetEquippedWeaponId()||Saved->EquippedItemId!=Player->GetEquipment()->GetEquippedItemId())) || Saved->UpperProgress!=UpperProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
             {
                 Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));
                 return true;
