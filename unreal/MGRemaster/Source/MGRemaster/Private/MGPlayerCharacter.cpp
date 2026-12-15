@@ -937,6 +937,14 @@ void AMGPlayerCharacter::FireStun()
         NotifyFeedback(TEXT("HOLD AIM BEFORE FIRING"), TEXT("denied"));
         return;
     }
+    if(Equipment&&Equipment->IsLauncherEquipped()){
+        FHitResult Contact;bool bBlocked=false;
+        const bool bHit=ResolveAim(Contact,bBlocked);
+        if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+            Mission->TrySpecialistContact(this,bHit?Contact.GetActor():nullptr,!bBlocked);
+        else NotifyFeedback(TEXT("NO COMPATIBLE SPECIALIST TARGET"),TEXT("denied"));
+        return;
+    }
     if (!Equipment || (!Equipment->IsHandgunEquipped()&&!Equipment->IsSmgEquipped()))
     {
         NotifyFeedback(Equipment && Equipment->IsConfiscated() ?

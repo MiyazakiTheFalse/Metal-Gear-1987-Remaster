@@ -53,6 +53,11 @@ public:
     // Additive schema-2 field; ownership is validated by UpperProgress.
     UPROPERTY(SaveGame)
     int32 SmgAmmo=0;
+    // Additive schema 2: specialist stock is valid only after barracks victory.
+    UPROPERTY(SaveGame)
+    bool bLauncherOwned=false;
+    UPROPERTY(SaveGame)
+    int32 LauncherAmmo=0;
     // Additive schema 2: old checkpoints default to empty selections.
     UPROPERTY(SaveGame)
     FName EquippedWeaponId=NAME_None;

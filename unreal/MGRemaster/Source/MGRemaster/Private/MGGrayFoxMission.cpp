@@ -18,6 +18,7 @@
 #include "MGShotmaker.h"
 #include "MGSecurityCamera.h"
 #include "MGEquipmentComponent.h"
+#include "MGSpecialistRules.h"
 #include "MGGrayFoxSaveGame.h"
 #include "MGPlayerCharacter.h"
 #include "Components/StaticMeshComponent.h"
@@ -361,6 +362,8 @@ void AMGGrayFoxMission::BeginPlay()
                 if(Annex3::LandingOpen(AnnexProgress)&&UpperWing::Valid(Save->UpperProgress)){
                     UpperProgress=Save->UpperProgress;
                     SavedSmgAmmo=UpperWing::Has(UpperProgress,UpperWing::Smg)?FMath::Clamp(Save->SmgAmmo,0,2*RescueRank::AmmoCap(Rescue.Class())):0;
+                    const auto Stock=Specialist::Restore(!Legacy&&UpperWing::Has(UpperProgress,UpperWing::KidDefeated),Save->bLauncherOwned,Save->LauncherAmmo,Rescue.Class());
+                    bLauncherOwned=Stock.Owned;SavedLauncherAmmo=Stock.Rounds;
                 }
             }
             SavedUniform=Wardrobe::Valid(Save->WornUniform,bSavedMaintenance,Annex3::Has(AnnexProgress,Annex3::Uniform))
@@ -456,6 +459,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
         Player->GetEquipment()->SetOpeningCards(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2));
     if(Player->GetEquipment()){
         Player->GetEquipment()->RestoreSmg(UpperWing::Has(UpperProgress,UpperWing::Smg),SavedSmgAmmo);
+        Player->GetEquipment()->RestoreLauncher(bLauncherOwned,SavedLauncherAmmo);
         Player->GetEquipment()->RestoreEquippedIds(SavedWeaponId,SavedItemId);
     }
     if(bSavedMaintenance && IsValid(UniformKit)){UniformKit->Destroy();UniformKit=nullptr;}
@@ -507,6 +511,9 @@ bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedH
     }
     if(Player&&Player->GetEquipment()&&UpperWing::Has(UpperProgress,UpperWing::Smg))NextSmg=FMath::Clamp(Player->GetEquipment()->GetSmgRounds(),0,2*RescueRank::AmmoCap(Rescue.Class()));
     Save->SmgAmmo=NextSmg;
+    const auto Launcher=Specialist::Restore(Annex3::LandingOpen(AnnexProgress)&&UpperWing::Valid(UpperProgress)&&UpperWing::Has(UpperProgress,UpperWing::KidDefeated),bLauncherOwned,
+        Player&&Player->GetEquipment()?Player->GetEquipment()->GetLauncherRounds():SavedLauncherAmmo,Rescue.Class());
+    Save->bLauncherOwned=Launcher.Owned;Save->LauncherAmmo=Launcher.Rounds;
     if(Player&&Player->GetEquipment()){
         Save->EquippedWeaponId=Player->GetEquipment()->GetEquippedWeaponId();
         Save->EquippedItemId=Player->GetEquipment()->GetEquippedItemId();
@@ -530,7 +537,7 @@ bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedH
     if (!UGameplayStatics::SaveGameToSlot(Save, SaveSlot, 0)){
         UE_LOG(LogTemp, Warning, TEXT("Gray Fox: could not save mission checkpoint"));return false;
     }
-    SavedAnnexAmmo=NextAmmo;SavedAnnexRations=NextRations;SavedChaff=NextChaff;SavedSmgAmmo=NextSmg;
+    SavedAnnexAmmo=NextAmmo;SavedAnnexRations=NextRations;SavedChaff=NextChaff;SavedSmgAmmo=NextSmg;SavedLauncherAmmo=Launcher.Rounds;
     return true;
 }
 
@@ -688,7 +695,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
             if(!SaveProgress(Player)){Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));return true;}
             const auto* Saved=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
             if (!Saved || !Freight::CompletedRescue(Saved->SchemaVersion,Saved->MissionFlags,Saved->ServiceFlags)
-                || Saved->bOpeningCampaign!=bOpeningCampaign || Saved->OpeningProgress!=OpeningProgress || Saved->RescuedPrisoners!=Rescue.Rescued || Saved->HarmedPrisoners!=Rescue.Harmed || Saved->bUnwantedTransmitter!=bUnwantedTransmitter || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->bMercenariesDefeated!=bMercenariesDefeated || Saved->bBinocularsOwned!=bBinocularsOwned || Saved->bCardboardOwned!=bCardboardOwned || Saved->bSilencerOwned!=bSilencerOwned || Saved->SmgAmmo!=SavedSmgAmmo || (Player->GetEquipment()&&(Saved->EquippedWeaponId!=Player->GetEquipment()->GetEquippedWeaponId()||Saved->EquippedItemId!=Player->GetEquipment()->GetEquippedItemId())) || Saved->UpperProgress!=UpperProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
+                || Saved->bOpeningCampaign!=bOpeningCampaign || Saved->OpeningProgress!=OpeningProgress || Saved->RescuedPrisoners!=Rescue.Rescued || Saved->HarmedPrisoners!=Rescue.Harmed || Saved->bUnwantedTransmitter!=bUnwantedTransmitter || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->bMercenariesDefeated!=bMercenariesDefeated || Saved->bBinocularsOwned!=bBinocularsOwned || Saved->bCardboardOwned!=bCardboardOwned || Saved->bSilencerOwned!=bSilencerOwned || Saved->SmgAmmo!=SavedSmgAmmo || Saved->bLauncherOwned!=bLauncherOwned || Saved->LauncherAmmo!=SavedLauncherAmmo || (Player->GetEquipment()&&(Saved->EquippedWeaponId!=Player->GetEquipment()->GetEquippedWeaponId()||Saved->EquippedItemId!=Player->GetEquipment()->GetEquippedItemId())) || Saved->UpperProgress!=UpperProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
             {
                 Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));
                 return true;

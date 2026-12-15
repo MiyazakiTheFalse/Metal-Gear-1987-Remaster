@@ -50,6 +50,7 @@ public:
     void StartNewCampaign();
     bool ResolvePrisoner(AMGRescuePrisoner* Prisoner,AMGPlayerCharacter* Player,bool Harm);
     bool DiscardTransmitter(AMGPlayerCharacter* Player);
+    bool TrySpecialistContact(AMGPlayerCharacter* Player,AActor* Contact,bool bClear);
     unsigned GetRescueClass() const {return Rescue.Class();}
     unsigned GetRescueCount() const {return RescueRank::Count(Rescue.Rescued);}
     bool IsOpening() const {return bOpeningActive;}
@@ -139,6 +140,14 @@ private:
     bool SaveOpening(AMGPlayerCharacter* Player,bool Capture=false);
     uint32 UpperProgress=0;
     int32 SavedSmgAmmo=0;
+    bool bLauncherOwned=false;
+    int32 SavedLauncherAmmo=0;
+    UPROPERTY(Transient) AStaticMeshActor* LauncherCache=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* LauncherReserve=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* LauncherPractice=nullptr;
+    void CreateSpecialistStore();
+    void RefreshSpecialistStore();
+    bool InteractSpecialistStore(AMGPlayerCharacter* Player,bool Refill);
     FName SavedWeaponId=NAME_None;
     FName SavedItemId=NAME_None;
     UPROPERTY(Transient) AStaticMeshActor* UpperSmg=nullptr;

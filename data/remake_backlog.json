@@ -93,7 +93,7 @@
       "basis": "MSX equipment and later MGS aim/feedback",
       "acceptance": "Distinct resource, animation, obstruction and save tests; stun remains optional prototype",
       "status": "partial",
-      "evidence": "Existing physical opening pickup, recovery, resupply and firing slot migrated to stable HANDGUN ID; scalar legacy ammo saves preserved. Combat damage/KO and audio are still prototype; SMG, silencer and independent ammo pools pending. Optional SMG pickup in utility wing; independent rank-bounded ammo, additive checkpoint persistence and firing integration. Shared prototype damage/cue; sustained fire and silencer pending. Held SMG input repeat with cancellation on aim release, obstruction, empty ammo, menus or death; distinct synthesized handgun/SMG feedback registered. Prototype damage remains shared. Optional persistent silencer cache before capture; equipped item affects handgun-only game perception noise and feedback, preserving movement noise, previous loud shot and unchanged visual/damage rules. Four Mercenaries reward migration pending. Silencer reward moved to four-guard store; earlier owned saves retained.",
+      "evidence": "Existing physical opening pickup, recovery, resupply and firing slot migrated to stable HANDGUN ID; scalar legacy ammo saves preserved. Combat damage/KO and audio are still prototype; SMG, silencer and independent ammo pools pending. Optional SMG pickup in utility wing; independent rank-bounded ammo, additive checkpoint persistence and firing integration. Shared prototype damage/cue; sustained fire and silencer pending. Held SMG input repeat with cancellation on aim release, obstruction, empty ammo, menus or death; distinct synthesized handgun/SMG feedback registered. Prototype damage remains shared. Optional persistent silencer cache before capture; equipped item affects handgun-only game perception noise and feedback, preserving movement noise, previous loud shot and unchanged visual/damage rules. Four Mercenaries reward migration pending. Silencer reward moved to four-guard store; earlier owned saves retained. Specialist prototype stock and authored contact path added; no generic damage or forced new weapon dependency.",
       "verification": "source_checked"
     },
     {
@@ -135,8 +135,8 @@
       "basis": "Original game equipment gates",
       "acceptance": "Abstract game interactions, authored targets, finite costs and reserve; no softlock",
       "status": "partial",
-      "evidence": "Existing single breach charge substitute",
-      "verification": "unverified"
+      "evidence": "Existing single breach charge substitute; provisional specialist launcher acquired after Machinegun Kid via native durable pickup; independent rank-bounded charge stock and additive validated saves, capped nearby reserve, authored simulator accepts only unobstructed aim and consumes one charge on successful checkpoint. No damage to unrelated actors, no new progression gate. Actual Hind adapter, source-specific weapon placement, mines and remote tools pending. See docs/SPECIALIST_PREPARATION.md.",
+      "verification": "source_checked"
     },
     {
       "id": "FLOORS",

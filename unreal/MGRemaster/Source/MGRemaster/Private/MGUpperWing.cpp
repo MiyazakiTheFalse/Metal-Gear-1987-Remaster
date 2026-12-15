@@ -10,6 +10,7 @@
 #include "MGFoundry.h"
 #include "MGEquipmentPickup.h"
 #include "MGKeycardRules.h"
+#include "MGSpecialistRules.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMeshActor.h"
@@ -17,7 +18,7 @@
 #include "GameFramework/DamageType.h"
 #include "Kismet/GameplayStatics.h"
 namespace {
-enum Action { BlastPickup, InfraredPickup, PowerSwitch, ReserveCheck, ChutePickup, SmgPickup, SocialCheck, SocialSupply, RoofSupply };
+enum Action { BlastPickup, InfraredPickup, PowerSwitch, ReserveCheck, ChutePickup, SmgPickup, SocialCheck, SocialSupply, RoofSupply, LauncherPickup, LauncherRefill };
 }
 void AMGGrayFoxMission::CreateUpperWing(){
     using namespace UpperWing;
@@ -49,6 +50,7 @@ void AMGGrayFoxMission::CreateUpperWing(){
     UpperHazard=SpawnBlock(TEXT("Annex3Gate"),FVector(13400,0,-96),FVector(6,6.8,.04),false);
     UpperBeam=SpawnBlock(TEXT("Annex3Gate"),FVector(13880,0,-12),FVector(.045,6.8,.045),false);
     if(IsValid(UpperBeam))UpperBeam->SetActorHiddenInGame(true);
+    CreateSpecialistStore();
     CreateRoof();
     // Utility wing: wall-mounted conduit and cabinet faces, outside the route clearance envelope.
     for(int Y:{-960,960}){
@@ -91,11 +93,16 @@ void AMGGrayFoxMission::RefreshUpperWing(){
     if(Has(UpperProgress,KidDefeated))Remove(UpperExitGate);
     if(Has(UpperProgress,Parachute))Remove(UpperChute);
     if(Has(UpperProgress,Smg))Remove(UpperSmg);
+    RefreshSpecialistStore();
     RefreshRoof();
 }
 int32 AMGGrayFoxMission::FocusedUpper(const AMGPlayerCharacter* Player) const{
     if(!Player||!Annex3::LandingOpen(AnnexProgress))return INDEX_NONE;
     const auto At=Player->GetActorLocation();
+    if(UpperWing::Has(UpperProgress,UpperWing::KidDefeated)&&Specialist::InStore(At.X,At.Y,At.Z)){
+        if(!bLauncherOwned&&CanReach(Player,LauncherCache,175.f))return LauncherPickup;
+        if(bLauncherOwned&&CanReach(Player,LauncherReserve,175.f))return LauncherRefill;
+    }
     if(SocialStealth::InPost(At.X,At.Y,At.Z)){
         if(!SocialInspection.Open&&CanReach(Player,SocialGate,185))return SocialCheck;
         if(SocialInspection.Open&&At.Y>1500&&CanReach(Player,SocialReserve,185))return SocialSupply;
@@ -112,6 +119,8 @@ int32 AMGGrayFoxMission::FocusedUpper(const AMGPlayerCharacter* Player) const{
 FString AMGGrayFoxMission::UpperPrompt(int32 A) const{
     switch(A){
     case SocialCheck:return SocialInspection.Left>0.f?TEXT("INSPECTION / STAND STILL"):TEXT("E / X   Present uniform at service post");
+    case LauncherPickup:return TEXT("E / X   Recover specialist launcher [prototype]");
+    case LauncherRefill:return TEXT("E / X   Refill specialist charges");
     case RoofSupply:return TEXT("E / X   Check roof ammunition reserve");
     case SocialSupply:return TEXT("E / X   Check service ammunition reserve");
     case SmgPickup:return TEXT("E / X   Take submachine gun (optional)");
@@ -136,6 +145,8 @@ bool AMGGrayFoxMission::CommitUpper(uint32 Bit,AMGPlayerCharacter* Player){
 bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
     using namespace UpperWing;
     switch(A){
+    case LauncherPickup:return InteractSpecialistStore(Player,false);
+    case LauncherRefill:return InteractSpecialistStore(Player,true);
     case RoofSupply:
         if(!RoofReady(UpperProgress)||Player->GetActorLocation().X<=Roof::BridgeEnd||!CanReach(Player,RoofReserve,185))return false;
         if(bUnderAlert){Player->NotifyFeedback(TEXT("ROOF RESERVE / CLEAR ALERT FIRST"),TEXT("denied"));return true;}

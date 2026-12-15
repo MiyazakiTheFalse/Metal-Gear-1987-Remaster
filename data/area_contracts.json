@@ -1885,7 +1885,7 @@
       "arrival": {
         "entry": "Victory reward",
         "safe_observation": "Reversible approach and refuge",
-        "first_goal": "Parachute cache and reversible roof approach",
+        "first_goal": "Parachute cache, optional prototype launcher and reversible roof approach",
         "landmark": "Parachute cache and marked deck threshold"
       },
       "topology": {
@@ -1899,7 +1899,9 @@
         "choices": [
           "Recover parachute",
           "Inspect deck",
-          "Return west"
+          "Return west",
+          "Collect optional specialist launcher and test the simulator",
+          "Refill specialist charges before future encounter"
         ],
         "camera_clearance": "UE capsule, both shoulders and line trace required"
       },
@@ -1948,7 +1950,10 @@
         "Proximity and facing",
         "Reverse path",
         "Save/load",
-        "No duplicate pickups"
+        "No duplicate pickups",
+        "Legacy and invalid provenance restore no specialist stock",
+        "Capped refill; rejected contact, blocked aim and failed save retain charges",
+        "Existing parachute cache and main corridor remain accessible"
       ],
       "test_evidence": [
         "tools/test_roof_rules.cpp",

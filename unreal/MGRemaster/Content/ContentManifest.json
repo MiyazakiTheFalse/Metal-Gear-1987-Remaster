@@ -367,6 +367,12 @@
       "type": "SoundWave",
       "extension": ".uasset",
       "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/specialist_confirm",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
     }
   ],
   "optional": {

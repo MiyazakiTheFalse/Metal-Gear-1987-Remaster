@@ -1,6 +1,7 @@
 #include "MGEquipmentComponent.h"
 #include "MGRescueRankRules.h"
 #include "MGInventoryRules.h"
+#include "MGSpecialistRules.h"
 #include "MGPersonalKitRules.h"
 #include "MGEquipmentCatalogRow.h"
 
@@ -15,7 +16,8 @@ void UMGEquipmentComponent::BeginPlay()
     Weapons = {
         {FName(TEXT("NONE")), TEXT("NO WEAPON"), 0, true, false},
         {FName(TEXT("HANDGUN")), TEXT("HANDGUN"), 8, true, false},
-        {FName(TEXT("SMG")), TEXT("SUBMACHINE GUN"), 0, false, false}
+        {FName(TEXT("SMG")), TEXT("SUBMACHINE GUN"), 0, false, false},
+        {FName(TEXT("GRENADE_LAUNCHER")), TEXT("LAUNCHER [TEST]"), 0, false, false}
     };
     Items = {
         {FName(TEXT("NONE")), TEXT("NO ITEM"), 0, true, false},
@@ -105,6 +107,7 @@ void UMGEquipmentComponent::SetRescueClass(unsigned Rank){
     RescueClass=FMath::Clamp(Rank,1u,4u);
     for(auto& E:Weapons)if(E.Id==FName(TEXT("HANDGUN")))E.Quantity=FMath::Clamp(E.Quantity,0,GetAmmoCapacity());
     for(auto& E:Weapons)if(E.Id==FName(TEXT("SMG")))E.Quantity=FMath::Clamp(E.Quantity,0,GetSmgCapacity());
+    for(auto& E:Weapons)if(E.Id==FName(TEXT("GRENADE_LAUNCHER")))E.Quantity=FMath::Clamp(E.Quantity,0,GetLauncherCapacity());
     for(auto& E:Items)if(E.Id==FName(TEXT("RATION")))E.Quantity=FMath::Clamp(E.Quantity,0,GetRationCapacity());
     SanitizeSelections();
 }
@@ -334,7 +337,7 @@ bool UMGEquipmentComponent::AwardWeapon(FName Id, int32 Ammo)
         if (E.Id == Id && Id != FName(TEXT("NONE")))
         {
             const int32 Next=InventoryRules::AddClamped(E.Quantity,Ammo,
-                Id==FName(TEXT("HANDGUN"))?GetAmmoCapacity():Id==FName(TEXT("SMG"))?GetSmgCapacity():999);
+                Id==FName(TEXT("HANDGUN"))?GetAmmoCapacity():Id==FName(TEXT("SMG"))?GetSmgCapacity():Id==FName(TEXT("GRENADE_LAUNCHER"))?GetLauncherCapacity():0);
             if(E.bOwned&&Next<=E.Quantity)return false;
             E.bOwned=true; E.Quantity=Next; return true;
         }
@@ -434,4 +437,22 @@ void UMGEquipmentComponent::RestoreEquippedIds(FName WeaponId,FName ItemId)
     EquippedWeapon=WeaponSelection=bConfiscated?0:Resolve(Weapons,WeaponId);
     EquippedItem=ItemSelection=bConfiscated?0:Resolve(Items,ItemId);
     bWeaponWindowOpen=bItemWindowOpen=false;
+}
+
+int32 UMGEquipmentComponent::GetLauncherCapacity() const{return Specialist::Capacity(RescueClass);}
+int32 UMGEquipmentComponent::GetLauncherRounds() const{
+    for(const auto& E:Weapons)if(E.Id==FName(TEXT("GRENADE_LAUNCHER")))return E.Quantity;
+    return 0;
+}
+bool UMGEquipmentComponent::IsLauncherEquipped() const{
+    return Weapons.IsValidIndex(EquippedWeapon)&&Weapons[EquippedWeapon].Id==FName(TEXT("GRENADE_LAUNCHER"))&&IsAvailable(Weapons[EquippedWeapon]);
+}
+void UMGEquipmentComponent::RestoreLauncher(bool Owned,int32 Ammo){
+    const auto Stock=Specialist::Restore(true,Owned,Ammo,RescueClass);
+    for(auto& E:Weapons)if(E.Id==FName(TEXT("GRENADE_LAUNCHER"))){E.bOwned=Stock.Owned;E.Quantity=Stock.Rounds;}
+    SanitizeSelections();
+}
+InventoryRules::AwardResult UMGEquipmentComponent::SpendLauncherDurably(TFunctionRef<bool()> Save){
+    if(!IsLauncherEquipped())return InventoryRules::AwardResult::Rejected;
+    return Specialist::Spend(Weapons[EquippedWeapon].Quantity,true,Save);
 }

@@ -89,6 +89,11 @@ public:
     int32 GetSmgRounds() const;
     void RestoreSmg(bool Owned,int32 Ammo);
     bool IsSmgEquipped() const;
+    int32 GetLauncherCapacity() const;
+    int32 GetLauncherRounds() const;
+    bool IsLauncherEquipped() const;
+    void RestoreLauncher(bool Owned,int32 Ammo);
+    InventoryRules::AwardResult SpendLauncherDurably(TFunctionRef<bool()> Save);
     bool ConsumeSmgRound();
     bool IsHandgunEquipped() const;
     bool ConsumeHandgunRound();
