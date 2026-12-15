@@ -28,12 +28,8 @@ Do **not** assume these inner bytes describe a level without tracing the callers
 3. Run `javap -classpath content/reference/source.jar -c -p j` for code.
 4. Search for `getResourceAsStream`, `Method b:(I)V`, and `Method c:(I)[B`.
 
-## Next reverse-engineering milestone
+## Room and event readers
 
-Trace writes into the `cq`, `cr`, `cs`, `ct` arrays around the resource-reading
-state machine, identify room dimensions and event flags with repeatable test
-vectors, then export **data-only, versioned JSON level manifests** for Unreal.
-This must be validated by comparisons with running J2ME gameplay before
-claiming the imported rooms are faithful.
+The [Building 1 audit](J2ME_ROOM_AUDIT.md) traces the nested room format, cross-group exits, radio lookup, checkpoints, item IDs and the room-bound subset of the script interpreter. It includes a local versioned metadata manifest and tests for the exact reference edition.
 
-All original assets and source bytecode stay out of the public repository.
+Compare the observed route, equipment checks and restarts against those findings before changing any progression gate. Keep the original bytecode, assets and local manifest out of the public repository.

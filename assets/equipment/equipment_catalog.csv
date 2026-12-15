@@ -10,7 +10,7 @@ CARD7,Keycard 7,Planned access,Not placed
 CARD8,Keycard 8,Planned access,Not placed
 RATION,Ration,Recovery,Supply caches
 GAS_MASK,Gas mask,Gas protection,Ventilation
-BLAST_SUIT,Blast suit,Exhaust protection,Utility wing
+BLAST_SUIT,Blast suit,Wind and exhaust protection while equipped,Utility wing
 INFRARED,Infrared goggles,Reveal beam,Utility wing
 PARACHUTE,Parachute,Future descent,Beyond Machinegun Kid
 WADERS,Waders,Water traversal,Coastal supply

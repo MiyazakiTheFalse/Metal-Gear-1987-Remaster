@@ -11,8 +11,23 @@ constexpr bool Exposed(double x,double y,double z){return Level(z)&&x>BridgeStar
 constexpr bool Sheltered(double x,double y,double z){return Level(z)&&x>BridgeStart&&x<BridgeEnd&&y>450&&y<850;}
 constexpr bool Exhaust(double x,double y,double z){return Level(z)&&x>17920&&x<18880&&y>-340&&y<340;}
 inline bool Gust(double seconds){return std::isfinite(seconds)&&seconds>=0.&&std::fmod(seconds,8.)>=5.;}
-constexpr float SpeedLimit(bool exposed,bool gust){return !exposed?10000.f:gust?160.f:280.f;}
-constexpr bool Ready(bool defeated,bool parachute){return defeated&&parachute;}
+// A ceiling for the movement component, never a requested movement speed.
+inline constexpr float NoWindLimit = 10000.f;
+struct Wind {
+    bool Gusting = false;
+    bool SuitEquipped = false;
+
+    constexpr float SpeedLimit(bool exposed) const {
+        if (!exposed || SuitEquipped) return NoWindLimit;
+        return Gusting ? 160.f : 280.f;
+    }
+    constexpr bool ChangedFrom(Wind previous) const {
+        return Gusting != previous.Gusting || SuitEquipped != previous.SuitEquipped;
+    }
+};
+inline Wind ReadWind(double seconds, bool suitEquipped) {
+    return {Gust(seconds), suitEquipped};
+}
 constexpr bool InFloor(Rect r,double x,double y){return x>=r.X-r.W/2.&&x<=r.X+r.W/2.&&y>=r.Y-r.D/2.&&y<=r.Y+r.D/2.;}
 constexpr bool Walkable(double x,double y){for(auto r:Floors)if(InFloor(r,x,y))return true;return false;}
 }

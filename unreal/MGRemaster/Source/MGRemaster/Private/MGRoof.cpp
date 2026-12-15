@@ -27,7 +27,8 @@ void AMGGrayFoxMission::CreateRoof(){
         SpawnBlock(TEXT("Annex3Structure"),FVector(BridgeEnd,R.Y,0),FVector(R.W*.01,R.D*.01,2),true);
     auto Gate=[this](int Y){
         auto* G=SpawnBlock(TEXT("Annex3Gate"),FVector(BridgeStart,Y,90),FVector(.48,4,3.8),true);
-        if(G)G->Tags.Add(TEXT("MG_Breachable"));return G;
+        if(G)G->Tags.Add(TEXT("MG_Breachable"));
+        return G;
     };
     RoofBridgeGate=Gate(ExposedY);RoofShelterGate=Gate(ShelteredY);
     for(int Y:{-365,365})SpawnBlock(TEXT("Station"),FVector(18400,Y,-97),FVector(10,.22,.04),false);
@@ -44,8 +45,8 @@ void AMGGrayFoxMission::CreateRoof(){
         T->SetText(FText::FromString(Text));T->SetCollisionEnabled(ECollisionEnabled::NoCollision);AddInstanceComponent(T);T->RegisterComponent();return T;
     };
     Sign(FVector(17900,0,200),180,TEXT("HOT EXHAUST / SUIT OR SIDE VERGE"));
-    RoofWindSign=Sign(FVector(18960,0,220),180,TEXT("EXPOSED BRIDGE / WIND"));
-    RoofWindReturnSign=Sign(FVector(19740,0,220),0,TEXT("EXPOSED BRIDGE / WIND"));
+    RoofWindSign=Sign(FVector(18960,0,220),180,TEXT("PARACHUTE / WEST STORE"));
+    RoofWindReturnSign=Sign(FVector(19740,0,220),0,TEXT("PARACHUTE / WEST STORE"));
     Sign(FVector(18960,650,220),180,TEXT("SHELTERED CROSSING"));
     Sign(FVector(19740,650,220),0,TEXT("SHELTERED CROSSING"));
     Sign(FVector(21500,0,245),180,TEXT("LOOKOUT / DESCENT CLOSED"));
@@ -69,11 +70,21 @@ void AMGGrayFoxMission::TickRoof(float Dt,AMGPlayerCharacter* Player){
         Player->NotifyFeedback(TEXT("HOT EXHAUST / SUIT OR RETREAT TO VERGE"),TEXT("roof_exhaust"));
     if(RoofExposure.Step(Dt,Live&&!Protected))
         UGameplayStatics::ApplyDamage(Player,UpperWing::RoofExposureDamage(false),nullptr,this,UDamageType::StaticClass());
-    const bool Gust=Roof::Gust(GetWorld()->GetTimeSeconds());
+    const auto Wind=Roof::ReadWind(GetWorld()->GetTimeSeconds(),Protected);
     const bool Exposed=Roof::Exposed(At.X,At.Y,At.Z);
-    if(Exposed&&(!bRoofExposed||Gust!=bRoofGust))
-        Player->NotifyFeedback(Gust?TEXT("BRIDGE GUST / SLOW MOVEMENT"):TEXT("BRIDGE / CALM WINDOW"),Gust?TEXT("roof_creak"):TEXT("roof_wind"));
-    bRoofExposed=Exposed;bRoofGust=Gust;
-    const FText Label=FText::FromString(!UpperWing::RoofReady(UpperProgress)?TEXT("RECOVER PARACHUTE FIRST"):Gust?TEXT("GUST / CROSS SLOWLY"):TEXT("CALM / CROSS"));
-    for(auto* T:{RoofWindSign,RoofWindReturnSign})if(IsValid(T)&&!T->Text.EqualTo(Label))T->SetText(Label);
+    const bool Open=UpperWing::RoofReady(UpperProgress);
+    const bool Changed=Wind.ChangedFrom(PreviousRoofWind);
+    const TCHAR* Weather=Wind.SuitEquipped
+        ? (Wind.Gusting?TEXT("GUST / SUIT PROTECTED"):TEXT("CALM / SUIT PROTECTED"))
+        : (Wind.Gusting?TEXT("GUST / SLOW OR EQUIP SUIT"):TEXT("CALM / LIGHT WIND"));
+    if(Exposed&&(!bRoofExposed||Changed))
+        Player->NotifyFeedback(Weather,Wind.Gusting?TEXT("roof_creak"):TEXT("roof_wind"));
+    if(Open!=bRoofSignsOpen||(Open&&Changed)){
+        const FText Label=FText::FromString(Open?Weather:TEXT("PARACHUTE / WEST STORE"));
+        for(auto* Sign:{RoofWindSign,RoofWindReturnSign})
+            if(IsValid(Sign))Sign->SetText(Label);
+    }
+    bRoofSignsOpen=Open;
+    bRoofExposed=Exposed;
+    PreviousRoofWind=Wind;
 }

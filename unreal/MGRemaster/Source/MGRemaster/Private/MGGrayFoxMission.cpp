@@ -829,7 +829,7 @@ FString AMGGrayFoxMission::GetPacingHint() const
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>11420){
         if(CurrentLocation.X<14400)return TEXT("Power switch or side walkway. Equipment in both stores.");
         if(!UpperWing::Has(UpperProgress,UpperWing::KidDefeated))return TEXT("Avoid suppression. Counter during reload. Reserve west.");
-        if(CurrentLocation.X>=Roof::DeckStart)return TEXT("Suit or side verge for exhaust; use exposed or sheltered bridge. Return west freely.");
+        if(CurrentLocation.X>=Roof::DeckStart)return TEXT("Equip the blast suit against wind and exhaust, or take the verge and sheltered bridge.");
         return TEXT("Parachute store east. Return west at any time.");
     }
     const uint32 Level = GetHintLevel();
@@ -899,10 +899,14 @@ FString AMGGrayFoxMission::GetRecentDialogue() const
 FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
 {
     if(!bOpeningActive&&CurrentLocation.X>11420){
+        if(UpperWing::Has(UpperProgress,UpperWing::KidDefeated)){
+            if(Channel==0)return TEXT("SCHNEIDER: The outer walkway skirts the vents. Follow it to the sheltered crossing.");
+            if(!UpperWing::Has(UpperProgress,UpperWing::Parachute))
+                return TEXT("BIG BOSS: Recover the parachute in the store before the roof.");
+            return TEXT("BIG BOSS: Keep the parachute packed. Wear the blast suit to cross in the wind.");
+        }
         if(Channel==0)return TEXT("SCHNEIDER: The security floor can be isolated. Use the goggles to see the beam.");
-        return UpperWing::Has(UpperProgress,UpperWing::KidDefeated)?
-            TEXT("BIG BOSS: Recover the parachute. You will need it on the roof."):
-            TEXT("BIG BOSS: Watch his movement. He cannot keep firing while he reloads.");
+        return TEXT("BIG BOSS: Watch his movement. He cannot keep firing while he reloads.");
     }
     if(bOpeningActive&&CurrentLocation.Y>=1000&&Channel==0)return BellHint();
     if(bOpeningActive)return Channel==0?TEXT("SCHNEIDER: Supply consoles and numbered doors are worth checking."):

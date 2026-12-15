@@ -1,13 +1,13 @@
 # Remake delivery tracker
 
-**Single status source:** [data/remake_backlog.json](../data/remake_backlog.json). Preserve all existing code and placement contracts. Dependencies indicate integration/acceptance, not a prohibition on parallel prototypes. The supplied J2ME edition remains unverified; MSX is comparative. Modern MGS references inform player experience, not new canon.
+The [delivery backlog](../data/remake_backlog.json) owns status and acceptance criteria. Preserve existing code and placement contracts. Dependencies govern integration and acceptance. Parallel prototypes can proceed. The [mobile audit](J2ME_ROOM_AUDIT.md) covers static room, item and event data. Mobile playback and Unreal verification remain open. MSX provides comparisons and modern MGS informs presentation.
 
-Statuses: planned, partial, blocked, source_implemented, engine_verified, done. Never promote a source-only implementation to done. Every gap needs its acceptance test, evidence path and compatible save/controls; follow Doctrine 000.
+Follow Doctrine 000 for acceptance tests, evidence and compatible saves and controls. Reserve done for a packaged playtest with all dependencies complete.
 
 | ID | Priority | Work | Status | Dependencies |
 |---|---|---|---|---|
 | BUILD | P0 | Compile current UE5.9 and fix actual errors | blocked | — |
-| SOURCE | P0 | Decode and compare supplied mobile edition | blocked | — |
+| SOURCE | P0 | Decode and compare supplied mobile edition | partial | — |
 | INV | P1 | Generalise inventory, stable item IDs, capacity and capture snapshot | partial | — |
 | RANK | P1 | Prisoner rescue, four class levels, capacity and harm consequence | partial | INV |
 | CARDS | P1 | Cards 1–8 and reusable numbered door actors | partial | INV |

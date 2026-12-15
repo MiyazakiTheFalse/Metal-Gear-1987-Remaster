@@ -1498,18 +1498,18 @@
       "id": "upper.parachute",
       "kind": "traversal",
       "provenance": "remake_adaptation_pending_j2me",
-      "intent": "Victory reward",
+      "intent": "Choose between equipping the blast suit and following the sheltered route. Both lead back to the store.",
       "trigger": "Victory opens store and deck; parachute ownership opens both roof bridges",
       "action": "Recover parachute and explore reversible roof routes; descent remains closed",
       "visual": {
-        "foreshadow": "Authored approach and landmarks",
-        "impact": "Exhaust and wind counterplay; two physical bridges",
-        "aftermath": "Committed state, forward access and reversible route where appropriate"
+        "foreshadow": "Deck markings and live signs at both bridge ends",
+        "impact": "The equipped suit protects against exhaust and removes the wind cap. The side route stays sheltered.",
+        "aftermath": "Return freely from the lookout. The far parapet remains closed."
       },
       "audio": {
-        "origin": "Existing feedback and local boss cues",
-        "response": "Phase captions and contextual sound; original voice pending",
-        "non_audio_equivalent": "HUD prompts and visible gate/actor state"
+        "origin": "Existing roof_exhaust, roof_wind and roof_creak feedback cues",
+        "response": "Exhaust entry, exposed bridge entry, phase or suit change. No per-frame replay.",
+        "non_audio_equivalent": "Signs, item feedback and captions show weather and suit protection"
       },
       "timing": {
         "start_event": "Victory reward",
@@ -1533,10 +1533,17 @@
         "All legal states",
         "Forward and reverse route",
         "Keyboard/controller and both shoulders",
-        "Audio muted and save reload"
+        "Audio muted and save reload",
+        "Switch the active item during a gust and retreat",
+        "Compare rooftop flags against docs/J2ME_ROOM_AUDIT.md"
       ],
       "implementation_status": "source_prototype",
-      "verification_status": "unverified"
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_roof_rules.cpp",
+        "tools/test_opening_upper.cpp",
+        "tools/test_j2me_rooms.py"
+      ]
     },
     {
       "id": "rescue.optional",

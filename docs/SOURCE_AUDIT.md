@@ -7,6 +7,6 @@ The selected reference is the MIDP 2.0 / CLDC 1.1 (a1) JAR. Previous analysis of
 - 84 embedded PNG images, counted separately from any standalone graphics.
 - Matching numbered resource bytes across the three bundled variants.
 
-This is an **asset/container audit only**, not proof that room maps, story flags or enemy scripting have been interpreted. We must trace and validate the legacy bytecode/data format before claiming faithful level reproduction.
+The [room and event audit](J2ME_ROOM_AUDIT.md) now checks the exact reference edition against room, exit, pickup, radio, event and checkpoint records. Static links establish candidates for comparison. Actual triggers, timing and successful traversal need mobile playback. The Unreal geometry remains provisional.
 
-Do not put the JAR, MIDI, textures, extracted bytecode or raw mission files in this public repository. Keep \`content/\` local, and commit only original remaster source/scripts. Rights clearance is assumed for development, but project visibility is currently public and publication should be a deliberate choice.
+Keep the original archive, JAR, assets, extracted bytecode and local manifests out of this public repository. The ignored `content/` directory holds local reference data.

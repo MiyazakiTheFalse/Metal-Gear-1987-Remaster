@@ -146,7 +146,10 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
     BoxSettled=Cardboard::Settle(BoxSettled,DeltaSeconds,IsBoxActive()&&GetVelocity().Size2D()<8.f&&
         FMath::Abs(MoveForwardIntent)<.05f&&FMath::Abs(MoveRightIntent)<.05f);
     const auto WaterAt=GetActorLocation();
-    const float NewRoofLimit=Roof::SpeedLimit(Roof::Exposed(WaterAt.X,WaterAt.Y,WaterAt.Z),GetWorld()&&Roof::Gust(GetWorld()->GetTimeSeconds()));
+    const bool OnBridge=Roof::Exposed(WaterAt.X,WaterAt.Y,WaterAt.Z);
+    const float NewRoofLimit=OnBridge && GetWorld()
+        ? Roof::ReadWind(GetWorld()->GetTimeSeconds(), Equipment && Equipment->IsBlastSuitEquipped()).SpeedLimit(OnBridge)
+        : Roof::NoWindLimit;
     if(NewRoofLimit!=RoofSpeedLimit){RoofSpeedLimit=NewRoofLimit;UpdateMovementState();}
     const bool Wet=Exterior::InWater(WaterAt.X,WaterAt.Y);
     const bool Waders=Equipment&&Equipment->IsWadersEquipped();
@@ -1093,8 +1096,11 @@ void AMGPlayerCharacter::UseItem()
             if(Id==FName(TEXT("WADERS"))){NotifyFeedback(Equipment->IsWadersEquipped()?TEXT("WADERS / REDUCED SPLASH WHILE EQUIPPED"):TEXT("WADERS UNAVAILABLE"),TEXT("select"));return;}
             if(Id==FName(TEXT("GAS_MASK"))){NotifyFeedback(Equipment->IsGasMaskEquipped()?TEXT("GAS MASK / PROTECTION ACTIVE WHILE EQUIPPED"):TEXT("GAS MASK UNAVAILABLE"),TEXT("select"));return;}
             if(Id==FName(TEXT("INFRARED"))){NotifyFeedback(TEXT("INFRARED / EQUIPPED GOGGLES REVEAL BEAMS"),TEXT("select"));return;}
-            if(Id==FName(TEXT("BLAST_SUIT"))||Id==FName(TEXT("PARACHUTE"))){
-                NotifyFeedback(TEXT("ROOF TRAVERSAL EQUIPMENT / KEEP FOR LATER"),TEXT("select"));return;
+            if(Id==FName(TEXT("BLAST_SUIT"))){
+                NotifyFeedback(Equipment->IsBlastSuitEquipped()?TEXT("BLAST SUIT / WIND AND EXHAUST PROTECTION"):TEXT("BLAST SUIT UNAVAILABLE"),TEXT("select"));return;
+            }
+            if(Id==FName(TEXT("PARACHUTE"))){
+                NotifyFeedback(TEXT("PARACHUTE / KEEP FOR DESCENT"),TEXT("select"));return;
             }
             if(Id==FName(TEXT("CHAFF"))){
                 if(!Equipment->IsAvailable(Items[Index])){NotifyFeedback(TEXT("NO CHAFF AVAILABLE"),TEXT("denied"));return;}

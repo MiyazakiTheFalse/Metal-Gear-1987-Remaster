@@ -175,7 +175,8 @@ private:
     UPROPERTY(Transient) class UTextRenderComponent* RoofWindSign=nullptr;
     UPROPERTY(Transient) class UTextRenderComponent* RoofWindReturnSign=nullptr;
     Utility::Exposure RoofExposure;
-    bool bRoofExposed=false,bRoofGust=false;
+    Roof::Wind PreviousRoofWind;
+    bool bRoofExposed=false,bRoofSignsOpen=false;
     void CreateRoof();
     void RefreshRoof();
     void TickRoof(float Dt,AMGPlayerCharacter* Player);

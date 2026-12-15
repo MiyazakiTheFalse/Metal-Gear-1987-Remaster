@@ -1,4 +1,24 @@
-# Rooftop traversal — reversible pre-Hind extension
-Doctrine 014/005/016: extend the existing 12 x 20m service deck with two guarded 7 x 4m crossings to an 18 x 20m lookout. The centre route is direct but exposed; the offset sheltered route avoids the wind cap and offers a reliable alternative. Both end on continuous supported floors and allow retreat. The blast suit counters exhaust only, not wind or combat. Exhaust now requires correct floor height and .6s entry grace, with repeat exposure at .85s; safe verges remain. No damage when equipped.
-Wind has an eight-second game-time cycle, five seconds calm and three gust. On the exposed bridge speed is capped at 280 or 160 cm/s, including evasion, without displacement, inverted controls or forced falls. Labels at either end and original wind/creak cues signal the actual state. No new mandatory resource. Fragility is represented by creak feedback only; destructive collapse is deliberately not implemented before navigation verification. Bridge gates derive from the existing parachute milestone; existing saves retain access and the existing store checkpoint. The parachute is not consumed. Lookout cover and capped handgun reserve establish a preparation space; far edge remains physically closed until the actual Hind/landing transaction is implemented. No new save schema and no teleport.
-Doctrine 017: original synthesised cues, existing reusable foundry geometry, text and radar mapping; actual exterior art, materials, wind animation and positional mix pending. Source provenance is remake-authored, not a verified historical J2ME layout. Acceptance: both crossings both ways, seam support, camera clearance, crouch/sprint/evade limits, suit versus ownership, phase signs, reload and no-resource retreat. Do not assert measured UE traversal or landing. Next: Hind D and source-appropriate equipment, then durable parachute descent.
+# Rooftop traversal
+
+## s09 · upper.parachute · upper.roof_deck · upper.roof_lookout
+
+A player reaching the hot deck can put on the blast suit and cross directly, or keep another item selected and use the outer verge and sheltered bridge. Either path allows retreat. The player can change their mind on the bridge, including while crouched. The new wind protection follows [the mobile edition's equipment evidence](J2ME_ROOM_AUDIT.md). The layout, speed limits and exhaust are original adaptations under Doctrines 005, 014 and 016.
+
+| Contract | Decision |
+|---|---|
+| What | The equipped blast suit prevents central exhaust damage and removes the wind speed limit. Carrying it in the pack grants neither effect. |
+| When | Defeating the barracks boss opens the store and deck. Recovering the parachute opens both crossings. This existing gate is provisional. The far parapet stays closed. |
+| Where | The 12 × 20 m deck leads to two 7 × 4 m bridges between x = 19000 and 19700 cm. The exposed line is centred on y = 0, the sheltered line on y = 650. Both join an 18 × 20 m lookout. |
+| Who | The equipment component owns active selection. Player movement and the mission sample the same wind rules and game clock. No change to guard knowledge. |
+| Why | The player can use the suit immediately, learn the exposed route from either end and return without supplies or additional pickups. |
+| How | Select the suit in the existing item window. Both signs show gate or weather state. Captions and wind or creak cues accompany bridge entry and changes in phase or protection. No forced camera, input inversion, displacement or forced fall. |
+
+## Decisions and verification
+
+The mobile equipment description, radio guidance and script 38 support protection against wind. An earlier prototype only protected against exhaust. The revised rule removes the entire wind cap while equipped, including the calmer interval. Normal stance and evasion speeds still apply. No other hazard or damage rule changes.
+
+A cycle comprises five calm seconds and three gust seconds in game time. Exposed travel without the suit is capped at 280 and 160 cm/s respectively. The sheltered crossing never applies a wind cap. Hot exhaust allows 0.6 seconds on entry and repeats every 0.85 seconds. Equipping the suit resets this exposure. Dropping protection starts a fresh grace interval. Loading restores ownership from existing flags and recomputes protection from the active item. Crossing consumes nothing.
+
+Keep the existing parachute milestone and two-way bridges until a mobile playthrough establishes the precise conditions of the three transfers. No scripted fall, forced landing or new inventory gate follows from a static reference. Card 4 belongs in a separate courtyard-side room in the source data. The lookout reserve and existing store checkpoint remain available.
+
+Portable checks cover the shared rules, both directions, seams, phase boundaries and changing gear. Unreal verification still needs both shoulders, capsule and camera clearance, muted feedback, sprint, crouch, evasion, menu slow time, save/load and retreat from both ends. Existing cues use the feedback channel. Spatial audio, wind animation, finished exterior art, the encounter and a durable landing remain open.

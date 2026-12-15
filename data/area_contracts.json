@@ -1877,14 +1877,14 @@
         "upper.parachute"
       ],
       "provenance": "remake_adaptation_pending_j2me",
-      "verification_status": "unverified",
+      "verification_status": "source_checked",
       "implementation_status": "source_prototype",
       "constraints": "Provisional geometry; original J2ME room source and engine evidence pending.",
       "arrival": {
         "entry": "Victory reward",
         "safe_observation": "Reversible approach and refuge",
         "first_goal": "Parachute cache and reversible roof approach",
-        "landmark": "Parachute cache and future roof threshold"
+        "landmark": "Parachute cache and marked deck threshold"
       },
       "topology": {
         "adjacency": [
@@ -1895,15 +1895,15 @@
           "Defeat committed before store access; return west; parachute unlocks bridge gates"
         ],
         "choices": [
-          "Observe",
-          "Proceed",
-          "Return if before capture"
+          "Recover parachute",
+          "Inspect deck",
+          "Return west"
         ],
         "camera_clearance": "UE capsule, both shoulders and line trace required"
       },
       "visual": {
         "forewarning": "Room geometry and readable gate",
-        "reveal": "Parachute cache and future roof threshold",
+        "reveal": "Parachute cache and marked deck threshold",
         "spatial_readability": "Radar, caption, cover silhouette"
       },
       "audio": {
@@ -1921,10 +1921,10 @@
         "exposure_windows": [
           "Observe before commitment"
         ],
-        "pressure": "Defeat committed before store access; return west; no actual roof yet"
+        "pressure": "Safe store. Both bridges open on parachute recovery."
       },
       "timing": {
-        "trigger": "Defeat committed before store access; return west; no actual roof yet",
+        "trigger": "Barracks victory committed",
         "hint_policy": "Repeatable contextual objective",
         "lock_seconds": 0
       },
@@ -1948,7 +1948,11 @@
         "Save/load",
         "No duplicate pickups"
       ],
-      "test_evidence": []
+      "test_evidence": [
+        "tools/test_roof_rules.cpp",
+        "tools/test_opening_upper.cpp",
+        "tools/test_j2me_rooms.py"
+      ]
     },
     {
       "id": "opening.ventilation",
@@ -2784,7 +2788,7 @@
         "upper.parachute"
       ],
       "provenance": "remake_adaptation_pending_j2me",
-      "verification_status": "unverified",
+      "verification_status": "source_checked",
       "implementation_status": "source_prototype",
       "constraints": "12 x 20m deck, exhaust in centre, permanent side verges; no irreversible drop",
       "arrival": {
@@ -2827,7 +2831,7 @@
         "exposure_windows": [
           "Exhaust grace and retreat"
         ],
-        "pressure": "Equip blast suit for protection; no mandatory damage"
+        "pressure": "Equip the blast suit against exhaust and wind or use safe verges and the sheltered bridge"
       },
       "timing": {
         "trigger": "Kid defeated",
@@ -2852,7 +2856,11 @@
         "Same floor and grace",
         "Legacy save"
       ],
-      "test_evidence": []
+      "test_evidence": [
+        "tools/test_roof_rules.cpp",
+        "tools/test_opening_upper.cpp",
+        "tools/test_j2me_rooms.py"
+      ]
     },
     {
       "id": "upper.roof_lookout",
@@ -2861,7 +2869,7 @@
         "upper.parachute"
       ],
       "provenance": "remake_adaptation_pending_j2me",
-      "verification_status": "unverified",
+      "verification_status": "source_checked",
       "implementation_status": "source_prototype",
       "constraints": "Two 7m long guarded crossings, 4m width; 18 x 20m lookout; closed descent",
       "arrival": {
@@ -2885,7 +2893,7 @@
         "camera_clearance": "Actual UE sweep pending"
       },
       "visual": {
-        "forewarning": "Live wind state at both ends",
+        "forewarning": "Both signs show the gate, wind phase and active suit protection",
         "reveal": "Separate bridges and open lookout",
         "spatial_readability": "Rail boundaries and labelled safe route"
       },
@@ -2904,7 +2912,7 @@
         "exposure_windows": [
           "5s calm / 3s gust"
         ],
-        "pressure": "Speed cap only, no drift or forced loss of control"
+        "pressure": "Exposed bridge speed cap only when the suit is unequipped. No drift or forced loss of control."
       },
       "timing": {
         "trigger": "Parachute acquired",
@@ -2928,9 +2936,15 @@
         "No gear beyond parachute required",
         "Speed cap restores on exit",
         "No fall at seams",
-        "Actual camera and collision"
+        "Actual camera and collision",
+        "Switch the active item mid-gust in both directions",
+        "Crouch and evade without exceeding normal movement limits"
       ],
-      "test_evidence": []
+      "test_evidence": [
+        "tools/test_roof_rules.cpp",
+        "tools/test_opening_upper.cpp",
+        "tools/test_j2me_rooms.py"
+      ]
     }
   ]
 }

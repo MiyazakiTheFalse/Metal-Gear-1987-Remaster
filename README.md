@@ -22,7 +22,7 @@ PC-first, Switch-targeted modern 3D remake of the supplied Connect2Media **J2ME 
 
 ## Current continuous source route
 
-Fresh game now starts with a skippable 12-second briefing, perimeter infiltration and physical equipment acquisition, then captures Snake and hands over to the existing prison slice. After Shoot Gunner the new utility wing leads to Machinegun Kid and a physical parachute pickup. Existing checkpoints resume; press F10 twice to back up the existing checkpoint and start a new campaign. [Continuity, tests and remaining gaps](docs/OPENING_TO_MACHINEGUN_KID.md). Native UE build and actual gameplay remain unverified.
+Fresh game now starts with a skippable 12-second briefing, perimeter infiltration and physical equipment acquisition, then captures Snake and hands over to the existing prison slice. After Shoot Gunner the utility wing leads to Machinegun Kid, the parachute store and two reversible roof bridges. Equip the blast suit to cross through exhaust and wind or use the sheltered route. The [lookout](docs/ROOFTOP_TRAVERSAL_DESIGN.md) is the current endpoint. The [mobile audit](docs/J2ME_ROOM_AUDIT.md) documents the three descent checks and the separate courtyard route to Card 4. Existing checkpoints resume; press F10 twice to back up the existing checkpoint and start a new campaign. [Continuity, tests and remaining gaps](docs/OPENING_TO_MACHINEGUN_KID.md). Native UE build and actual gameplay remain unverified.
 
 ## Implemented in source
 
@@ -40,14 +40,14 @@ These features are unverified source implementation, not finished gameplay or pr
 - `unreal/MGRemaster/` — UE 5.9 project, C++ character/camera, guard, game mode, HUD, video/input configuration.
 - `rust/` — independent native perception, record reader and C ABI.
 - `tools/` — licensed source archive inspection + local extraction, tests.
-- `scripts/build_windows.ps1` — packaging entrypoint on a Windows UE5.7 build host.
+- `scripts/build_windows.ps1` — packaging entrypoint on a Windows UE5.9 build host.
 - `docs/` — source audit, gameplay scope, graphics policy and build notes.
 
 ## Global production doctrine — binding
 
 **Doctrine 000 — [How We Build](docs/DOCTRINE_000_HOW_WE_BUILD.md)** governs every other doctrine. Product quality is defined by the *method*: research and provenance, player-first intent, integrated execution, actual evidence, accessibility, source fidelity, performance and maintainability. Its [Doctrine 005 — Spatial Structure](docs/DOCTRINE_005_SPATIAL_STRUCTURE.md) companion binds topology and room rhythm to the same standards, with [area contracts](data/area_contracts.json). When requirements conflict, record an explicit decision and test the player's experience instead of allowing undocumented shortcuts.
 
-[Doctrine 006 — Uniforms and placement bible](docs/DOCTRINE_006_UNIFORMS_AND_PLACEMENT.md) applies the six-question design gate to Snake's outfits, source progression, and the MGS-style item interface. Field fatigues and optional maintenance coveralls are source prototypes; enemy uniform and blast suit are reserved pending J2ME source verification.
+[Doctrine 006 — Uniforms and placement bible](docs/DOCTRINE_006_UNIFORMS_AND_PLACEMENT.md) applies the six-question design gate to Snake's outfits, source progression, and the MGS-style item interface. Field fatigues, maintenance coveralls and the active blast suit are source prototypes. The mobile equipment check is documented in the [room audit](docs/J2ME_ROOM_AUDIT.md).
 
 [Doctrine 007 — Game-wide design register and difficulty](docs/DOCTRINE_007_DESIGN_REGISTER_AND_DIFFICULTY.md) introduces the spreadsheet-compatible [design register](data/design_register.csv) and [Normal difficulty balance contracts](data/balance_contracts.csv). Their coverage is a seed; numerical targets are not verified game balance.
 
@@ -135,7 +135,7 @@ connected to Unreal Gameplay Tags, save games, AI StateTree or sequencers.
 1. Complete a real UE5 Windows compile/package test and fix any engine errors.
 2. Build an install-free low-spec PC test package and distribute through GitHub Releases.
 3. Upgrade animations, physical traversal, cover and CQC before claiming MGS4/MGSV-quality feel.
-4. Decode J2ME level/events and rebuild the first authentic mission area.
+4. Compare the decoded J2ME rooms, events and equipment checks with mobile playback before committing the final route.
 5. Introduce UI, saves, audio, advanced guard tactics, accessibility and console performance plans.
 
 Switch requires official Nintendo SDK access, Unreal console integration and devkit testing. GitHub Actions paid CI has not been configured.
@@ -156,8 +156,7 @@ unreal/MGRemaster/Python/import_greybox_assets.py from Unreal's Python console.
 It imports the source OBJ models and rejects bounds that differ from the ledger by more
 than 1 cm. Imported meshes do not constitute a completed level or a playable game.
 
-See docs/ASSET_REFERENCE_AND_SCALING.md. The J2ME 30x24 tile hypothesis is
-not a confirmed real-world room measurement; no fabricated metres-per-tile is used.
+See docs/ASSET_REFERENCE_AND_SCALING.md. The mobile screen uses a 30 × 24 tile stride. Physical scale for the Unreal layout still needs independent validation.
 
 ## Gray Fox prison rescue — source vertical slice
 

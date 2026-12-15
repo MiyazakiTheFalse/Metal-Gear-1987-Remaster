@@ -152,7 +152,7 @@ bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
         }
         return true;
     case BlastPickup:
-        if(CommitUpper(Blast,Player))Player->NotifyFeedback(TEXT("BLAST SUIT / ROOF EQUIPMENT"),TEXT("select"));
+        if(CommitUpper(Blast,Player))Player->NotifyFeedback(TEXT("BLAST SUIT / EQUIP AGAINST WIND AND EXHAUST"),TEXT("select"));
         return true;
     case InfraredPickup:
         if(CommitUpper(Infrared,Player))Player->NotifyFeedback(TEXT("INFRARED / EQUIP TO REVEAL SECURITY BEAM"),TEXT("select"));
@@ -209,6 +209,8 @@ FString AMGGrayFoxMission::UpperObjective() const{
     if(!Has(UpperProgress,Blast))return TEXT("Explore utility wing. Locate blast suit.");
     if(!Has(UpperProgress,Infrared))return TEXT("Locate infrared goggles in the north store.");
     if(!Has(UpperProgress,KidDefeated))return TEXT("Cross the security wing. Defeat Machinegun Kid.");
-    if(!Has(UpperProgress,Parachute))return TEXT("Recover the parachute beyond the arena.");
-    return TEXT("Cross either roof bridge to the lookout. Hind and descent pending; return west freely.");
+    if(!Has(UpperProgress,Parachute))return CurrentLocation.X>=Roof::DeckStart
+        ? TEXT("Return west to the store for the parachute.") : TEXT("Recover the parachute beyond the arena.");
+    if(CurrentLocation.X>=Roof::BridgeEnd)return TEXT("Lookout reached. Descent closed. Return west by either bridge.");
+    return TEXT("Cross either roof bridge to the lookout.");
 }

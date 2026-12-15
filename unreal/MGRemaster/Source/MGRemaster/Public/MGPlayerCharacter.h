@@ -9,6 +9,7 @@
 #include "MGStealthFeedbackRules.h"
 #include "MGBoxRules.h"
 #include "MGBinocularRules.h"
+#include "MGRoofRules.h"
 #include "MGPlayerCharacter.generated.h"
 
 class USpringArmComponent;
@@ -143,7 +144,7 @@ private:
     float EquipmentTimeScale = 0.20f; // Engineering default, not a canonical franchise speed.
     bool bOpeningCinematic=false;
     bool bWading=false,bWadingProtected=false;
-    float RoofSpeedLimit=10000.f;
+    float RoofSpeedLimit=Roof::NoWindLimit;
     float SplashRemaining=0.f;
     bool bCodecOpen = false;
     bool bIsProne = false;

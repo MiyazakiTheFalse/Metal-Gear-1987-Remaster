@@ -1,5 +1,7 @@
 # Upper wing / roof staging — 14 December
 
+> This is the initial deck pass. The [current rooftop design](ROOFTOP_TRAVERSAL_DESIGN.md) supersedes its suit and bridge notes.
+
 Remake-authored adaptation, not verified J2ME geography. The utility wing gains wall-mounted conduits and cabinet faces outside the walkable envelope. The east wall opens into a 12 x 20 m exposed service deck behind the existing boss gate. Central floor bands warn of exhaust; both side verges are permanently safe and the far parapet closes the unfinished route. The blast suit protects only against this authored exhaust, not electricity or gunfire. Ownership is not enough: select it in the existing item window. No new mandatory acquisition, save bit, enemy, or reward is introduced. The parachute remains persistent and is not consumed here. No Hind or descent yet.
 
 ## Design rationale
