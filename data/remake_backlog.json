@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "branch": "campaign/outer-heaven-continuation",
   "scope": "All gaps across the current first act and complete planned campaign. Design register remains placement authority; this is delivery and evidence tracker.",
   "statuses": [
@@ -106,7 +106,7 @@
       "basis": "MSX items; MGS1 and MGSV reconnaissance and concealment",
       "acceptance": "Acquisition, equip, context, cost and meaningful counterplay",
       "status": "partial",
-      "evidence": "Cardboard box: optional 2F packing cache, persistent capture/recovery ownership, crouched slow movement, contextual guard/CCTV concealment and transmitter limitation; original OBJ and rustle cue. Binoculars: first-lorry optional pickup, persistence/recovery, stationary eye-level view, no hidden markers or radar, interruption on movement and danger. Cigarettes: initial campaign personal effects restored after capture; optional safe inspection, no damage, stat, timer, reward or progression change; original cue and native catalogue entry. Endgame callback remains source-gated; engine tests pending.",
+      "evidence": "Cardboard box: optional 2F packing cache, persistent capture/recovery ownership, crouched slow movement, contextual guard/CCTV concealment and transmitter limitation; original OBJ and rustle cue. Binoculars: first-lorry optional pickup, persistence/recovery, stationary eye-level view, no hidden markers or radar, interruption on movement and danger. Cigarettes: initial campaign personal effects restored after capture; optional safe inspection, no damage, stat, timer, reward or progression change; original cue and native catalogue entry. Endgame callback remains source-gated; engine tests pending. Corrected the southern storage bay to match the marked footprint at (9185, -525). Both edges and adjacent outside positions covered by test_cardboard.cpp.",
       "verification": "source_checked"
     },
     {
@@ -673,7 +673,7 @@
       "basis": "Doctrine 000 verification",
       "acceptance": "Keyboard/controller fresh→parachute; deaths, skips, ammo, save/load, optional routes; record failures",
       "status": "blocked",
-      "evidence": "No successful UE build",
+      "evidence": "No successful UE build. Repaired Foundry and Tideworks test compilation with named drawing callbacks and fixed a failing annex bay boundary. All 48 baseline Python tests and all 24 portable C++ targets passed on GCC 14.2. Windows playtest still blocked.",
       "verification": "unverified"
     }
   ]

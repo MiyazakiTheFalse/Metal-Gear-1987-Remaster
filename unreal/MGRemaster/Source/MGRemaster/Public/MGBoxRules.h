@@ -3,7 +3,7 @@ namespace Cardboard {
 constexpr bool Zone(double x,double y,double z){
     return (z>350&&z<550&&x>-8010&&x<-7510&&y>2500&&y<3100)||
         (z>-120&&z<80&&x>8570&&x<8900&&y>250&&y<800)||
-        (z>-120&&z<80&&x>9020&&x<9350&&y<-800&&y<-250);
+        (z>-120&&z<80&&x>9020&&x<9350&&y>-800&&y<-250);
 }
 constexpr bool Concealed(bool active,bool plausible,bool settled,bool calm,double distance){
     return active&&plausible&&settled&&calm&&distance>180.;
