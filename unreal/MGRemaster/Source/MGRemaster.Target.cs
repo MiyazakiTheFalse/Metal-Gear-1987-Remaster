@@ -3,6 +3,10 @@ public class MGRemasterTarget : TargetRules
 {
     public MGRemasterTarget(TargetInfo Target) : base(Target)
     {
+        if (Target.Platform == UnrealTargetPlatform.Android || Target.Platform == UnrealTargetPlatform.IOS)
+        {
+            throw new BuildException("MGRemaster does not support Android or iOS. See docs/PLATFORM_POLICY.md.");
+        }
         Type = TargetType.Game;
         // Match the editor's pinned defaults, without changing gameplay or save data.
 #if UE_5_9_OR_LATER

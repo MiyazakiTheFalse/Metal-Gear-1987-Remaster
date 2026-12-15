@@ -74,6 +74,9 @@ public:
     bool HasItem(FName Id) const;
     bool HasKeycard(int32 Number) const;
     bool IsItemEquipped(FName Id) const;
+    FName GetEquippedWeaponId() const;
+    FName GetEquippedItemId() const;
+    void RestoreEquippedIds(FName WeaponId,FName ItemId);
     void OpenWeaponWindow();
     void CloseWeaponWindow();
     void OpenItemWindow();
@@ -115,6 +118,7 @@ private:
     FString Feedback;
     float FeedbackSeconds = 0.f;
 
+    void SanitizeSelections();
     void MoveSelection(int32 Delta);
     bool TrySelectEquipped(bool bWeapon);
 };

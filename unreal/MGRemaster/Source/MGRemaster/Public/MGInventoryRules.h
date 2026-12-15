@@ -9,6 +9,15 @@ constexpr int AddClamped(int current,int amount,int cap){
     return amount>=cap-base?cap:base+amount;
 }
 template<class Predicate>
+int SafeSelection(int index,int count,Predicate available){
+    return index>=0&&index<count&&available(index)?index:0;
+}
+template<class Predicate>
+int ResolveSelection(int count,Predicate matchesAvailable){
+    for(int i=0;i<count;++i)if(matchesAvailable(i))return i;
+    return 0;
+}
+template<class Predicate>
 int NextAvailable(int current,int count,int delta,Predicate available){
     if(count<=0)return 0;
     if(current<0||current>=count)current=0;

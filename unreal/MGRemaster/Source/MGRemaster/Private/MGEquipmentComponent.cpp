@@ -79,21 +79,21 @@ void UMGEquipmentComponent::SetFeedback(const FString& Message)
 
 void UMGEquipmentComponent::SetWadersOwned(bool Owned){
     for(auto& E:Items)if(E.Id==FName(TEXT("WADERS")))E.bOwned=Owned;
-    if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
+    SanitizeSelections();
 }
 bool UMGEquipmentComponent::IsWadersEquipped() const{
     return Items.IsValidIndex(EquippedItem)&&Items[EquippedItem].Id==FName(TEXT("WADERS"))&&IsAvailable(Items[EquippedItem]);
 }
 void UMGEquipmentComponent::SetGasMaskOwned(bool Owned){
     for(auto& E:Items)if(E.Id==FName(TEXT("GAS_MASK")))E.bOwned=Owned;
-    if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
+    SanitizeSelections();
 }
 bool UMGEquipmentComponent::IsGasMaskEquipped() const{
     return Items.IsValidIndex(EquippedItem)&&Items[EquippedItem].Id==FName(TEXT("GAS_MASK"))&&IsAvailable(Items[EquippedItem]);
 }
 void UMGEquipmentComponent::SetTransmitterOwned(bool Owned){
     for(auto& E:Items)if(E.Id==FName(TEXT("TRANSMITTER")))E.bOwned=Owned;
-    if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
+    SanitizeSelections();
 }
 bool UMGEquipmentComponent::HasTransmitter() const{
     for(const auto& E:Items)if(E.Id==FName(TEXT("TRANSMITTER")))return IsAvailable(E);
@@ -106,6 +106,7 @@ void UMGEquipmentComponent::SetRescueClass(unsigned Rank){
     for(auto& E:Weapons)if(E.Id==FName(TEXT("HANDGUN")))E.Quantity=FMath::Clamp(E.Quantity,0,GetAmmoCapacity());
     for(auto& E:Weapons)if(E.Id==FName(TEXT("SMG")))E.Quantity=FMath::Clamp(E.Quantity,0,GetSmgCapacity());
     for(auto& E:Items)if(E.Id==FName(TEXT("RATION")))E.Quantity=FMath::Clamp(E.Quantity,0,GetRationCapacity());
+    SanitizeSelections();
 }
 void UMGEquipmentComponent::SetConfiscated(bool bSeized)
 {
@@ -133,6 +134,7 @@ void UMGEquipmentComponent::SetOpeningCards(bool Card1,bool Card2)
         if(E.Id==FName(TEXT("CARD1"))){E.bOwned=Card1;E.Quantity=0;}
         if(E.Id==FName(TEXT("CARD2"))){E.bOwned=Card2;E.Quantity=0;}
     }
+    SanitizeSelections();
 }
 void UMGEquipmentComponent::RestoreOpeningInventory(bool Weapon,bool Card1,bool Card2,int32 Ammo,int32 Rations)
 {
@@ -143,8 +145,7 @@ void UMGEquipmentComponent::RestoreOpeningInventory(bool Weapon,bool Card1,bool 
         if(E.Id==FName(TEXT("CHAFF"))){E.bOwned=false;E.Quantity=0;}
     }
     SetOpeningCards(Card1,Card2);
-    if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
-    if(Weapons.IsValidIndex(EquippedWeapon)&&!IsAvailable(Weapons[EquippedWeapon]))EquippedWeapon=0;
+    SanitizeSelections();
 }
 void UMGEquipmentComponent::SyncUpperItems(bool Blast,bool Infrared,bool Parachute)
 {
@@ -153,7 +154,7 @@ void UMGEquipmentComponent::SyncUpperItems(bool Blast,bool Infrared,bool Parachu
         if(E.Id==FName(TEXT("INFRARED")))E.bOwned=Infrared;
         if(E.Id==FName(TEXT("PARACHUTE")))E.bOwned=Parachute;
     }
-    if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
+    SanitizeSelections();
 }
 bool UMGEquipmentComponent::IsInfraredEquipped() const
 {
@@ -163,10 +164,12 @@ bool UMGEquipmentComponent::IsInfraredEquipped() const
 void UMGEquipmentComponent::SetMaintenanceOwned(bool bOwned)
 {
     for(auto& Entry:Items) if(Entry.Id==FName(TEXT("UNIFORM_MAINT"))) Entry.bOwned=bOwned;
+    SanitizeSelections();
 }
 void UMGEquipmentComponent::SetEnemyOwned(bool bOwned)
 {
     for(auto& E:Items)if(E.Id==FName(TEXT("UNIFORM_ENEMY")))E.bOwned=bOwned;
+    SanitizeSelections();
 }
 void UMGEquipmentComponent::SyncAnnexItems(bool Card,bool Charge)
 {
@@ -174,7 +177,7 @@ void UMGEquipmentComponent::SyncAnnexItems(bool Card,bool Charge)
         if(E.Id==FName(TEXT("CARD3"))){E.bOwned=Card;E.Quantity=0;}
         if(E.Id==FName(TEXT("CHARGE"))){E.bOwned=Charge;E.Quantity=Charge?1:0;}
     }
-    if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
+    SanitizeSelections();
 }
 void UMGEquipmentComponent::RestoreAnnexEquipment(int32 Ammo,int32 Rations,bool Card,bool Charge,int32 Chaff)
 {
@@ -205,7 +208,8 @@ bool UMGEquipmentComponent::ConsumeChaff()
     if(bConfiscated||!Items.IsValidIndex(EquippedItem))return false;
     auto& E=Items[EquippedItem];
     if(E.Id!=FName(TEXT("CHAFF"))||!IsAvailable(E))return false;
-    if(--E.Quantity==0)EquippedItem=0;
+    --E.Quantity;
+    SanitizeSelections();
     return true;
 }
 void UMGEquipmentComponent::OpenWeaponWindow()
@@ -290,7 +294,7 @@ bool UMGEquipmentComponent::ConsumeRation()
     FMGEquipmentEntry& Ration = Items[EquippedItem];
     if (!IsAvailable(Ration)) return false;
     --Ration.Quantity;
-    if (Ration.Quantity == 0) EquippedItem = 0;
+    SanitizeSelections();
     return true;
 }
 bool UMGEquipmentComponent::AwardItem(FName Id, int32 Count)
@@ -354,7 +358,7 @@ void UMGEquipmentComponent::RestoreSmg(bool Owned,int32 Ammo){
     for(auto& E:Weapons)if(E.Id==FName(TEXT("SMG"))){
         E.bOwned=Owned;E.Quantity=Owned?FMath::Clamp(Ammo,0,GetSmgCapacity()):0;
     }
-    if(Weapons.IsValidIndex(EquippedWeapon)&&!IsAvailable(Weapons[EquippedWeapon]))EquippedWeapon=0;
+    SanitizeSelections();
 }
 bool UMGEquipmentComponent::IsSmgEquipped() const{
     return !bConfiscated&&Weapons.IsValidIndex(EquippedWeapon)&&
@@ -367,22 +371,55 @@ bool UMGEquipmentComponent::ConsumeSmgRound(){
 
 void UMGEquipmentComponent::SetSilencerOwned(bool Owned){
     for(auto& E:Items)if(E.Id==FName(TEXT("SILENCER")))E.bOwned=Owned;
-    if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
+    SanitizeSelections();
 }
 
 void UMGEquipmentComponent::SetCardboardOwned(bool Owned){
     for(auto& E:Items)if(E.Id==FName(TEXT("CARDBOARD_BOX")))E.bOwned=Owned;
-    if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
+    SanitizeSelections();
 }
 
 void UMGEquipmentComponent::SetBinocularsOwned(bool Owned){
     for(auto& E:Items)if(E.Id==FName(TEXT("BINOCULARS")))E.bOwned=Owned;
-    if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
+    SanitizeSelections();
 }
 
 void UMGEquipmentComponent::SetPersonalKit(bool bCampaign){
     for(auto& E:Items)if(E.Id==FName(TEXT("CIGARETTES"))){
         E.bOwned=PersonalKit::OwnsPack(bCampaign);E.Quantity=0;
     }
-    if(Items.IsValidIndex(EquippedItem)&&!IsAvailable(Items[EquippedItem]))EquippedItem=0;
+    SanitizeSelections();
+}
+
+void UMGEquipmentComponent::SanitizeSelections()
+{
+    auto Clean=[this](const TArray<FMGEquipmentEntry>& Entries,int32 Index){
+        return InventoryRules::SafeSelection(Index,Entries.Num(),
+            [this,&Entries](int I){return IsAvailable(Entries[I]);});
+    };
+    EquippedWeapon=Clean(Weapons,EquippedWeapon);
+    EquippedItem=Clean(Items,EquippedItem);
+    WeaponSelection=Clean(Weapons,WeaponSelection);
+    ItemSelection=Clean(Items,ItemSelection);
+}
+FName UMGEquipmentComponent::GetEquippedWeaponId() const
+{
+    return Weapons.IsValidIndex(EquippedWeapon)&&IsAvailable(Weapons[EquippedWeapon])
+        ?Weapons[EquippedWeapon].Id:NAME_None;
+}
+FName UMGEquipmentComponent::GetEquippedItemId() const
+{
+    return Items.IsValidIndex(EquippedItem)&&IsAvailable(Items[EquippedItem])
+        ?Items[EquippedItem].Id:NAME_None;
+}
+void UMGEquipmentComponent::RestoreEquippedIds(FName WeaponId,FName ItemId)
+{
+    auto Resolve=[this](const TArray<FMGEquipmentEntry>& Entries,FName Id){
+        return InventoryRules::ResolveSelection(Entries.Num(),[this,&Entries,Id](int I){
+            return Entries[I].Id==Id&&IsAvailable(Entries[I]);
+        });
+    };
+    EquippedWeapon=WeaponSelection=bConfiscated?0:Resolve(Weapons,WeaponId);
+    EquippedItem=ItemSelection=bConfiscated?0:Resolve(Items,ItemId);
+    bWeaponWindowOpen=bItemWindowOpen=false;
 }

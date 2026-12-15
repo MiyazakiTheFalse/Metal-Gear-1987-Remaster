@@ -4,7 +4,7 @@
 
 > [Tideworks level review](docs/TIDEWORKS.md) · [Offline route test](docs/Tideworks.html) · [Foundry art pass and Blender previews](docs/FOUNDRY.md) · Original procedural characters and modular interiors. Unreal verification pending.
 
-PC-first, Switch-targeted modern 3D remake of the supplied Connect2Media **J2ME Metal Gear v3.3.0** edition. The direction is free-camera MGS4/MGSV-style movement, stealth and aiming, while faithfully reconstructing the original game's locations and mission progression.
+PC-first, console-oriented modern 3D remake of the supplied Connect2Media **J2ME Metal Gear v3.3.0** edition. The direction is free-camera MGS4/MGSV-style movement, stealth and aiming, while faithfully reconstructing the original game's locations and mission progression.
 
 > **Current status: source-only vertical slice.** The first external UE5.9 compile failed (exit code 6); a successful engine compile or package has **not** been confirmed. There is no playable Windows .exe or Switch build yet. A UE-capable build host is needed to produce PC playtest packages; testers will not need the editor.
 
@@ -138,7 +138,7 @@ connected to Unreal Gameplay Tags, save games, AI StateTree or sequencers.
 4. Compare the decoded J2ME rooms, events and equipment checks with mobile playback before committing the final route.
 5. Introduce UI, saves, audio, advanced guard tactics, accessibility and console performance plans.
 
-Switch requires official Nintendo SDK access, Unreal console integration and devkit testing. GitHub Actions paid CI has not been configured.
+Windows PC leads; PS5 and Xbox Series X/S are prospective, Steam Deck secondary, Switch 2 stretch only. Android/iOS and original Switch are excluded. Browser route previews are design tools, not shipping platforms. Native campaign development is concentrated in draft PR #13 (`campaign/outer-heaven-continuation`); older branches are reference/integration inputs, not parallel campaign targets. See [platform policy](docs/PLATFORM_POLICY.md). GitHub Actions paid CI has not been configured.
 
 ## Asset proportions and source-of-truth ledger
 

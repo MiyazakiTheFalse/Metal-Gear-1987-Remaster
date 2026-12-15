@@ -113,6 +113,7 @@ void AMGGrayFoxMission::InitializeOpening(AMGPlayerCharacter* Player){
     if(Player->GetEquipment())Player->GetEquipment()->SetBinocularsOwned(bBinocularsOwned);
     if(Player->GetEquipment())Player->GetEquipment()->SetSilencerOwned(bSilencerOwned);
     if(Player->GetEquipment())Player->GetEquipment()->SetCardboardOwned(bCardboardOwned);
+    if(bOpeningRestored&&Player->GetEquipment())Player->GetEquipment()->RestoreEquippedIds(SavedWeaponId,SavedItemId);
     bPlayerInitialised=true;
     auto* PC=Cast<APlayerController>(Player->GetController());
     if(PC)PC->SetControlRotation(FRotator(-8,0,0));
@@ -229,6 +230,7 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
     Save->HarmedPrisoners=Rescue.Harmed;
     Save->OpeningAmmo=OpeningAmmo;
     Save->OpeningRations=OpeningRations;
+    if(!bCapture){Save->EquippedWeaponId=E->GetEquippedWeaponId();Save->EquippedItemId=E->GetEquippedItemId();}
     Save->MissionFlags=bCapture?uint32(MG_FOX_CAPTURED|MG_FOX_CONFISCATED):0u;
     Save->CheckpointLocation=bCapture?FVector(-950,0,-11):Player->GetActorLocation();
     return UGameplayStatics::SaveGameToSlot(Save,OpeningSlot,0);

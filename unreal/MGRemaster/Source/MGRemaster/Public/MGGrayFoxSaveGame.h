@@ -53,6 +53,11 @@ public:
     // Additive schema-2 field; ownership is validated by UpperProgress.
     UPROPERTY(SaveGame)
     int32 SmgAmmo=0;
+    // Additive schema 2: old checkpoints default to empty selections.
+    UPROPERTY(SaveGame)
+    FName EquippedWeaponId=NAME_None;
+    UPROPERTY(SaveGame)
+    FName EquippedItemId=NAME_None;
     UPROPERTY(SaveGame)
     uint32 RescuedPrisoners=0;
     UPROPERTY(SaveGame)

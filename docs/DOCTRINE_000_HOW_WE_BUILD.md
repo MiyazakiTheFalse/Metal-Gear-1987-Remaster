@@ -39,6 +39,7 @@ Mark each as source-faithful, later-series homage or original extension. A missi
 - Resolve actual experienced flow across sight, sound, action, timing and consequences rather than maximizing individual departments (Doctrine 004).
 - Use spatial structure/legibility to create pacing and choices; scripted prompts are secondary (Doctrine 005).
 - Performance, maintainability and technical constraints are part of experience quality; do not silently degrade one platform to optimize another.
+- [Platform policy](PLATFORM_POLICY.md) is binding: PC and physical controller first, no Android/iOS or touch-only gameplay; native campaign branch is the integration authority.
 
 When two requirements conflict, add a short Architectural Decision Record in docs/decisions/ that describes the user-facing conflict, the source evidence, considered options, accessibility/technical cost, chosen compromise, test plan and explicit owner. **No undocumented exception and no stealth rewrite of canon.** Where uncertainty remains, implement a reversible prototype behind a clearly named tuneable, not a falsely definitive rule.
 

@@ -2,7 +2,7 @@
   "FileVersion": 3,
   "EngineAssociation": "5.9",
   "Category": "Games",
-  "Description": "PC-first 3D stealth remaster prototype with Rust perception core",
+  "Description": "PC-first, console-oriented 3D stealth remaster prototype; Android and iOS excluded",
   "Modules": [
     {"Name": "MGRemaster", "Type": "Runtime", "LoadingPhase": "Default"}
   ],

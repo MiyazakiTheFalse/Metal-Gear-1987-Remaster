@@ -139,6 +139,8 @@ private:
     bool SaveOpening(AMGPlayerCharacter* Player,bool Capture=false);
     uint32 UpperProgress=0;
     int32 SavedSmgAmmo=0;
+    FName SavedWeaponId=NAME_None;
+    FName SavedItemId=NAME_None;
     UPROPERTY(Transient) AStaticMeshActor* UpperSmg=nullptr;
     float UpperHazardCooldown=0.f,UpperBeamAlert=0.f;
     FVector UpperPrevious=FVector::ZeroVector;
