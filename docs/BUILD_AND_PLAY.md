@@ -22,8 +22,8 @@ On a machine with Unreal 5.7:
 
 The core has **not** been compiled in this environment: Rust and UE are unavailable. Compatibility must be established by an actual Unreal build/test run before claiming that packaged binaries work.
 
-## Switch
-Requires a licensed Nintendo development environment and supported Unreal console toolchain. Windows binaries cannot be converted to Switch builds. The Rust simulation remains engine-neutral, but its native library must be built for the authorized target and linked through the console toolchain.
+## Console and handheld feasibility
+Windows is the only current packaging target. Steam Deck compatibility should first be assessed with the Windows build under Proton. PlayStation 5 and Xbox Series X/S are prospective console targets; Nintendo Switch 2 is a stretch target, not a release commitment. Console builds require the relevant authorised SDK, supported Unreal toolchain, rights clearance and hardware testing. The Rust simulation must be built and linked for each supported target. Original Switch, Android and iOS are excluded; browser route previews are internal design tools. See [platform policy](PLATFORM_POLICY.md).
 
 ## Low-spec first
 The base install uses a Performance preset. Higher presets are explicitly opted into with F6; HD content is a future optional package, never required for missions/saves. The test chamber does not yet represent graphics or performance of a final title.

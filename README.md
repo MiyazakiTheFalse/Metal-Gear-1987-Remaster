@@ -4,9 +4,9 @@
 
 > [Tideworks level review](docs/TIDEWORKS.md) · [Offline route test](docs/Tideworks.html) · [Foundry art pass and Blender previews](docs/FOUNDRY.md) · Original procedural characters and modular interiors. Unreal verification pending.
 
-PC-first, Switch-targeted modern 3D remake of the supplied Connect2Media **J2ME Metal Gear v3.3.0** edition. The direction is free-camera MGS4/MGSV-style movement, stealth and aiming, while faithfully reconstructing the original game's locations and mission progression.
+PC-first, console-oriented modern 3D remake of the supplied Connect2Media **J2ME Metal Gear v3.3.0** edition. The direction is free-camera MGS4/MGSV-style movement, stealth and aiming, while faithfully reconstructing the original game's locations and mission progression.
 
-> **Current status: source-only vertical slice.** The UE5 project has **not** been compiled or packaged in the available environment. There is no playable Windows .exe or Switch build yet. A UE-capable build host is needed to produce PC playtest packages; testers will not need the editor.
+> **Current status: source-only vertical slice.** The UE5 project has **not** been compiled or packaged in the available environment. There is no verified playable Windows package or console build recorded here. A UE-capable build host is needed to produce PC playtest packages; testers will not need the editor.
 
 ## Implemented in source
 
@@ -98,7 +98,7 @@ connected to Unreal Gameplay Tags, save games, AI StateTree or sequencers.
 4. Decode J2ME level/events and rebuild the first authentic mission area.
 5. Introduce UI, saves, audio, advanced guard tactics, accessibility and console performance plans.
 
-Switch requires official Nintendo SDK access, Unreal console integration and devkit testing. GitHub Actions paid CI has not been configured.
+Windows PC is the primary development target. PlayStation 5 and Xbox Series X/S are prospective console targets, Steam Deck is a secondary compatibility target, and Nintendo Switch 2 is a stretch target only. Original Switch, Android and iOS are out of scope. No mobile game or browser shipping target is planned; browser-based route reviews are development tools only. Console releases require authorised SDK/toolchain access, rights clearance and hardware testing. See the binding [platform policy](docs/PLATFORM_POLICY.md). GitHub Actions paid CI has not been configured.
 
 ## Asset proportions and source-of-truth ledger
 

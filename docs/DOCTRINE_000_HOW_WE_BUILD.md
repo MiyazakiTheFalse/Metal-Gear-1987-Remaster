@@ -29,6 +29,7 @@ The product is the complete experience the player actually encounters, not a che
 - Resolve actual experienced flow across sight, sound, action, timing and consequences rather than maximizing individual departments (Doctrine 004).
 - Use spatial structure/legibility to create pacing and choices; scripted prompts are secondary (Doctrine 005).
 - Performance, maintainability and technical constraints are part of experience quality; do not silently degrade one platform to optimize another.
+- The [platform policy](PLATFORM_POLICY.md) is binding: Windows PC leads; console-class controls and mechanics are preserved. Steam Deck compatibility and a possible Switch 2 port may scale presentation, not remove the core stealth simulation. Android/iOS and touch-only gameplay are out of scope.
 
 When two requirements conflict, add a short Architectural Decision Record in docs/decisions/ that describes the user-facing conflict, the source evidence, considered options, accessibility/technical cost, chosen compromise, test plan and explicit owner. **No undocumented exception and no stealth rewrite of canon.** Where uncertainty remains, implement a reversible prototype behind a clearly named tuneable, not a falsely definitive rule.
 
