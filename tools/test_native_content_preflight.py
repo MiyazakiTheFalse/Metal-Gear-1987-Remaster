@@ -40,7 +40,10 @@ class NativeContentPreflight(unittest.TestCase):
                 continue
             for key in re.findall(r'/Game/Feedback/([A-Za-z0-9_]+)\.\1\b',p.read_text(encoding="utf-8")):
                 found.add(key)
-        self.assertTrue({"game_over","radio_incoming","knock_metal"} <= found)
+        self.assertTrue({"radio_incoming","knock_metal","water_soft"} <= found)
+        # Feedback dispatched by name uses the manifest too, but has no
+        # literal /Game path at the call site.
+        self.assertTrue({"game_over","item_acquired","select","denied"} <= names)
         self.assertEqual(found-names,set())
 
     def test_required_mesh_import_sources_exist(self):
