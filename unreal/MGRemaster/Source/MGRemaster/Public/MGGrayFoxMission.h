@@ -91,6 +91,7 @@ public:
     FString BradStatus() const;
     bool IsBradActive() const {return BradCycle.Active;}
     unsigned GetBradProgress() const {return BradProgress;}
+    unsigned GetDesertTwoProgress() const {return DesertTwoProgress;}
     const AMGFireTrooper* GetFireTrooper() const;
     bool HasB2Admission()const{return bB2Admitted;}
     bool IsB2GateOpen()const{return B2Check.Open;}
@@ -236,6 +237,14 @@ private:
     UPROPERTY(Transient) TArray<class UTextRenderComponent*> BradLabels;
     void CreateBradArena();
     void CreateDesertTwo();
+    unsigned DesertTwoProgress=0;
+    UPROPERTY(Transient) AStaticMeshActor* SurveyCompassCache=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* SurveyNorthPost=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* SurveySouthPost=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* SurveyThresholdPost=nullptr;
+    B2Drain::Use FocusedDesertTwo(const AMGPlayerCharacter* Player) const;
+    bool InteractDesertTwo(AMGPlayerCharacter* Player,B2Drain::Use Action);
+    TArray<FString> DesertTwoNotes() const;
     void TickBrad(float Dt,AMGPlayerCharacter* Player);
     void RefreshBrad();
     bool BradReady() const;

@@ -391,6 +391,7 @@ void AMGGrayFoxMission::BeginPlay()
                     WorksProgress=B2Drain::Restore(Save->B2Works,bB2Admitted,RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt));
                     LateContacts=LateContact::Restore(Save->LateContacts,bB2Admitted,WorksProgress);
                     BradProgress=Brad::Restore(Save->BradProgress,bB2Admitted&&bLauncherOwned&&B2Drain::Has(WorksProgress,B2Drain::Six));
+                    DesertTwoProgress=DesertTwo::Restore(Save->DesertTwoProgress,bB2Admitted,WorksProgress);
                 }
             }
             SavedUniform=Wardrobe::Valid(Save->WornUniform,bSavedMaintenance,Annex3::Has(AnnexProgress,Annex3::Uniform))
@@ -511,6 +512,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
         // Card 7/8 cannot be inherited from stale equipment entries.
         if(B2Drain::Has(WorksProgress,B2Drain::Antenna))Player->GetEquipment()->AwardItem(TEXT("ANTENNA"),1);
         // Restore selections only after all owned items have been reconstructed.
+        if(DesertTwo::Has(DesertTwoProgress,DesertTwo::Compass))Player->GetEquipment()->AwardItem(TEXT("COMPASS"),1);
         Player->GetEquipment()->RestoreEquippedIds(SavedWeaponId,SavedItemId);
     }
     if(bSavedMaintenance && IsValid(UniformKit)){UniformKit->Destroy();UniformKit=nullptr;}
@@ -591,6 +593,8 @@ bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedH
     if(Save->LateContacts!=LateContacts)return false;
     Save->BradProgress=Brad::Restore(BradProgress,Save->bB2Admitted&&Save->bLauncherOwned&&B2Drain::Has(Save->B2Works,B2Drain::Six));
     if(Save->BradProgress!=BradProgress)return false;
+    Save->DesertTwoProgress=DesertTwo::Restore(DesertTwoProgress,Save->bB2Admitted,Save->B2Works);
+    if(Save->DesertTwoProgress!=DesertTwoProgress)return false;
     if(Player&&Save->bB2Admitted&&AtCourt){
         const FVector At=Player->GetActorLocation();
         Save->bB2LiftCheckpoint=At.X>=B2Drain::RoofStart&&B2Drain::District(At.X,At.Y,At.Z);
@@ -810,7 +814,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
             if(!SaveProgress(Player)){Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));return true;}
             const auto* Saved=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
             if (!Saved || !Saved->StockMapsMatchLegacy() || !Freight::CompletedRescue(Saved->SchemaVersion,Saved->MissionFlags,Saved->ServiceFlags)
-                || Saved->bOpeningCampaign!=bOpeningCampaign || Saved->OpeningProgress!=OpeningProgress || Saved->RescuedPrisoners!=Rescue.Rescued || Saved->HarmedPrisoners!=Rescue.Harmed || Saved->bUnwantedTransmitter!=bUnwantedTransmitter || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->bMercenariesDefeated!=bMercenariesDefeated || Saved->bBinocularsOwned!=bBinocularsOwned || Saved->bCardboardOwned!=bCardboardOwned || Saved->bSilencerOwned!=bSilencerOwned || Saved->SmgAmmo!=SavedSmgAmmo || Saved->bLauncherOwned!=bLauncherOwned || Saved->LauncherAmmo!=SavedLauncherAmmo || Saved->bHindDefeated!=bHindDefeated || Saved->HindCredits!=HindCredits || Saved->RoofJourneyState!=RoofJourneyState || Saved->TankProgress!=TankProgress || Saved->bB2Admitted!=bB2Admitted || Saved->B2Works!=WorksProgress || Saved->LateContacts!=LateContacts || Saved->BradProgress!=BradProgress || Saved->bB2LiftCheckpoint || Saved->bGameMinesOwned!=bSavedGameMines || Saved->GameMineStock!=SavedGameMineStock || (Player->GetEquipment()&&(Saved->EquippedWeaponId!=Player->GetEquipment()->GetEquippedWeaponId()||Saved->EquippedItemId!=Player->GetEquipment()->GetEquippedItemId())) || Saved->UpperProgress!=UpperProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
+                || Saved->bOpeningCampaign!=bOpeningCampaign || Saved->OpeningProgress!=OpeningProgress || Saved->RescuedPrisoners!=Rescue.Rescued || Saved->HarmedPrisoners!=Rescue.Harmed || Saved->bUnwantedTransmitter!=bUnwantedTransmitter || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->bMercenariesDefeated!=bMercenariesDefeated || Saved->bBinocularsOwned!=bBinocularsOwned || Saved->bCardboardOwned!=bCardboardOwned || Saved->bSilencerOwned!=bSilencerOwned || Saved->SmgAmmo!=SavedSmgAmmo || Saved->bLauncherOwned!=bLauncherOwned || Saved->LauncherAmmo!=SavedLauncherAmmo || Saved->bHindDefeated!=bHindDefeated || Saved->HindCredits!=HindCredits || Saved->RoofJourneyState!=RoofJourneyState || Saved->TankProgress!=TankProgress || Saved->bB2Admitted!=bB2Admitted || Saved->B2Works!=WorksProgress || Saved->LateContacts!=LateContacts || Saved->BradProgress!=BradProgress || Saved->DesertTwoProgress!=DesertTwoProgress || Saved->bB2LiftCheckpoint || Saved->bGameMinesOwned!=bSavedGameMines || Saved->GameMineStock!=SavedGameMineStock || (Player->GetEquipment()&&(Saved->EquippedWeaponId!=Player->GetEquipment()->GetEquippedWeaponId()||Saved->EquippedItemId!=Player->GetEquipment()->GetEquippedItemId())) || Saved->UpperProgress!=UpperProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
             {
                 Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));
                 return true;

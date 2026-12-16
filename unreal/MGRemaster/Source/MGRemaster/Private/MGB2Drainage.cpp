@@ -208,6 +208,7 @@ B2Drain::Use AMGGrayFoxMission::FocusedDrainage(const AMGPlayerCharacter* Player
     if(!D::District(P.X,P.Y,P.Z)||Up!=D::Has(WorksProgress,D::OnRoof)||Below!=D::Has(WorksProgress,D::Below)||Second!=D::Has(WorksProgress,D::OnSecond))return D::Use::None;
     if(Second){
         if(CanReach(Player,SecondDown,175.f))return D::Use::From2F;
+        if(DesertTwo::Local(P.X,P.Y,P.Z))return FocusedDesertTwo(Player);
         if(Brad::Local(P.X,P.Y,P.Z)){
             if(CanReach(Player,BradReserve,175.f))return D::Use::BradReserve;
             if(BradReady()&&CanReach(Player,BradConsole,175.f))return D::Use::BradTrial;
@@ -253,6 +254,10 @@ FString AMGGrayFoxMission::DrainagePrompt(B2Drain::Use Action)const{
     case Use::LockedSix:return TEXT("CARD 06 REQUIRED / BASEMENT RECORDS");
     case Use::VentHeat:return ThermalCycle.CanRedirect()?TEXT("E / X   Redirect next heat cycle"):TEXT("VENT / WAIT FOR CLEAR OR COOLING");
     case Use::FireReserve:return TEXT("E / X   Refill handgun reserve");
+    case Use::SurveyCompass:return TEXT("E / X   Recover survey compass");
+    case Use::SurveyNorth:return TEXT("E / X   Read north survey marker");
+    case Use::SurveySouth:return TEXT("E / X   Read south survey marker");
+    case Use::SurveyThreshold:return TEXT("E / X   Inspect Building 3 approach");
     case Use::BradReserve:return bLauncherOwned?TEXT("E / X   Refill specialist stock"):TEXT("E / X   Recover specialist launcher");
     case Use::BradTrial:return Brad::Done(BradProgress)?TEXT("BRAD TRIAL / COMPLETE"):BradCycle.Active?TEXT("BRAD TRIAL / ACTIVE"):TEXT("E / X   Optional paired trial");
     case Use::FireTrial:return IsValid(FireTrooperActor)&&FireTrooperActor->IsDefeated()?TEXT("FIRE TRIAL / COMPLETE THIS VISIT"):IsValid(FireTrooperActor)&&FireTrooperActor->IsEngaged()?TEXT("FIRE TRIAL / ACTIVE"):TEXT("E / X   Optional Fire Trooper trial (uses ammo)");
@@ -266,6 +271,7 @@ bool AMGGrayFoxMission::InteractDrainage(AMGPlayerCharacter* Player,B2Drain::Use
     if(!Player||!Player->GetEquipment()||Player->GetHealth()<=0.f||bCheckpointReadOnly
        ||Action==D::Use::None||Action!=FocusedDrainage(Player))return false;
     const FVector P=Player->GetActorLocation();
+    if(Action==D::Use::SurveyCompass||Action==D::Use::SurveyNorth||Action==D::Use::SurveySouth||Action==D::Use::SurveyThreshold)return InteractDesertTwo(Player,Action);
     if(Action==D::Use::BradReserve||Action==D::Use::BradTrial)return InteractBrad(Player,Action==D::Use::BradReserve);
     if(Action==D::Use::FireReserve)return UseReserve(Player,TEXT("THERMAL RESERVE"));
     if(Action==D::Use::FireTrial){

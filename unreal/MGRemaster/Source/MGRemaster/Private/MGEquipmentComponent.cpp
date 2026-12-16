@@ -49,7 +49,8 @@ void UMGEquipmentComponent::BeginPlay()
         {FName(TEXT("CARDBOARD_BOX")), TEXT("CARDBOARD BOX"), 0, false, false},
         {FName(TEXT("BINOCULARS")), TEXT("BINOCULARS"), 0, false, false},
         {FName(TEXT("CIGARETTES")), TEXT("CIGARETTES"), 0, false, false},
-        {FName(TEXT("ANTENNA")), TEXT("RADIO ANTENNA"), 0, false, false}
+        {FName(TEXT("ANTENNA")), TEXT("RADIO ANTENNA"), 0, false, false},
+        {FName(TEXT("COMPASS")), TEXT("SURVEY COMPASS"), 0, false, false}
     };
     // Native Content Drawer labels are presentation only: never grant ownership,
     // change slot order, or override mission-controlled quantities.

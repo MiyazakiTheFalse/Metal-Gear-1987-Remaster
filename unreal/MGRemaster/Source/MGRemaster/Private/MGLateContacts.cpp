@@ -137,6 +137,7 @@ TArray<FString> AMGGrayFoxMission::GetLateContactIntelLines() const{
         for(const auto& L:SummaryLines)Lines.Add(FString(TEXT("CONTACT: "))+L);
     }
     if(Has(LateContacts,LinkOpen))Lines.Add(TEXT("SERVICE LINK: Both stations unlocked; use either end or the original route."));
+    Lines.Append(DesertTwoNotes());
     return Lines;
 }
 bool AMGGrayFoxMission::InteractLateContact(AMGPlayerCharacter* Player,LateContact::Action A){

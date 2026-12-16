@@ -247,6 +247,7 @@ static void layout(){
             if(hit(Console(Brad::Console))||hit(Console(Brad::Reserve)))return false;
             for(auto p:Brad::Unit)if(hit({p.X,p.Y,100,100}))return false;
             for(auto r:Brad::Lane)if(hit(r))return false;
+            for(auto p:{DesertTwo::CompassSite,DesertTwo::NorthSite,DesertTwo::SouthSite,DesertTwo::Threshold})if(hit(Console(p)))return false;
             if(p.X>53100&&p.X<55500&&(north?p.Y<0:p.Y>0))return false;
             // Both edge routes must remain valid even if both sectors are excluded.
             if(hit(FireSector::North)||hit(FireSector::South))return false;
@@ -280,6 +281,7 @@ static void layout(){
         assert(reach({42500,0},{48600,500}));
         assert(reach({48600,0},{51500,0}));
         assert(reach({51500,0},{42500,-460}));
+        assert(reach({51500,0},{52400,-500}));
         assert(reach({51500,0},{54500,north?540:-540}));
         assert(reach({51500,0},{58400,160}));
         assert(reach({58400,160},{42500,-460}));

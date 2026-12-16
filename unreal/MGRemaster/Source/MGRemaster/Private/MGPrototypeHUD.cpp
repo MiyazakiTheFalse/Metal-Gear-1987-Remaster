@@ -488,6 +488,15 @@ void AMGPrototypeHUD::DrawHUD()
             DrawText(FString::Printf(TEXT("N %u/2     S %u/2"),Brad::Credits(S,0),Brad::Credits(S,1)),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.76f*UiScale,false);
             DrawText(Mission->BradStatus(),FLinearColor::White,X+8*UiScale,Y+42*UiScale,nullptr,.72f*UiScale,false);
         }
+        if(DesertTwo::Local(Here.X,Here.Y,Here.Z)&&Equip&&Equip->IsItemEquipped(TEXT("COMPASS"))){
+            const int Bearing=DesertTwo::Bearing(Player->GetActorRotation().Yaw);
+            static const TCHAR* Directions[]={TEXT("E"),TEXT("NE"),TEXT("N"),TEXT("NW"),TEXT("W"),TEXT("SW"),TEXT("S"),TEXT("SE")};
+            if(Bearing>=0){
+                const float X=Width*.37f,Y=Height*.035f;
+                DrawRect(HudPanel,X,Y,Width*.26f,34.f*UiScale);
+                DrawText(FString::Printf(TEXT("COMPASS / %s"),Directions[Bearing]),HudGreen,X+8*UiScale,Y+7*UiScale,nullptr,.82f*UiScale,false);
+            }
+        }
         if(Mission->IsTankEngaged()){
             const float X=Width*.38f,Y=Height*.035f,W=Width*.24f;
             DrawRect(HudPanel,X,Y,W,44.f*UiScale);
