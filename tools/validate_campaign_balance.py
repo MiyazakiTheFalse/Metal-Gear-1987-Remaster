@@ -88,7 +88,7 @@ def validate():
     # Admission permits both works paths. A held machine never gates the lift or card.
     works={"b2.drainage","b2.weighbridge","b2.north_lift","b2.roof_loop","b2.south_lift","b2.card5_store","b2.radio_recess"}
     lower={"b2.lower_lobby","b2.pump_hall","b2.records","b2.contact_room"}
-    second={"b2.second_floor","b2.thermal_approach","b2.paired_security","desert2.survey","b3.flooded_service","b3.detention_trial"}
+    second={"b2.second_floor","b2.thermal_approach","b2.paired_security","desert2.survey","b3.flooded_service","b3.detention_trial","b3.tx55_survey"}
     for flags in (0,1,3,7):
         def explore(graph,origin):
             return reach(graph,origin,63,255,63,False,24,10,flags)

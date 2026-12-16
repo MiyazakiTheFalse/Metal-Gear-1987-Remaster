@@ -368,7 +368,17 @@
         "Minimum stock, refill, repeat instructions and skip; no partial timer",
         "First-time player can infer next action from earned facts, not external guide"
       ],
-      "next": "Private playback and sequence audit; design cannot authorize binding until evidence exists."
+      "next": "Private playback and sequence audit; design cannot authorize binding until evidence exists.",
+      "implementation": {
+        "status": "partial_source_prototype",
+        "scope": "Stationary sculpture and optional fictional display survey; no canonical sabotage or sequence",
+        "paths": [
+          "tools/test_tx55_survey.cpp",
+          "tools/test_b2_drainage.cpp",
+          "docs/TX55_OBSERVATION.md"
+        ],
+        "next": "Source playback and native verification before any mandatory adapter."
+      }
     },
     {
       "id": "late.final",

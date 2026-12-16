@@ -4989,7 +4989,8 @@
       },
       "topology": {
         "adjacency": [
-          "b3.flooded_service"
+          "b3.flooded_service",
+          "b3.tx55_survey"
         ],
         "gates": [
           "Existing Card 6 access only"
@@ -4998,7 +4999,8 @@
           "North/south observation or central approach",
           "Wait for clear exposed contact",
           "Ignore, retreat or retry",
-          "Release each contact independently"
+          "Release each contact independently",
+          "Continue east without trial victory"
         ],
         "camera_clearance": "Native both shoulders pending"
       },
@@ -5055,6 +5057,88 @@
         "tools/test_coward_duck.cpp",
         "tools/test_b2_drainage.cpp",
         "docs/COWARD_DUCK_TRIAL.md"
+      ]
+    },
+    {
+      "id": "b3.tx55_survey",
+      "stage": "B3 stationary machine observation",
+      "beat_ids": [
+        "b3.tx55_observation"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "constraints": "Optional fictional display survey, not canonical sabotage or source sequence.",
+      "arrival": {
+        "entry": "East of detention at X 68600",
+        "safe_observation": "West chart and refuge",
+        "first_goal": "Observe the machine and read chart",
+        "landmark": "Large stationary sculpture"
+      },
+      "topology": {
+        "adjacency": [
+          "b3.detention_trial"
+        ],
+        "gates": [
+          "Existing Card 6 access only"
+        ],
+        "choices": [
+          "Either side of central island",
+          "Read chart and record displays in any order",
+          "Ignore and return"
+        ],
+        "camera_clearance": "Native pending"
+      },
+      "visual": {
+        "forewarning": "Observation-only signs",
+        "reveal": "Machine scale and three display labels",
+        "spatial_readability": "Central island and continuous sides"
+      },
+      "audio": {
+        "sources": [
+          "Existing selection and denial"
+        ],
+        "occlusion": "Native mix pending",
+        "non_audio_equivalent": "Text and progress"
+      },
+      "risk": {
+        "safe_points": [
+          "West refuge",
+          "Both side routes"
+        ],
+        "exposure_windows": [
+          "Display cycles, no damage"
+        ],
+        "pressure": "No damage or clock"
+      },
+      "timing": {
+        "trigger": "Local display cycle and E/X",
+        "hint_policy": "Repeatable chart and journal",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Symbol names in words",
+        "control_plan": "Movement and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Wrong display",
+          "Failed save",
+          "Retreat"
+        ],
+        "recovery": "Retry without spending stock"
+      },
+      "tests": [
+        "Both side approaches and safe return west",
+        "All six station orders, missing chart, wrong display, locality, calm and repeat rejection",
+        "Checkpoint rollback and phase reset; no sabotage, timer or card reward",
+        "Native camera, labels and source playback pending"
+      ],
+      "test_evidence": [
+        "tools/test_tx55_survey.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/TX55_OBSERVATION.md"
       ]
     }
   ]

@@ -2894,6 +2894,55 @@
         "tools/test_b2_drainage.cpp",
         "docs/COWARD_DUCK_TRIAL.md"
       ]
+    },
+    {
+      "id": "b3.tx55_observation",
+      "kind": "interaction",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Pay off observation and earned information without inventing sabotage",
+      "trigger": "Read chart, interact with matching local display",
+      "action": "Record any order, repeat chart",
+      "visual": {
+        "foreshadow": "Stationary machine reveal",
+        "impact": "Display confirmation",
+        "aftermath": "Survey complete, machine operational"
+      },
+      "audio": {
+        "origin": "Existing cues",
+        "response": "Selection, impact, denial and rescue",
+        "non_audio_equivalent": "Text"
+      },
+      "timing": {
+        "start_event": "Manual interaction or valid contact",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Separate validated optional observation bits",
+        "persistence": "Durable notes, transient display cycle",
+        "ai_knowledge": "No enemy or canonical trigger"
+      },
+      "interruptions": [
+        "Retreat",
+        "Protected hit",
+        "Wrong floor",
+        "Failed save"
+      ],
+      "verification": [
+        "Both side approaches and safe return west",
+        "All six station orders, missing chart, wrong display, locality, calm and repeat rejection",
+        "Checkpoint rollback and phase reset; no sabotage, timer or card reward",
+        "Native camera, labels and source playback pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_tx55_survey.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/TX55_OBSERVATION.md"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

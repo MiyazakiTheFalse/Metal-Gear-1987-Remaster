@@ -306,9 +306,9 @@
       "awards": [
         "tx55_disabled"
       ],
-      "layout": "Card 8, final prisoner reveal, gas/energy hazards; staged sabotage",
-      "recovery": "Commit before timed escape; verify sequence and reserves",
-      "status": "Design only",
+      "layout": "Card 8, final prisoner reveal, gas/energy hazards; staged sabotage Provisional 44 m observation wing with chart and three displays.",
+      "recovery": "Commit before timed escape; verify sequence and reserves Safe west recovery; no stock used.",
+      "status": "Optional stationary machine observation prototype; canonical sabotage, sequence, rewards and timer blocked.",
       "source_room": null,
       "verification": "Unverified",
       "creative_design": [

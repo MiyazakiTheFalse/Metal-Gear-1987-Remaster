@@ -625,8 +625,8 @@
       "basis": "MSX stationary prototype; no invented sequence",
       "acceptance": "Actual verified game sequence, repeatable intel, reserve, security and checkpoint",
       "status": "blocked",
-      "evidence": "Source sequence unresolved; portable rules Design proposal: late.tx55 in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
-      "verification": "unverified",
+      "evidence": "Source sequence unresolved; portable rules Design proposal: late.tx55 in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Optional stationary reveal and display survey source prototype; canonical sabotage still blocked.",
+      "verification": "source_checked",
       "creative_design": [
         "late.tx55"
       ]

@@ -302,6 +302,8 @@ The packages below are design review units, not a new assertion of story order. 
 - Minimum stock, refill, repeat instructions and skip; no partial timer
 - First-time player can infer next action from earned facts, not external guide
 
+**Implementation update:** [TX-55 observation](TX55_OBSERVATION.md) adds a stationary silhouette, repeatable chart and independent optional display notes. The machine remains operational.
+
 **Next implementation action:** Private playback and sequence audit; design cannot authorize binding until evidence exists.
 
 ## late.final — Big Boss and escape — the player chooses to continue
