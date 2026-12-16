@@ -3,7 +3,7 @@
 Primary external build target: UE5.9, as recorded in MGRemaster.uproject and the external build audit. Earlier 5.7 references are historical. The integrated campaign is source-only until a real Windows Editor build and playtest pass.
 
 ## Windows workflow
-Use a Visual Studio Developer PowerShell with Python, Rust MSVC and the Windows SDK available. From a current checkout of campaign/outer-heaven-continuation:
+Use a Visual Studio Developer PowerShell with Python, Rust MSVC and the Windows SDK available. From a current checkout of `development/card-continuity-source-gate` (PR #16; until merged):
 
 ```powershell
 .\scripts\diagnose_editor_build.ps1 -UnrealRoot 'Z:\Programs\Epic Games\UE_5.9'
@@ -15,7 +15,7 @@ If successful:
 .\scripts\prepare_content.ps1 -UnrealRoot 'Z:\Programs\Epic Games\UE_5.9' -Launch
 ```
 
-Then play the opening, capture, prison, annex, utility wing and roof staging with keyboard and controller. Record revision, first failure, screenshot/log, save state and reproduction steps. Run packaging only after those checks:
+Then follow the [campaign acceptance matrix](CAMPAIGN_ACCEPTANCE.md) with keyboard and controller, starting from a clean profile and retaining the last working save. Record new failures in the [fix log](../data/fix_log.csv). Record revision, first failure, screenshot/log, save state and reproduction steps. Run packaging only after those checks:
 
 ```powershell
 .\scripts\build_windows.ps1 -UnrealRoot 'Z:\Programs\Epic Games\UE_5.9'

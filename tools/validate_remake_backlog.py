@@ -46,6 +46,8 @@ def render(data):
 
 The [delivery backlog](../data/remake_backlog.json) owns status and acceptance criteria. Preserve existing code and placement contracts. Dependencies govern integration and acceptance. Parallel prototypes can proceed. The [mobile audit](J2ME_ROOM_AUDIT.md) covers static room, item and event data. Mobile playback and Unreal verification remain open. MSX provides comparisons and modern MGS informs presentation.
 
+The [fix log](../data/fix_log.csv) is the issue-level record; see [triage rules](FIX_LOG.md) and [campaign acceptance](CAMPAIGN_ACCEPTANCE.md).
+
 Follow Doctrine 000 for acceptance tests, evidence and compatible saves and controls. Reserve done for a packaged playtest with all dependencies complete.
 
 | ID | Priority | Work | Status | Dependencies |

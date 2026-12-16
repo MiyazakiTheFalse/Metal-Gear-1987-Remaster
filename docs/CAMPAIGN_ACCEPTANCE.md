@@ -1,0 +1,23 @@
+# Campaign integration and acceptance
+
+The PR #16 prototype route reaches the final practice corridor. It is not a certified original campaign. Card 7, Card 8, canonical late boss outcomes, sabotage and finale remain unbound. Planned awards in campaign_graph.json and campaign_balance.json are design requirements, not earned runtime flags.
+
+The second-floor radar now uses a clipped 48 m scrolling window on the expanded 364 m blockout. Earned local progress selects a fixed recovery pad, never a raw wet or obstructed transform. Invalid local evidence falls back to the existing lift; exact earned service-link landings retain precedence. No earlier access flag, selected item, schema or canonical reward changes. Pads are a remake decision.
+
+## Native test matrix (not yet executed)
+
+| Stage | Test with keyboard and controller | Failure and recovery |
+|---|---|---|
+| s01–s04 | New game, equipment, capture, confiscation, Gray Fox and second breach | Optional pickups, inventory before/after capture, reload |
+| s05–s08 | Tideworks, annex, Shoot Gunner, Card 3, uniform, utility and Kid | Empty ammunition, capacities, transfer 047 round trip |
+| s09–s11 | Roof, Hind, detector, Card 4, tank, B2 admission, Card 5 | Both routes, lift collision and saved floor |
+| s12–s13 | Card 6, thermal/pair trial, contact chain and service link | Stock transaction, local pads, optional events never gate traversal |
+| s14–s15 | Compass, air kit, dry edges/refuges and detention | Gear switch, failed save, dry reload, hostage trial retry |
+| s16–s17 | Machine observation, both practice routes and countdown | Wrong display, panel pause, timeout, retreat and inactive reload |
+| Entire route | Radar boundaries, camera, collision, health, timing, signs and journal | Each earned pad, invalid evidence, return west without optional milestones |
+
+Capture revision, engine version, input, save state, reproduction, first failure and logs. Preserve the last known good save. Add all failures to [fix log](../data/fix_log.csv). Native UE5.9 compilation is the first blocker; a clean build is not gameplay acceptance.
+
+## Source fidelity
+
+Use the private archive verified by the room audit. Record witnessed event order, source room, conditions, pickups and effects before promoting comparative events. Keep authored rehearsal completions separate from canonical awards. Native and packaged verification remain independent gates.

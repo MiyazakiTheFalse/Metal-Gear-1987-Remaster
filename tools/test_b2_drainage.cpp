@@ -260,7 +260,8 @@ static void layout(){
             for(auto p:TX55::Stations)if(hit(Console(p)))return false;
             for(auto p:{EscapeRehearsal::StartStation,EscapeRehearsal::North,EscapeRehearsal::South,EscapeRehearsal::Finish})if(hit(Console(p)))return false;
             if(p.X>74300&&p.X<76100&&(north?p.Y<0:p.Y>0))return false;
-            if(p.X>59400&&p.X<62600&&(north?p.Y<0:p.Y>0))return false;
+            // Force independent wet-zone bypasses, but allow crossing the dry refuge itself.
+            if(((p.X>59400&&p.X<60200)||(p.X>60800&&p.X<62600))&&(north?p.Y<0:p.Y>0))return false;
             // Both edge routes must remain valid even if both sectors are excluded.
             if(hit(FireSector::North)||hit(FireSector::South))return false;
             if(((p.X>43100&&p.X<44300)||(p.X>=46200&&p.X<=47400))&&(north?p.Y<0:p.Y>0))return false;

@@ -5,3 +5,5 @@ Run `python tools/run_source_gate.py --compiler g++` from the checkout root. The
 The gate deliberately excludes private J2ME inputs, native Unreal compilation, generated assets, and packaged controller playtests. It cannot establish source-edition playback or gameplay acceptance. Use the current Unreal build guide and delivery tracker for those gates.
 
 The keycard continuity regression is included in the existing portable suite. The gate does not rewrite generated files: stale generated documents fail validation rather than being silently repaired.
+
+The late integration regression checks exclusive sector ownership, bounded local radar and checkpoint recovery with invalid, absent and earned evidence. The B2 clearance regression checks fixed pads and reversible routes. The fix-log validator checks stable IDs, evidence, backlog coverage and closure requirements; it does not certify a fix. See [campaign acceptance](CAMPAIGN_ACCEPTANCE.md).

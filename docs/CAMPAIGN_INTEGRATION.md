@@ -28,3 +28,7 @@ P1: Validate post-completion backtracking, armoury retreat and ammunition resupp
 
 ## 14 December roof staging follow-up
 The project association is currently 5.9, unlike the earlier 5.7 integration target above. Do not silently downgrade or claim either engine verified. A reversible exposed service deck now follows the existing Kid gate; see [upper wing pass](UPPER_WING_ROOF_PASS.md).
+
+## Current integration pass
+
+Major stages have provisional source environments or rehearsal sections. Late-game recovery now uses earned fixed local pads, with no raw wet transform restoration, and the second-floor radar follows a clipped 48 m window. See [campaign acceptance](CAMPAIGN_ACCEPTANCE.md) for source-versus-native and canonical-event boundaries, and the [fix log](../data/fix_log.csv) for actionable issues. UE5.9 is the primary build per the later audit; the earlier 5.7 reference is historical.
