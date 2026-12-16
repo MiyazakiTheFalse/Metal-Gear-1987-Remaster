@@ -2346,6 +2346,53 @@
         "tools/test_b2_drainage.cpp",
         "docs/B2_SECOND_FLOOR.md"
       ]
+    },
+    {
+      "id": "b2.thermal_cycle",
+      "kind": "hazard",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Teach environmental counterplay before the future encounter; no compulsory exposure",
+      "trigger": "Player enters thermal approach on actual 2F with valid markers",
+      "action": "Observe phase; choose either safe edge or E/X at vent to redirect the next sector",
+      "visual": {
+        "foreshadow": "Labelled floor pads and warning text",
+        "impact": "Hot sector visibly labelled; contact delay before damage",
+        "aftermath": "Cooling and clear; two uninterrupted dry edges"
+      },
+      "audio": {
+        "origin": "Vent console",
+        "response": "Existing selection/denial cue; hazard sound pass pending",
+        "non_audio_equivalent": "HUD and sign text"
+      },
+      "timing": {
+        "start_event": "Entering thermal approach",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Transient cycle only; no save bit, stock, gate or reward; next redirect once per cycle",
+        "persistence": "Reset when leaving or reloading; never restore an active sector",
+        "ai_knowledge": "No enemy actor or source event bound"
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Death",
+        "Missing presentation actor"
+      ],
+      "verification": [
+        "Flood both edge routes excluding both sectors and console",
+        "30/60/120 Hz, warning, cooldown, exposure reset, one redirect per cycle",
+        "Missing visual cue fails safe; native camera, damage and controller validation pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "docs/FIRE_THERMAL_APPROACH.md"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

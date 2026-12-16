@@ -43,7 +43,8 @@
     "b2.pump_hall",
     "b2.records",
     "b2.contact_room",
-    "b2.second_floor"
+    "b2.second_floor",
+    "b2.thermal_approach"
   ],
   "edges": [
     {
@@ -1275,6 +1276,36 @@
       ],
       "kind": "lift",
       "evidence": "Provisional Card 6 lift circuit; return to existing first-floor arrival."
+    },
+    {
+      "id": "portal.b2.second_floor.b2.thermal_approach.physical",
+      "from": "b2.second_floor",
+      "to": "b2.thermal_approach",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 7
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Reversible dry edge routes; no heat or vent progression gate."
+    },
+    {
+      "id": "portal.b2.thermal_approach.b2.second_floor.physical",
+      "from": "b2.thermal_approach",
+      "to": "b2.second_floor",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 7
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Reversible dry edge routes; no heat or vent progression gate."
     }
   ],
   "mode_transitions": [

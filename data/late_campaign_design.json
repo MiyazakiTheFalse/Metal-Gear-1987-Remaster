@@ -30,7 +30,18 @@
         "Interrupt each write; return/reload; no active hazard at arrival",
         "Unfamiliar player predicts safe lane before first damage; compare missed cues, retreat time and agency"
       ],
-      "next": "Greybox thermal route with independent geometry tests; verify source before binding fight and exit."
+      "next": "Greybox thermal route with independent geometry tests; verify source before binding fight and exit.",
+      "implementation": {
+        "status": "partial_source_prototype",
+        "scope": "Independent 2F thermal rehearsal only; no actor, victory, reserve or mandatory exit",
+        "paths": [
+          "unreal/MGRemaster/Source/MGRemaster/Public/MGFireSectorRules.h",
+          "unreal/MGRemaster/Source/MGRemaster/Private/MGFireApproach.cpp",
+          "tools/test_b2_drainage.cpp",
+          "docs/FIRE_THERMAL_APPROACH.md"
+        ],
+        "next": "Confirm source adjacency and encounter rules; native validate visual cues and geometry; then bind Fire Trooper actor and reserve/gate only after evidence."
+      }
     },
     {
       "id": "late.impostor",

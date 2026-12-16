@@ -4502,7 +4502,7 @@
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "unverified",
       "implementation_status": "source_prototype",
-      "constraints": "Provisional remake layout. Source candidate 9/27 reserved for later playback-verified contact; no encounter or scientist interaction.",
+      "constraints": "Provisional remake layout. Source candidate 9/27 remains reserved; no boss or scientist event bound. See B2_SECOND_FLOOR.md and FIRE_THERMAL_APPROACH.md.",
       "arrival": {
         "entry": "1F Card 06 reader (39100, 620) to 2F (42500, 0, 289)",
         "safe_observation": "West lift lobby with clear space and signs",
@@ -4512,7 +4512,8 @@
       "topology": {
         "adjacency": [
           "b2.lower_lobby",
-          "b2.north_lift"
+          "b2.north_lift",
+          "b2.thermal_approach"
         ],
         "gates": [
           "Exact earned Card 6, manual lift, destination clearance and durable save"
@@ -4526,7 +4527,7 @@
       "visual": {
         "forewarning": "Card 06 sign at the lower lobby",
         "reveal": "Lit service walks around solid plant island",
-        "spatial_readability": "Both paths meet at closed east security wing; signed return lift"
+        "spatial_readability": "Both paths meet at thermal service approach; signed return lift"
       },
       "audio": {
         "sources": [
@@ -4543,7 +4544,7 @@
         "exposure_windows": [
           "No forced timed input"
         ],
-        "pressure": "Exploration only; Fire Trooper not yet bound"
+        "pressure": "Exploration; optional thermal rehearsal to east, no Fire Trooper actor."
       },
       "timing": {
         "trigger": "Manual E/X at signed lift station",
@@ -4571,6 +4572,90 @@
       "test_evidence": [
         "tools/test_b2_drainage.cpp",
         "docs/B2_SECOND_FLOOR.md"
+      ]
+    },
+    {
+      "id": "b2.thermal_approach",
+      "stage": "B2 2F thermal service approach",
+      "beat_ids": [
+        "b2.thermal_cycle"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Optional original-extension heat rehearsal; no historical room or boss consequence claim. Existing floor bit; no extra item or story gate.",
+      "arrival": {
+        "entry": "East of the previous 2F endpoint at X 45800",
+        "safe_observation": "West vestibule and continuous safe north/south edges",
+        "first_goal": "Read warning labels and choose a route, or redirect next sector",
+        "landmark": "Vent station and paired labelled floor sectors"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.second_floor"
+        ],
+        "gates": [
+          "Existing Card 6 floor access only"
+        ],
+        "choices": [
+          "Use north or south continuous safe edge",
+          "Wait and cross a cooling/clear sector",
+          "Redirect the next cycle once from safe vent",
+          "Return west without interacting"
+        ],
+        "camera_clearance": "UE both shoulders and sign readability pending"
+      },
+      "visual": {
+        "forewarning": "Persistent north/south boundary pads and text labels",
+        "reveal": "Warning, hot, cooling and clear text; safe edges independent of colour",
+        "spatial_readability": "Central barrier and visible dry east refuge; no boss or door beyond reserved approach"
+      },
+      "audio": {
+        "sources": [
+          "Existing selection/denied cues at vent",
+          "Ambient sound pass pending"
+        ],
+        "occlusion": "Native mix pending",
+        "non_audio_equivalent": "World signs and floor-local HUD status"
+      },
+      "risk": {
+        "safe_points": [
+          "West vestibule",
+          "North and south outer edges",
+          "East refuge"
+        ],
+        "exposure_windows": [
+          "Only active sector and continuous contact over 0.75s can harm"
+        ],
+        "pressure": "Optional alternating fictional heat sectors; no mandatory combat"
+      },
+      "timing": {
+        "trigger": "Valid 2F local approach with both labelled pads available",
+        "hint_policy": "Optional world signs and HUD",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Distinct phase words and safe-edge signage",
+        "control_plan": "Normal movement and existing E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Death/reload",
+          "Missing visual actor",
+          "Invalid timing input"
+        ],
+        "recovery": "Reset to clear on leaving or reload; always return by both dry edges"
+      },
+      "tests": [
+        "Flood both edge routes excluding both sectors and console",
+        "30/60/120 Hz, warning, cooldown, exposure reset, one redirect per cycle",
+        "Missing visual cue fails safe; native camera, damage and controller validation pending"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "docs/FIRE_THERMAL_APPROACH.md"
       ]
     }
   ]

@@ -218,9 +218,9 @@
         "boss_fire",
         "boss_brad"
       ],
-      "layout": "Optional antenna recess off the 1F drain. Behind Door 05 the south lift goes down to the pump hall. Both sides of the island reach the records room. Card 6 opens a reversible 2F lift; two service walks converge at a reserved east security wing.",
+      "layout": "Optional antenna recess off the 1F drain. Behind Door 05 the south lift goes down to the pump hall. Both sides of the island reach the records room. Card 6 opens a reversible 2F lift; two service walks converge at an optional thermal rehearsal with two safe edge routes and a reserved east security endpoint.",
       "recovery": "North lift to 1F without either pickup. Ground signs and HQ remain available. 2F return lift reaches the 1F junction without another reward.",
-      "status": "Source prototype through basement, Card 6 and reversible second-floor approach. Impostor, Fire Trooper and scientist event remain unbound.",
+      "status": "Source prototype through basement, Card 6, reversible second-floor lift and thermal rehearsal. Impostor, Fire Trooper actor and scientist events remain unbound.",
       "source_room": "8/28, 12/0, 10/31, 10/6, 10/5, 10/28, 10/29, 10/2 and 12/2; 9/27 scientist contact candidate (static only)",
       "verification": "Unverified",
       "creative_design": [
