@@ -5,7 +5,7 @@ enum class Reason {None,Life,RequiredHostage,EscapeExpired};
 enum class Choice {Continue,Exit};
 struct Layout{
     static constexpr unsigned RecordRows=4;
-    static constexpr float Title=.16f,Cause=.29f,Radio=.34f,Record=.405f,RecordStep=.034f;
+    static constexpr float Title=.16f,Cause=.29f,Radio=.34f,Record=.43f,RecordStep=.034f;
     static constexpr float Menu=.61f,MenuStep=.095f,MenuHeight=.078f,Controls=.84f,Preserved=.90f;
 };
 static_assert(Layout::Record+Layout::RecordRows*Layout::RecordStep<Layout::Menu);

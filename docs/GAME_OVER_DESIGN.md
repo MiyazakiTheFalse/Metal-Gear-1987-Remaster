@@ -20,7 +20,7 @@ Comparative authority: [MGS1 official manual](https://metalgear.konami.net/manua
 1. On first committed failure, stop gameplay, clear active fire, movement and overlays, restore time scale, pause world; first cause wins.
 2. Original restrained failure cue, dark background, distinct red GAME OVER typography, 1995 radio-loss status, readable cause. No copied game assets or recordings. No flashing. Default Continue, keyboard arrows/D-pad and Enter/A.
 3. Continue loads the existing checkpoint without using the developer restart that deletes a slot. Practice mode option retained. Exit currently explicitly quits the game; eventual title-screen return must replace it when a functional title menu exists. No failure-state save. No artificial delay or forced repeated speech.
-4. Planned presentation: original contextual radio response, e.g. a brief failed contact attempt by a relevant support character, authored voice and caption, a readable fall/transition, skippable and reduced-motion friendly. These are not yet implemented. No impersonated actor recording or copied stinger.
+4. Presentation follow-on: original contextual radio response, e.g. a brief failed contact attempt by a relevant support character, authored voice and caption, a readable fall/transition, skippable and reduced-motion friendly. These are not yet implemented. No impersonated actor recording or copied stinger.
 
 ## Series-wide expectation register
 
@@ -32,7 +32,7 @@ Portable tests classify explicit failure and latch selection/confirmation. Nativ
 
 ## Track the complete series vocabulary
 
-[Series conventions spreadsheet](../data/series_conventions.csv) tracks 20 expected conventions, their current source or planned state, work/fix IDs and acceptance. It complements, rather than replaces, the 180 production reviews. No row is native-certified. FIX-040 records the interrupted prior restraint work as unfinished; it remains independent of Game Over. Both opening and field save paths reject failed players; failure input is non-consuming when ordinary gameplay shares the same controller keys. Native testing is required for actual paused input arbitration.
+[Series conventions spreadsheet](../data/series_conventions.csv) tracks 28 expected conventions, their current source or planned state, work/fix IDs and acceptance. It complements, rather than replaces, the 180 production reviews. No row is native-certified. FIX-040 records the interrupted prior restraint work as unfinished; it remains independent of Game Over. Both opening and field save paths reject failed players; failure input is non-consuming when ordinary gameplay shares the same controller keys. Native testing is required for actual paused input arbitration.
 
 ## Title integration
 
@@ -43,3 +43,5 @@ Game Over now includes the current attempt's mission-record snapshot. Continue r
 ## Doctrine 025 — failure punctuation (MGS-01/02/17)
 
 Doctrines 002/003/015/017/018/024. Original Big Boss loss-of-contact caption for life failure; neutral HQ status for reserved causes. Normalised separate title, cause, radio, four record lines, Continue/Exit and footer bands; width and height fitted text, no forced delay. Existing original stinger and immediate Continue unchanged. No copied voice or new canonical failure binding. Portable layout check across six heights; native font, paused input, audio, fall and recorded VO remain open. REV-ALL-UX/UI/CIN/SOUND; FIX-039/041/043.
+
+The life-failure caption is now source-bound; recorded speech, fall performance and native presentation remain outstanding. The original attempt-record label is preserved above the separate record band.

@@ -154,6 +154,7 @@ void AMGPrototypeHUD::DrawHUD()
         Line(FailureState.Cause==Failure::Reason::Life?TEXT("BIG BOSS: Come in, Snake. I've lost your signal."):TEXT("HQ / OPERATION CONTACT LOST"),
              HudGreen,Left,Height*L::Radio,.95f*UiScale,PanelW,Height*.05f);
         if(Mission){
+            Line(TEXT("TRANSMISSION LOST / ATTEMPT RECORD"),HudMuted,Left,Height*.395f,.72f*UiScale,PanelW,Height*.027f);
             const auto Lines=Mission->GetMissionRecordLines();
             for(int32 I=0;I<FMath::Min(Lines.Num(),int32(L::RecordRows));++I)
                 Line(Lines[I],HudMuted,Left,Height*(L::Record+I*L::RecordStep),.82f*UiScale,PanelW,Height*L::RecordStep*.88f);

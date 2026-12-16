@@ -36,6 +36,16 @@ class FrontEndContract(unittest.TestCase):
         self.assertIn('Failure::Choice::Exit?FString(TEXT("Title"))',confirm)
         self.assertIn('TEXT("CampaignRetry?Difficulty=%d")',confirm)
         self.assertNotIn("DeleteGameInSlot",confirm)
+    def test_game_over_reaction_and_record_do_not_delay_recovery(self):
+        hud=read("MGPrototypeHUD.cpp").split("if(Player->IsGameOver())",1)[1].split("if(Mission&&Mission->IsOpeningIntro())",1)[0]
+        self.assertIn("Failure::Layout",hud)
+        self.assertIn("BIG BOSS: Come in, Snake.",hud)
+        self.assertIn("TRANSMISSION LOST / ATTEMPT RECORD",hud)
+        self.assertIn("L::RecordRows",hud)
+        self.assertIn("L::Menu",hud)
+        self.assertIn("CONTINUE  /  LAST CHECKPOINT",hud)
+        self.assertNotIn("DialogueTimeRemaining",hud)
+
     def test_difficulty_persists_and_preferences_are_independent(self):
         player=read("MGPlayerCharacter.cpp")
         mission=read("MGGrayFoxMission.cpp")

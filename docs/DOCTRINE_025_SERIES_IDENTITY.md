@@ -23,3 +23,5 @@ For guards, item windows, radio, Game Over, exploration and optional humour, use
 ## Verification
 
 Native review: play without prior franchise knowledge and with experienced fans, observe rather than prompt recognition, ask what they understood and what they tried. Compare route/encounter decisions, player agency, actual state agreement, audio/caption priority and retry behaviour. Record revision, inputs/settings, captures, findings, confounds, fix IDs and reviewer. Missing source evidence, engine, final assets or player tests stay explicit blockers. No new native tests are claimed by adopting this doctrine.
+
+The [series identity implementation pass](SERIES_IDENTITY_IMPLEMENTATION_PASS.md) provides the current 28-convention coverage and actionable sequencing. It supplements the matrix, not the formal native review.
