@@ -326,6 +326,8 @@ void AMGGrayFoxMission::BeginPlay()
         // Never trust legacy coordinates after a layout change. Completed
         // v1 saves stay complete. All other saves resume at a legal anchor.
         const bool Legacy=Save->SchemaVersion==1;
+        const auto OpeningStock=Save->ReadOpeningStock();
+        const auto FieldStock=Save->ReadFieldStock();
         const uint32 R=Legacy ? ((F & MG_FOX_LEFT_PRISON) ?
             uint32(Tideworks::Intake|Tideworks::Relay|Tideworks::Quay) : 0u) : Save->ServiceFlags;
         if(!ForceOpening&&!Legacy&&Save->SchemaVersion==2){
@@ -349,8 +351,8 @@ void AMGGrayFoxMission::BeginPlay()
                 bSilencerOwned=Opening::Gate1(OpeningProgress)&&Save->bSilencerOwned;
                 bCardboardOwned=Opening::Gate1(OpeningProgress)&&Save->bCardboardOwned;
                 bMercenariesDefeated=Opening::Gate2(OpeningProgress)&&Save->bMercenariesDefeated;
-                OpeningAmmo=Opening::Has(OpeningProgress,Opening::Weapon)?FMath::Clamp(Save->OpeningAmmo,0,RescueRank::AmmoCap(Rescue.Class())):0;
-                OpeningRations=(Opening::Has(OpeningProgress,Opening::Ration)||Opening::Has(OpeningProgress,Opening::GasRation))?FMath::Clamp(Save->OpeningRations,0,RescueRank::RationCap(Rescue.Class())):0;
+                OpeningAmmo=Opening::Has(OpeningProgress,Opening::Weapon)?FMath::Clamp(OpeningStock[InventoryCheckpoint::Handgun],0,RescueRank::AmmoCap(Rescue.Class())):0;
+                OpeningRations=(Opening::Has(OpeningProgress,Opening::Ration)||Opening::Has(OpeningProgress,Opening::GasRation))?FMath::Clamp(OpeningStock[InventoryCheckpoint::Ration],0,RescueRank::RationCap(Rescue.Class())):0;
             }
         }
         if (bValid && (Legacy || Save->SchemaVersion==2) && (F & MG_FOX_CAPTURED)
@@ -369,19 +371,19 @@ void AMGGrayFoxMission::BeginPlay()
             if(!Legacy && (F&MG_FOX_LEFT_PRISON) && Annex3::Valid(Save->AnnexProgress)){
                 AnnexProgress=Save->AnnexProgress;
                 bUnwantedTransmitter=Annex3::Has(AnnexProgress,Annex3::Gear)&&Save->bUnwantedTransmitter;
-                SavedAnnexAmmo=FMath::Clamp(Save->AnnexAmmo,0,RescueRank::AmmoCap(Rescue.Class()));
-                SavedAnnexRations=FMath::Clamp(Save->AnnexRations,0,RescueRank::RationCap(Rescue.Class()));
-                SavedChaff=FMath::Clamp(Save->AnnexChaff,0,2);
+                SavedAnnexAmmo=FMath::Clamp(FieldStock[InventoryCheckpoint::Handgun],0,RescueRank::AmmoCap(Rescue.Class()));
+                SavedAnnexRations=FMath::Clamp(FieldStock[InventoryCheckpoint::Ration],0,RescueRank::RationCap(Rescue.Class()));
+                SavedChaff=FMath::Clamp(FieldStock[InventoryCheckpoint::Chaff],0,2);
                 if(Annex3::LandingOpen(AnnexProgress)&&UpperWing::Valid(Save->UpperProgress)){
                     UpperProgress=Save->UpperProgress;
-                    SavedSmgAmmo=UpperWing::Has(UpperProgress,UpperWing::Smg)?FMath::Clamp(Save->SmgAmmo,0,2*RescueRank::AmmoCap(Rescue.Class())):0;
-                    const auto Stock=Specialist::Restore(!Legacy&&UpperWing::Has(UpperProgress,UpperWing::KidDefeated),Save->bLauncherOwned,Save->LauncherAmmo,Rescue.Class());
+                    SavedSmgAmmo=UpperWing::Has(UpperProgress,UpperWing::Smg)?FMath::Clamp(FieldStock[InventoryCheckpoint::Smg],0,2*RescueRank::AmmoCap(Rescue.Class())):0;
+                    const auto Stock=Specialist::Restore(!Legacy&&UpperWing::Has(UpperProgress,UpperWing::KidDefeated),Save->bLauncherOwned,FieldStock[InventoryCheckpoint::Launcher],Rescue.Class());
                     bLauncherOwned=Stock.Owned;SavedLauncherAmmo=Stock.Rounds;
                     bHindDefeated=UpperWing::RoofReady(UpperProgress)&&bLauncherOwned&&Save->bHindDefeated;
                     RoofJourneyState=RoofJourney::Restore(Legacy?0u:Save->RoofJourneyState,UpperWing::RoofReady(UpperProgress),UpperWing::Has(UpperProgress,UpperWing::Parachute));
                     const bool Landed=RoofJourney::Has(RoofJourneyState,RoofJourney::Landed);
                     bSavedGameMines=!Legacy&&Landed&&Save->bGameMinesOwned;
-                    SavedGameMineStock=TankGame::RestoreStock(Landed,bSavedGameMines,Save->GameMineStock);
+                    SavedGameMineStock=TankGame::RestoreStock(Landed,bSavedGameMines,FieldStock[InventoryCheckpoint::Mine]);
                     TankProgress=TankGame::RestoreProgress(Landed,bSavedGameMines,Save->TankProgress);
                     bB2Admitted=!Legacy&&B2Entry::ValidAdmission(Landed,TankProgress>=TankGame::Goals,Annex3::Has(AnnexProgress,Annex3::Uniform),Save->bB2Admitted);
                     WorksProgress=B2Drain::Restore(Save->B2Works,bB2Admitted,RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt));
@@ -597,6 +599,7 @@ bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedH
     Save->ServiceFlags=ServiceFlags;
     Save->MissionFlags = Flags;
     Save->CheckpointLocation = Player ? Player->GetActorLocation() : CellStart;
+    Save->WriteStockMaps(true);
     if (!UGameplayStatics::SaveGameToSlot(Save, SaveSlot, 0)){
         UE_LOG(LogTemp, Warning, TEXT("Gray Fox: could not save mission checkpoint"));return false;
     }
@@ -789,7 +792,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
             if(VictorySave.Pending()){Player->NotifyFeedback(TEXT("CHECKPOINT PENDING / WAIT TO TRANSFER"),TEXT("denied"));return true;}
             if(!SaveProgress(Player)){Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));return true;}
             const auto* Saved=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
-            if (!Saved || !Freight::CompletedRescue(Saved->SchemaVersion,Saved->MissionFlags,Saved->ServiceFlags)
+            if (!Saved || !Saved->StockMapsMatchLegacy() || !Freight::CompletedRescue(Saved->SchemaVersion,Saved->MissionFlags,Saved->ServiceFlags)
                 || Saved->bOpeningCampaign!=bOpeningCampaign || Saved->OpeningProgress!=OpeningProgress || Saved->RescuedPrisoners!=Rescue.Rescued || Saved->HarmedPrisoners!=Rescue.Harmed || Saved->bUnwantedTransmitter!=bUnwantedTransmitter || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->bMercenariesDefeated!=bMercenariesDefeated || Saved->bBinocularsOwned!=bBinocularsOwned || Saved->bCardboardOwned!=bCardboardOwned || Saved->bSilencerOwned!=bSilencerOwned || Saved->SmgAmmo!=SavedSmgAmmo || Saved->bLauncherOwned!=bLauncherOwned || Saved->LauncherAmmo!=SavedLauncherAmmo || Saved->bHindDefeated!=bHindDefeated || Saved->RoofJourneyState!=RoofJourneyState || Saved->TankProgress!=TankProgress || Saved->bB2Admitted!=bB2Admitted || Saved->B2Works!=WorksProgress || Saved->bB2LiftCheckpoint || Saved->bGameMinesOwned!=bSavedGameMines || Saved->GameMineStock!=SavedGameMineStock || (Player->GetEquipment()&&(Saved->EquippedWeaponId!=Player->GetEquipment()->GetEquippedWeaponId()||Saved->EquippedItemId!=Player->GetEquipment()->GetEquippedItemId())) || Saved->UpperProgress!=UpperProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
             {
                 Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));

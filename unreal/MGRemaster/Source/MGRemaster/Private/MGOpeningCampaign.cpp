@@ -232,6 +232,7 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
     Save->HarmedPrisoners=Rescue.Harmed;
     Save->OpeningAmmo=NextAmmo;
     Save->OpeningRations=NextRations;
+    Save->WriteStockMaps(false);
     if(!bCapture){Save->EquippedWeaponId=E->GetEquippedWeaponId();Save->EquippedItemId=E->GetEquippedItemId();}
     Save->MissionFlags=bCapture?uint32(MG_FOX_CAPTURED|MG_FOX_CONFISCATED):0u;
     Save->CheckpointLocation=bCapture?FVector(-950,0,-11):Player->GetActorLocation();

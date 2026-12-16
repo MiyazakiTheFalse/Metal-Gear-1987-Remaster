@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/SaveGame.h"
+#include "MGInventoryCheckpoint.h"
 #include "MGGrayFoxSaveGame.generated.h"
 
 /** Durable slice state. A production save will extend this with mission inventory. */
@@ -102,6 +103,44 @@ public:
     int32 OpeningAmmo=0;
     UPROPERTY(SaveGame)
     int32 OpeningRations=0;
+    // Additive schema 2: stable-ID quantity snapshots. Legacy scalars remain
+    // dual-written; mission flags still own access and item ownership.
+    UPROPERTY(SaveGame)
+    TMap<FName,int32> OpeningStockById;
+    UPROPERTY(SaveGame)
+    TMap<FName,int32> FieldStockById;
+
+    InventoryCheckpoint::Opening LegacyOpeningStock() const {
+        return {OpeningAmmo,OpeningRations};
+    }
+    InventoryCheckpoint::Field LegacyFieldStock() const {
+        return {AnnexAmmo,AnnexRations,AnnexChaff,SmgAmmo,LauncherAmmo,GameMineStock};
+    }
+    InventoryCheckpoint::Opening ReadOpeningStock() const {
+        return InventoryCheckpoint::Resolve(InventoryCheckpoint::OpeningIds,
+            OpeningStockById.Num(),[this](const char* Id){
+                return OpeningStockById.Find(FName(UTF8_TO_TCHAR(Id)));
+            },LegacyOpeningStock());
+    }
+    InventoryCheckpoint::Field ReadFieldStock() const {
+        return InventoryCheckpoint::Resolve(InventoryCheckpoint::FieldIds,
+            FieldStockById.Num(),[this](const char* Id){
+                return FieldStockById.Find(FName(UTF8_TO_TCHAR(Id)));
+            },LegacyFieldStock());
+    }
+    void WriteStockMaps(bool bField){
+        OpeningStockById.Reset();FieldStockById.Reset();
+        InventoryCheckpoint::Write(InventoryCheckpoint::OpeningIds,LegacyOpeningStock(),
+            [this](const char* Id,int Value){OpeningStockById.Add(FName(UTF8_TO_TCHAR(Id)),Value);});
+        if(bField)InventoryCheckpoint::Write(InventoryCheckpoint::FieldIds,LegacyFieldStock(),
+            [this](const char* Id,int Value){FieldStockById.Add(FName(UTF8_TO_TCHAR(Id)),Value);});
+    }
+    bool StockMapsMatchLegacy() const {
+        return InventoryCheckpoint::Matches(InventoryCheckpoint::OpeningIds,OpeningStockById.Num(),
+            [this](const char* Id){return OpeningStockById.Find(FName(UTF8_TO_TCHAR(Id)));},LegacyOpeningStock())
+            &&InventoryCheckpoint::Matches(InventoryCheckpoint::FieldIds,FieldStockById.Num(),
+            [this](const char* Id){return FieldStockById.Find(FName(UTF8_TO_TCHAR(Id)));},LegacyFieldStock());
+    }
     // Snapshot used only for an explicit return from optional Transfer 047.
     UPROPERTY(SaveGame)
     float TransferReturnHealth=100.f;
