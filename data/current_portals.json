@@ -28,7 +28,8 @@
     "court.landing",
     "court.card_corridor",
     "court.card_store",
-    "desert.supply_road"
+    "desert.supply_road",
+    "desert.vehicle_post"
   ],
   "edges": [
     {
@@ -754,6 +755,34 @@
       ],
       "kind": "physical",
       "evidence": "Remake-authored reversible ground approach; no new card/gear gate"
+    },
+    {
+      "id": "portal.desert.vehicle_post.out",
+      "from": "desert.supply_road",
+      "to": "desert.vehicle_post",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Reversible prototype vehicle post; B2 boundary closed"
+    },
+    {
+      "id": "portal.desert.vehicle_post.back",
+      "from": "desert.vehicle_post",
+      "to": "desert.supply_road",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Reversible prototype vehicle post; B2 boundary closed"
     }
   ],
   "mode_transitions": [

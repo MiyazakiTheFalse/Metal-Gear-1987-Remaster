@@ -55,7 +55,7 @@ int32 AMGGrayFoxMission::FocusedTank(const AMGPlayerCharacter* Player)const{
 }
 FString AMGGrayFoxMission::TankPrompt(int32 A)const{
     if(A==Supply)return TEXT("E / X   Check vehicle-post mine supply");
-    return TankToken==A?TEXT("E / X   Cancel game mine"):TEXT("E / X   Prepare game mine");
+    return TankToken==A?TEXT("E / X   Recover mine"):TEXT("E / X   Ready mine");
 }
 bool AMGGrayFoxMission::InteractTank(AMGPlayerCharacter* Player,int32 A){
     using namespace TankGame;
@@ -96,7 +96,7 @@ void AMGGrayFoxMission::TickTank(float Dt,AMGPlayerCharacter* Player){
             if(Player->GetEquipment()->CommitTankCredit(TankProgress,[&]{return SaveProgress(Player);})){
                 TankToken=INDEX_NONE;
                 Tank->Cue(TEXT("tank_credit"));
-                Player->NotifyFeedback(TankProgress>=Goals?TEXT("TANK DISABLED / VEHICLE POST SECURE"):TEXT("TANK / GAME MINE CONTACT"),NAME_None);
+                Player->NotifyFeedback(TankProgress>=Goals?TEXT("TANK DISABLED / VEHICLE POST SECURE"):TEXT("TANK / CONTACT CONFIRMED"),NAME_None);
             }else Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / MINE RETAINED"),TEXT("denied"));
         }
         Tank->Present(TankCycle,TankProgress>=Goals);

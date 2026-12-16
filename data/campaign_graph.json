@@ -178,9 +178,9 @@
         "boss_tank",
         "b2_access"
       ],
-      "layout": "Short surveyed central field, safe perimeter supply road, lorry reserve, reversible courtyard access; east checkpoint closed pending tank.",
+      "layout": "Survey field, perimeter road and supply lorry connect to vehicle post; B2 closed pending identity gate.",
       "recovery": "Truck resupply; return to B1",
-      "status": "Desert I source prototype; tank and B2 identity gate pending.",
+      "status": "Desert I and Tank source prototype; B2 identity gate pending.",
       "source_room": null,
       "verification": "Unverified"
     },

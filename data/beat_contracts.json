@@ -1911,6 +1911,52 @@
       "test_evidence": [
         "tools/test_desert_rules.cpp"
       ]
+    },
+    {
+      "id": "desert.tank",
+      "kind": "boss",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Preserve original game-mine encounter identity through observable vehicle movement.",
+      "trigger": "Enter vehicle post after courtyard access",
+      "action": "Read the authored course; use the game-specific contact interaction or retreat",
+      "visual": {
+        "foreshadow": "Visible vehicle and supply route",
+        "impact": "Vehicle movement and contact confirmation",
+        "aftermath": "Disabled vehicle, closed B2 boundary until next implementation"
+      },
+      "audio": {
+        "origin": "Original warning/movement cues",
+        "response": "Settle and contact cues",
+        "non_audio_equivalent": "Motion and captions"
+      },
+      "timing": {
+        "start_event": "Enter engagement area",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Durable game stock and encounter credit",
+        "persistence": "Validated additive Tank progress and stock",
+        "ai_knowledge": "Authored course independent of hidden inventory"
+      },
+      "interruptions": [
+        "Retreat",
+        "Failed save",
+        "Reload"
+      ],
+      "verification": [
+        "All phases",
+        "Credit rollback",
+        "Local supply and retry",
+        "Native playtest"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified",
+      "test_evidence": [
+        "tools/test_tank_game.cpp"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

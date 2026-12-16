@@ -364,8 +364,8 @@
       "basis": "MSX radio + MGS codec presentation",
       "acceptance": "Contacts at appropriate milestones; repeatable intel, no premature spoiler",
       "status": "partial",
-      "evidence": "Two contextual channels Signature authority design: docs/BIG_BOSS_AUTHORITY_DESIGN.md. Early attributed HQ strip and separate factual objective, portable source-gated order policy and tests; no late events activated or source sequence assumed.",
-      "verification": "source_checked"
+      "evidence": "Two contextual channels Signature authority design: docs/BIG_BOSS_AUTHORITY_DESIGN.md. Early attributed HQ strip and separate factual objective, portable source-gated order policy and tests; no late events activated or source sequence assumed.  Ten new paired contextual conversations (20 alternatives) for rooftop, courtyard, desert and Tank. Stable IDs and pure selection rules; no new unsupported channels or spoilers. Master script coverage register required.",
+      "verification": "unverified"
     },
     {
       "id": "ROOF",
@@ -410,8 +410,8 @@
       "basis": "MSX traversal + MGSV observation",
       "acceptance": "Reveal hazards, safe verge, B1 return and correct uniform gate",
       "status": "partial",
-      "evidence": "Connected courtyard-to-desert source prototype, active local detector echoes in world and radar, fictional swept contact with one hit per tile per attempt, safe perimeter alternatives, supply lorry durable capped ammunition, reversible B1 route and closed east staging. Exact source route, vehicle encounter, uniform gate, finished art and UE testing pending. See docs/DESERT_I_DESIGN.md.",
-      "verification": "source_checked"
+      "evidence": "Connected courtyard-to-desert source prototype, active local detector echoes in world and radar, fictional swept contact with one hit per tile per attempt, safe perimeter alternatives, supply lorry durable capped ammunition, reversible B1 route and closed east staging. Exact source route, vehicle encounter, uniform gate, finished art and UE testing pending. See docs/DESERT_I_DESIGN.md.  Connected vehicle post; lorry now provides separate specialist game stock.",
+      "verification": "unverified"
     },
     {
       "id": "TANK",
@@ -424,7 +424,7 @@
       "basis": "MSX encounter + MGS vehicle spectacle",
       "acceptance": "Readable movement, game-tool counterplay and reserve, durable victory",
       "status": "partial",
-      "evidence": "Portable rules",
+      "evidence": "Portable rules Source-integrated primitive vehicle proxy, observable course, durable game stock and three credits, bounded contact, reserve and retreat. B2 identity gate, exact source placement, animation and UE testing pending.",
       "verification": "unverified"
     },
     {

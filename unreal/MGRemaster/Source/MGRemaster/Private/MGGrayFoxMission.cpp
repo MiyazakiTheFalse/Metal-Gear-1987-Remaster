@@ -22,6 +22,7 @@
 #include "MGCommandRules.h"
 #include "MGHindD.h"
 #include "MGTank.h"
+#include "MGCodecExpansion.h"
 #include "MGGrayFoxSaveGame.h"
 #include "MGPlayerCharacter.h"
 #include "Components/StaticMeshComponent.h"
@@ -984,8 +985,20 @@ FString AMGGrayFoxMission::GetRecentDialogue() const
 
 FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
 {
-    if(!bOpeningActive&&RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&Desert::InSector(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return Channel==0?TEXT("SCHNEIDER: The supply road follows the old perimeter. The survey kit will show local hazards."):TEXT("BIG BOSS: Continue towards the next building.");
-    if(!bOpeningActive&&RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt))return Channel==0?TEXT("SCHNEIDER: Check the east service rooms. There may be an access card."):TEXT("BIG BOSS: Find the scientist. Stay alert.");
+    CodecExpansion::Evidence E;
+    E.opening=bOpeningActive;E.atCourt=RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt);
+    const auto P=CurrentLocation;
+    E.tank=TankGame::InArena(P.X,P.Y,P.Z);E.tankWon=TankProgress>=TankGame::Goals;
+    E.desert=Desert::InSector(P.X,P.Y,P.Z);E.card4=RoofJourney::Has(RoofJourneyState,RoofJourney::Card4);
+    E.roofReady=UpperWing::RoofReady(UpperProgress);
+    E.detectorRoom=RoofJourney::InDetector(P.X,P.Y,P.Z);E.detector=RoofJourney::Has(RoofJourneyState,RoofJourney::Detector);
+    E.lookout=P.X>=Roof::BridgeEnd&&P.X<Roof::End&&Roof::Level(P.Z);
+    E.hindWon=bHindDefeated;E.deck=P.X>=Roof::DeckStart&&P.X<Roof::BridgeEnd&&Roof::Level(P.Z);
+    const auto Context=CodecExpansion::Select(E);
+    if(Context!=CodecExpansion::Context::None){
+        const auto& Record=CodecExpansion::Read(Context);
+        return FString(UTF8_TO_TCHAR(Channel==0?Record.Resistance:Record.Command));
+    }
     if(!bOpeningActive&&CurrentLocation.X>11420){
         if(UpperWing::Has(UpperProgress,UpperWing::KidDefeated)){
             if(Channel==0)return TEXT("SCHNEIDER: The outer walkway skirts the vents. Follow it to the sheltered crossing.");

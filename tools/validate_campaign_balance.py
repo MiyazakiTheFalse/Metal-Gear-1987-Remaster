@@ -68,7 +68,7 @@ def validate():
         for roof in range(16):
             if roof&14 and (not roof&2 or not u&16):continue
             reached=reach(p,"upper.roof_lookout",63,255,63,False,u,roof)
-            for room in ("court.landing","court.card_corridor","court.card_store","desert.supply_road"):
+            for room in ("court.landing","court.card_corridor","court.card_store","desert.supply_road","desert.vehicle_post"):
                 assert (room in reached)==bool(u&24==24 and roof&2)
             if "court.landing" in reached:assert "upper.roof_lookout" in reach(p,"court.landing",63,255,63,False,u,roof)
     return count

@@ -3299,10 +3299,11 @@
       },
       "topology": {
         "adjacency": [
-          "court.card_store"
+          "court.card_store",
+          "desert.vehicle_post"
         ],
         "gates": [
-          "Existing courtyard access; eastern boundary closed pending tank implementation"
+          "Courtyard access; east opening to vehicle post"
         ],
         "choices": [
           "Detector-led central survey",
@@ -3364,6 +3365,86 @@
       ],
       "test_evidence": [
         "tools/test_desert_rules.cpp"
+      ]
+    },
+    {
+      "id": "desert.vehicle_post",
+      "stage": "Tank / vehicle post",
+      "beat_ids": [
+        "desert.tank"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Closed B2 boundary pending social gate; no canonical room coordinates asserted",
+      "arrival": {
+        "entry": "East supply road",
+        "safe_observation": "West threshold before engagement",
+        "first_goal": "Observe vehicle cycle and prepare from supply lorry",
+        "landmark": "Armoured vehicle and eastern security checkpoint"
+      },
+      "topology": {
+        "adjacency": [
+          "desert.supply_road"
+        ],
+        "gates": [
+          "Courtyard access; B2 still closed"
+        ],
+        "choices": [
+          "Observe",
+          "Use game-mine interaction",
+          "Retreat for supplies"
+        ],
+        "camera_clearance": "UE pending"
+      },
+      "visual": {
+        "forewarning": "Vehicle silhouette, wheel-worn yard and warning caption",
+        "reveal": "Movement cycle and authored game contact markers",
+        "spatial_readability": "Three lanes and edge refuge"
+      },
+      "audio": {
+        "sources": [
+          "Warning, movement, settle and credit cues"
+        ],
+        "occlusion": "Pending",
+        "non_audio_equivalent": "Motion and captions"
+      },
+      "risk": {
+        "safe_points": [
+          "West threshold",
+          "Outer edges"
+        ],
+        "exposure_windows": [
+          "Read movement and wait"
+        ],
+        "pressure": "Abstract contact event; no mandatory damage"
+      },
+      "timing": {
+        "trigger": "Actual arena engagement",
+        "hint_policy": "Optional character-specific Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Motion and credit captions",
+        "control_plan": "Existing weapon window and interaction"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Death/reload",
+          "Failed save"
+        ],
+        "recovery": "Durable credits and capped nearby resupply"
+      },
+      "tests": [
+        "Complete at 30/60/120 Hz",
+        "Failed save retains stock and credit",
+        "Retreat preserves committed progress",
+        "Native clearance and visibility"
+      ],
+      "test_evidence": [
+        "tools/test_tank_game.cpp"
       ]
     }
   ]
