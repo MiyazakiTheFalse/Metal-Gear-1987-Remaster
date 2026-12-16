@@ -14,6 +14,9 @@ $Build = Join-Path $UnrealRoot 'Engine\Build\BatchFiles\Build.bat'
 $Stamp = Join-Path $Repo 'unreal\MGRemaster\Saved\ContentPreparation.json'
 foreach ($File in @($Project,$Editor,$Build)) { if (!(Test-Path $File)) { throw "Missing: $File" } }
 if (!(Get-Command python -ErrorAction SilentlyContinue)) { throw 'Python is required' }
+# Fail on invalid catalog or missing inputs before invoking Unreal or writing Content.
+& python -m unittest discover -s (Join-Path $Repo 'tools') -p 'test_native_content_preflight.py'
+if ($LASTEXITCODE -ne 0) { throw 'Native content input preflight failed' }
 $PlanArgs = @((Join-Path $Repo 'tools\content_catalog.py'))
 if ($Module) { $PlanArgs += @('--modules', ($Module -join ',')) }
 if ($Launch) { $PlanArgs += '--require-complete' }

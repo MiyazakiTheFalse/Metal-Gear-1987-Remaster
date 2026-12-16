@@ -94,11 +94,12 @@ def tone(t, start, length, low, high, weight):
     release = min(1., (length-u) / .055)
     phase = 2*math.pi*(low*u + (high-low)*u*u/(2*length))
     return weight*attack*release*(.78*math.sin(phase)+.15*math.sin(2*phase)+.07*math.sin(3*phase))
-def build(names=None):
+def build(names=None, output=None):
+    output = OUT if output is None else Path(output)
     selected = list(CUES) if names is None else names
     if len(set(selected)) != len(selected) or not set(selected) <= CUES.keys():
         raise ValueError("Unknown or duplicate feedback cue")
-    OUT.mkdir(parents=True, exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
     for name in selected:
         duration, tones, noise = CUES[name]
         rng = random.Random(name)
@@ -111,7 +112,7 @@ def build(names=None):
             env = min(1.,t/.006)*max(0.,1-t/duration)**1.7
             signal.append(sum(tone(t,*spec) for spec in tones) + noise*env*(raw-previous))
         peak = max(1e-8, max(abs(v) for v in signal))
-        with wave.open(str(OUT/(name+".wav")), "wb") as w:
+        with wave.open(str(output/(name+".wav")), "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)
             w.writeframes(struct.pack("<"+"h"*len(signal), *(round(v/peak*24500) for v in signal)))
         print(name, len(signal), "samples")

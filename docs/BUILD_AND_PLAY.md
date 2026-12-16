@@ -31,3 +31,7 @@ Portable tests are not Unreal compilation or gameplay verification. No successfu
 Launch starts at title. Continue loads a recognised campaign checkpoint; New Game requires explicit selection and briefing deployment, with a verified byte backup if a save exists. Rescue Practice uses its own GrayFoxPracticeV1 slot, including the Transfer 047 round trip. F9 reloads the current slot (no deletion); F10 returns to title and discards unsaved progress. Game Over Exit returns to title. Test invalid/legacy/corrupt saves and backup failure before native acceptance.
 
 New Game selects difficulty before briefing. Options at title adjusts camera sensitivity, invert Y, incoming hint prompts and radar assist; these persist in local user configuration, not the campaign. Existing saves default Normal. See Doctrine 018 for scope and native acceptance.
+
+## Public native-input preflight
+
+The public source gate now includes the full content dependency closure, asset dimensions, source reader synthetic checks and actual temporary synthesis/PCM validation of every required feedback cue. The diagnostic and content preparation entry points run the same native-input preflight before Rust/UBT or writing Unreal Content. No generated WAVs are retained by the tests. These checks cannot certify UE imports, UHT, linking, actual rendering or play. Exact-edition reader checks remain skipped without the private archive. Use the current PR revision and attach the diagnostic report plus complete console log; do not treat a source-gate result as a successful editor build.

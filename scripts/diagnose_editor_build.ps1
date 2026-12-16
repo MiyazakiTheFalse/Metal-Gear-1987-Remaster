@@ -37,6 +37,9 @@ try {
     if ($EngineVersion.MajorVersion -ne 5 -or $EngineVersion.MinorVersion -ne 9) {
         Write-BuildLine 'NOTE: This is not the primary repository-configured UE5.9 target; record this distinction.'
     }
+    Write-BuildLine 'Checking engine-neutral native content prerequisites...'
+    & python -m unittest discover -s (Join-Path $Repo 'tools') -p 'test_native_content_preflight.py' *>&1 | ForEach-Object { Write-BuildLine "$_" }
+    if ($LASTEXITCODE -ne 0) { throw 'Native content input preflight failed. See test diagnostics above.' }
     $Stage = 'rust'
     Write-BuildLine "MG_STAGE: $Stage"
     if ($SkipRustBuild) {
