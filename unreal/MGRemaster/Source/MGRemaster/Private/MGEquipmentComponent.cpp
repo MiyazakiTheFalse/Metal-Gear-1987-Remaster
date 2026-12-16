@@ -335,33 +335,25 @@ InventoryRules::AwardResult UMGEquipmentComponent::AwardDurably(FName Id,int32 C
 }
 bool UMGEquipmentComponent::AwardItem(FName Id, int32 Count)
 {
-    if (Count <= 0) return false;
-    for (FMGEquipmentEntry& E : Items)
-        if (E.Id == Id && Id != FName(TEXT("NONE")))
-        {
-            if(!E.bConsumable){
-                if(E.bOwned)return false;
-                E.bOwned=true; E.Quantity=0; return true;
-            }
-            const int32 Cap=Id==FName(TEXT("RATION"))?GetRationCapacity():
-                Id==FName(TEXT("CHAFF"))?2:Id==FName(TEXT("CHARGE"))?1:999;
-            const int32 Next=InventoryRules::AddClamped(E.Quantity,Count,Cap);
-            if(Next<=E.Quantity)return false;
-            E.bOwned=true; E.Quantity=Next; return true;
-        }
+    if(bConfiscated||Id.IsNone()||Id==FName(TEXT("NONE")))return false;
+    for(auto& E:Items)if(E.Id==Id){
+        const int32 Cap=Id==FName(TEXT("RATION"))?GetRationCapacity():
+            Id==FName(TEXT("CHAFF"))?2:Id==FName(TEXT("CHARGE"))?1:0;
+        return InventoryRules::AwardStock(E.bOwned,E.Quantity,Count,Cap,
+            E.bConsumable?InventoryRules::StockKind::Consumable:InventoryRules::StockKind::Ownership);
+    }
     return false;
 }
 bool UMGEquipmentComponent::AwardWeapon(FName Id, int32 Ammo)
 {
-    if (Ammo < 0) return false;
-    for (FMGEquipmentEntry& E : Weapons)
-        if (E.Id == Id && Id != FName(TEXT("NONE")))
-        {
-            const int32 Next=InventoryRules::AddClamped(E.Quantity,Ammo,
-                Id==FName(TEXT("HANDGUN"))?GetAmmoCapacity():Id==FName(TEXT("SMG"))?GetSmgCapacity():Id==FName(TEXT("GRENADE_LAUNCHER"))?GetLauncherCapacity():Id==FName(TEXT("MINE"))?int32(TankGame::Capacity):0);
-            if(E.bOwned&&Next<=E.Quantity)return false;
-            E.bOwned=true; E.Quantity=Next; return true;
-        }
+    if(bConfiscated||Id.IsNone()||Id==FName(TEXT("NONE")))return false;
+    for(auto& E:Weapons)if(E.Id==Id){
+        const int32 Cap=Id==FName(TEXT("HANDGUN"))?GetAmmoCapacity():
+            Id==FName(TEXT("SMG"))?GetSmgCapacity():
+            Id==FName(TEXT("GRENADE_LAUNCHER"))?GetLauncherCapacity():
+            Id==FName(TEXT("MINE"))?int32(TankGame::Capacity):0;
+        return InventoryRules::AwardStock(E.bOwned,E.Quantity,Ammo,Cap,InventoryRules::StockKind::Weapon);
+    }
     return false;
 }
 

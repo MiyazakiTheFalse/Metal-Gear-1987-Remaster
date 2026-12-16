@@ -1,8 +1,35 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGInventoryRules.h"
 #include <cassert>
 #include <climits>
+#include <initializer_list>
 int main(){
     using namespace InventoryRules;
+    // Ownership, quantity and class limits share one policy across stable IDs.
+    for(int cap : {1,2,8,16,32,64}){
+        bool owned=false;int stock=99;
+        assert(!AwardStock(owned,stock,0,cap,StockKind::Consumable));
+        assert(!owned&&stock==99);
+        assert(AwardStock(owned,stock,INT_MAX,cap,StockKind::Consumable));
+        assert(owned&&stock==cap);
+        assert(!AwardStock(owned,stock,1,cap,StockKind::Consumable));
+        owned=false;stock=99;
+        assert(AwardStock(owned,stock,0,cap,StockKind::Weapon));
+        assert(owned&&stock==0);
+        assert(!AwardStock(owned,stock,0,cap,StockKind::Weapon));
+        assert(AwardStock(owned,stock,1,cap,StockKind::Weapon)&&stock==1);
+    }
+    bool owned=false;int stock=9;
+    assert(!AwardStock(owned,stock,1,0,StockKind::Consumable));
+    assert(!AwardStock(owned,stock,0,0,StockKind::Weapon));
+    assert(!AwardStock(owned,stock,-1,8,StockKind::Weapon));
+    assert(!owned&&stock==9);
+    assert(AwardStock(owned,stock,1,0,StockKind::Ownership)&&owned&&stock==0);
+    assert(!AwardStock(owned,stock,1,0,StockKind::Ownership));
+    struct Entry{bool owned=false;int stock=0;};
+    Entry item;
+    assert(DurableAward(item,[&]{return AwardStock(item.owned,item.stock,2,8,StockKind::Consumable);},
+        []{return false;})==AwardResult::SaveFailed);
+    assert(!item.owned&&item.stock==0);
     assert(AddClamped(7,INT_MAX,8)==8);
     assert(AddClamped(8,1,8)==8);
     assert(AddClamped(-5,2,8)==2);

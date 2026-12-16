@@ -48,6 +48,22 @@ constexpr int AddClamped(int current,int amount,int cap){
     if(amount<=0)return base;
     return amount>=cap-base?cap:base+amount;
 }
+// Shared stock policy: ownership-only equipment never stacks; weapons can be
+// owned empty, while consumable pickups require a positive bounded quantity.
+enum class StockKind { Ownership, Consumable, Weapon };
+constexpr bool AwardStock(bool& owned,int& quantity,int amount,int cap,StockKind kind){
+    if(amount<0)return false;
+    if(kind==StockKind::Ownership){
+        if(amount==0||owned)return false;
+        owned=true;quantity=0;return true;
+    }
+    if(cap<=0||(kind==StockKind::Consumable&&amount==0))return false;
+    const int base=owned?quantity:0;
+    const int next=AddClamped(base,amount,cap);
+    if(kind==StockKind::Consumable&&next<=0)return false;
+    if(owned&&next<=quantity)return false;
+    owned=true;quantity=next;return true;
+}
 template<class Predicate>
 int SafeSelection(int index,int count,Predicate available){
     return index>=0&&index<count&&available(index)?index:0;
