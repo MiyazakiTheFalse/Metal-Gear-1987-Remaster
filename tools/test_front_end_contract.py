@@ -42,6 +42,7 @@ class FrontEndContract(unittest.TestCase):
         opening=read("MGOpeningCampaign.cpp")
         self.assertIn("NewCampaign?Difficulty=%d",player)
         self.assertIn("Decode(Save->CampaignDifficulty)",mission)
+        self.assertIn("CampaignRetry?Difficulty=%d",mission.split("void AMGGrayFoxMission::RestartMission()",1)[1])
         self.assertIn("SetCampaignDifficulty(CampaignDifficulty)",mission)
         for source in (mission,opening):
             self.assertIn("Save->CampaignDifficulty=uint8(CampaignDifficulty)",source)

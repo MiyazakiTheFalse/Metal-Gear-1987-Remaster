@@ -1338,5 +1338,5 @@ void AMGGrayFoxMission::RestartMission()
 {
     if(bCheckpointReadOnly)return;
     UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,
-        CheckpointSlots::IsPractice(GetWorld())?TEXT("RescuePractice"):TEXT("CampaignRetry"));
+        CheckpointSlots::IsPractice(GetWorld())?FString(TEXT("RescuePractice")):FString::Printf(TEXT("CampaignRetry?Difficulty=%d"),int(CampaignDifficulty)));
 }
