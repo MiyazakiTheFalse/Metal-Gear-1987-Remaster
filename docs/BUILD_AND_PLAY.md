@@ -21,7 +21,7 @@ Then follow the [campaign acceptance matrix](CAMPAIGN_ACCEPTANCE.md) with keyboa
 .\scripts\build_windows.ps1 -UnrealRoot 'Z:\Programs\Epic Games\UE_5.9'
 ```
 
-The packaging script validates registries and portable C++ rules, tests/builds the explicit x86_64-pc-windows-msvc Rust library and prepares native content before cooking. Do not distribute the .uproject as a playable release. The diagnostic log includes revision, engine metadata and Rust prebuild output; send the complete log if blocked.
+The packaging script validates registries and portable C++ rules, tests/builds the explicit x86_64-pc-windows-msvc Rust library and prepares native content before cooking. Do not distribute the .uproject as a playable release. The diagnostic writes a timestamped UTF-8 text log and JSON report under `unreal/MGRemaster/Saved/Logs`. The report records the revision, engine, last attempted stage, exit code and first actionable diagnostic. It copies UBT's log only if produced by the current attempt. Send the JSON and full text logs (including the copied UBT log, if present) on failure. A successful editor build is not a gameplay or packaging pass.
 
 ## Evidence boundary
 Portable tests are not Unreal compilation or gameplay verification. No successful integrated Windows build is recorded. Preserve Content and Saved when changing engine versions. Windows is the only current packaging path. Steam Deck is secondary; PS5/Xbox Series X/S are prospective and Switch 2 is stretch only. Console targets require authorised SDKs and devkit testing. Original Switch, Android and iOS are excluded. See [platform policy](PLATFORM_POLICY.md). Performance presets and native asset quality still need testing.

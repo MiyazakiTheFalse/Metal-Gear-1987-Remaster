@@ -7,3 +7,5 @@ The gate deliberately excludes private J2ME inputs, native Unreal compilation, g
 The keycard continuity regression is included in the existing portable suite. The gate does not rewrite generated files: stale generated documents fail validation rather than being silently repaired.
 
 The late integration regression checks exclusive sector ownership, bounded local radar and checkpoint recovery with invalid, absent and earned evidence. The B2 clearance regression checks fixed pads and reversible routes. The fix-log validator checks stable IDs, evidence, backlog coverage and closure requirements; it does not certify a fix. See [campaign acceptance](CAMPAIGN_ACCEPTANCE.md).
+
+Windows packaging invokes this same runner after full Python test discovery. Native diagnostic report parsing is tested here with synthetic inputs; it does not produce actual UBT evidence.

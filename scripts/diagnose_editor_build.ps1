@@ -1,4 +1,4 @@
-# Capture the first real compiler diagnostic without changing target settings or assets.
+# Capture a revision-specific native build and its earliest actionable diagnostic.
 [CmdletBinding()]
 param([Parameter(Mandatory=$true)][string]$UnrealRoot, [switch]$SkipRustBuild)
 $ErrorActionPreference = 'Stop'
@@ -6,42 +6,86 @@ $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Project = Join-Path $Repo 'unreal\MGRemaster\MGRemaster.uproject'
 $Build = Join-Path $UnrealRoot 'Engine\Build\BatchFiles\Build.bat'
 $Version = Join-Path $UnrealRoot 'Engine\Build\Build.version'
-foreach ($File in @($Project,$Build)) { if (!(Test-Path -LiteralPath $File)) { throw "Missing: $File" } }
 $Logs = Join-Path $Repo 'unreal\MGRemaster\Saved\Logs'
 New-Item -ItemType Directory -Force -Path $Logs | Out-Null
-$Log = Join-Path $Logs ("EditorBuild-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + ".txt")
+$Stem = 'EditorBuild-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
+$Log = Join-Path $Logs ($Stem + '.txt')
+$Report = Join-Path $Logs ($Stem + '.json')
+$UbtCopy = Join-Path $Logs ($Stem + '-UBT.txt')
 $Meta = @("Project: $Project", "Engine: $UnrealRoot")
-if (Test-Path -LiteralPath $Version) { $Meta += (Get-Content -LiteralPath $Version -Raw) }
 if ((Get-Command git -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $Repo '.git'))) {
     $Meta += "Revision: $(& git -C $Repo rev-parse HEAD)"
     $Meta += "Working tree status: $(& git -C $Repo status --porcelain)"
 }
 $Meta | Set-Content -LiteralPath $Log -Encoding UTF8
-if (!$SkipRustBuild) {
-    try {
-        & (Join-Path $Repo 'scripts\build_rust_windows.ps1') *>&1 | Tee-Object -FilePath $Log -Append
-    } catch {
-        "Rust prebuild failed: $_" | Add-Content -LiteralPath $Log
-        Write-Host "Full build log: $Log"
-        throw
-    }
+function Write-BuildLine {
+    param([string]$Line)
+    Add-Content -LiteralPath $Log -Value $Line -Encoding UTF8
+    Write-Host $Line
 }
-# Explicitly capture Unity/PCH issues in a second build only if needed; first use standard configuration.
-# Native tools sometimes write warnings to stderr; preserve them and use actual exit code.
-$OldPreference = $ErrorActionPreference
+$Result = 1
+$Stage = 'preflight'
+$BuildStarted = $null
 try {
-    $ErrorActionPreference = 'Continue'
-    & $Build MGRemasterEditor Win64 Development "-Project=$Project" -WaitMutex -architecture=x64 2>&1 |
-        Tee-Object -FilePath $Log -Append
-    $Result = $LASTEXITCODE
+    Write-BuildLine "MG_STAGE: $Stage"
+    foreach ($File in @($Project,$Build,$Version)) {
+        if (!(Test-Path -LiteralPath $File -PathType Leaf)) { throw "Missing: $File" }
+    }
+    if (!(Get-Command python -ErrorAction SilentlyContinue)) { throw 'Python is required for the diagnostic report.' }
+    $EngineVersion = Get-Content -LiteralPath $Version -Raw | ConvertFrom-Json
+    Write-BuildLine "Engine version: $($EngineVersion.MajorVersion).$($EngineVersion.MinorVersion).$($EngineVersion.PatchVersion)"
+    if ($EngineVersion.MajorVersion -ne 5 -or $EngineVersion.MinorVersion -ne 9) {
+        Write-BuildLine 'NOTE: This is not the primary repository-configured UE5.9 target; record this distinction.'
+    }
+    $Stage = 'rust'
+    Write-BuildLine "MG_STAGE: $Stage"
+    if ($SkipRustBuild) {
+        $RustLib = Join-Path $Repo 'rust\target\x86_64-pc-windows-msvc\release\mg_legacy_core.lib'
+        if (!(Test-Path -LiteralPath $RustLib -PathType Leaf) -or (Get-Item -LiteralPath $RustLib).Length -le 0) {
+            throw 'SkipRustBuild requires the explicit nonempty Windows x64 Rust library.'
+        }
+        Write-BuildLine 'Rust prebuild skipped by request; existing explicit library found.'
+    } else {
+        & (Join-Path $Repo 'scripts\build_rust_windows.ps1') *>&1 | ForEach-Object { Write-BuildLine "$_" }
+    }
+    $Stage = 'ubt'
+    Write-BuildLine "MG_STAGE: $Stage"
+    $BuildStarted = [DateTime]::UtcNow
+    $OldPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & $Build MGRemasterEditor Win64 Development "-Project=$Project" -WaitMutex -architecture=x64 2>&1 |
+            ForEach-Object { Write-BuildLine "$_" }
+        $Result = $LASTEXITCODE
+        if ($null -eq $Result) { $Result = 1; throw 'Build.bat did not supply an exit code.' }
+    } finally {
+        $ErrorActionPreference = $OldPreference
+    }
+} catch {
+    $Result = 1
+    Write-BuildLine "MG_EXCEPTION: $_"
 } finally {
-    $ErrorActionPreference = $OldPreference
-}
-"Exit code: $Result" | Add-Content -LiteralPath $Log
-Write-Host "Full build log: $Log"
-if ($Result -ne 0) {
-    $Diagnostics = Select-String -LiteralPath $Log -Pattern 'fatal error|error C\d+|error LNK\d+|error MSB\d+|error CS\d+|Error:|Unable to|Exception:' -Context 4,8 | Select-Object -First 5
-    $Diagnostics | Out-Host
-    Write-Host 'Send the full log or first diagnostic with its source location. Upgrade notices alone are not a root cause.'
+    # Never attach a stale UBT log from a previous invocation.
+    if ($null -ne $BuildStarted -and $env:LOCALAPPDATA) {
+        $Ubt = Join-Path $env:LOCALAPPDATA 'UnrealBuildTool\Log.txt'
+        try {
+            if ((Test-Path -LiteralPath $Ubt -PathType Leaf) -and (Get-Item -LiteralPath $Ubt).LastWriteTimeUtc -ge $BuildStarted) {
+                Copy-Item -LiteralPath $Ubt -Destination $UbtCopy
+                Write-BuildLine "UBT log copied: $UbtCopy"
+            }
+        } catch {
+            Write-BuildLine "NOTE: Could not copy UBT log: $_"
+        }
+    }
+    Write-BuildLine "Exit code: $Result"
+    if (Get-Command python -ErrorAction SilentlyContinue) {
+        $Arguments = @((Join-Path $Repo 'tools\summarize_native_build.py'), $Log, '--output', $Report)
+        if (Test-Path -LiteralPath $UbtCopy -PathType Leaf) { $Arguments += @('--ubt-log', $UbtCopy) }
+        & python @Arguments
+        if ($LASTEXITCODE -ne 0) { Write-Host 'Diagnostic report generation failed; retain the full text log.' }
+    }
+    Write-Host "Full build log: $Log"
+    if (Test-Path -LiteralPath $Report) { Write-Host "Diagnostic report: $Report" }
+    if ($Result -ne 0) { Write-Host 'Send the JSON report and full text log, plus the copied UBT log if present.' }
 }
 exit $Result
