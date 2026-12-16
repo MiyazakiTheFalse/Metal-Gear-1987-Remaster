@@ -5,8 +5,8 @@ int main(){
     using namespace Specialist;
     using InventoryRules::AwardResult;
     static_assert(Capacity(0)==4&&Capacity(1)==4&&Capacity(4)==7&&Capacity(100)==7);
-    static_assert(InStore(Cache.X,Cache.Y,-11)&&InStore(Reserve.X,Reserve.Y,-11)&&InStore(Practice.X,Practice.Y,-11));
-    static_assert(!InStore(Practice.X,Practice.Y,440)&&!InStore(18400,0,-11));
+    static_assert(InStore(Cache.X,Cache.Y,-11)&&InStore(Reserve.X,Reserve.Y,-11));
+    static_assert(!InStore(Cache.X,Cache.Y,440)&&!InStore(18400,0,-11));
     for(unsigned rank=0;rank<=5;++rank)for(int n=-2;n<=12;++n)for(unsigned mask=0;mask<4;++mask){
         auto s=Restore(mask&1,mask&2,n,rank);
         assert(s.Owned==(mask==3));assert(s.Rounds==(mask==3?std::clamp(n,0,Capacity(rank)):0));

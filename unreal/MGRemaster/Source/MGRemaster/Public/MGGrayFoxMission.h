@@ -16,6 +16,7 @@ class UStaticMesh;
 class UPointLightComponent;
 class ACameraActor;
 class AMGMachinegunKid;
+class AMGHindD;
 class AMGRescuePrisoner;
 
 /**
@@ -60,6 +61,7 @@ public:
     FString GetOpeningIntroText() const;
     uint32 GetUpperProgress() const {return UpperProgress;}
     const AMGMachinegunKid* GetMachinegunKid() const;
+    const AMGHindD* GetHind() const;
     uint32 GetAnnexProgress() const { return AnnexProgress; }
     const AMGShotmaker* GetAnnexBoss() const;
     bool IsAnnexBossActive() const;
@@ -144,7 +146,8 @@ private:
     int32 SavedLauncherAmmo=0;
     UPROPERTY(Transient) AStaticMeshActor* LauncherCache=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* LauncherReserve=nullptr;
-    UPROPERTY(Transient) AStaticMeshActor* LauncherPractice=nullptr;
+    bool bHindDefeated=false;
+    UPROPERTY(Transient) AMGHindD* Hind=nullptr;
     void CreateSpecialistStore();
     void RefreshSpecialistStore();
     bool InteractSpecialistStore(AMGPlayerCharacter* Player,bool Refill);

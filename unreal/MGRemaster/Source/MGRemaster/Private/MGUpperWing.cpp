@@ -119,7 +119,7 @@ int32 AMGGrayFoxMission::FocusedUpper(const AMGPlayerCharacter* Player) const{
 FString AMGGrayFoxMission::UpperPrompt(int32 A) const{
     switch(A){
     case SocialCheck:return SocialInspection.Left>0.f?TEXT("INSPECTION / STAND STILL"):TEXT("E / X   Present uniform at service post");
-    case LauncherPickup:return TEXT("E / X   Recover specialist launcher [prototype]");
+    case LauncherPickup:return TEXT("E / X   Take grenade launcher");
     case LauncherRefill:return TEXT("E / X   Refill specialist charges");
     case RoofSupply:return TEXT("E / X   Check roof ammunition reserve");
     case SocialSupply:return TEXT("E / X   Check service ammunition reserve");
@@ -231,7 +231,7 @@ FString AMGGrayFoxMission::UpperObjective() const{
     if(!Has(UpperProgress,Blast))return TEXT("Explore utility wing. Locate blast suit.");
     if(!Has(UpperProgress,Infrared))return TEXT("Locate infrared goggles in the north store.");
     if(!Has(UpperProgress,KidDefeated))return TEXT("Cross the security wing. Defeat Machinegun Kid.");
-    if(CurrentLocation.X>=Roof::BridgeEnd)return TEXT("Lookout reached. Descent closed. Return west by either bridge.");
+    if(CurrentLocation.X>=Roof::BridgeEnd)return bHindDefeated?TEXT("Roof secure. Descent pending; return freely."):TEXT("Hind D overhead. Counter during recovery or retreat west.");
     if(!Has(UpperProgress,Parachute)&&CurrentLocation.X<Roof::DeckStart)return TEXT("Recover the parachute in the store for later departure.");
     return TEXT("Cross either roof bridge to the lookout.");
 }

@@ -373,6 +373,24 @@
       "type": "SoundWave",
       "extension": ".uasset",
       "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/hind_warning",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/hind_pass",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/hind_recover",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
     }
   ],
   "optional": {

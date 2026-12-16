@@ -58,6 +58,8 @@ public:
     bool bLauncherOwned=false;
     UPROPERTY(SaveGame)
     int32 LauncherAmmo=0;
+    UPROPERTY(SaveGame)
+    bool bHindDefeated=false;
     // Additive schema 2: old checkpoints default to empty selections.
     UPROPERTY(SaveGame)
     FName EquippedWeaponId=NAME_None;

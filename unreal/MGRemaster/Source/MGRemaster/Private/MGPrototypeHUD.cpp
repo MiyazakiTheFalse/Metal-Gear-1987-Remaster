@@ -15,6 +15,7 @@
 #include "MGUpperWingRules.h"
 #include "MGRoofRules.h"
 #include "MGMachinegunKid.h"
+#include "MGHindD.h"
 #include "MGPlayerCharacter.h"
 #include "Engine/Canvas.h"
 #include "Engine/World.h"
@@ -371,6 +372,22 @@ void AMGPrototypeHUD::DrawHUD()
     }
 
     if(Mission){
+        if(const auto* H=Mission->GetHind();H&&H->IsEngaged()){
+            const float X=Width*.32f,Y=Height*.035f,W=Width*.36f;
+            DrawRect(HudPanel,X,Y,W,68.f*UiScale);
+            DrawText(TEXT("HIND D"),HudAmber,X+10*UiScale,Y+5*UiScale,nullptr,.85f*UiScale,false);
+            DrawBar(this,X+10*UiScale,Y+24*UiScale,W-20*UiScale,8*UiScale,H->LifeFraction(),HudRed);
+            DrawText(H->PhaseText(),FLinearColor::White,X+10*UiScale,Y+39*UiScale,nullptr,.82f*UiScale,false);
+            if(H->IsWarning()&&GetOwningPlayerController()){
+                for(int I=0;I<24;++I){
+                    const float A=2.f*PI*I/24.f,B=2.f*PI*(I+1)/24.f;
+                    FVector2D P,Q;const FVector G=H->Ground();
+                    if(GetOwningPlayerController()->ProjectWorldLocationToScreen(G+FVector(FMath::Cos(A)*HindRules::Radius,FMath::Sin(A)*HindRules::Radius,0),P)&&
+                       GetOwningPlayerController()->ProjectWorldLocationToScreen(G+FVector(FMath::Cos(B)*HindRules::Radius,FMath::Sin(B)*HindRules::Radius,0),Q))
+                        DrawLine(P.X,P.Y,Q.X,Q.Y,HudRed,1.5f);
+                }
+            }
+        }
         if(const auto* K=Mission->GetMachinegunKid();K&&K->IsEngaged()){
             const float X=Width*.32f,Y=Height*.035f,W=Width*.36f;
             DrawRect(HudPanel,X,Y,W,68.f*UiScale);

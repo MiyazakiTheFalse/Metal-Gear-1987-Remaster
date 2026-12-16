@@ -1,6 +1,7 @@
 #include "MGGrayFoxMission.h"
 #include "MGUpperWingRules.h"
 #include "MGRoofRules.h"
+#include "MGHindD.h"
 #include "MGPlayerCharacter.h"
 #include "MGEquipmentComponent.h"
 #include "MGFoundry.h"
@@ -61,6 +62,7 @@ void AMGGrayFoxMission::CreateRoof(){
 }
 void AMGGrayFoxMission::RefreshRoof(){
     if(!UpperWing::RoofReady(UpperProgress))return;
+    if(!bHindDefeated&&!IsValid(Hind))Hind=GetWorld()->SpawnActor<AMGHindD>(FVector(22000,-420,440),FRotator::ZeroRotator);
     for(auto** G:{&RoofBridgeGate,&RoofShelterGate}){if(IsValid(*G))(*G)->Destroy();*G=nullptr;}
 }
 void AMGGrayFoxMission::TickRoof(float Dt,AMGPlayerCharacter* Player){

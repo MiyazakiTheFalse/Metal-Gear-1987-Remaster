@@ -4,7 +4,7 @@
 namespace Specialist {
 struct Point{int X,Y;};
 // Remake-authored preparation area, not historical room coordinates.
-inline constexpr Point Cache{17300,-650},Reserve{17580,-650},Practice{17500,835};
+inline constexpr Point Cache{17300,-650},Reserve{17580,-650};
 constexpr bool InStore(double x,double y,double z){return x>16730&&x<17770&&y>-960&&y<960&&z>-110&&z<110;}
 constexpr int Capacity(unsigned rank){return 4+int(std::clamp(rank,1u,4u))-1;}
 struct Stock{bool Owned=false;int Rounds=0;};

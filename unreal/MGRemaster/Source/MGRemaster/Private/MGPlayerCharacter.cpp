@@ -6,6 +6,7 @@
 #include "MGGrayFoxMission.h"
 #include "MGGuardActor.h"
 #include "MGMachinegunKid.h"
+#include "MGHindD.h"
 #include "MGGuardDog.h"
 #include "MGSecurityCamera.h"
 #include "MGEquipmentComponent.h"
@@ -1234,6 +1235,7 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
 bool AMGPlayerCharacter::IsCombatAlertActive() const
 {
     if (!GetWorld()) return false;
+    for(TActorIterator<AMGHindD> It(GetWorld());It;++It)if(It->IsEngaged())return true;
     for(TActorIterator<AMGGuardDog> It(GetWorld());It;++It)if(It->Threat()>=3)return true;
     for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)if(It->Threat()>=3)return true;
     for (TActorIterator<AMGGuardActor> It(GetWorld()); It; ++It)

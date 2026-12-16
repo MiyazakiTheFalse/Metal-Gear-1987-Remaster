@@ -1,5 +1,6 @@
 #include "MGGrayFoxMission.h"
 #include "MGSpecialistRules.h"
+#include "MGHindD.h"
 #include "MGKeycardRules.h"
 #include "MGUpperWingRules.h"
 #include "MGAnnexRules.h"
@@ -21,18 +22,15 @@ void AMGGrayFoxMission::CreateSpecialistStore(){
         MGFoundry::DressConsole(P->GetStaticMeshComponent(),3,false);LauncherCache=P;
     }
     LauncherReserve=SpawnBlock(TEXT("Station"),FVector(Reserve.X,Reserve.Y,-38),FVector(.7,.7,1.24),true);
-    LauncherPractice=SpawnBlock(TEXT("Station"),FVector(Practice.X,Practice.Y,12),FVector(.95,.55,2.24),true);
     if(LauncherReserve)MGFoundry::DressConsole(LauncherReserve->GetStaticMeshComponent(),2,false);
-    if(LauncherPractice)MGFoundry::DressConsole(LauncherPractice->GetStaticMeshComponent(),3,false);
     auto Sign=[this](const FVector& At,float Yaw,const TCHAR* Label){
         auto* T=NewObject<UTextRenderComponent>(this);T->SetWorldLocation(At);T->SetWorldRotation(FRotator(0,Yaw,0));
         T->SetHorizontalAlignment(EHTA_Center);T->SetVerticalAlignment(EVRTA_TextCenter);
         T->SetWorldSize(18.f);T->SetText(FText::FromString(Label));T->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         AddInstanceComponent(T);T->RegisterComponent();
     };
-    Sign(FVector(Cache.X,Cache.Y+60,120),90,TEXT("SPECIALIST KIT / OPTIONAL"));
-    Sign(FVector(Reserve.X,Reserve.Y+60,120),90,TEXT("CHARGE RESERVE"));
-    Sign(FVector(Practice.X,Practice.Y-40,158),-90,TEXT("SIMULATOR / AIM AND ACTIVATE"));
+    Sign(FVector(Cache.X,Cache.Y+60,120),90,TEXT("ROOF SECURITY / ARMOURY"));
+    Sign(FVector(Reserve.X,Reserve.Y+60,120),90,TEXT("ROOF SECURITY / STORES"));
 }
 void AMGGrayFoxMission::RefreshSpecialistStore(){
     if(bLauncherOwned&&IsValid(LauncherCache)){LauncherCache->Destroy();LauncherCache=nullptr;}
@@ -56,28 +54,24 @@ bool AMGGrayFoxMission::InteractSpecialistStore(AMGPlayerCharacter* Player,bool 
     }
     if(Result==AwardResult::Committed){
         RefreshSpecialistStore();
-        Player->NotifyFeedback(Refill?TEXT("SPECIALIST CHARGES REFILLED"):TEXT("LAUNCHER [TEST] / PRACTISE ON LABELLED SIMULATOR"),TEXT("select"));
+        Player->NotifyFeedback(Refill?TEXT("SPECIALIST CHARGES REFILLED"):TEXT("GRENADE LAUNCHER / ROOF SECURITY"),TEXT("select"));
     }else if(Result==AwardResult::SaveFailed)Player->NotifyFeedback(TEXT("SPECIALIST CHECKPOINT FAILED / RETRY"),TEXT("denied"));
     else Player->NotifyFeedback(TEXT("SPECIALIST CHARGES SUFFICIENT OR UNAVAILABLE"),TEXT("denied"));
     return true;
 }
+const AMGHindD* AMGGrayFoxMission::GetHind()const{return IsValid(Hind)?Hind:nullptr;}
 bool AMGGrayFoxMission::TrySpecialistContact(AMGPlayerCharacter* Player,AActor* Contact,bool bClear){
     if(!Player||!Player->GetEquipment())return false;
     auto* E=Player->GetEquipment();
-    const FVector At=Player->GetActorLocation();
-    const bool Unlocked=!bOpeningActive&&Annex3::LandingOpen(AnnexProgress)&&UpperWing::Has(UpperProgress,UpperWing::KidDefeated);
-    // The current adapter accepts only an explicitly authored training surface.
-    // Future boss adapters must supply their actual recovery/visibility rule.
-    const bool ValidContact=IsValid(LauncherPractice)&&Contact==LauncherPractice&&Specialist::InStore(At.X,At.Y,At.Z)&&!bUnderAlert;
-    if(!Specialist::Eligible(Unlocked,bLauncherOwned,E->IsLauncherEquipped(),Player->GetHealth()>0,ValidContact,bClear,E->GetLauncherRounds())){
-        Player->NotifyFeedback(E->GetLauncherRounds()<=0?TEXT("NO SPECIALIST CHARGES / RETURN TO RESERVE"):
-            TEXT("SIMULATOR ONLY / AIM AT LABELLED PANEL WITH CLEAR SIGHT"),TEXT("denied"));return false;
+    const bool Unlocked=!bOpeningActive&&Annex3::LandingOpen(AnnexProgress)&&UpperWing::RoofReady(UpperProgress);
+    const bool Target=IsValid(Hind)&&Contact==Hind&&Hind->CanCounter(Player);
+    if(!Specialist::Eligible(Unlocked,bLauncherOwned,E->IsLauncherEquipped(),Player->GetHealth()>0,Target,bClear,E->GetLauncherRounds())){
+        Player->NotifyFeedback(E->GetLauncherRounds()<=0?TEXT("NO CHARGES / RETURN TO ROOF SECURITY STORE"):
+            TEXT("HIND D / CLEAR AIM DURING RECOVERY"),TEXT("denied"));return false;
     }
-    if(E->SpendLauncherDurably([&]{return SaveProgress(Player);})!=InventoryRules::AwardResult::Committed){
-        Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / CHARGE RETAINED"),TEXT("denied"));return false;
-    }
-    // No damage, splash, guard attack or progression flag. Feedback only, then
-    // the unlimited capped refill is reachable in this same reversible store.
-    Player->NotifyFeedback(FString::Printf(TEXT("SIMULATOR CONTACT ACCEPTED / %d CHARGES LEFT"),E->GetLauncherRounds()),TEXT("specialist_confirm"));
-    return true;
+    return Hind->CommitCounter(Player,[&](bool Victory){
+        return E->SpendLauncherDurably([&]{
+            return Victory?Keycards::Commit(bHindDefeated,true,[&]{return SaveProgress(Player);}):SaveProgress(Player);
+        })==InventoryRules::AwardResult::Committed;
+    });
 }

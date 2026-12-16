@@ -17,7 +17,7 @@ void UMGEquipmentComponent::BeginPlay()
         {FName(TEXT("NONE")), TEXT("NO WEAPON"), 0, true, false},
         {FName(TEXT("HANDGUN")), TEXT("HANDGUN"), 8, true, false},
         {FName(TEXT("SMG")), TEXT("SUBMACHINE GUN"), 0, false, false},
-        {FName(TEXT("GRENADE_LAUNCHER")), TEXT("LAUNCHER [TEST]"), 0, false, false}
+        {FName(TEXT("GRENADE_LAUNCHER")), TEXT("GRENADE LAUNCHER"), 0, false, false}
     };
     Items = {
         {FName(TEXT("NONE")), TEXT("NO ITEM"), 0, true, false},
