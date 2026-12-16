@@ -177,9 +177,7 @@
       "pressure": "4/5",
       "narrative": "Exposure and earned mobility",
       "entry_requirements": [
-        "blast_suit",
-        "parachute",
-        "grenade_launcher"
+        "blast_suit"
       ],
       "earned": [
         "mine_detector",
@@ -187,10 +185,10 @@
         "boss_hind"
       ],
       "optional": [],
-      "challenge": "Roof traversal and distinct named encounter; no simultaneous compulsory wind/combat lesson",
+      "challenge": "Wind choice and rooftop aircraft prototype; do not infer mandatory aircraft or parachute bridge gate from static room data",
       "learning": "Readable roof entry and refuge; marked descent",
       "metagame": "New traversal link and hazard knowledge; no universal armour stacking",
-      "recovery": "Boss-specific reserve and retry; check parachute before descent",
+      "recovery": "Roof store reserve, reversible routes; verify actual departure conditions before implementing descent",
       "verification": "Unverified"
     },
     {

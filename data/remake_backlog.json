@@ -135,7 +135,7 @@
       "basis": "Original game equipment gates",
       "acceptance": "Abstract game interactions, authored targets, finite costs and reserve; no softlock",
       "status": "partial",
-      "evidence": "Existing single breach charge substitute; provisional specialist launcher acquired after Machinegun Kid via native durable pickup; independent rank-bounded charge stock and additive validated saves, capped nearby reserve, authored simulator accepts only unobstructed aim and consumes one charge on successful checkpoint. No damage to unrelated actors, no new progression gate. Actual Hind adapter, source-specific weapon placement, mines and remote tools pending. See docs/SPECIALIST_PREPARATION.md.",
+      "evidence": "Existing single breach charge substitute; provisional specialist launcher acquired after Machinegun Kid via native durable pickup; independent rank-bounded charge stock and additive validated saves, capped nearby reserve, authored simulator accepts only unobstructed aim and consumes one charge on successful checkpoint. No damage to unrelated actors, no new progression gate. Actual Hind adapter, source-specific weapon placement, mines and remote tools pending. See docs/SPECIALIST_PREPARATION.md. Removed simulator from campaign; actual recovery-only Hind contact uses durable resource and boss credit transaction.",
       "verification": "source_checked"
     },
     {
@@ -281,7 +281,7 @@
       "basis": "MSX dogs + MGS1 kennel",
       "acceptance": "Readable pursuit, nonlethal avoidance, no through-wall detection",
       "status": "partial",
-      "evidence": "Optional post-uniform kennel branch with distinct local dog actor, abstract proximity/movement evidence and real occlusion, warning/recovery and bounded pursuit, read-only maintenance log, no mandatory gate, original mesh/cues. Handler relationship, rig and UE verification pending.",
+      "evidence": "Optional post-uniform kennel branch with distinct local dog actor, abstract proximity/movement evidence and real occlusion, warning/recovery and bounded pursuit, read-only maintenance log, no mandatory gate, original mesh/cues. Handler relationship, rig and UE verification pending. Added kennel bed, water tray, actual rest pause with interruption and locally relevant duty log; no unrelated tutorial.",
       "verification": "source_checked"
     },
     {
@@ -379,7 +379,7 @@
       "basis": "Mobile script 38 and wind guidance, comparative MSX route and original 3D layout",
       "acceptance": "Safe preview, actual equipment effect, route and landing checkpoint",
       "status": "partial",
-      "evidence": "docs/ROOFTOP_TRAVERSAL_DESIGN.md and tools/test_roof_rules.cpp. The equipped blast suit protects against both hot exhaust and exposed bridge wind. Signs and feedback follow selection and phase. Both 7 m routes remain reversible, with a sheltered bypass and lookout reserve. The existing parachute gate is provisional. Mid-gust switches checked at 30, 60 and 120 Hz. Encounter, bridge collapse decision, descent, landing checkpoint and Unreal tests pending.",
+      "evidence": "docs/ROOFTOP_TRAVERSAL_DESIGN.md and tools/test_roof_rules.cpp. The equipped blast suit protects against both hot exhaust and exposed bridge wind. Signs and feedback follow selection and phase. Both 7 m routes remain reversible, with a sheltered bypass and lookout reserve. The existing parachute gate is provisional. Mid-gust switches checked at 30, 60 and 120 Hz. Encounter, bridge collapse decision, descent, landing checkpoint and Unreal tests pending. Removed unsupported parachute bridge gate. Distinct direct and sheltered reference paths, machinery screen, source graph/area contracts aligned; departure still closed.",
       "verification": "source_checked"
     },
     {
@@ -394,8 +394,8 @@
       "basis": "Mobile room and radio records, comparative MSX encounter and MGS pacing",
       "acceptance": "Readable pass, cover, bounded resources, descent and reward",
       "status": "partial",
-      "evidence": "Portable rules only. docs/J2ME_ROOM_AUDIT.md links 7/10 with the Hind D radio entry, 7/26 with the detector, 7/14 with the 1/13 courtyard checkpoint and 1/34 with Card 4. Keep these separate. Encounter, pickups, descent and playtest remain open.",
-      "verification": "unverified"
+      "evidence": "Portable rules only. docs/J2ME_ROOM_AUDIT.md links 7/10 with the Hind D radio entry, 7/26 with the detector, 7/14 with the 1/13 courtyard checkpoint and 1/34 with Card 4. Keep these separate. Encounter, pickups, descent and playtest remain open. Blueprintable aircraft proxy source adapter with marked warning, LOS and local recovery, four transactional counter credits (intermediate progress session-only), retreat and persisted disengagement. No compulsory victory gate; detector and descent not implemented.",
+      "verification": "source_checked"
     },
     {
       "id": "DESERT1",

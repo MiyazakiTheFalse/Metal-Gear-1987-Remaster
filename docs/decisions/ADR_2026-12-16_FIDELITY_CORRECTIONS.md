@@ -1,0 +1,11 @@
+# Fidelity and creative justification — rooftop and kennel
+Status: source prototype; Unreal approval withheld. Owner: campaign design.
+Evidence: the mobile audit records wind script 38 (active suit), three parachute checks at departure, Hind candidate 7/10, detector 7/26 and courtyard Card 4 1/34. Static alternate chains may avoid the encounter. No verified requirement to own the parachute at a bridge. Do not infer one from nearby data.
+| Deviation | Decision and why | Acceptance |
+|---|---|---|
+| Parachute bridge gate | Remove. Unsupported source prerequisite and weak diegetic logic. Barracks victory still gives physical access; departure remains closed. | Every legal state, no early barracks bypass, both bridges without parachute. |
+| Second bridge | Retain as sheltered service catwalk; direct path is shorter and useful with suit, sheltered arrival has machinery screen and frees active item. | Measure cautious/fast times, cover exposure and both shoulders. Remove if dominated. |
+| Kennel | Keep as local military canine duty area, not generic tutorial. Bed and water tray, duty log, pause at bed interruptible by credible evidence. | Observe, exploit pause, retreat without damage; if unnecessary detour, relocate or cut. |
+| Simulator | Remove player-facing test surface. Preserve reusable tests and stable launcher ID. Roof security armoury supports the actual aircraft encounter. | No test-only object, valid contact, reserve and save failure checks. |
+| Hind D | Actual proxy actor and marked attack window; recovery-only counter via provisional tool; durable disengagement, no mandatory victory gate until source playback. | Clear aim, actual collision, no blind damage, retreat, zero-ammo refill, full save/reload. |
+Alternative considered: keep all current inventions until later polish. Rejected because polish cannot justify unsupported mandatory gates or artificial tutorials. The chosen corrections minimise added area, preserve source relationships and existing save fields, and add no new required route. Actual placement, launcher identity and tuning are provisional. Intermediate aircraft credits reset on reload; refill is reachable west. No detector, courtyard, landing, final aircraft art, or measured pacing claim.

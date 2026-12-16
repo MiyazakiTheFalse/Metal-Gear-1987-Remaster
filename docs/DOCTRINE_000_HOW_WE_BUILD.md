@@ -43,6 +43,9 @@ Mark each as source-faithful, later-series homage or original extension. A missi
 
 When two requirements conflict, add a short Architectural Decision Record in docs/decisions/ that describes the user-facing conflict, the source evidence, considered options, accessibility/technical cost, chosen compromise, test plan and explicit owner. **No undocumented exception and no stealth rewrite of canon.** Where uncertainty remains, implement a reversible prototype behind a clearly named tuneable, not a falsely definitive rule.
 
+## Creative justification gate
+Every non-source feature requires a meaningful justification (3D adaptation, expansion of an original mechanic, later-series homage, diegetic immersion or player agency) and a falsifiable acceptance test. Mandatory story, item and traversal dependencies require stronger source evidence than optional local counterplay. Remove test-only spaces from campaign play. Review route dominance and aggregate pacing, not just individual feature value. Weak or moderate additions are candidates for redesign, relocation or removal. See [fidelity decision](decisions/ADR_2026-12-16_FIDELITY_CORRECTIONS.md).
+
 ## Definitions of ready and done
 
 **Ready:** source status known; intended player experience and spatial flow described; a Doctrine 004 beat contract exists with material/VO/visual, timing, AI and interruption behaviour; source, build, animation and sound dependencies identified; test scenarios specified.

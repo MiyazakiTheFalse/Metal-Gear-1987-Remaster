@@ -161,9 +161,9 @@
         "card4",
         "boss_hind"
       ],
-      "layout": "Two reversible bridges to the lookout. Static mobile evidence links the Hind D to 7/10, detector to 7/26, courtyard landing to 1/13 and Card 4 to 1/34. See docs/J2ME_ROOM_AUDIT.md.",
+      "layout": "Two reversible catwalks to lookout, distinct costs. Hind 7/10 candidate, detector 7/26, courtyard 1/13, Card 4 1/34 remain separate.",
       "recovery": "Roof refuge; landing route; no one-way inventory trap",
-      "status": "Source prototype through lookout. Encounter and descent pending.",
+      "status": "Source prototype including Hind D encounter; detector and descent pending.",
       "source_room": null,
       "verification": "Static mobile evidence for selected rooms. UE playtest pending."
     },

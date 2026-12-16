@@ -1,6 +1,6 @@
 # Building 1 in the mobile edition
 
-The supplied Connect2Media v3.3.0 (a1) data supports **wearing the blast suit against wind**. It also places the **detector on the roof** and **Card 4 in a separate room off the courtyard**. Keep those rewards distinct. The current [rooftop prototype](ROOFTOP_TRAVERSAL_DESIGN.md) ends at the lookout. Its two bridges, speed limits, exhaust and parachute gate are design decisions pending playback.
+The supplied Connect2Media v3.3.0 (a1) data supports **wearing the blast suit against wind**. It also places the **detector on the roof** and **Card 4 in a separate room off the courtyard**. Keep those rewards distinct. The current [rooftop prototype](ROOFTOP_TRAVERSAL_DESIGN.md) ends at the lookout. Its two bridges, speed limits and exhaust are design decisions pending playback. The unsupported parachute bridge gate has been removed; departure remains closed.
 
 ## Evidence for the route
 

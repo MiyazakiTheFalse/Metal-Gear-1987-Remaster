@@ -1499,12 +1499,12 @@
       "kind": "traversal",
       "provenance": "remake_adaptation_pending_j2me",
       "intent": "Choose between equipping the blast suit and following the sheltered route. Both lead back to the store.",
-      "trigger": "Victory opens store and deck; parachute ownership opens both roof bridges",
-      "action": "Recover parachute and explore reversible roof routes; descent remains closed",
+      "trigger": "Barracks victory opens deck and both crossings; parachute acquisition separate",
+      "action": "Explore roof and recover parachute for later departure; no descent implemented",
       "visual": {
         "foreshadow": "Deck markings and live signs at both bridge ends",
         "impact": "The equipped suit protects against exhaust and removes the wind cap. The side route stays sheltered.",
-        "aftermath": "Return freely from the lookout. The far parapet remains closed."
+        "aftermath": "Return freely; departure stays closed"
       },
       "audio": {
         "origin": "Existing roof_exhaust, roof_wind and roof_creak feedback cues",
@@ -1519,7 +1519,7 @@
         "timing_status": "provisional_until_playtested"
       },
       "state": {
-        "transaction": "Victory opens store and deck; parachute ownership opens both roof bridges",
+        "transaction": "Barracks victory opens deck and both crossings; parachute acquisition separate",
         "persistence": "Additive schema 2 checkpoint; no repeated reward",
         "ai_knowledge": "Observed evidence only; no target through cover"
       },
@@ -1535,7 +1535,8 @@
         "Keyboard/controller and both shoulders",
         "Audio muted and save reload",
         "Switch the active item during a gust and retreat",
-        "Compare rooftop flags against docs/J2ME_ROOM_AUDIT.md"
+        "Compare rooftop flags against docs/J2ME_ROOM_AUDIT.md",
+        "Reach lookout without parachute"
       ],
       "implementation_status": "source_prototype",
       "verification_status": "source_checked",

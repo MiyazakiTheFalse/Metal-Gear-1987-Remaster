@@ -1885,7 +1885,7 @@
       "arrival": {
         "entry": "Victory reward",
         "safe_observation": "Reversible approach and refuge",
-        "first_goal": "Parachute cache, optional prototype launcher and reversible roof approach",
+        "first_goal": "Parachute cache and roof security armoury",
         "landmark": "Parachute cache and marked deck threshold"
       },
       "topology": {
@@ -1894,14 +1894,14 @@
           "upper.roof_deck"
         ],
         "gates": [
-          "Defeat committed before store access; return west; parachute unlocks bridge gates"
+          "Barracks victory before store and deck; no parachute bridge lock"
         ],
         "choices": [
           "Recover parachute",
           "Inspect deck",
           "Return west",
-          "Collect optional specialist launcher and test the simulator",
-          "Refill specialist charges before future encounter"
+          "Refill specialist charges before future encounter",
+          "Collect launcher and replenish specialist stock before aircraft encounter"
         ],
         "camera_clearance": "UE capsule, both shoulders and line trace required"
       },
@@ -1925,7 +1925,7 @@
         "exposure_windows": [
           "Observe before commitment"
         ],
-        "pressure": "Safe store. Both bridges open on parachute recovery."
+        "pressure": "Safe store. Both bridges open on barracks victory."
       },
       "timing": {
         "trigger": "Barracks victory committed",
@@ -2473,8 +2473,8 @@
       "arrival": {
         "entry": "Southern opening x10400–10700",
         "safe_observation": "Main landing y<0",
-        "first_goal": "Observe the dog and choose whether to read the log",
-        "landmark": "Kennel sign and handler console"
+        "first_goal": "Observe canine duty routine and decide whether to read the handler log",
+        "landmark": "Handler-only entrance, bed and water tray"
       },
       "topology": {
         "adjacency": [
@@ -2492,7 +2492,7 @@
       },
       "visual": {
         "forewarning": "Sign and visible dog",
-        "reveal": "Distinct dog proxy and labelled log",
+        "reveal": "Canine patrol with rest pause at bed",
         "spatial_readability": "Wide open apron and return opening"
       },
       "audio": {
@@ -2513,7 +2513,7 @@
       },
       "timing": {
         "trigger": "Uniform acquired, local credible evidence only",
-        "hint_policy": "Optional handler log",
+        "hint_policy": "Handler log explains canine recognition, not unrelated equipment",
         "lock_seconds": 0
       },
       "accessibility": {
@@ -2536,7 +2536,8 @@
         "Wall and floor occlusion",
         "Retreat during warning",
         "Recovery at 30/60/120Hz",
-        "Reload and both shoulders"
+        "Reload and both shoulders",
+        "Bed pause and immediate response to credible evidence"
       ],
       "test_evidence": []
     },
@@ -2801,7 +2802,7 @@
       "arrival": {
         "entry": "Victory store east",
         "safe_observation": "West approach and side verges",
-        "first_goal": "Equip suit or use side verge; recover parachute before bridge",
+        "first_goal": "Use suit and direct catwalk, or follow sheltered service route",
         "landmark": "Exhaust markings and two bridge signs"
       },
       "topology": {
@@ -2810,7 +2811,7 @@
           "upper.roof_lookout"
         ],
         "gates": [
-          "Kid defeated; bridge gates require parachute ownership"
+          "Barracks victory; neither bridge requires parachute"
         ],
         "choices": [
           "Protected centre",
@@ -2890,11 +2891,12 @@
           "upper.roof_deck"
         ],
         "gates": [
-          "Parachute owned; no further progression until Hind integrated"
+          "Barracks victory; neither bridge requires parachute; descent remains closed"
         ],
         "choices": [
-          "Direct exposed crossing",
-          "Sheltered side crossing",
+          "Short direct catwalk with wind exposure",
+          "Longer sheltered service approach beside machinery",
+          "Prototype Hind D counterplay",
           "Reverse travel"
         ],
         "camera_clearance": "Actual UE sweep pending"
@@ -2919,10 +2921,10 @@
         "exposure_windows": [
           "5s calm / 3s gust"
         ],
-        "pressure": "Exposed bridge speed cap only when the suit is unequipped. No drift or forced loss of control."
+        "pressure": "Direct route retains wind cap unless suit equipped. Sheltered route has longer approach and transverse machinery screen. Aircraft locks a marked game-space area, readable warning and recovery window; retreat west cancels pressure."
       },
       "timing": {
-        "trigger": "Parachute acquired",
+        "trigger": "Barracks victory; enter actual lookout to engage aircraft",
         "hint_policy": "Live signs",
         "lock_seconds": 0
       },
@@ -2945,7 +2947,10 @@
         "No fall at seams",
         "Actual camera and collision",
         "Switch the active item mid-gust in both directions",
-        "Crouch and evade without exceeding normal movement limits"
+        "Crouch and evade without exceeding normal movement limits",
+        "Bridge without parachute",
+        "Compare path cost with/without suit",
+        "Aircraft target LOS, warning zone, recovery-only contact, failed save retry and retreat"
       ],
       "test_evidence": [
         "tools/test_roof_rules.cpp",

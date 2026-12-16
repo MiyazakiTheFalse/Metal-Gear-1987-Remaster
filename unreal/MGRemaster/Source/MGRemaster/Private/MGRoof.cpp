@@ -39,7 +39,7 @@ void AMGGrayFoxMission::CreateRoof(){
     // Future Hind platform: separated cover and reserve, closed far edge.
     for(int Y:{-550,550})SpawnBlock(TEXT("Annex3Structure"),FVector(20300,Y,10),FVector(2.2,2,2.2),true);
     // Sheltered arrival beside a machinery screen. Central line retains clear lookout.
-    SpawnBlock(TEXT("Annex3Structure"),FVector(19980,870,30),FVector(3.6,.28,2.6),true);
+    SpawnBlock(TEXT("Annex3Structure"),FVector(20070,650,90),FVector(.28,3,3.8),true);
     RoofReserve=SpawnBlock(TEXT("Station"),FVector(20050,-700,-38),FVector(.7,.7,1.24),true);
     if(RoofReserve)MGFoundry::DressConsole(RoofReserve->GetStaticMeshComponent(),1,false);
     auto Sign=[this](const FVector& At,float Yaw,const TCHAR* Text){
