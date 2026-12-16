@@ -47,4 +47,16 @@ class MissionRecordContract(unittest.TestCase):
         self.assertIn("Run.ReadResult()",hud)
         self.assertIn("NO CAMPAIGN CLEAR",hud)
         self.assertIn("CLOCK PAUSED",hud)
+    def test_rescue_failure_consumes_interaction_not_damage(self):
+        rescue=private("MGRescueCampaign.cpp")
+        self.assertIn("return RescueRank::Outcome(false,Harm).Handled",rescue)
+        self.assertLess(rescue.index("if(!Saved)"),rescue.index("Player->SetRescueClass(Rescue.Class());"))
+        self.assertLess(rescue.index("if(!Saved)"),rescue.index("P->Destroy()"))
+        self.assertIn("ReadSecurityPresentation().Threat>=3",rescue)
+        self.assertIn("AMMO CAP",rescue)
+        mission=private("MGGrayFoxMission.cpp")
+        self.assertIn("ResolvePrisoner(Prisoner,Player,false);return true;",mission)
+        prisoner=private("MGRescuePrisoner.cpp")
+        self.assertIn("ResolvePrisoner(this,Player,true))return Amount",prisoner)
+
 if __name__=="__main__":unittest.main()

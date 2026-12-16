@@ -779,7 +779,11 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
     if (!bPlayerInitialised || !Player) return false;
     if(bOpeningActive&&IsOpeningIntro())return InteractOpening(Player);
     if(bCheckpointReadOnly){Player->NotifyFeedback(TEXT("CHECKPOINT PROTECTED / BACKUP REQUIRED"),TEXT("denied"));return true;}
-    if(auto* Prisoner=FocusedRescue(Player))return ResolvePrisoner(Prisoner,Player,false);
+    if(auto* Prisoner=FocusedRescue(Player)){
+        // The focused interaction owns this input even if its write is denied;
+        // never fall through to cover or replace the rescue failure feedback.
+        ResolvePrisoner(Prisoner,Player,false);return true;
+    }
     if(bOpeningActive)return InteractOpening(Player);
     if(const auto A=FocusedLateContact(Player);A!=LateContact::Action::None)return InteractLateContact(Player,A);
     if(const auto Action=FocusedDrainage(Player);Action!=B2Drain::Use::None)return InteractDrainage(Player,Action);
