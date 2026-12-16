@@ -339,9 +339,9 @@ bool AMGGrayFoxMission::InteractDrainage(AMGPlayerCharacter* Player,B2Drain::Use
     const auto Result=Box->TryAwardDurably(Player->GetEquipment(),Save);
     if(Result==InventoryRules::AwardResult::Committed){
         RefreshDrainage();
-        Player->NotifyFeedback(Action==D::Use::TakeSix?TEXT("CARD 6 / RETURN BY NORTH LIFT"):
+        Player->NotifyAcquisition(Action==D::Use::TakeSix?TEXT("CARD 6 / RETURN BY NORTH LIFT"):
             Action==D::Use::TakeAntenna?TEXT("ANTENNA / BASEMENT CONTACT RESTORED"):
-            TEXT("CARD 5 / 1F LOWER LOBBY OPEN"),TEXT("select"));
+            TEXT("CARD 5 / 1F LOWER LOBBY OPEN"));
     }else Player->NotifyFeedback(TEXT("PICKUP RETAINED / RETRY"),TEXT("denied"));
     return true;
 }

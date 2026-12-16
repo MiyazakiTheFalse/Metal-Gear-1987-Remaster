@@ -101,7 +101,7 @@ bool AMGGrayFoxMission::InteractRoofJourney(AMGPlayerCharacter* Player,int32 A){
     const auto Result=Pickup->TryAwardDurably(Player->GetEquipment(),[&]{return Keycards::Commit(RoofJourneyState,Next,[&]{return SaveProgress(Player);});});
     if(Result==InventoryRules::AwardResult::Committed){
         RefreshRoofJourney();
-        Player->NotifyFeedback(A==DetectorAction?TEXT("MINE DETECTOR RECOVERED / EQUIP FOR GROUND SURVEY"):TEXT("SECURITY CARD 4 RECOVERED"),TEXT("select"));
+        Player->NotifyAcquisition(A==DetectorAction?TEXT("MINE DETECTOR RECOVERED / EQUIP FOR GROUND SURVEY"):TEXT("SECURITY CARD 4 RECOVERED"));
     }else if(Result==InventoryRules::AwardResult::SaveFailed)Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / CACHE RETAINED"),TEXT("denied"));
     return true;
 }

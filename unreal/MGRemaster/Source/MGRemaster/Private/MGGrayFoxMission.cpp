@@ -808,7 +808,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
         if(Player->AcquireUniformDurably(Wardrobe::Maintenance,[&]{return SaveProgress(Player);})){
             bSavedMaintenance=true;
             if(IsValid(UniformKit)){UniformKit->Destroy();UniformKit=nullptr;}
-            Player->NotifyFeedback(TEXT("MAINT. COVERALLS / LB ITEMS, SELECT, Y TO CHANGE"),TEXT("select"));
+            Player->NotifyAcquisition(TEXT("MAINT. COVERALLS / LB ITEMS, SELECT, Y TO CHANGE"));
         }else Player->NotifyFeedback(TEXT("COVERALLS NOT SAVED / RETRY AT LOCKER"),TEXT("denied"));
         return true;
     }

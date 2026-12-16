@@ -64,8 +64,10 @@ bool AMGGrayFoxMission::InteractTank(AMGPlayerCharacter* Player,int32 A){
     auto* E=Player->GetEquipment();
     if(A==Supply){
         if(bUnderAlert){Player->NotifyFeedback(TEXT("SUPPLIES / CLEAR ALERT"),TEXT("denied"));return true;}
+        bool Owned=false;for(const auto& Entry:E->GetWeapons())if(Entry.Id==FName(TEXT("MINE")))Owned=Entry.bOwned;
         const auto R=E->AwardDurably(TEXT("MINE"),int32(Capacity),true,[&]{return SaveProgress(Player);});
-        Player->NotifyFeedback(R==InventoryRules::AwardResult::Committed?TEXT("MINE SUPPLY RECOVERED"):R==InventoryRules::AwardResult::SaveFailed?TEXT("CHECKPOINT FAILED / STOCK RETAINED"):TEXT("MINE STOCK SUFFICIENT"),R==InventoryRules::AwardResult::Committed?TEXT("select"):TEXT("denied"));
+        if(R==InventoryRules::AwardResult::Committed&&!Owned)Player->NotifyAcquisition(TEXT("MINE / VEHICLE POST SUPPLY"));
+        else Player->NotifyFeedback(R==InventoryRules::AwardResult::Committed?TEXT("MINE STOCK REFILLED"):R==InventoryRules::AwardResult::SaveFailed?TEXT("CHECKPOINT FAILED / STOCK RETAINED"):TEXT("MINE STOCK SUFFICIENT"),R==InventoryRules::AwardResult::Committed?TEXT("select"):TEXT("denied"));
         return true;
     }
     TankToken=TankToken==A?INDEX_NONE:A;

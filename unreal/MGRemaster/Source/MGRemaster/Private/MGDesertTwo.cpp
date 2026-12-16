@@ -68,7 +68,7 @@ bool AMGGrayFoxMission::InteractDesertTwo(AMGPlayerCharacter* Player,B2Drain::Us
         });
         if(Result!=InventoryRules::AwardResult::Committed){Player->NotifyFeedback(TEXT("COMPASS / CHECKPOINT FAILED OR UNAVAILABLE"),TEXT("denied"));return true;}
         if(IsValid(SurveyCompassCache)){SurveyCompassCache->Destroy();SurveyCompassCache=nullptr;}
-        Player->NotifyFeedback(TEXT("COMPASS / EQUIP TO READ BEARING"),TEXT("select"));return true;
+        Player->NotifyAcquisition(TEXT("COMPASS / EQUIP TO READ BEARING"));return true;
     }
     if(Next!=DesertTwoProgress&&!Keycards::Commit(DesertTwoProgress,Next,[&]{return SaveProgress(Player);})){
         Player->NotifyFeedback(TEXT("SURVEY / NOTE NOT SAVED"),TEXT("denied"));return true;

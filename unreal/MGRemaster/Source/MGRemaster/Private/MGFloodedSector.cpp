@@ -91,7 +91,7 @@ bool AMGGrayFoxMission::InteractFlooded(AMGPlayerCharacter* Player,B2Drain::Use 
         });
         if(Result!=InventoryRules::AwardResult::Committed){Player->NotifyFeedback(TEXT("AIR KIT / CHECKPOINT FAILED OR UNAVAILABLE"),TEXT("denied"));return true;}
         if(IsValid(FloodedGear)){FloodedGear->Destroy();FloodedGear=nullptr;}
-        Player->NotifyFeedback(TEXT("DIVING AIR KIT / EQUIP FOR LONG CROSSING"),TEXT("select"));return true;
+        Player->NotifyAcquisition(TEXT("DIVING AIR KIT / EQUIP FOR LONG CROSSING"));return true;
     }
     const bool Saved=Next==FloodedProgress?SaveProgress(Player):Keycards::Commit(FloodedProgress,Next,[&]{return SaveProgress(Player);});
     if(!Saved){Player->NotifyFeedback(TEXT("DRY REFUGE / CHECKPOINT FAILED"),TEXT("denied"));return true;}

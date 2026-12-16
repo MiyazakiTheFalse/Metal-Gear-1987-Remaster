@@ -270,7 +270,7 @@ Areas `upper.roof_lookout` · Beats `upper.roof_journey`
 
 The local course owns cues and progress. There is no separate first-sight presentation.
 
-[MGTankArena.cpp · TickTank](../unreal/MGRemaster/Source/MGRemaster/Private/MGTankArena.cpp#L74)
+[MGTankArena.cpp · TickTank](../unreal/MGRemaster/Source/MGRemaster/Private/MGTankArena.cpp#L76)
 
 Areas `desert.vehicle_post` · Beats `desert.tank`
 

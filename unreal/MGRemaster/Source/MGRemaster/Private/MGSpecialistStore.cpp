@@ -54,7 +54,8 @@ bool AMGGrayFoxMission::InteractSpecialistStore(AMGPlayerCharacter* Player,bool 
     }
     if(Result==AwardResult::Committed){
         RefreshSpecialistStore();
-        Player->NotifyFeedback(Refill?TEXT("SPECIALIST CHARGES REFILLED"):TEXT("GRENADE LAUNCHER / ROOF SECURITY"),TEXT("select"));
+        if(Refill)Player->NotifyFeedback(TEXT("SPECIALIST CHARGES REFILLED"),TEXT("select"));
+        else Player->NotifyAcquisition(TEXT("GRENADE LAUNCHER / ROOF SECURITY"));
     }else if(Result==AwardResult::SaveFailed)Player->NotifyFeedback(TEXT("SPECIALIST CHECKPOINT FAILED / RETRY"),TEXT("denied"));
     else Player->NotifyFeedback(TEXT("SPECIALIST CHARGES SUFFICIENT OR UNAVAILABLE"),TEXT("denied"));
     return true;

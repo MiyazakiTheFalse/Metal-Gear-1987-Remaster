@@ -814,8 +814,8 @@ void AMGPrototypeHUD::DrawHUD()
         }
 
         const FString Feedback = Equip->GetEquipmentFeedback();
-        if (!Feedback.IsEmpty()&&!Player->IsCodecOpen()&&!Equip->IsItemWindowOpen()&&!Equip->IsWeaponWindowOpen()){
-            const bool Acquired=Feedback.StartsWith(TEXT("ACQUIRED / "));
+        const bool Acquired=Feedback.StartsWith(TEXT("ACQUIRED / "));
+        if (!Feedback.IsEmpty()&&(!Acquired||(!Player->IsCodecOpen()&&!Equip->IsItemWindowOpen()&&!Equip->IsWeaponWindowOpen()))){
             const float PanelW=FMath::Min(Width-2*Margin,620.f*UiScale);
             const float X=(Width-PanelW)*.5f,Y=Height-145.f*UiScale;
             const float Pad=10.f*UiScale;
