@@ -61,6 +61,9 @@ public:
     int32 LauncherAmmo=0;
     UPROPERTY(SaveGame)
     bool bHindDefeated=false;
+    // Additive schema-2 progress. Legacy saves default to zero until victory.
+    UPROPERTY(SaveGame)
+    uint32 HindCredits=0;
     UPROPERTY(SaveGame)
     uint32 RoofJourneyState=0;
     // Additive game-only Tank encounter fields; validated against landing.

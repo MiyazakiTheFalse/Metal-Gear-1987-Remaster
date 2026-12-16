@@ -236,6 +236,7 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* LauncherCache=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* LauncherReserve=nullptr;
     bool bHindDefeated=false;
+    uint32 HindCredits=0;
     UPROPERTY(Transient) AMGHindD* Hind=nullptr;
     void CreateSpecialistStore();
     void RefreshSpecialistStore();

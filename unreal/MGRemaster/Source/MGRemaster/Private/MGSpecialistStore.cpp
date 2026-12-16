@@ -71,7 +71,10 @@ bool AMGGrayFoxMission::TrySpecialistContact(AMGPlayerCharacter* Player,AActor* 
     }
     return Hind->CommitCounter(Player,[&](bool Victory){
         return E->SpendLauncherDurably([&]{
-            return Victory?Keycards::Commit(bHindDefeated,true,[&]{return SaveProgress(Player);}):SaveProgress(Player);
+            const unsigned Next=HindRules::NextCredit(HindCredits,Victory);
+            return Keycards::Commit(HindCredits,Next,[&]{
+                return Victory?Keycards::Commit(bHindDefeated,true,[&]{return SaveProgress(Player);}):SaveProgress(Player);
+            });
         })==InventoryRules::AwardResult::Committed;
     });
 }

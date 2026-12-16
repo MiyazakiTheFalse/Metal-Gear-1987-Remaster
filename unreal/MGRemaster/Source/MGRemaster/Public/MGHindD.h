@@ -18,6 +18,7 @@ public:
     bool IsWarning()const{return IsEngaged()&&Fight.Current==BossRoster::Phase::Telegraph;}
     FVector Ground()const{return LockedGround;}
     bool CanCounter(const AMGPlayerCharacter* Player)const;
+    void RestoreCredits(unsigned Credits){if(Credits<HindRules::Goals&&Fight.Current==BossRoster::Phase::Observe)Fight.Progress=Credits;}
     bool CommitCounter(AMGPlayerCharacter* Player,TFunctionRef<bool(bool)> Save);
     UFUNCTION(BlueprintPure,Category="Boss") float LifeFraction()const{return 1.f-Fight.Progress/4.f;}
     UFUNCTION(BlueprintPure,Category="Boss") FString PhaseText()const;
