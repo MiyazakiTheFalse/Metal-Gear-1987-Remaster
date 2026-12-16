@@ -19,6 +19,7 @@
 #include "MGTank.h"
 #include "MGMachinegunKid.h"
 #include "MGHindD.h"
+#include "MGFireTrooper.h"
 #include "MGPlayerCharacter.h"
 #include "Engine/Canvas.h"
 #include "Engine/World.h"
@@ -464,11 +465,18 @@ void AMGPrototypeHUD::DrawHUD()
             }
         }
         if(FireSector::InApproach(Here.X,Here.Y,Here.Z)){
+            const auto* Fire=Mission->GetFireTrooper();
             const FString Status=Mission->ThermalStatus();
             if(!Status.IsEmpty()){
                 const float X=Width*.33f,Y=Height*.035f;
                 DrawRect(HudPanel,X,Y,Width*.34f,34.f*UiScale);
                 DrawText(Status,HudAmber,X+8*UiScale,Y+7*UiScale,nullptr,.79f*UiScale,false);
+                if(Fire&&Fire->IsEngaged()){
+                    DrawRect(HudPanel,X,Y+34.f*UiScale,Width*.34f,60.f*UiScale);
+                    DrawText(TEXT("FIRE TROOPER / OPTIONAL TRIAL"),HudAmber,X+8*UiScale,Y+38*UiScale,nullptr,.75f*UiScale,false);
+                    DrawBar(this,X+8*UiScale,Y+56*UiScale,Width*.34f-16*UiScale,8*UiScale,Fire->LifeFraction(),HudRed);
+                    DrawText(Fire->PhaseText(),FLinearColor::White,X+8*UiScale,Y+70*UiScale,nullptr,.72f*UiScale,false);
+                }
             }
         }
         if(Mission->IsTankEngaged()){

@@ -116,7 +116,7 @@ Areas `b2.personnel_approach`, `b2.receiving` · Beats `b2.identity`
 
 ### [cin.11.dozer](CUTSCENE_BIBLE.md#cin-11-dozer) · Bulldozer — industrial pressure
 
-**Presentation prototype** · s11 · in world · 5 s target · 1/1 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L176)
+**Presentation prototype** · s11 · in world · 5 s target · 1/1 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L177)
 
 **Location** 1F lane entrance, 34200 ≤ X < 34800 and −190 < Y < 190. Desk (35200, 660).
 
@@ -124,7 +124,7 @@ Areas `b2.personnel_approach`, `b2.receiving` · Beats `b2.identity`
 
 View direction, an unobstructed camera ray and no alert allow one three-second caption per loaded world. Machine phases own native cues. The two-second follow-through is player time. The desk and roof locker commit separately.
 
-[MGB2Drainage.cpp · TickDrainage](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L158) · [MGB2Drainage.cpp · InteractDrainage](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L247) · [MGB2Drainage.cpp · TravelWorksLift](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L286)
+[MGB2Drainage.cpp · TickDrainage](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L159) · [MGB2Drainage.cpp · InteractDrainage](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L254) · [MGB2Drainage.cpp · TravelWorksLift](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L305)
 
 Areas `b2.drainage`, `b2.weighbridge` · Beats `b2.works`
 
@@ -292,7 +292,7 @@ Script 14, mode 1, guard 76 is bound to this room. It has no explicit room trans
 
 **[Static candidate](J2ME_ROOM_AUDIT.md#contact-candidates)** Room 10/29 · object 90 · index 25 · possible message 140
 
-**Reserved space only** b2.contact_room · [MGB2Drainage.cpp · CreateDrainage](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L28)
+**Reserved space only** b2.contact_room · [MGB2Drainage.cpp · CreateDrainage](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L29)
 
 **Check** Enter without evidence. Do not reveal the deception. · Work B2
 

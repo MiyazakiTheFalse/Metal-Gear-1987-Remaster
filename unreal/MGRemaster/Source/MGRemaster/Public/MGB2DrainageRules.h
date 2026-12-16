@@ -81,7 +81,7 @@ constexpr unsigned Restore(unsigned saved,bool admitted,bool atCourt){
     if(!atCourt||(floors&&(floors&(floors-1u))))saved&=~unsigned(OnRoof|Below|OnSecond);
     return saved;
 }
-enum class Use { None, Hold, Up, Down, TakeCard, Locked, TakeAntenna, Descend, Ascend, TakeSix, To2F, From2F, LockedSix, VentHeat };
+enum class Use { None, Hold, Up, Down, TakeCard, Locked, TakeAntenna, Descend, Ascend, TakeSix, To2F, From2F, LockedSix, VentHeat, FireTrial, FireReserve };
 constexpr bool Allowed(Use action,unsigned flags,bool admitted,bool local,bool up,bool atStop,bool below=false,bool second=false){
     if(!admitted||!local||Restore(flags,true,true)!=flags||up!=Has(flags,OnRoof))return false;
     if(below!=Has(flags,Below)||second!=Has(flags,OnSecond))return false;

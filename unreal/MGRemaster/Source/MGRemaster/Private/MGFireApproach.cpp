@@ -1,4 +1,5 @@
 #include "MGGrayFoxMission.h"
+#include "MGFireTrooper.h"
 #include "MGPlayerCharacter.h"
 #include "MGFoundry.h"
 #include "Components/StaticMeshComponent.h"
@@ -40,6 +41,16 @@ void AMGGrayFoxMission::CreateThermalApproach(){
     }
     HeatVent=SpawnBlock(TEXT("Station"),FVector(F::Vent.X,F::Vent.Y,Z-38),FVector(.7,.7,1.24),true);
     if(HeatVent){HeatVent->Tags.Add(TEXT("MG_Breachable"));MGFoundry::DressConsole(HeatVent->GetStaticMeshComponent(),2,false);}
+    auto Station=[this](B2Drain::Point P){
+        auto* A=SpawnBlock(TEXT("Station"),FVector(P.X,P.Y,B2Drain::SecondZ-38),FVector(.7,.7,1.24),true);
+        if(A){A->Tags.Add(TEXT("MG_Breachable"));MGFoundry::DressConsole(A->GetStaticMeshComponent(),2,false);}
+        return A;
+    };
+    FireTrialConsole=Station(FireTrooper::Console);FireReserveConsole=Station(FireTrooper::Reserve);
+    if(IsValid(FireTrialConsole)&&IsValid(FireReserveConsole))
+        FireTrooperActor=GetWorld()->SpawnActor<AMGFireTrooper>(FVector(FireTrooper::Actor.X,FireTrooper::Actor.Y,Z-11),FRotator::ZeroRotator);
+    Sign(46000,930,Z+130,-90,TEXT("OPTIONAL FIRE TROOPER TRIAL"));
+    Sign(45900,500,Z+125,180,TEXT("HANDGUN RESERVE"));
     Sign(46000,-890,Z+125,90,TEXT("VENT / NEXT CYCLE ONLY"));
     Sign(46120,790,Z+110,180,TEXT("NORTH SAFE EDGE"));
     Sign(46120,-790,Z+110,180,TEXT("SOUTH SAFE EDGE"));
@@ -51,6 +62,8 @@ void AMGGrayFoxMission::CreateThermalApproach(){
     }
     RefreshThermalLabels();
 }
+
+const AMGFireTrooper* AMGGrayFoxMission::GetFireTrooper()const{return IsValid(FireTrooperActor)?FireTrooperActor:nullptr;}
 
 bool AMGGrayFoxMission::ThermalReady()const{
     return HeatPads.Num()==2&&HeatLabels.Num()==2&&IsValid(HeatPads[0])&&IsValid(HeatPads[1])&&
@@ -83,6 +96,7 @@ void AMGGrayFoxMission::TickThermalApproach(float Dt,AMGPlayerCharacter* Player)
     const auto Before=ThermalCycle.At;
     const bool Enabled=ThermalCycle.Enabled, North=ThermalCycle.IsNorth;
     const bool Hit=ThermalCycle.Step(Dt,Local,P.X,P.Y,P.Z);
+    if(IsValid(FireTrooperActor))FireTrooperActor->ObserveThermal(Local,ThermalCycle);
     if(Before!=ThermalCycle.At||Enabled!=ThermalCycle.Enabled||North!=ThermalCycle.IsNorth)RefreshThermalLabels();
     // Never apply damage unless the matching live phase and visible markers exist.
     if(Hit&&Local&&ThermalCycle.HotAt(P.X,P.Y,P.Z))

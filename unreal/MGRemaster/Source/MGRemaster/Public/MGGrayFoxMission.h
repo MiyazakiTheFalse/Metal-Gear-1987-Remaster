@@ -24,6 +24,7 @@ class UPointLightComponent;
 class ACameraActor;
 class AMGMachinegunKid;
 class AMGHindD;
+class AMGFireTrooper;
 class AMGTank;
 class AMGRescuePrisoner;
 
@@ -83,6 +84,7 @@ public:
     bool HasWorksMachine() const;
     FString WorksStatus() const;
     FString ThermalStatus() const;
+    const AMGFireTrooper* GetFireTrooper() const;
     bool HasB2Admission()const{return bB2Admitted;}
     bool IsB2GateOpen()const{return B2Check.Open;}
     const AMGMachinegunKid* GetMachinegunKid() const;
@@ -204,6 +206,9 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* SecondDown=nullptr;
     FireSector::Cycle ThermalCycle;
     UPROPERTY(Transient) AStaticMeshActor* HeatVent=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* FireTrialConsole=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* FireReserveConsole=nullptr;
+    UPROPERTY(Transient) AMGFireTrooper* FireTrooperActor=nullptr;
     UPROPERTY(Transient) TArray<AStaticMeshActor*> HeatPads;
     UPROPERTY(Transient) TArray<class UTextRenderComponent*> HeatLabels;
     bool ThermalReady() const;
