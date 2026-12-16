@@ -45,7 +45,8 @@
     "b2.contact_room",
     "b2.second_floor",
     "b2.thermal_approach",
-    "b2.paired_security"
+    "b2.paired_security",
+    "desert2.survey"
   ],
   "edges": [
     {
@@ -1369,6 +1370,36 @@
       ],
       "kind": "physical",
       "evidence": "Optional authored extension; both dry edges and retreat remain available irrespective of trial credits."
+    },
+    {
+      "id": "portal.b2.paired_security.desert2.survey.physical",
+      "from": "b2.paired_security",
+      "to": "desert2.survey",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 7
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional authored survey extension; no trial, compass or contact note gate."
+    },
+    {
+      "id": "portal.desert2.survey.b2.paired_security.physical",
+      "from": "desert2.survey",
+      "to": "b2.paired_security",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 7
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional authored survey extension; no trial, compass or contact note gate."
     }
   ],
   "mode_transitions": [

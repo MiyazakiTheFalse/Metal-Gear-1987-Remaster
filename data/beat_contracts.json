@@ -2695,6 +2695,55 @@
         "tools/test_b2_drainage.cpp",
         "docs/BLOODY_BRAD_PAIR.md"
       ]
+    },
+    {
+      "id": "desert2.navigation",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Build orientation and trust in observed evidence without mandatory radio",
+      "trigger": "Local entry after Card 6; optional compass and marker interaction",
+      "action": "Choose either signed route; optionally recover compass or inspect survey notes; reach reserved threshold and return",
+      "visual": {
+        "foreshadow": "Distinct ridge and posts",
+        "impact": "Compass bearing and repeatable factual marker feedback",
+        "aftermath": "Journal records observed route and threshold independently"
+      },
+      "audio": {
+        "origin": "Existing local feedback",
+        "response": "Selection and denial",
+        "non_audio_equivalent": "Signs and text"
+      },
+      "timing": {
+        "start_event": "Manual local interaction",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Separate validated optional bits and compass award commit; rollback on failure",
+        "persistence": "Restore compass ownership before selected item; no canonical event or reward",
+        "ai_knowledge": "No added enemy or authority-dependent route gate"
+      },
+      "interruptions": [
+        "Failed save",
+        "Wrong floor",
+        "Retreat",
+        "Repeat inspection"
+      ],
+      "verification": [
+        "Independent north and south route floods with earlier sectors excluded",
+        "Compass bearing wraparound, optional ownership, invalid save and rollback",
+        "Threshold reachable without compass, radio or optional trial victory",
+        "Actual landscape, sightlines, controller and native test pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_desert_two.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/DESERT_II_SURVEY.md"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

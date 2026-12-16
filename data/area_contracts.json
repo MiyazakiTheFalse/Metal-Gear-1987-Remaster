@@ -4714,7 +4714,7 @@
       "provenance": "remake_adaptation_pending_j2me",
       "implementation_status": "source_prototype",
       "verification_status": "source_checked",
-      "constraints": "Optional authored trial, not verified original boss room; no canonical Card 7 or source weapon claim.",
+      "constraints": "Optional authored trial, not verified original boss room; no canonical Card 7 or source weapon claim. Pressure ends at X 52000.",
       "arrival": {
         "entry": "East of thermal refuge, X 48200",
         "safe_observation": "West pocket with signed trial and specialist stations",
@@ -4723,7 +4723,8 @@
       },
       "topology": {
         "adjacency": [
-          "b2.thermal_approach"
+          "b2.thermal_approach",
+          "desert2.survey"
         ],
         "gates": [
           "Existing Card 6 access; no extra progression gate"
@@ -4731,7 +4732,8 @@
         "choices": [
           "Take either dry edge and return",
           "Recover/refill existing specialist tool outside active trial",
-          "Manually activate, retreat or resume independent credits"
+          "Manually activate, retreat or resume independent credits",
+          "Continue to optional Desert II survey without trial victory"
         ],
         "camera_clearance": "Native both shoulders and traces pending"
       },
@@ -4789,6 +4791,91 @@
         "tools/test_bloody_brad.cpp",
         "tools/test_b2_drainage.cpp",
         "docs/BLOODY_BRAD_PAIR.md"
+      ]
+    },
+    {
+      "id": "desert2.survey",
+      "stage": "Desert II provisional survey / B3 threshold",
+      "beat_ids": [
+        "desert2.navigation"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "constraints": "Compressed 2F-height prototype, not original geography. No poison, canonical order, oxygen or mandatory access gate.",
+      "arrival": {
+        "entry": "East of paired security at X 52000",
+        "safe_observation": "Western equipment pocket",
+        "first_goal": "Read landmark routes; optional compass",
+        "landmark": "Central ridge and distinct north silhouettes/south posts"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.paired_security"
+        ],
+        "gates": [
+          "Existing Card 6 floor access only"
+        ],
+        "choices": [
+          "North ridge",
+          "South service posts",
+          "Inspect either marker or threshold",
+          "Return west with or without compass"
+        ],
+        "camera_clearance": "Both shoulders and landscape scale pending UE"
+      },
+      "visual": {
+        "forewarning": "Signs before route choice",
+        "reveal": "Old mast marked out of service; both routes converge east",
+        "spatial_readability": "Solid central island, alternate lane landmarks and signed threshold"
+      },
+      "audio": {
+        "sources": [
+          "Existing selection and denial cues"
+        ],
+        "occlusion": "Native mix and wind ambience pending",
+        "non_audio_equivalent": "Signs, notes and compass text"
+      },
+      "risk": {
+        "safe_points": [
+          "West supply pocket",
+          "Both route edges",
+          "Building 3 threshold"
+        ],
+        "exposure_windows": [
+          "No new damage in this prototype"
+        ],
+        "pressure": "Navigation choice only; earlier trials independent"
+      },
+      "timing": {
+        "trigger": "Physical local entry and optional E/X",
+        "hint_policy": "Optional compass and manual radio",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Signs, shapes and bearing words",
+        "control_plan": "Existing item selector, movement and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Missing marker",
+          "Failed save",
+          "Wrong floor",
+          "Retreat"
+        ],
+        "recovery": "Return west without any gear; failed write leaves item or note unchanged"
+      },
+      "tests": [
+        "Independent north and south route floods with earlier sectors excluded",
+        "Compass bearing wraparound, optional ownership, invalid save and rollback",
+        "Threshold reachable without compass, radio or optional trial victory",
+        "Actual landscape, sightlines, controller and native test pending"
+      ],
+      "test_evidence": [
+        "tools/test_desert_two.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/DESERT_II_SURVEY.md"
       ]
     }
   ]
