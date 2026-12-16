@@ -46,7 +46,9 @@ The packages below are design review units, not a new assertion of story order. 
 
 **Implementation update:** The [thermal service approach](FIRE_THERMAL_APPROACH.md) is now a source prototype with two dry routes, local phase and vent rules, signage and HUD, and portable tests. No boss, reserve or mandatory victory is bound.
 
-**Next implementation action:** Verify source adjacency and encounter rules, test native presentation and route clearance, then bind the actor, verified supply and exit consequence.
+**Implementation update:** The [optional Fire Trooper trial](FIRE_TROOPER_TRIAL.md) now adds a proxy actor, two sector-specific flank credits per side, a signed opt-in console and an existing durable bounded handgun reserve. No original-edition victory or reward is bound.
+
+**Next implementation action:** Verify source adjacency and encounter rules, test native presentation and route clearance, then bind only the verified mandatory exit and reward.
 
 ## late.impostor — The wrong man — evidence before authority
 

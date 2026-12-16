@@ -2393,6 +2393,56 @@
         "tools/test_b2_drainage.cpp",
         "docs/FIRE_THERMAL_APPROACH.md"
       ]
+    },
+    {
+      "id": "b2.fire_trial",
+      "kind": "encounter",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Test learned thermal routing via an opt-in actor whose exposure is tied to the existing cycle",
+      "trigger": "E/X at signed trial console on actual 2F, valid visual markers and reserve",
+      "action": "Approach opposite dry edge during cooling; use existing handgun/SMG contact; two credits per side; leave any time",
+      "visual": {
+        "foreshadow": "Masked proxy, raised rear panel and phase HUD",
+        "impact": "Panel closes after accepted contact; sector-specific progress",
+        "aftermath": "Actor retires after four credits; no gate, card or story award"
+      },
+      "audio": {
+        "origin": "Existing impact, denied and rescue feedback",
+        "response": "Accepted and rejected contact cues",
+        "non_audio_equivalent": "Text and HUD"
+      },
+      "timing": {
+        "start_event": "Explicit trial start; fresh clear cycle",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Trial credits are session-only, never campaign flags; reserve uses existing durable refill transaction",
+        "persistence": "Retreat hides actor and preserves session progress; reload clears trial",
+        "ai_knowledge": "Authored sector-facing and actual clear contact; no inventory-based tracking"
+      },
+      "interruptions": [
+        "Retreat",
+        "Death/reload",
+        "Missing marker",
+        "Wrong floor",
+        "Repeated hit"
+      ],
+      "verification": [
+        "Both side orders and all contact predicates",
+        "One credit per cooling window, two per side, no duplicate completion",
+        "Both dry routes with physical stations and actor",
+        "Native sightline, UI, pose and controller check"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_fire_trooper.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/FIRE_TROOPER_TRIAL.md"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

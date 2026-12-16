@@ -4578,12 +4578,13 @@
       "id": "b2.thermal_approach",
       "stage": "B2 2F thermal service approach",
       "beat_ids": [
-        "b2.thermal_cycle"
+        "b2.thermal_cycle",
+        "b2.fire_trial"
       ],
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "source_checked",
       "implementation_status": "source_prototype",
-      "constraints": "Optional original-extension heat rehearsal; no historical room or boss consequence claim. Existing floor bit; no extra item or story gate.",
+      "constraints": "Optional original-extension thermal rehearsal and manually activated boss proxy; no verified mandatory source event.",
       "arrival": {
         "entry": "East of the previous 2F endpoint at X 45800",
         "safe_observation": "West vestibule and continuous safe north/south edges",
@@ -4601,7 +4602,8 @@
           "Use north or south continuous safe edge",
           "Wait and cross a cooling/clear sector",
           "Redirect the next cycle once from safe vent",
-          "Return west without interacting"
+          "Return west without interacting",
+          "Activate optional Fire Trooper trial, or ignore it; return without victory"
         ],
         "camera_clearance": "UE both shoulders and sign readability pending"
       },
@@ -4627,7 +4629,7 @@
         "exposure_windows": [
           "Only active sector and continuous contact over 0.75s can harm"
         ],
-        "pressure": "Optional alternating fictional heat sectors; no mandatory combat"
+        "pressure": "Optional sectors and explicitly activated target with no additional attack damage; safe edges always available."
       },
       "timing": {
         "trigger": "Valid 2F local approach with both labelled pads available",
@@ -4651,11 +4653,15 @@
       "tests": [
         "Flood both edge routes excluding both sectors and console",
         "30/60/120 Hz, warning, cooldown, exposure reset, one redirect per cycle",
-        "Missing visual cue fails safe; native camera, damage and controller validation pending"
+        "Missing visual cue fails safe; native camera, damage and controller validation pending",
+        "Both flank approaches with trial console, reserve and actor collision",
+        "Retreat/resume; both sector credit orders; no duplicate credit or campaign award"
       ],
       "test_evidence": [
         "tools/test_b2_drainage.cpp",
-        "docs/FIRE_THERMAL_APPROACH.md"
+        "docs/FIRE_THERMAL_APPROACH.md",
+        "tools/test_fire_trooper.cpp",
+        "docs/FIRE_TROOPER_TRIAL.md"
       ]
     }
   ]
