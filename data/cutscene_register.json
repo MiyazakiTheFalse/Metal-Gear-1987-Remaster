@@ -1,0 +1,1224 @@
+{
+  "schema": 1,
+  "title": "Metal Gear (1987) remake — cinematic bible",
+  "revision": "2026-12-16",
+  "source_policy": "All unimplemented lines are original remake drafts. Comparative original story beats must be verified against the chosen edition before binding triggers, dialogue or chronology. Existing source prototypes are not engine verified.",
+  "scenes": [
+    {
+      "id": "cin.01.insertion",
+      "stage": "s01",
+      "title": "Operation Intrude N313",
+      "mode": "full",
+      "status": "source_prototype",
+      "trigger": "New campaign; briefing not yet complete",
+      "purpose": "Orient the player; absence of Gray Fox creates the mission's central question",
+      "shots": [
+        {
+          "seconds": 4,
+          "camera": "Wide shoreline, silhouette of fortress",
+          "action": "Let the player locate the road, lights and water; title fades",
+          "sound": "Wind, distant engine, interrupted radio"
+        },
+        {
+          "seconds": 4,
+          "camera": "Medium low shot of Snake near shore",
+          "action": "Snake listens; no exposition montage",
+          "sound": "Ordinary HQ radio"
+        },
+        {
+          "seconds": 4,
+          "camera": "Same axis towards the first usable route",
+          "action": "Snake looks towards the perimeter, then player camera resumes",
+          "sound": "Quiet acknowledgement; ambience continues"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.01.insertion.l01",
+          "speaker": "Title",
+          "text": "1995 / OUTER HEAVEN"
+        },
+        {
+          "id": "cin.01.insertion.l02",
+          "speaker": "Gray Fox",
+          "text": "Command... I've found something. [Signal lost]"
+        },
+        {
+          "id": "cin.01.insertion.l03",
+          "speaker": "Big Boss",
+          "text": "Snake, this is Operation Intrude N313. Find Gray Fox."
+        },
+        {
+          "id": "cin.01.insertion.l04",
+          "speaker": "Snake",
+          "text": "Understood. I'll find a way inside."
+        }
+      ],
+      "handoff": "E/X, timeout and missing camera converge on FinishOpeningIntro. A failed write gives control back with a warning. Brief remains in memory until a later successful checkpoint. An earlier save may replay the opening.",
+      "assets": "Snake infiltration rig, shore, distant fortress, camera anchors, radio/subtitles",
+      "source": "MGOpeningCampaign.cpp::GetOpeningIntroText; existing 12-second prototype; proposed shot refinements",
+      "notes": ""
+    },
+    {
+      "id": "cin.02.prisoner",
+      "stage": "s02",
+      "title": "A missing operative",
+      "mode": "in_world",
+      "status": "source_prototype",
+      "trigger": "Interact with the fixed security-wing informant after Gate 1 while Opening::Intel is unset",
+      "purpose": "Make rescue an intelligence relationship, not just a reward",
+      "shots": [
+        {
+          "seconds": 3,
+          "camera": "Normal gameplay camera; prisoner remains visible",
+          "action": "Prisoner checks corridor before speaking",
+          "sound": "Local room tone"
+        },
+        {
+          "seconds": 3,
+          "camera": "No cut away from door",
+          "action": "Snake acknowledges and returns attention to exit",
+          "sound": "No music accent"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.02.prisoner.l01",
+          "speaker": "Prisoner",
+          "text": "They moved a FOXHOUND operative to the secret cells."
+        }
+      ],
+      "handoff": "Commit Intel before the six-second caption and target removal. A failed write keeps the informant available. The opening log recalls the information. This encounter is separate from rank rescues.",
+      "assets": "Prisoner reaction and speech pose",
+      "source": "MGOpeningCampaign.cpp prisoner caption; camera/blocking draft",
+      "notes": ""
+    },
+    {
+      "id": "cin.03.capture",
+      "stage": "s03",
+      "title": "The door closes",
+      "mode": "full",
+      "status": "planned",
+      "trigger": "Use the transfer point after the opening prerequisites, clear of alert, and save the confiscation snapshot before travel",
+      "purpose": "Shift the player's relationship with their equipment; never imply a preventable death or invented choice",
+      "shots": [
+        {
+          "seconds": 3,
+          "camera": "Over Snake's shoulder toward the ordinary threshold",
+          "action": "A barrier closes beyond Snake; he turns",
+          "sound": "Door mechanism, footsteps"
+        },
+        {
+          "seconds": 4,
+          "camera": "Tight side angle, face and empty hand",
+          "action": "Snake evaluates the situation; no heroic escape promise",
+          "sound": "Muffled guard order"
+        },
+        {
+          "seconds": 3,
+          "camera": "Cut on the sound of a lock to darkness",
+          "action": "Inventory transition already committed; no theft animation claiming an item he did not own",
+          "sound": "Latch; room tone changes"
+        },
+        {
+          "seconds": 3,
+          "camera": "Low static frame of prison cell, then return control",
+          "action": "Snake looks at the cell rather than directly into camera",
+          "sound": "Vent hum"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.03.capture.l01",
+          "speaker": "Guard",
+          "text": "Don't move."
+        },
+        {
+          "id": "cin.03.capture.l02",
+          "speaker": "Snake",
+          "text": "..."
+        }
+      ],
+      "handoff": "Existing capture saves before level transition; planned scene only after success. Skip/reload produces identical confiscation and prison anchor. No gameplay penalty for skip.",
+      "assets": "Capture staging, guard rig, cell, inventory-independent blocking",
+      "source": "MGOpeningCampaign.cpp capture transition; full capture scene draft; original trigger playback pending",
+      "notes": ""
+    },
+    {
+      "id": "cin.04.fox",
+      "stage": "s04",
+      "title": "Gray Fox",
+      "mode": "in_world",
+      "status": "source_prototype",
+      "trigger": "Rescue transaction succeeds in adjacent cell",
+      "purpose": "Let the person become more important than the mission marker",
+      "shots": [
+        {
+          "seconds": 4,
+          "camera": "Player camera with unobstructed view of Fox",
+          "action": "Fox speaks from the cell, visibly exhausted; Snake can turn toward exit",
+          "sound": "Sparse hum"
+        },
+        {
+          "seconds": 4,
+          "camera": "Stay in world",
+          "action": "Fox gives essential intelligence; Snake's movement remains available",
+          "sound": "Dry voice; no sting"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.04.fox.l01",
+          "speaker": "Gray Fox",
+          "text": "Metal Gear is real. Find the scientist behind it."
+        },
+        {
+          "id": "cin.04.fox.l02",
+          "speaker": "Snake",
+          "text": "Can you move?"
+        },
+        {
+          "id": "cin.04.fox.l03",
+          "speaker": "Gray Fox",
+          "text": "Don't lose the chance to stop it."
+        }
+      ],
+      "handoff": "Existing first Fox line implemented; subsequent lines draft; log retains scientist clue independent of viewing. Do not invent Fox's departure or medical outcome.",
+      "assets": "Fox rig, seated pose, restrained speech, accessible captions",
+      "source": "MGGrayFoxMission.cpp existing rescue caption; extra dialogue provisional",
+      "notes": ""
+    },
+    {
+      "id": "cin.05.quay",
+      "stage": "s05",
+      "title": "A way out",
+      "mode": "in_world",
+      "status": "planned",
+      "trigger": "First successful freight lift interaction after reaching the quay and completing the exit breach",
+      "purpose": "Show industrial machinery as a functional place, reward player autonomy",
+      "shots": [
+        {
+          "seconds": 3,
+          "camera": "Gameplay camera along passage",
+          "action": "The lift responds to the player's completed action",
+          "sound": "Pump bed and lift relay"
+        },
+        {
+          "seconds": 3,
+          "camera": "Continuous view; no forced pan",
+          "action": "A new view opens onto the annex",
+          "sound": "Air changes, no triumph sting"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.05.quay.l01",
+          "speaker": "Snake",
+          "text": "Still inside the fortress."
+        }
+      ],
+      "handoff": "Physical lift interaction remains actual transition; no scene trigger substitutes for its transaction.",
+      "assets": "Lift motion, machinery, ambient crossfade",
+      "source": "Tideworks and existing escape routes; optional remake connective moment",
+      "notes": ""
+    },
+    {
+      "id": "cin.opt.047",
+      "stage": "optional",
+      "title": "Transfer 047 — departure and return",
+      "mode": "full",
+      "status": "source_prototype",
+      "trigger": "A second lift interaction opts into Transfer 047. The camera insert begins on first entry into the freight yard",
+      "purpose": "Preserve this independent route and its cast without making it mandatory",
+      "shots": [
+        {
+          "seconds": 4,
+          "camera": "Move in from the yard towards the cab",
+          "action": "Show Len at work and let the cab settle",
+          "sound": "Brake, then radio at one second"
+        },
+        {
+          "seconds": 2.5,
+          "camera": "Close view of the manifest",
+          "action": "The name becomes legible",
+          "sound": "Paper at four seconds"
+        },
+        {
+          "seconds": 3.5,
+          "camera": "Return to the cab",
+          "action": "Len looks up, then return the camera to the pawn",
+          "sound": "Radio at 6.5 seconds"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.opt.047.l01",
+          "speaker": "Caption",
+          "text": "[Lift brake engages]"
+        },
+        {
+          "id": "cin.opt.047.l02",
+          "speaker": "Len",
+          "text": "They told you this was a rescue operation?"
+        },
+        {
+          "id": "cin.opt.047.l03",
+          "speaker": "Vale",
+          "text": "That's my name."
+        },
+        {
+          "id": "cin.opt.047.l04",
+          "speaker": "Len",
+          "text": "Then why did they send it to me yesterday?"
+        }
+      ],
+      "handoff": "The insert runs up to ten seconds. Space, gamepad A, movement after neutral or a lost subject returns to the pawn. Only FileOutcome can save the independent outcome. Further dialogue remains in FreightMode.",
+      "assets": "Existing freight camera, Vale/Len cast and optional mode assets",
+      "source": "FreightMode.cpp BeginManifest and FrameManifest, FreightManifest.h ManifestShot. Optional mode with its own camera.",
+      "notes": "The campaign can continue without this transfer."
+    },
+    {
+      "id": "cin.06.shoot",
+      "stage": "s06",
+      "title": "Shoot Gunner — recognition",
+      "mode": "in_world",
+      "status": "planned",
+      "trigger": "First safe sightline into Shoot Gunner encounter, prior to combat",
+      "purpose": "Establish an opponent through readable silhouette rather than uninterruptible spectacle",
+      "shots": [
+        {
+          "seconds": 3,
+          "camera": "Player-controlled doorway view",
+          "action": "Opponent becomes visible in the room; movement and cover affordances clear",
+          "sound": "Distinct existing warning cue"
+        },
+        {
+          "seconds": 2,
+          "camera": "No camera cut",
+          "action": "He notices Snake only through actual encounter state",
+          "sound": "Mechanical/room sound"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.06.shoot.l01",
+          "speaker": "Shoot Gunner",
+          "text": "You made it out of the cells."
+        }
+      ],
+      "handoff": "Line only on observed engagement; encounter timing owns control. No reaction shot during attack.",
+      "assets": "Boss performance contract, native face/pose, safe camera bounds",
+      "source": "Comparative original boss; dialogue invented; source and timing pending",
+      "notes": ""
+    },
+    {
+      "id": "cin.06.armoury",
+      "stage": "s06",
+      "title": "The recovered equipment",
+      "mode": "in_world",
+      "status": "planned",
+      "trigger": "Existing recovery transaction succeeds",
+      "purpose": "Make regained agency tangible without generic inventory montage",
+      "shots": [
+        {
+          "seconds": 3,
+          "camera": "Close normal camera on accessible recovered kit",
+          "action": "Snake checks what is actually present; no item-specific animation for absent stock",
+          "sound": "Cloth, metal and ordinary inventory cue"
+        },
+        {
+          "seconds": 2,
+          "camera": "Same view",
+          "action": "The player may immediately leave or inspect equipment",
+          "sound": "Room tone"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.06.armoury.l01",
+          "speaker": "Snake",
+          "text": "That's better."
+        }
+      ],
+      "handoff": "Never reveal transmitter by cinematic unless its source discovery event is verified; existing inventory and clue logic authoritative.",
+      "assets": "Equipment handling, generic pouch animation",
+      "source": "Recovery and unwanted transmitter mechanics; order unresolved",
+      "notes": ""
+    },
+    {
+      "id": "cin.07.uniform",
+      "stage": "s07",
+      "title": "The uniform",
+      "mode": "in_world",
+      "status": "planned",
+      "trigger": "First successful private uniform change; not pickup",
+      "purpose": "Establish believable social stealth without explaining a future puzzle",
+      "shots": [
+        {
+          "seconds": 3,
+          "camera": "Normal camera; protected space",
+          "action": "Snake adjusts collar and holsters only if actual equipped state permits",
+          "sound": "Fabric and fastening"
+        },
+        {
+          "seconds": 2,
+          "camera": "Gameplay stays available after change completes",
+          "action": "Silhouette is the information",
+          "sound": "No musical flourish"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.07.uniform.l01",
+          "speaker": "Snake",
+          "text": "It'll have to do."
+        }
+      ],
+      "handoff": "Use existing wardrobe duration; no extra freeze or forced equipment selection; optional one-time observation.",
+      "assets": "Outfit rig, wardrobe animation",
+      "source": "Original uniform mechanic with MGS3-inspired context; remake line",
+      "notes": ""
+    },
+    {
+      "id": "cin.08.kid",
+      "stage": "s08",
+      "title": "Machinegun Kid — a change of pace",
+      "mode": "in_world",
+      "status": "planned",
+      "trigger": "First actual encounter engagement",
+      "purpose": "Contrast personality and tempo with Shoot Gunner; preserve fair warning",
+      "shots": [
+        {
+          "seconds": 3,
+          "camera": "Normal approach camera",
+          "action": "Kid is first visible around barracks cover",
+          "sound": "Existing telegraph cue"
+        },
+        {
+          "seconds": 2,
+          "camera": "Hold player-controlled view",
+          "action": "He makes eye contact only if actually observed; attack obeys gameplay warning",
+          "sound": "Short line, then combat audio"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.08.kid.l01",
+          "speaker": "Machinegun Kid",
+          "text": "You picked the wrong room."
+        }
+      ],
+      "handoff": "No attack or invulnerability granted by scene; skip simply omits optional line.",
+      "assets": "Boss rig, gesture, barracks staging",
+      "source": "Original boss; new line and performance draft",
+      "notes": ""
+    },
+    {
+      "id": "cin.09.roof",
+      "stage": "s09",
+      "title": "The horizon",
+      "mode": "in_world",
+      "status": "planned",
+      "trigger": "First entry into safe roof observation area after barracks",
+      "purpose": "Contrast claustrophobic interior with exposure; communicate wind and alternative routes",
+      "shots": [
+        {
+          "seconds": 4,
+          "camera": "Player-controlled wide sightline",
+          "action": "Sky, service catwalk and exposed crossing visible together",
+          "sound": "Wind replaces interior hum"
+        },
+        {
+          "seconds": 2,
+          "camera": "No forced camera",
+          "action": "Snake looks out only if idle; player can move immediately",
+          "sound": "Ambient continuation"
+        }
+      ],
+      "dialogue": [],
+      "handoff": "No cinematic lock, no granted item; roof traversal teaches through its geometry.",
+      "assets": "Weather, roof materials, view composition",
+      "source": "Remake environmental transition; preserve existing roof route",
+      "notes": ""
+    },
+    {
+      "id": "cin.09.hind",
+      "stage": "s09",
+      "title": "Hind D — an interruption",
+      "mode": "in_world",
+      "status": "planned",
+      "trigger": "First local aircraft warning when player reaches lookout",
+      "purpose": "Make scale felt without stealing sight of danger",
+      "shots": [
+        {
+          "seconds": 3,
+          "camera": "Normal gameplay camera, aircraft visible from safe threshold",
+          "action": "Rotor silhouette crosses sky; local warning starts only through encounter rules",
+          "sound": "Rotor motif and warning"
+        },
+        {
+          "seconds": 2,
+          "camera": "No cut",
+          "action": "Vehicle changes approach; leave camera free",
+          "sound": "Wind and cue"
+        }
+      ],
+      "dialogue": [],
+      "handoff": "No forced victory or film-only damage; keep detector, departure and Card 4 separate.",
+      "assets": "Aircraft mesh, rotor, spatial audio, actual attack cue",
+      "source": "Hind candidate 7/10; source placement/requirement unverified",
+      "notes": ""
+    },
+    {
+      "id": "cin.09.descent",
+      "stage": "s09",
+      "title": "Parachute departure",
+      "mode": "transition",
+      "status": "source_prototype",
+      "trigger": "Explicit valid departure; destination support and checkpoint transaction succeed",
+      "purpose": "Make geographic transition meaningful instead of a teleport disguised as spectacle",
+      "shots": [
+        {
+          "seconds": 2,
+          "camera": "Normal view from departure point",
+          "action": "Snake commits to the descent; retain ordinary cancel before transaction",
+          "sound": "Wind, harness"
+        },
+        {
+          "seconds": 4,
+          "camera": "Wide authored camera with coherent roof-to-courtyard geography",
+          "action": "Chute opens, fortress recedes above",
+          "sound": "Wind shifts; no compulsory action"
+        },
+        {
+          "seconds": 2,
+          "camera": "Low landing view dissolves to player camera",
+          "action": "Feet reach supported courtyard; return affordance visible",
+          "sound": "Landing cloth and local ambience"
+        }
+      ],
+      "dialogue": [],
+      "handoff": "Current implementation is short fade/sector transfer only. Planned animation/vertical geometry must agree with verified source and valid destination; skip same anchor, no extra loss.",
+      "assets": "Parachute rig, roof-to-ground geography, landing animation",
+      "source": "MGRoofJourney.cpp transfer; J2ME 7/14 to 1/13 candidate, conditions provisional",
+      "notes": ""
+    },
+    {
+      "id": "cin.10.tank",
+      "stage": "s10",
+      "title": "An unequal confrontation",
+      "mode": "in_world",
+      "status": "planned",
+      "trigger": "First view of vehicle post from safe threshold",
+      "purpose": "Let machinery dominate the composition; the player observes before committing",
+      "shots": [
+        {
+          "seconds": 3,
+          "camera": "Low ordinary player view framed by yard entrance",
+          "action": "Vehicle occupies distant sightline; path and refuge readable",
+          "sound": "Existing motion cue"
+        },
+        {
+          "seconds": 3,
+          "camera": "No cut to vehicle interior",
+          "action": "Player may retreat, observe or act; vehicle course remains authoritative",
+          "sound": "Engines and track rhythm"
+        }
+      ],
+      "dialogue": [],
+      "handoff": "No cinematic hit, no camera takeover, no invented combat solution in dialogue.",
+      "assets": "Tank mesh, track animation, terrain and yard sound",
+      "source": "MGTankArena.cpp course prototype; original encounter relation comparative",
+      "notes": ""
+    },
+    {
+      "id": "cin.10.entry",
+      "stage": "s10",
+      "title": "Personnel inspection",
+      "mode": "in_world",
+      "status": "source_prototype",
+      "trigger": "Manual checkpoint interaction; actual eligibility and inspection transaction",
+      "purpose": "Make the moment of walking towards an apparent enemy the reward for believable behaviour",
+      "shots": [
+        {
+          "seconds": 1.2,
+          "camera": "Unchanged player camera",
+          "action": "Officer observes from duty booth; completed check opens shutter only after save",
+          "sound": "Existing check and confirmation cues"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.10.entry.l01",
+          "speaker": "Checkpoint Officer",
+          "text": "Hold there a moment."
+        },
+        {
+          "id": "cin.10.entry.l02",
+          "speaker": "Checkpoint Officer",
+          "text": "All right. Through you go."
+        }
+      ],
+      "handoff": "Current officer is noncombat proxy; denial/interruption have separate registered variants. Normal movement cancels check; no skip required.",
+      "assets": "Booth attendant performance, shutter motion, existing caption",
+      "source": "MGB2Entry.cpp and data/b2_officer_dialogue.csv",
+      "notes": ""
+    },
+    {
+      "id": "cin.11.dozer",
+      "stage": "s11",
+      "title": "Bulldozer — industrial pressure",
+      "mode": "in_world",
+      "status": "source_prototype",
+      "trigger": "First unobstructed view towards the unparked machine from the safe 1F lane entrance while clear of alert",
+      "purpose": "Make the machine a coherent part of B2's infrastructure",
+      "shots": [
+        {
+          "seconds": 3,
+          "camera": "Player camera from safe entrance",
+          "action": "Moving silhouette and safe refuge read before danger",
+          "sound": "Motor rhythm and environmental warning"
+        },
+        {
+          "seconds": 2,
+          "camera": "No cinematic cut",
+          "action": "The player keeps control while the machine follows its own cycle",
+          "sound": "Industrial ambience"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.11.dozer.l01",
+          "speaker": "Caption",
+          "text": "[Bulldozer lane. Three numbered passing bays.]"
+        }
+      ],
+      "handoff": "The sightline cue is optional and once per loaded world. The player can walk away immediately. The scale desk owns the saved hold and the separate roof locker owns Card 5.",
+      "assets": "Instanced vehicle and blade proxy, three marked bays, four generated sound cues and text equivalents. Native presentation pending.",
+      "source": "MGB2Drainage.cpp TickDrainage and B2_DRAINAGE.md. Static room links support the junction. The machine and access predicates remain provisional.",
+      "notes": ""
+    },
+    {
+      "id": "cin.12.impostor",
+      "stage": "s12",
+      "title": "The wrong man",
+      "mode": "full",
+      "status": "planned",
+      "trigger": "Source-mapped impostor event, actual trap and prior evidence eligible",
+      "purpose": "Deliver fair suspicion, not a scripted failure of player intelligence",
+      "shots": [
+        {
+          "seconds": 4,
+          "camera": "Medium view across safe threshold",
+          "action": "The apparent contact avoids eye contact; environmental contradiction visible",
+          "sound": "Room tone, restrained speech"
+        },
+        {
+          "seconds": 4,
+          "camera": "Reverse angle on Snake; door remains consistent",
+          "action": "Snake questions claim without exposing final betrayal",
+          "sound": "No villain sting"
+        },
+        {
+          "seconds": 3,
+          "camera": "Cut only after actual trap event is committed",
+          "action": "Return control before first danger frame",
+          "sound": "Mechanism sound"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.12.impostor.l01",
+          "speaker": "Impostor",
+          "text": "You're the one they sent?"
+        },
+        {
+          "id": "cin.12.impostor.l02",
+          "speaker": "Snake",
+          "text": "Who told you I was coming?"
+        },
+        {
+          "id": "cin.12.impostor.l03",
+          "speaker": "Impostor",
+          "text": "We don't have much time."
+        }
+      ],
+      "handoff": "Exact deception and consequences require source playback. Do not trigger on conversation alone; skip preserves same legitimate state and fair warning.",
+      "assets": "Impostor and Snake performances, safe staging",
+      "source": "Comparative original false lead; dialogue and order provisional",
+      "notes": ""
+    },
+    {
+      "id": "cin.12.fire",
+      "stage": "s12",
+      "title": "Fire Trooper",
+      "mode": "in_world",
+      "status": "planned",
+      "trigger": "Actual safe encounter introduction",
+      "purpose": "Show distinct opponent silhouette and environment before danger",
+      "shots": [
+        {
+          "seconds": 3,
+          "camera": "Normal player view",
+          "action": "Fire Trooper appears from cover; hazard readability preserved",
+          "sound": "Existing encounter warning or newly authored cue"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.12.fire.l01",
+          "speaker": "Fire Trooper",
+          "text": "End of the line."
+        }
+      ],
+      "handoff": "Only observed encounter cue; no frozen player during danger.",
+      "assets": "Boss rig, distinct motion and original audio",
+      "source": "Original boss; remake line, order subject to audit",
+      "notes": ""
+    },
+    {
+      "id": "cin.12.madnar",
+      "stage": "s12",
+      "title": "Madnar's condition",
+      "mode": "full",
+      "status": "planned",
+      "trigger": "Reach verified Madnar interaction; no Ellen rescue yet",
+      "purpose": "Replace an inventory errand with human stakes while retaining original causal dependency",
+      "shots": [
+        {
+          "seconds": 5,
+          "camera": "Medium two-shot, barrier or room geometry in frame",
+          "action": "Madnar keeps distance; Snake asks about Metal Gear",
+          "sound": "Low room ambience"
+        },
+        {
+          "seconds": 6,
+          "camera": "Closer on Madnar, eye line towards exit",
+          "action": "He explains his daughter is held elsewhere",
+          "sound": "No sentimental music swell"
+        },
+        {
+          "seconds": 4,
+          "camera": "Return to Snake and visible route",
+          "action": "Snake accepts condition through normal progression",
+          "sound": "Quiet acknowledgement"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.12.madnar.l01",
+          "speaker": "Snake",
+          "text": "Dr. Madnar. I need to know how to stop Metal Gear."
+        },
+        {
+          "id": "cin.12.madnar.l02",
+          "speaker": "Madnar",
+          "text": "My daughter. They're holding Ellen."
+        },
+        {
+          "id": "cin.12.madnar.l03",
+          "speaker": "Snake",
+          "text": "Where?"
+        },
+        {
+          "id": "cin.12.madnar.l04",
+          "speaker": "Madnar",
+          "text": "Get her out. Then I'll tell you what you need to know."
+        }
+      ],
+      "handoff": "Save repeatable rescue request before handing back control; no requirement to listen. Exact canonical information and location follow source.",
+      "assets": "Madnar/Snake rig, laboratory/cell staging",
+      "source": "Comparative Madnar/Ellen dependency; original remake wording",
+      "notes": ""
+    },
+    {
+      "id": "cin.12.brad",
+      "stage": "s12",
+      "title": "The BRADs",
+      "mode": "in_world",
+      "status": "planned",
+      "trigger": "First safe actual encounter reveal",
+      "purpose": "Establish difference between human guards and engineered opponents",
+      "shots": [
+        {
+          "seconds": 3,
+          "camera": "Normal camera from safe doorway",
+          "action": "Mechanical figures show in environment before contact",
+          "sound": "Distinct mechanical start-up"
+        },
+        {
+          "seconds": 2,
+          "camera": "No cut",
+          "action": "Player can read motion, retreat or prepare",
+          "sound": "Mechanical rhythm"
+        }
+      ],
+      "dialogue": [],
+      "handoff": "Do not add an invented mandatory cinematic or equipment requirement.",
+      "assets": "BRAD rigs, silhouette and state-driven audio",
+      "source": "Comparative boss identity; actual source room and gate pending",
+      "notes": ""
+    },
+    {
+      "id": "cin.12.resistance",
+      "stage": "s12",
+      "title": "A voice from inside",
+      "mode": "codec",
+      "status": "planned",
+      "trigger": "Verified prisoner/intelligence event unlocks appropriate contact",
+      "purpose": "Expand the human network without turning it into a tutorial service",
+      "shots": [
+        {
+          "seconds": 4,
+          "camera": "Existing Codec view, no forced gameplay interruption",
+          "action": "Contact acknowledges introduction only once",
+          "sound": "Ordinary radio tone"
+        },
+        {
+          "seconds": 4,
+          "camera": "Same view",
+          "action": "New frequency retained in factual contact list",
+          "sound": "Signal resolves"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.12.resistance.l01",
+          "speaker": "Diane",
+          "text": "Call me if you need to know who you're up against."
+        },
+        {
+          "id": "cin.12.resistance.l02",
+          "speaker": "Jennifer",
+          "text": "I can help with supplies, if you can reach the right people."
+        }
+      ],
+      "handoff": "Separate actual introductions at verified triggers; never imply they join simultaneously. Skip still records earned contact. These are optional first-call lines, not a mandatory camera scene.",
+      "assets": "Codec portrait, original voice, contact-list UI",
+      "source": "Doctrine 015; frequencies/prisoner dependencies unverified",
+      "notes": ""
+    },
+    {
+      "id": "cin.13.ellen",
+      "stage": "s13",
+      "title": "Ellen",
+      "mode": "full",
+      "status": "planned",
+      "trigger": "Actual rescue interaction succeeds",
+      "purpose": "Make Ellen a person whose survival matters, not a card-shaped plot token",
+      "shots": [
+        {
+          "seconds": 4,
+          "camera": "Medium player-side two-shot at safe rescue point",
+          "action": "Snake introduces himself without looming over Ellen",
+          "sound": "Quiet room tone"
+        },
+        {
+          "seconds": 5,
+          "camera": "Close on Ellen, not on the lock",
+          "action": "Ellen asks about her father; Snake answers what he knows",
+          "sound": "No melodramatic sting"
+        },
+        {
+          "seconds": 3,
+          "camera": "Return to ordinary view of exit",
+          "action": "Rescue state and route remain readable",
+          "sound": "Local ambience"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.13.ellen.l01",
+          "speaker": "Snake",
+          "text": "Ellen? I'm here to get you out."
+        },
+        {
+          "id": "cin.13.ellen.l02",
+          "speaker": "Ellen",
+          "text": "My father. Is he alive?"
+        },
+        {
+          "id": "cin.13.ellen.l03",
+          "speaker": "Snake",
+          "text": "I found him. We have to move."
+        }
+      ],
+      "handoff": "Only validated rescue sets flag; skip same state; no unsupported escort sequence or outcome. Do not make optional scene a hostage timer.",
+      "assets": "Ellen and Snake rig, accessible rescue blocking",
+      "source": "Comparative Ellen rescue dependency; exact original route and dialogue pending",
+      "notes": ""
+    },
+    {
+      "id": "cin.13.madnar_return",
+      "stage": "s13",
+      "title": "The promise",
+      "mode": "full",
+      "status": "planned",
+      "trigger": "Return to actual Madnar interaction after validated Ellen rescue",
+      "purpose": "Reward action with earned knowledge, not arbitrary compliance",
+      "shots": [
+        {
+          "seconds": 4,
+          "camera": "Repeat earlier two-shot with reduced distance",
+          "action": "Madnar sees evidence of rescue or hears verified report",
+          "sound": "Same room tone"
+        },
+        {
+          "seconds": 7,
+          "camera": "Hold on Madnar and relevant factual schematic if source supports",
+          "action": "He supplies source-verified sabotage intelligence; no invented sequence",
+          "sound": "Voice clearly prioritised"
+        },
+        {
+          "seconds": 3,
+          "camera": "Return to normal camera",
+          "action": "Snake retains repeatable intelligence",
+          "sound": "No flourish"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.13.madnar_return.l01",
+          "speaker": "Snake",
+          "text": "Ellen is safe."
+        },
+        {
+          "id": "cin.13.madnar_return.l02",
+          "speaker": "Madnar",
+          "text": "Then I'll keep my word."
+        },
+        {
+          "id": "cin.13.madnar_return.l03",
+          "speaker": "Madnar",
+          "text": "Listen carefully. I'll tell you how to stop it."
+        }
+      ],
+      "handoff": "Insert actual verified sabotage instructions into factual log and repeatable Codec before completion; no guessed sequence. Until verified, scene remains blocked.",
+      "assets": "Madnar, Snake, source-verified briefing prop",
+      "source": "Comparative rescue-to-cooperation sequence; technical clue blocked pending source",
+      "notes": ""
+    },
+    {
+      "id": "cin.14.false_order",
+      "stage": "s14",
+      "title": "A discrepancy",
+      "mode": "codec",
+      "status": "planned",
+      "trigger": "Verified original contradictory-order event, actual evidence and reversible route available",
+      "purpose": "Earn the player's doubt without announcing a twist",
+      "shots": [
+        {
+          "seconds": 4,
+          "camera": "Same radio panel and ordinary font; player may ignore",
+          "action": "Big Boss issues a calm direction conflicting with observable evidence",
+          "sound": "Ordinary radio cue, no sinister music"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.14.false_order.l01",
+          "speaker": "Big Boss",
+          "text": "Snake. Hold your position. Wait for my orders."
+        }
+      ],
+      "handoff": "Candidate line only; exact original order and consequence source-gated. Physical facts remain truthful, no forced delay or new gate.",
+      "assets": "Existing HQ strip, Codec transcript, normal cues",
+      "source": "BIG_BOSS_AUTHORITY_DESIGN.md, candidate s14 only",
+      "notes": ""
+    },
+    {
+      "id": "cin.15.duck",
+      "stage": "s15",
+      "title": "Coward Duck — the people in the room",
+      "mode": "in_world",
+      "status": "planned",
+      "trigger": "Source-mapped hostage encounter safe observation trigger",
+      "purpose": "Direct attention to prisoners before the opponent, make restraint meaningful",
+      "shots": [
+        {
+          "seconds": 3,
+          "camera": "Normal view includes hostage positions",
+          "action": "Opponent and prisoners readable together before attack",
+          "sound": "Room tone and warning"
+        },
+        {
+          "seconds": 3,
+          "camera": "No cut",
+          "action": "Player decides how to act; no camera obscures hostages",
+          "sound": "Short opponent line if safe"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.15.duck.l01",
+          "speaker": "Coward Duck",
+          "text": "Careful, Snake. You're not alone in here."
+        }
+      ],
+      "handoff": "No scripted hostage damage, no automatic rescue; actual survival/rescue state owns Card 8 and intelligence. Exact original trigger pending.",
+      "assets": "Hostages, boss performance, clear silhouettes",
+      "source": "Comparative original hostage encounter; new line provisional",
+      "notes": ""
+    },
+    {
+      "id": "cin.15.escape_intel",
+      "stage": "s15",
+      "title": "The way out",
+      "mode": "in_world",
+      "status": "planned",
+      "trigger": "Verified prisoner rescue with escape clue",
+      "purpose": "Plant usable, repeatable escape knowledge without spoiling the end",
+      "shots": [
+        {
+          "seconds": 4,
+          "camera": "Normal camera; prisoner points only towards actual relevant route",
+          "action": "Prisoner speaks after rescue transaction",
+          "sound": "Dry close voice"
+        },
+        {
+          "seconds": 2,
+          "camera": "No cut",
+          "action": "The factual log updates",
+          "sound": "Normal ambience"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.15.escape_intel.l01",
+          "speaker": "Prisoner",
+          "text": "There's another way out. Remember what I tell you."
+        }
+      ],
+      "handoff": "Actual source-mapped escape directions must replace placeholder; no invented route; save clue independently of hearing.",
+      "assets": "Prisoner rig, persistent log",
+      "source": "Comparative escape intelligence; exact speaker/route pending",
+      "notes": ""
+    },
+    {
+      "id": "cin.16.tx55",
+      "stage": "s16",
+      "title": "TX-55 revealed",
+      "mode": "full",
+      "status": "planned",
+      "trigger": "Reach verified observation point before sabotage; real route and safe camera",
+      "purpose": "Give scale and purpose to the machine without overstating spectacle",
+      "shots": [
+        {
+          "seconds": 4,
+          "camera": "Wide establishing frame from actual entrance",
+          "action": "Reveal feet first, then full machine through normal spatial relationship",
+          "sound": "Low mechanical bed"
+        },
+        {
+          "seconds": 4,
+          "camera": "Medium Snake profile, machine remains in background",
+          "action": "Snake understands the objective; no glamour shot of weapons",
+          "sound": "Sparse machinery"
+        },
+        {
+          "seconds": 3,
+          "camera": "Return to ordinary camera with controls and hazards visible",
+          "action": "Player chooses when to act",
+          "sound": "No triumphant music"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.16.tx55.l01",
+          "speaker": "Snake",
+          "text": "So this is Metal Gear."
+        }
+      ],
+      "handoff": "No automatic sabotage. Only source-mapped real actions and verified sequence advance; skip returns same safe state.",
+      "assets": "TX-55 rig, lab scale, collision-safe anchors",
+      "source": "Comparative TX-55 reveal; exact order with final prisoner unverified",
+      "notes": ""
+    },
+    {
+      "id": "cin.16.prisoner_reveal",
+      "stage": "s16",
+      "title": "The final prisoner",
+      "mode": "full",
+      "status": "planned",
+      "trigger": "Source-confirmed identity revelation and actual prerequisite event",
+      "purpose": "Let a human voice, not an interface gimmick, establish the betrayal",
+      "shots": [
+        {
+          "seconds": 4,
+          "camera": "Medium two-shot at source-appropriate rescue location",
+          "action": "Prisoner checks Snake's reaction; no dramatic lighting change",
+          "sound": "Quiet room tone"
+        },
+        {
+          "seconds": 5,
+          "camera": "Close enough to read Snake's face",
+          "action": "Fact delivered with restraint",
+          "sound": "No musical sting"
+        },
+        {
+          "seconds": 3,
+          "camera": "Return to player view and truthful log",
+          "action": "Snake can continue, pause or retreat where allowed",
+          "sound": "Ambient continuity"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.16.prisoner_reveal.l01",
+          "speaker": "Prisoner",
+          "text": "Snake. There's something you need to know about the man who sent you."
+        },
+        {
+          "id": "cin.16.prisoner_reveal.l02",
+          "speaker": "Snake",
+          "text": "Tell me."
+        }
+      ],
+      "handoff": "Exact identity line, timing and source event must be verified before replacing placeholder; do not reveal via optional calls earlier. Can be moved relative to TX-55 and final order.",
+      "assets": "Prisoner, Snake facial performance, factual log",
+      "source": "Doctrine 015 / signature authority design; blocked pending source playback",
+      "notes": ""
+    },
+    {
+      "id": "cin.17.final_order",
+      "stage": "s17",
+      "title": "The order that must not be obeyed",
+      "mode": "codec",
+      "status": "planned",
+      "trigger": "Actual source-mapped final directive and available legitimate continuation",
+      "purpose": "Make the familiar command channel itself the dramatic device",
+      "shots": [
+        {
+          "seconds": 4,
+          "camera": "Same HQ strip and ordinary optional Codec; no forced camera",
+          "action": "Big Boss gives order in familiar cadence; route remains available",
+          "sound": "Same radio cue, no musical warning"
+        },
+        {
+          "seconds": 0,
+          "camera": "Player-controlled world",
+          "action": "Refusal is ordinary physical continuation, not a scripted choice",
+          "sound": "Ambient sound continues"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.17.final_order.l01",
+          "speaker": "Big Boss",
+          "text": "Snake. That's enough. End the operation."
+        }
+      ],
+      "handoff": "Example line only. No fake quit dialog, no intercepted real controls, no forced dwell or requirement to listen. Persist source event; silence only after verified refusal/reveal. May precede s16 if source demands.",
+      "assets": "Existing interface, repeatable transcript, actual route",
+      "source": "BIG_BOSS_AUTHORITY_DESIGN.md; original final order comparative; trigger/order pending",
+      "notes": ""
+    },
+    {
+      "id": "cin.17.confront",
+      "stage": "s17",
+      "title": "Big Boss",
+      "mode": "full",
+      "status": "planned",
+      "trigger": "Verified confrontation prerequisite; safe starting position",
+      "purpose": "The familiar voice finally has a body in the room; keep the emotional stakes personal",
+      "shots": [
+        {
+          "seconds": 5,
+          "camera": "Wide two-shot showing actual playable confrontation space",
+          "action": "Snake and Big Boss occupy opposite sides of same room",
+          "sound": "Quiet room tone"
+        },
+        {
+          "seconds": 6,
+          "camera": "Restrained reverse angles; no gratuitous movement",
+          "action": "Big Boss speaks with same calm cadence as HQ",
+          "sound": "Voice foreground"
+        },
+        {
+          "seconds": 4,
+          "camera": "Hold on Snake; camera returns before danger",
+          "action": "Snake chooses to continue",
+          "sound": "Combat ambience enters only after actual combat state"
+        }
+      ],
+      "dialogue": [
+        {
+          "id": "cin.17.confront.l01",
+          "speaker": "Big Boss",
+          "text": "You followed my orders a long way, Snake."
+        },
+        {
+          "id": "cin.17.confront.l02",
+          "speaker": "Snake",
+          "text": "Not this one."
+        }
+      ],
+      "handoff": "Exact original confrontation dialogue and causal order source-gated. Skip and natural completion agree on boss start; no damage while locked.",
+      "assets": "Big Boss and Snake rigs, facial animation, collision-safe arena",
+      "source": "Comparative original finale; remake wording; source mapping pending",
+      "notes": ""
+    },
+    {
+      "id": "cin.17.escape",
+      "stage": "s17",
+      "title": "The escape begins",
+      "mode": "transition",
+      "status": "planned",
+      "trigger": "Verified irreversible countdown transaction after correct preceding state",
+      "purpose": "Let the real emergency be distinct from the earlier false order",
+      "shots": [
+        {
+          "seconds": 2,
+          "camera": "Ordinary gameplay view of changed route lighting",
+          "action": "Alarm starts only after saved countdown state",
+          "sound": "Distinct real alarm"
+        },
+        {
+          "seconds": 1,
+          "camera": "No forced cutaway",
+          "action": "Timer and route cues readable; control available",
+          "sound": "Alarm and original score layer"
+        }
+      ],
+      "dialogue": [],
+      "handoff": "Timer starts on actual playable handoff, not movie duration; skip/reload cannot shorten or reset countdown exploitably. Checkpoint before irreversible timer.",
+      "assets": "Emergency lighting, timer HUD, original audio",
+      "source": "Source escape sequence pending; BIG_BOSS_AUTHORITY_DESIGN.md",
+      "notes": ""
+    },
+    {
+      "id": "cin.17.epilogue",
+      "stage": "s17",
+      "title": "Beyond the fortress",
+      "mode": "full",
+      "status": "planned",
+      "trigger": "Actual escape success committed",
+      "purpose": "Return to quiet; acknowledge the player's actions without explaining the twist",
+      "shots": [
+        {
+          "seconds": 5,
+          "camera": "Wide exterior echo of insertion framing",
+          "action": "Snake reaches safety; fortress distant",
+          "sound": "Wind, alarm recedes"
+        },
+        {
+          "seconds": 5,
+          "camera": "Medium profile, no victory pose",
+          "action": "Snake listens or looks back only if source epilogue permits",
+          "sound": "Silence, optional original score"
+        },
+        {
+          "seconds": 4,
+          "camera": "Fade to ordinary credits/end state",
+          "action": "No fabricated additional outcome",
+          "sound": "Quiet closing motif"
+        }
+      ],
+      "dialogue": [],
+      "handoff": "Exact original ending communications, survival and aftermath must be source verified; no invented sequel teaser. Skip grants identical completion; credit roll separate.",
+      "assets": "Exterior, Snake, original score, credits",
+      "source": "Comparative original escape/epilogue; exact ending pending",
+      "notes": ""
+    }
+  ]
+}

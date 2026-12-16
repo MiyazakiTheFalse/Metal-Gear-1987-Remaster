@@ -1,8 +1,17 @@
 #include "MGPlayerCharacter.h"
+#include "MGExteriorRules.h"
+#include "MGRoofRules.h"
+#include "MGRescueRankRules.h"
 #include "MGFoundry.h"
 #include "MGGrayFoxMission.h"
 #include "MGGuardActor.h"
+#include "MGMachinegunKid.h"
+#include "MGHindD.h"
+#include "MGGuardDog.h"
+#include "MGSecurityCamera.h"
 #include "MGEquipmentComponent.h"
+#include "MGSocialStealthRules.h"
+#include "MGPersonalKitRules.h"
 
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
@@ -17,10 +26,11 @@
 #include "Sound/SoundBase.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/DamageType.h"
+#include "Engine/StaticMesh.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/GameUserSettings.h"
-#include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -48,6 +58,13 @@ AMGPlayerCharacter::AMGPlayerCharacter()
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     if (Cylinder.Succeeded()) PrototypeBody->SetStaticMesh(Cylinder.Object);
 
+    CardboardMesh=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CardboardBox"));
+    CardboardMesh->SetupAttachment(GetCapsuleComponent());
+    CardboardMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> BoxShape(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    if(BoxShape.Succeeded())CardboardMesh->SetStaticMesh(BoxShape.Object);
+    CardboardMesh->SetRelativeScale3D(FVector(.85,.85,1.1));
+    CardboardMesh->SetHiddenInGame(true);
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
     CameraBoom->SetupAttachment(RootComponent);
     CameraBoom->TargetArmLength = 420.f;
@@ -65,11 +82,25 @@ AMGPlayerCharacter::AMGPlayerCharacter()
     FollowCamera->SetupAttachment(CameraBoom);
     FollowCamera->bUsePawnControlRotation = false;
     FollowCamera->FieldOfView = 85.f;
+    // Eye-level view within the actual capsule; no spring-arm offset or remote scout camera.
+    BinocularCamera=CreateDefaultSubobject<UCameraComponent>(TEXT("BinocularCamera"));
+    BinocularCamera->SetupAttachment(GetCapsuleComponent());
+    BinocularCamera->bUsePawnControlRotation=true;
+    BinocularCamera->SetAutoActivate(false);
 }
 
+void AMGPlayerCharacter::SetRescueClass(unsigned Rank,bool RestoreFull){
+    const float Previous=MaxHealth;
+    MaxHealth=RescueRank::LifeCap(Rank);
+    Health=RestoreFull?MaxHealth:RescueRank::LifeAfterRank(Health,Previous,MaxHealth);
+    if(Equipment)Equipment->SetRescueClass(Rank);
+}
 void AMGPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
+    if(auto* Shape=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Greybox/cardboard_085.cardboard_085"))){
+        CardboardMesh->SetStaticMesh(Shape);CardboardMesh->SetRelativeScale3D(FVector::OneVector);
+    }
     bVisualSeized = !Equipment || Equipment->IsConfiscated();
     bHasFoundrySuit = MGFoundry::DressSuit(PrototypeBody, false, bVisualSeized);
     if (GEngine && GEngine->GetGameUserSettings())
@@ -107,7 +138,48 @@ void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void AMGPlayerCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if(bBinocularActive){
+        if(!Binoculars::Continue(true,CanUseBinoculars(),FMath::Abs(MoveForwardIntent)>.1f||FMath::Abs(MoveRightIntent)>.1f,IsCombatAlertActive()))
+            ExitBinoculars();
+        else BinocularCamera->SetRelativeLocation(FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-8.f));
+    }
+    if(bBoxRequested&&!IsBoxActive())ExitBox();
+    BoxSettled=Cardboard::Settle(BoxSettled,DeltaSeconds,IsBoxActive()&&GetVelocity().Size2D()<8.f&&
+        FMath::Abs(MoveForwardIntent)<.05f&&FMath::Abs(MoveRightIntent)<.05f);
+    const auto WaterAt=GetActorLocation();
+    const bool OnBridge=Roof::Exposed(WaterAt.X,WaterAt.Y,WaterAt.Z);
+    const float NewRoofLimit=OnBridge && GetWorld()
+        ? Roof::ReadWind(GetWorld()->GetTimeSeconds(), Equipment && Equipment->IsBlastSuitEquipped()).SpeedLimit(OnBridge)
+        : Roof::NoWindLimit;
+    if(NewRoofLimit!=RoofSpeedLimit){RoofSpeedLimit=NewRoofLimit;UpdateMovementState();}
+    const bool Wet=Exterior::InWater(WaterAt.X,WaterAt.Y);
+    const bool Waders=Equipment&&Equipment->IsWadersEquipped();
+    if(Wet!=bWading||Waders!=bWadingProtected){
+        bWading=Wet;bWadingProtected=Waders;UpdateMovementState();
+        if(Wet)NotifyFeedback(Waders?TEXT("SHALLOWS / WADERS REDUCE SPLASH"):TEXT("SHALLOWS / SLOW AND NOISY WITHOUT WADERS"),NAME_None);
+    }
+    if(bWading&&Health>0.f&&GetVelocity().Size2D()>25.f){
+        SplashRemaining-=DeltaSeconds;
+        if(SplashRemaining<=0.f){
+            SplashRemaining=FMath::Clamp(95.f/float(GetVelocity().Size2D()),.23f,.75f);
+            const TCHAR* Ref=bWadingProtected?TEXT("/Game/Feedback/water_soft.water_soft"):TEXT("/Game/Feedback/water_splash.water_splash");
+            if(auto* Sound=LoadObject<USoundBase>(nullptr,Ref))
+                UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorLocation()-FVector(0,0,65),bWadingProtected?.35f:.65f);
+        }
+    }else SplashRemaining=0.f;
+    if(Evasion.Running())AddMovementInput(EvadeDirection,1.f);
+    if(Evasion.Step(DeltaSeconds)){
+        GetCharacterMovement()->StopMovementImmediately();
+        ConsumeMovementInputVector();
+        UpdateMovementState();
+    }
     CombatNoiseTimer = FMath::Max(0.f, CombatNoiseTimer - DeltaSeconds);
+    QuietShotTimer=FMath::Max(0.f,QuietShotTimer-DeltaSeconds);
+    const bool bRepeatAllowed=Health>0.f&&Controller&&bAiming&&!bOpeningCinematic&&!Evasion.Running()&&!bCodecOpen&&
+        Equipment&&Equipment->IsSmgEquipped()&&Equipment->GetSmgRounds()>0&&
+        !Equipment->IsWeaponWindowOpen()&&!Equipment->IsItemWindowOpen()&&!IsAimObstructed();
+    if(FireInputState.Step(DeltaSeconds,bRepeatAllowed))FireStun();
+    ChaffRadarSeconds=FMath::Max(0.f,ChaffRadarSeconds-DeltaSeconds);
     MeleeVisualTimer = FMath::Max(0.f, MeleeVisualTimer - DeltaSeconds);
     WallKnockVisualTimer = FMath::Max(0.f, WallKnockVisualTimer - DeltaSeconds);
     CoverReattachCooldown = FMath::Max(0.f, CoverReattachCooldown - DeltaSeconds);
@@ -116,24 +188,52 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
     if (bPendingProne && bIsCrouched && !bIsProne)
         EnterProneAfterCrouch();
 
+    if(Equipment){Equipment->SetMaintenanceOwned(Uniforms.Owned);Equipment->SetEnemyOwned(Uniforms.EnemyOwned);}
+    const int UniformResult=Uniforms.TickDurably(DeltaSeconds,Uniforms.Remaining<=0.f || CanChangeUniform(),[this]{
+        auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass()));
+        return !Mission||Mission->PersistUniform(this);
+    });
+    if(UniformResult==Wardrobe::ChangeSaveFailed)
+        NotifyFeedback(TEXT("CHECKPOINT FAILED / PREVIOUS UNIFORM KEPT"),TEXT("denied"));
+    else if(UniformResult<0) NotifyFeedback(TEXT("UNIFORM CHANGE INTERRUPTED"),TEXT("denied"));
+    else if(UniformResult>0){
+        NotifyFeedback(Uniforms.Worn==Wardrobe::Enemy?TEXT("ENEMY UNIFORM EQUIPPED"):Uniforms.Worn==Wardrobe::Maintenance?TEXT("MAINTENANCE COVERALLS EQUIPPED"):TEXT("FIELD FATIGUES EQUIPPED"),TEXT("select"));
+    }
+    VisualTime+=DeltaSeconds;
+    FireVisualTimer=FMath::Max(0.f,FireVisualTimer-DeltaSeconds);
+    HurtVisualTimer=FMath::Max(0.f,HurtVisualTimer-DeltaSeconds);
+    SnakePerformance::Input Acting;
+    Acting.Speed=float(GetVelocity().Size2D());
+    Acting.ViewYaw=Controller?float(FMath::FindDeltaAngleDegrees(GetActorRotation().Yaw,Controller->GetControlRotation().Yaw)):0.f;
+    Acting.Clock=VisualTime;Acting.Recoil=FireVisualTimer/.16f;Acting.Hurt=HurtVisualTimer/.32f;
+    Acting.Down=Health<=0;Acting.Evading=Evasion.Running();Acting.Prone=bIsProne;
+    Acting.Cover=bInCover;Acting.Crouch=bIsCrouched;Acting.Aim=bAiming;Acting.Sprint=IsSprinting();
+    Acting.Peek=IsCornerPeeking();Acting.Knock=IsWallKnocking();Acting.Melee=MeleeVisualTimer>0.f;
+    Acting.Radio=bCodecOpen;Acting.Change=Uniforms.Remaining>0.f;
+    const auto TargetPerformance=SnakePerformance::Resolve(Acting);
+    Performance.State=TargetPerformance.State;
+    const bool Snap=Acting.Prone||Acting.Down;
+    Performance.Lean=Snap?TargetPerformance.Lean:FMath::FInterpTo(Performance.Lean,TargetPerformance.Lean,DeltaSeconds,14.f);
+    Performance.Bow=Snap?TargetPerformance.Bow:FMath::FInterpTo(Performance.Bow,TargetPerformance.Bow,DeltaSeconds,14.f);
+    Performance.HeadYaw=Snap||Acting.Aim?TargetPerformance.HeadYaw:FMath::FInterpTo(Performance.HeadYaw,TargetPerformance.HeadYaw,DeltaSeconds,10.f);
     if (GetMesh())
     {
         const bool bHasRig = GetMesh()->GetSkeletalMeshAsset() != nullptr;
         const bool bSeized = !Equipment || Equipment->IsConfiscated();
-        if (!bHasRig && bSeized != bVisualSeized)
+        if (!bHasRig && (bSeized != bVisualSeized || VisualUniform != GetWornUniform()))
         {
             bVisualSeized = bSeized;
-            bHasFoundrySuit = MGFoundry::DressSuit(PrototypeBody, false, bSeized);
+            VisualUniform=GetWornUniform();
+            bHasFoundrySuit=Uniforms.Worn==Wardrobe::Maintenance ?
+                MGFoundry::DressMaintenance(PrototypeBody) : MGFoundry::DressSuit(PrototypeBody,Uniforms.Worn==Wardrobe::Enemy,bSeized);
         }
         if (!bHasRig && bHasFoundrySuit)
         {
-            VisualTime += DeltaSeconds;
-            const float Breath = FMath::Sin(VisualTime * 1.65f);
-            const float Motion = FMath::Clamp(float(GetVelocity().Size2D()) / 350.f, 0.f, 1.f);
-            const float Lean = bIsProne ? 0.f : (bIsCrouched ? 12.f : 2.f) + 5.f * Motion + .55f * Breath;
-            MGFoundry::Pose(PrototypeBody, Lean, -.75f * Lean);
+            MGFoundry::Pose(PrototypeBody,Performance.Lean,Performance.Bow,Performance.HeadYaw);
         }
-        PrototypeBody->SetHiddenInGame(bHasRig, true);
+        PrototypeBody->SetHiddenInGame(bHasRig||IsBoxActive()||IsBinocularActive(), true);
+        GetMesh()->SetHiddenInGame(IsBoxActive()||IsBinocularActive(),true);
+        CardboardMesh->SetHiddenInGame(!IsBoxActive(),true);
         PrototypeBody->SetVisibility(!bHasFoundrySuit, false);
     }
 
@@ -219,11 +319,14 @@ void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAction("Sprint", IE_Pressed, this, &AMGPlayerCharacter::SprintStart);
     Input->BindAction("Sprint", IE_Released, this, &AMGPlayerCharacter::SprintStop);
     Input->BindAction("Crouch", IE_Pressed, this, &AMGPlayerCharacter::CrouchToggle);
+    Input->BindAction("Evade", IE_Pressed, this, &AMGPlayerCharacter::StartEvade);
     Input->BindAction("ShoulderSwap", IE_Pressed, this, &AMGPlayerCharacter::ShoulderSwap);
-    Input->BindAction("Fire", IE_Pressed, this, &AMGPlayerCharacter::FireStun);
+    Input->BindAction("Fire", IE_Pressed, this, &AMGPlayerCharacter::FirePressed);
+    Input->BindAction("Fire", IE_Released, this, &AMGPlayerCharacter::FireReleased);
     Input->BindAction("GraphicsPreset", IE_Pressed, this, &AMGPlayerCharacter::CycleGraphicsQuality);
     Input->BindAction("Interact", IE_Pressed, this, &AMGPlayerCharacter::Interact);
     Input->BindAction("RestartRescue", IE_Pressed, this, &AMGPlayerCharacter::RestartRescue);
+    Input->BindAction("NewCampaign", IE_Pressed, this, &AMGPlayerCharacter::RequestNewCampaign);
     Input->BindAction("MissionLog", IE_Pressed, this, &AMGPlayerCharacter::ToggleMissionLog);
     Input->BindAction("WeaponWindow", IE_Pressed, this, &AMGPlayerCharacter::WeaponWindowStart);
     Input->BindAction("WeaponWindow", IE_Released, this, &AMGPlayerCharacter::WeaponWindowStop);
@@ -239,8 +342,35 @@ void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
         Input->BindAction("Codec", IE_Pressed, this, &AMGPlayerCharacter::ToggleCodec);
     CodecBinding.bExecuteWhenPaused = true;
 }
+bool AMGPlayerCharacter::CanUseRoofTransfer() const
+{
+    return Health>0.f&&Controller&&Equipment&&!Equipment->IsConfiscated()&&!bOpeningCinematic&&!bCodecOpen&&
+        !Evasion.Running()&&!bInCover&&!bIsProne&&!bPendingProne&&!bIsCrouched&&!bAiming&&!bSprinting&&!IsBoxActive()&&!IsBinocularActive()&&
+        Uniforms.Remaining<=0.f&&!Equipment->IsWeaponWindowOpen()&&!Equipment->IsItemWindowOpen()&&GetCharacterMovement()->IsMovingOnGround();
+}
+void AMGPlayerCharacter::FinishRoofTransfer()
+{
+    FireInputState.Release();GetCharacterMovement()->StopMovementImmediately();ConsumeMovementInputVector();
+    MoveForwardIntent=MoveRightIntent=0.f;RoofSpeedLimit=Roof::NoWindLimit;UpdateMovementState();
+}
+void AMGPlayerCharacter::SetOpeningCinematic(bool Active)
+{
+    if(Active&&bBinocularActive)ExitBinoculars();
+    if(bOpeningCinematic==Active)return;
+    bOpeningCinematic=Active;
+    if(Controller){Controller->SetIgnoreMoveInput(Active);Controller->SetIgnoreLookInput(Active);}
+    if(Active){
+        GetCharacterMovement()->StopMovementImmediately();
+        ConsumeMovementInputVector();
+        MoveForwardIntent=MoveRightIntent=0.f;
+    }
+}
 void AMGPlayerCharacter::MoveForward(float Value)
 {
+    if(bOpeningCinematic)return;
+    MoveForwardIntent=Value;
+    if(bBinocularActive){if(FMath::Abs(Value)<=.1f)return;ExitBinoculars();}
+    if(Evasion.Running())return;
     if (Controller && !FMath::IsNearlyZero(Value))
     {
         const FRotator Yaw(0.f, Controller->GetControlRotation().Yaw, 0.f);
@@ -265,6 +395,10 @@ void AMGPlayerCharacter::MoveForward(float Value)
 }
 void AMGPlayerCharacter::MoveRight(float Value)
 {
+    if(bOpeningCinematic)return;
+    MoveRightIntent=Value;
+    if(bBinocularActive){if(FMath::Abs(Value)<=.1f)return;ExitBinoculars();}
+    if(Evasion.Running())return;
     if (Controller && !FMath::IsNearlyZero(Value))
     {
         const FRotator Yaw(0.f, Controller->GetControlRotation().Yaw, 0.f);
@@ -299,13 +433,20 @@ void AMGPlayerCharacter::LookUpRate(float Value)
 
 void AMGPlayerCharacter::AimStart()
 {
+    if(bBinocularActive)ExitBinoculars();
+    if(bBoxRequested)ExitBox();
+    if(bOpeningCinematic)return;
     bAiming = true;
     bSprinting = false;
     UpdateMovementState();
 }
-void AMGPlayerCharacter::AimStop() { bAiming = false; UpdateMovementState(); }
+void AMGPlayerCharacter::AimStop() { FireInputState.Release(); bAiming = false; UpdateMovementState(); }
 void AMGPlayerCharacter::SprintStart()
 {
+    if(bBinocularActive)ExitBinoculars();
+    if(bBoxRequested)ExitBox();
+    if(bOpeningCinematic)return;
+    if(Evasion.Running())return;
     if (!bAiming && !bIsCrouched && !bIsProne)
     {
         if (bInCover) LeaveCover();
@@ -316,6 +457,12 @@ void AMGPlayerCharacter::SprintStart()
 void AMGPlayerCharacter::SprintStop() { bSprinting = false; UpdateMovementState(); }
 void AMGPlayerCharacter::CrouchToggle()
 {
+    if(bBinocularActive)ExitBinoculars();
+    if(bBoxRequested)ExitBox();
+    if(bOpeningCinematic)return;
+    // Existing B / Ctrl crouch input becomes a contextual evade when aiming.
+    if(bAiming){StartEvade();return;}
+    if(Evasion.Running())return;
     bSprinting = false;
     if (bIsProne)
     {
@@ -327,6 +474,7 @@ void AMGPlayerCharacter::CrouchToggle()
 }
 void AMGPlayerCharacter::ShoulderSwap()
 {
+    if(bOpeningCinematic)return;
     // While manually receiving a transceiver contact, Q / right-stick press
     // changes the station. Snake keeps movement/camera control.
     if (bCodecOpen)
@@ -345,22 +493,28 @@ void AMGPlayerCharacter::UpdateMovementState()
     UCharacterMovementComponent* Movement = GetCharacterMovement();
     Movement->bOrientRotationToMovement = !bAiming && !bInCover;
     Movement->bUseControllerDesiredRotation = bAiming && !bInCover;
+    Movement->MaxAcceleration=Evasion.Running()?Combat::EvadeAcceleration:Combat::NormalAcceleration;
+    const float Terrain=Exterior::Speed(bWading,bWadingProtected);
+    if(Evasion.Running()){
+        Movement->MaxWalkSpeed=Movement->MaxWalkSpeedCrouched=FMath::Min(Combat::EvadeSpeed*Terrain,RoofSpeedLimit);
+        return;
+    }
     Movement->MaxWalkSpeed = bIsProne ? 95.f :
         (bInCover ? 120.f : (bIsCrouched ? 170.f :
             (bAiming ? 210.f : (bSprinting ? 600.f : 350.f))));
     // Crouched/prone cover must not bypass the current slow movement cap.
     Movement->MaxWalkSpeedCrouched = bIsProne ? 95.f : (bInCover ? 120.f : 170.f);
+    Movement->MaxWalkSpeed*=Terrain;Movement->MaxWalkSpeedCrouched*=Terrain;
+    if(IsBoxActive())Movement->MaxWalkSpeed=Movement->MaxWalkSpeedCrouched=85.f;
+    Movement->MaxWalkSpeed=FMath::Min(Movement->MaxWalkSpeed,RoofSpeedLimit);
+    Movement->MaxWalkSpeedCrouched=FMath::Min(Movement->MaxWalkSpeedCrouched,RoofSpeedLimit);
 }
 float AMGPlayerCharacter::GetNoiseFactor() const
 {
     const float Speed = GetVelocity().Size2D();
-    if (CombatNoiseTimer > 0.f) return 0.95f;
-    if (Speed < 15.f) return 0.f;
-    if (bIsProne) return 0.035f;
-    if (bInCover) return 0.10f;
-    if (bIsCrouched) return 0.08f;
-    if (IsSprinting()) return 0.95f;
-    return bAiming ? 0.14f : 0.30f;
+    const float Base=Speed<15.f?0.f:bIsProne?.035f:bInCover?.10f:bIsCrouched?.08f:IsSprinting()?.95f:bAiming?.14f:.30f;
+    const float Movement=Speed<15.f?0.f:Exterior::Noise(Base,true,bWading,bWadingProtected,false);
+    return StealthFeedback::Noise(Movement,Evasion.Running(),CombatNoiseTimer>0.f,QuietShotTimer>0.f);
 }
 float AMGPlayerCharacter::GetVisibilityFactor() const
 {
@@ -369,8 +523,71 @@ float AMGPlayerCharacter::GetVisibilityFactor() const
     return bIsCrouched ? 0.36f : 1.f;
 }
 
+bool AMGPlayerCharacter::AcquireUniformDurably(Wardrobe::Uniform Kind,TFunctionRef<bool()> Save)
+{
+    // The checkpoint reads the wardrobe and mission flags. Publish ownership
+    // to the equipment window only once those fields are durable.
+    if(!Equipment||!Uniforms.AcquireDurably(Kind,Save))return false;
+    Equipment->SetMaintenanceOwned(Uniforms.Owned);
+    Equipment->SetEnemyOwned(Uniforms.EnemyOwned);
+    return true;
+}
+void AMGPlayerCharacter::RestoreUniform(bool Owned,uint8 Worn,bool EnemyOwned)
+{
+    Uniforms.Restore(Owned,Worn,EnemyOwned);
+    if(Equipment){Equipment->SetMaintenanceOwned(Owned);Equipment->SetEnemyOwned(EnemyOwned);}
+}
+float AMGPlayerCharacter::GetDisguiseVisibility(float Base,bool Calm,double Distance) const
+{
+    if(IsBoxActive())return Cardboard::Visibility(Base,IsBoxConcealed(Calm,Distance));
+    const auto Here=GetActorLocation();
+    const bool Ordinary=!bAiming && !bIsProne && !bIsCrouched && !bInCover &&
+        !IsSprinting() && CombatNoiseTimer<=0.f && QuietShotTimer<=0.f && GetVelocity().Size2D()>45.f;
+    return Wardrobe::Recognition(Base,Uniforms.Worn==Wardrobe::Maintenance,
+        Wardrobe::Industrial(Here.X,Here.Y),Calm,Ordinary,Distance);
+}
+bool AMGPlayerCharacter::IsSociallyCompliant() const{
+    const bool Ordinary=Health>0.f&&!bAiming&&!bIsProne&&!bIsCrouched&&!bInCover&&!IsSprinting()&&!bWading&&!bCodecOpen&&!bOpeningCinematic&&
+        !Evasion.Running()&&!IsBoxActive()&&!IsBinocularActive()&&Uniforms.Remaining<=0.f&&GetCharacterMovement()->IsMovingOnGround()&&
+        Equipment&&!Equipment->IsItemWindowOpen()&&!Equipment->IsWeaponWindowOpen();
+    return SocialStealth::Relaxed(Uniforms.Worn==Wardrobe::Enemy,Uniforms.EnemyOwned&&Equipment&&!Equipment->IsConfiscated(),
+        Equipment&&Equipment->GetEquippedWeaponIndex()==0,Ordinary,CombatNoiseTimer>0.f||QuietShotTimer>0.f);
+}
+bool AMGPlayerCharacter::CanChangeUniform() const
+{
+    if(!GetWorld() || IsCombatAlertActive() || Evasion.Running() || bAiming || bIsProne || bIsCrouched || bInCover || bSprinting ||
+       bCodecOpen || GetVelocity().Size2D()>15.f || CombatNoiseTimer>0.f || QuietShotTimer>0.f ||
+       (Equipment && (Equipment->IsItemWindowOpen() || Equipment->IsWeaponWindowOpen())))return false;
+    if(const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+        if(Mission->IsAnnexBossActive()||Mission->IsB2Observed(this))return false;
+    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)
+        if(It->IsWatchingPlayer()||It->Threat()>=3)return false;
+    for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It){
+        if(It->IsIncapacitated())continue;
+        if(It->GetAwarenessState()>=3)return false;
+        const FVector Delta=GetActorLocation()-It->GetActorLocation();
+        const double Distance=Delta.Size2D();
+        if(Distance>1200.)continue;
+        if(Distance>180. && FVector::DotProduct(It->GetActorForwardVector().GetSafeNormal2D(),Delta.GetSafeNormal2D())<.57)continue;
+        FHitResult Hit;
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(MGUniformPrivacy),false,*It);
+        if(!GetWorld()->LineTraceSingleByChannel(Hit,It->GetActorLocation()+FVector(0,0,55),
+            GetActorLocation()+FVector(0,0,55),ECC_Visibility,Query) || Hit.GetActor()==this)return false;
+    }
+    return true;
+}
+void AMGPlayerCharacter::RequestUniform(unsigned Id)
+{
+    if(Id==GetWornUniform()){NotifyFeedback(TEXT("UNIFORM ALREADY WORN"),TEXT("select"));return;}
+    if(!Uniforms.Start(Id,CanChangeUniform())){
+        NotifyFeedback(TEXT("CHANGE OUT OF SIGHT / STAND STILL"),TEXT("denied"));return;
+    }
+    NotifyFeedback(TEXT("CHANGING UNIFORM"),TEXT("select"));
+}
 void AMGPlayerCharacter::Interact()
 {
+    if(bBinocularActive)ExitBinoculars();
+    if(Evasion.Running())return;
     if (AMGGrayFoxMission* Mission = Cast<AMGGrayFoxMission>(
         UGameplayStatics::GetActorOfClass(this, AMGGrayFoxMission::StaticClass())))
     {
@@ -399,6 +616,18 @@ void AMGPlayerCharacter::ToggleMissionLog()
     if (!bCodecOpen) bShowMissionLog = !bShowMissionLog;
 }
 
+void AMGPlayerCharacter::RequestNewCampaign()
+{
+    if(!GetWorld())return;
+    const double Now=GetWorld()->GetRealTimeSeconds();
+    if(NewCampaignConfirmUntil<=0.||Now>NewCampaignConfirmUntil){
+        NewCampaignConfirmUntil=Now+5.;
+        NotifyFeedback(TEXT("PRESS F10 AGAIN WITHIN 5 SECONDS / BACK UP CHECKPOINT AND START NEW"),TEXT("denied"));
+        return;
+    }
+    if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+        Mission->StartNewCampaign();
+}
 void AMGPlayerCharacter::RestartRescue()
 {
     if (AMGGrayFoxMission* Mission = Cast<AMGGrayFoxMission>(
@@ -409,8 +638,12 @@ void AMGPlayerCharacter::RestartRescue()
 }
 
 
+bool AMGPlayerCharacter::IsPerformanceSeized() const {return !Equipment||Equipment->IsConfiscated();}
+
 FString AMGPlayerCharacter::GetPostureText() const
 {
+    if(IsBinocularActive())return TEXT("OBSERVING");
+    if (Evasion.Running()) return TEXT("EVADING");
     if (bIsProne) return TEXT("PRONE");
     if (bInCover) return TEXT("WALL COVER");
     if (bIsCrouched) return TEXT("CROUCHED");
@@ -504,6 +737,10 @@ bool AMGPlayerCharacter::ExitProneSafely()
 }
 void AMGPlayerCharacter::ToggleProne()
 {
+    if(bBinocularActive)ExitBinoculars();
+    if(bBoxRequested)ExitBox();
+    if(bOpeningCinematic)return;
+    if(Evasion.Running())return;
     if (bIsProne) { ExitProneSafely(); return; }
     if (bPendingProne) return;
     bSprinting = false;
@@ -631,6 +868,10 @@ void AMGPlayerCharacter::KnockOnWall()
 
 void AMGPlayerCharacter::ToggleCover()
 {
+    if(bBinocularActive)ExitBinoculars();
+    if(bBoxRequested)ExitBox();
+    if(bOpeningCinematic)return;
+    if(Evasion.Running())return;
     if (bInCover)
     {
         LeaveCover();
@@ -642,41 +883,106 @@ void AMGPlayerCharacter::ToggleCover()
     }
 }
 
+void AMGPlayerCharacter::StartEvade()
+{
+    if(bBinocularActive)ExitBinoculars();
+    if(bBoxRequested)ExitBox();
+    if(bOpeningCinematic)return;
+    if(!Controller||Health<=0.f||Evasion.Running()||Evasion.Cooldown>0.f||
+       !GetCharacterMovement()->IsMovingOnGround()||bCodecOpen||
+       (Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen())))return;
+    if(bIsProne&&!ExitProneSafely())return;
+    if(!Evasion.Start(true))return;
+    bPendingProne=false;
+    Uniforms.Cancel();
+    if(bInCover)LeaveCover();
+    bSprinting=false;
+    CoverReattachCooldown=Combat::EvadeCooldown;
+    const FRotationMatrix Basis(FRotator(0.f,Controller->GetControlRotation().Yaw,0.f));
+    EvadeDirection=(Basis.GetUnitAxis(EAxis::X)*MoveForwardIntent+
+        Basis.GetUnitAxis(EAxis::Y)*MoveRightIntent).GetSafeNormal2D();
+    if(EvadeDirection.IsNearlyZero())EvadeDirection=-Basis.GetUnitAxis(EAxis::X);
+    GetCharacterMovement()->StopMovementImmediately();
+    ConsumeMovementInputVector();
+    UpdateMovementState();
+    AddMovementInput(EvadeDirection,1.f);
+    NotifyFeedback(TEXT("EVASIVE STEP"),NAME_None);
+}
+bool AMGPlayerCharacter::ResolveAim(FHitResult& Hit,bool& bBlocked) const
+{
+    bBlocked=false;
+    if(!GetWorld()||!FollowCamera)return false;
+    const FVector CameraStart=FollowCamera->GetComponentLocation();
+    const FVector CameraEnd=CameraStart+FollowCamera->GetForwardVector()*14000.f;
+    FCollisionQueryParams Query(SCENE_QUERY_STAT(MGStunAim),true,this);
+    FHitResult CameraHit;
+    const bool bCameraHit=GetWorld()->LineTraceSingleByChannel(CameraHit,CameraStart,CameraEnd,ECC_Visibility,Query);
+    const FVector Target=bCameraHit?CameraHit.ImpactPoint:CameraEnd;
+    const FVector Muzzle=GetActorLocation()+FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()*.45);
+    const FVector Direction=(Target-Muzzle).GetSafeNormal();
+    const bool bMuzzleHit=GetWorld()->LineTraceSingleByChannel(Hit,Muzzle,Target+Direction*Combat::AimClearance,ECC_Visibility,Query);
+    bBlocked=Combat::MuzzleBlocked(bCameraHit,bMuzzleHit,CameraHit.GetActor()==Hit.GetActor());
+    return bMuzzleHit;
+}
+bool AMGPlayerCharacter::IsAimObstructed() const
+{
+    if(!bAiming||Evasion.Running())return false;
+    FHitResult Hit;bool bBlocked=false;
+    ResolveAim(Hit,bBlocked);
+    return bBlocked;
+}
+void AMGPlayerCharacter::FirePressed()
+{
+    FireInputState.Press(Equipment&&Equipment->IsSmgEquipped()&&bAiming&&Health>0.f&&
+        !bOpeningCinematic&&!Evasion.Running()&&!bCodecOpen&&
+        !Equipment->IsWeaponWindowOpen()&&!Equipment->IsItemWindowOpen());
+    FireStun();
+}
+void AMGPlayerCharacter::FireReleased(){FireInputState.Release();}
 void AMGPlayerCharacter::FireStun()
 {
-    if (!GetWorld() || !Controller) return;
+    if(bOpeningCinematic||Health<=0.f||IsBoxActive()||IsBinocularActive())return;
+    if (!GetWorld() || !Controller || Evasion.Running() || bCodecOpen ||
+        (Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen()))) return;
     if (!bAiming)
     {
         NotifyFeedback(TEXT("HOLD AIM BEFORE FIRING"), TEXT("denied"));
         return;
     }
-    if (!Equipment || !Equipment->IsStunEquipped())
+    if(Equipment&&Equipment->IsGameMineEquipped()){
+        NotifyFeedback(TEXT("MINE / INTERACT AT A GAME CONTACT MARKER"),TEXT("denied"));return;
+    }
+    if(Equipment&&Equipment->IsLauncherEquipped()){
+        FHitResult Contact;bool bBlocked=false;
+        const bool bHit=ResolveAim(Contact,bBlocked);
+        if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+            Mission->TrySpecialistContact(this,bHit?Contact.GetActor():nullptr,!bBlocked);
+        else NotifyFeedback(TEXT("NO COMPATIBLE SPECIALIST TARGET"),TEXT("denied"));
+        return;
+    }
+    if (!Equipment || (!Equipment->IsHandgunEquipped()&&!Equipment->IsSmgEquipped()))
     {
         NotifyFeedback(Equipment && Equipment->IsConfiscated() ?
             TEXT("WEAPONS CONFISCATED") : TEXT("NO WEAPON EQUIPPED"), TEXT("denied"));
         return;
     }
-    if (!Equipment->ConsumeStunRound())
+    FHitResult MuzzleHit;bool bBlocked=false;
+    const bool bHit=ResolveAim(MuzzleHit,bBlocked);
+    if(bBlocked){NotifyFeedback(TEXT("MUZZLE BLOCKED — REPOSITION"),TEXT("denied"));return;}
+    const bool bSmg=Equipment->IsSmgEquipped();
+    if (!(bSmg?Equipment->ConsumeSmgRound():Equipment->ConsumeHandgunRound()))
     {
         NotifyFeedback(TEXT("OUT OF AMMUNITION"), TEXT("denied"));
         return;
     }
-    NotifyFeedback(TEXT("STUN ROUND FIRED"), TEXT("stun"));
-    CombatNoiseTimer = 0.55f;
-    // Camera ray determines crosshair target; a second ray enforces obstruction
-    // between the character and target. Prototype nonlethal incapacitation only.
-    const FVector CameraStart = FollowCamera->GetComponentLocation();
-    const FVector CameraEnd = CameraStart + FollowCamera->GetForwardVector() * 14000.f;
-    FCollisionQueryParams Params(SCENE_QUERY_STAT(MGStunAim), true, this);
-    FHitResult CameraHit;
-    const bool bCameraHit = GetWorld()->LineTraceSingleByChannel(CameraHit, CameraStart, CameraEnd, ECC_Visibility, Params);
-    const FVector Target = bCameraHit ? CameraHit.ImpactPoint : CameraEnd;
-    const FVector Muzzle = GetActorLocation() + FVector(0.f, 0.f, 45.f);
-    FHitResult MuzzleHit;
-    if (GetWorld()->LineTraceSingleByChannel(MuzzleHit, Muzzle, Target, ECC_Visibility, Params) && MuzzleHit.GetActor())
-    {
-        UGameplayStatics::ApplyDamage(MuzzleHit.GetActor(), 100.f, Controller, this, UDamageType::StaticClass());
-    }
+    FireVisualTimer=.16f;
+    const bool bQuiet=StealthFeedback::QuietShot(!bSmg,Equipment->IsItemEquipped(TEXT("SILENCER")));
+    NotifyFeedback(bSmg?TEXT("SMG FIRED"):bQuiet?TEXT("HANDGUN / QUIET SHOT"):TEXT("HANDGUN FIRED"),
+        bSmg?TEXT("smg_fire"):bQuiet?TEXT("quiet_shot"):TEXT("handgun_fire"));
+    if(bQuiet)QuietShotTimer=.55f;
+    else CombatNoiseTimer=FMath::Max(CombatNoiseTimer,bSmg?0.95f:0.55f);
+    if(bHit&&MuzzleHit.GetActor())
+        UGameplayStatics::ApplyDamage(MuzzleHit.GetActor(),100.f,Controller,this,UDamageType::StaticClass());
 }
 
 void AMGPlayerCharacter::NotifyFeedback(const FString& Message, FName CueName)
@@ -694,6 +1000,9 @@ void AMGPlayerCharacter::NotifyFeedback(const FString& Message, FName CueName)
 }
 void AMGPlayerCharacter::WeaponWindowStart()
 {
+    if(bBinocularActive)ExitBinoculars();
+    if(bOpeningCinematic)return;
+    if(Evasion.Running())return;
     if (bCodecOpen) return;
     if (Equipment)
     {
@@ -716,6 +1025,9 @@ void AMGPlayerCharacter::WeaponWindowStop()
 }
 void AMGPlayerCharacter::ItemWindowStart()
 {
+    if(bBinocularActive)ExitBinoculars();
+    if(bOpeningCinematic)return;
+    if(Evasion.Running())return;
     if (bCodecOpen) return;
     if (Equipment)
     {
@@ -748,19 +1060,109 @@ void AMGPlayerCharacter::SelectionNext()
 }
 void AMGPlayerCharacter::UseItem()
 {
+    if(bOpeningCinematic)return;
+    if(Evasion.Running())return;
+    if(Equipment && !Equipment->IsItemWindowOpen() && !Equipment->IsWeaponWindowOpen()){
+        const auto& Items=Equipment->GetItems();
+        const int32 Index=Equipment->GetEquippedItemIndex();
+        if(Items.IsValidIndex(Index)){
+            const auto Id=Items[Index].Id;
+            if(Id==FName(TEXT("CIGARETTES"))){
+                // Optional inventory character detail, not a health/timer modifier.
+                // No smoking animation, reward, time dilation or forced dialogue.
+                const bool Busy=bAiming||bInCover||bIsProne||bPendingProne||bWading||bCodecOpen||
+                    bSprinting||IsBoxActive()||IsBinocularActive()||Uniforms.Remaining>0.f;
+                const bool Still=GetVelocity().Size2D()<8.f&&FMath::Abs(MoveForwardIntent)<.05f&&FMath::Abs(MoveRightIntent)<.05f;
+                bool Calm=!IsCombatAlertActive();
+                for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It)
+                    if(!It->IsIncapacitated()&&It->GetAwarenessState()>=1&&
+                        FVector::DistSquared(It->GetActorLocation(),GetActorLocation())<FMath::Square(1200.))Calm=false;
+                for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)
+                    if(It->IsWatchingPlayer()||It->Threat()>0)Calm=false;
+                if(const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+                    if(Mission->IsAnnexBossActive())Calm=false;
+                if(!PersonalKit::CanInspect(Equipment->IsItemEquipped(Id),Health>0.f,
+                    GetCharacterMovement()->IsMovingOnGround(),Busy,Calm,Still)){
+                    NotifyFeedback(TEXT("PERSONAL KIT / INSPECT WHEN SAFE AND STILL"),NAME_None);return;
+                }
+                NotifyFeedback(TEXT("CIGARETTES / PERSONAL EFFECTS. NO TACTICAL USE."),TEXT("pack_inspect"));
+                return;
+            }
+            if(Id==FName(TEXT("BINOCULARS"))){
+                if(bBinocularActive){ExitBinoculars();NotifyFeedback(TEXT("OPTICS STOWED"),TEXT("select"));return;}
+                if(!CanUseBinoculars()||IsCombatAlertActive()||FMath::Abs(MoveForwardIntent)>.1f||FMath::Abs(MoveRightIntent)>.1f){
+                    NotifyFeedback(TEXT("BINOCULARS / STOP ON DRY GROUND"),TEXT("denied"));return;
+                }
+                FireInputState.Release();bSprinting=false;
+                GetCharacterMovement()->StopMovementImmediately();ConsumeMovementInputVector();
+                BinocularCamera->SetRelativeLocation(FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-8.f));
+                BinocularCamera->SetFieldOfView(Binoculars::FieldOfView(BinocularFOV));
+                bBinocularActive=true;FollowCamera->Deactivate();BinocularCamera->Activate();
+                NotifyFeedback(TEXT("OPTICS / LOOK TO SCOUT, Y TO STOW"),TEXT("optics_use"));return;
+            }
+            if(Id==FName(TEXT("CARDBOARD_BOX"))){
+                if(bBoxRequested){ExitBox();NotifyFeedback(TEXT("BOX REMOVED"),TEXT("select"));return;}
+                if(!Equipment->IsItemEquipped(Id)||!bIsCrouched||bIsProne||bInCover||bAiming||bWading||bCodecOpen||IsCombatAlertActive()){
+                    NotifyFeedback(TEXT("BOX / CROUCH IN A CALM DRY AREA"),TEXT("denied"));return;
+                }
+                bBoxRequested=true;BoxSettled=0.f;FireInputState.Release();UpdateMovementState();
+                NotifyFeedback(TEXT("BOX / STOP IN MARKED STORAGE BAY"),TEXT("box_rustle"));return;
+            }
+            if(Id==FName(TEXT("UNIFORM_FIELD"))){RequestUniform(Wardrobe::Field);return;}
+            if(Id==FName(TEXT("UNIFORM_MAINT"))){RequestUniform(Wardrobe::Maintenance);return;}
+            if(Id==FName(TEXT("UNIFORM_ENEMY"))){RequestUniform(Wardrobe::Enemy);return;}
+            if(Id==FName(TEXT("TRANSMITTER"))){
+                if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass()))){
+                    const auto Result=Mission->DiscardTransmitter(this);
+                    if(Result==InventoryRules::AwardResult::Committed){NotifyFeedback(TEXT("TRANSMITTER DISCARDED / NORMAL CCTV SENSITIVITY"),TEXT("select"));return;}
+                    if(Result==InventoryRules::AwardResult::SaveFailed){NotifyFeedback(TEXT("CHECKPOINT FAILED / TRANSMITTER KEPT"),TEXT("denied"));return;}
+                }
+                NotifyFeedback(TEXT("TRANSMITTER UNAVAILABLE"),TEXT("denied"));return;
+            }
+            if(Id==FName(TEXT("WADERS"))){NotifyFeedback(Equipment->IsWadersEquipped()?TEXT("WADERS / REDUCED SPLASH WHILE EQUIPPED"):TEXT("WADERS UNAVAILABLE"),TEXT("select"));return;}
+            if(Id==FName(TEXT("GAS_MASK"))){NotifyFeedback(Equipment->IsGasMaskEquipped()?TEXT("GAS MASK / PROTECTION ACTIVE WHILE EQUIPPED"):TEXT("GAS MASK UNAVAILABLE"),TEXT("select"));return;}
+            if(Id==FName(TEXT("INFRARED"))){NotifyFeedback(TEXT("INFRARED / EQUIPPED GOGGLES REVEAL BEAMS"),TEXT("select"));return;}
+            if(Id==FName(TEXT("BLAST_SUIT"))){
+                NotifyFeedback(Equipment->IsBlastSuitEquipped()?TEXT("BLAST SUIT / WIND AND EXHAUST PROTECTION"):TEXT("BLAST SUIT UNAVAILABLE"),TEXT("select"));return;
+            }
+            if(Id==FName(TEXT("PARACHUTE"))){
+                NotifyFeedback(TEXT("PARACHUTE / SELECT AT THE ROOF DEPARTURE POINT"),TEXT("select"));return;
+            }
+            if(Id==FName(TEXT("MINE_DETECTOR"))){
+                NotifyFeedback(TEXT("MINE DETECTOR / KEEP SELECTED FOR HAZARD SURVEY"),TEXT("select"));return;
+            }
+            if(Id==FName(TEXT("CHAFF"))){
+                if(!Equipment->IsAvailable(Items[Index])){NotifyFeedback(TEXT("NO CHAFF AVAILABLE"),TEXT("denied"));return;}
+                TArray<AMGSecurityCamera*> Targets;
+                for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)
+                    if(FVector::Dist2D(GetActorLocation(),It->GetActorLocation())<=800.f&&!It->IsDisabled())Targets.Add(*It);
+                if(Targets.IsEmpty()){NotifyFeedback(TEXT("NO ACTIVE CAMERA IN JAM RANGE"),TEXT("denied"));return;}
+                if(Equipment->ConsumeChaff()){
+                    for(auto* Camera:Targets)Camera->Jam();
+                    ChaffRadarSeconds=Surveillance::JamTime;
+                    NotifyFeedback(TEXT("CHAFF / CAMERAS JAMMED FOR 8 SECONDS"),TEXT("camera_jam"));
+                }
+                return;
+            }
+        }
+    }
     if (!Equipment || Equipment->IsConfiscated())
     { NotifyFeedback(TEXT("ITEMS CONFISCATED"), TEXT("denied")); return; }
-    if (Health >= 100.f)
+    if (Health >= MaxHealth)
     { NotifyFeedback(TEXT("HEALTH FULL"), TEXT("denied")); return; }
     if (Equipment->ConsumeRation())
     {
-        Health = FMath::Min(100.f, Health + 45.f);
+        Health = FMath::Min(MaxHealth, Health + 45.f);
         NotifyFeedback(TEXT("RATION USED — HEALTH RESTORED"), TEXT("select"));
     }
     else NotifyFeedback(TEXT("EQUIP A RATION FIRST"), TEXT("denied"));
 }
 void AMGPlayerCharacter::MeleeAttack()
 {
+    if(bBinocularActive)ExitBinoculars();
+    if(bBoxRequested)ExitBox();
+    if(bOpeningCinematic)return;
+    if(Evasion.Running())return;
     if (!GetWorld() || !Controller) return;
     if (bInCover) { KnockOnWall(); return; }
     if (bIsProne)
@@ -806,13 +1208,37 @@ void AMGPlayerCharacter::MeleeAttack()
         NotifyFeedback(Target->IsIncapacitated() ?
             TEXT("GUARD INCAPACITATED") : TEXT("MELEE IMPACT"), TEXT("impact"));
     }
-    else NotifyFeedback(TEXT("UNARMED STRIKE — NO TARGET"), TEXT("whoosh"));
+    else{
+        // Optional zero-ammo approach to this boss only; same authored contact
+        // distance, facing and visibility checks as the ordinary melee action.
+        for(TActorIterator<AMGMachinegunKid> It(GetWorld());It;++It){
+            if(It->IsDefeated()||!It->IsEngaged())continue;
+            const FVector Diff=It->GetActorLocation()-Origin;
+            const double Dot=FVector::DotProduct(Forward.GetSafeNormal2D(),Diff.GetSafeNormal2D());
+            if(!KidRules::MeleeContact(true,FMath::Abs(Diff.Z)<110.,Diff.Size2D(),Dot))continue;
+            FHitResult Hit;FCollisionQueryParams Q(SCENE_QUERY_STAT(MGUnarmedKidLOS),false,this);
+            const bool Clear=!GetWorld()->LineTraceSingleByChannel(Hit,Origin+FVector(0,0,44),
+                It->GetActorLocation()+FVector(0,0,44),ECC_Visibility,Q)||Hit.GetActor()==*It;
+            if(!Clear)continue;
+            UGameplayStatics::ApplyDamage(*It,35.f,Controller,this,UDamageType::StaticClass());return;
+        }
+        NotifyFeedback(TEXT("UNARMED STRIKE — NO TARGET"),TEXT("whoosh"));
+    }
 }
 float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
                                      AController* Instigator, AActor* Causer)
 {
     const float Accepted = Super::TakeDamage(Amount, Event, Instigator, Causer);
     if (Amount <= 0.f || Health <= 0.f) return Accepted;
+    if(bBinocularActive)ExitBinoculars();
+    Uniforms.Cancel();
+    if(Evasion.Running()){
+        Evasion.Cancel();
+        GetCharacterMovement()->StopMovementImmediately();
+        ConsumeMovementInputVector();
+        UpdateMovementState();
+    }
+    HurtVisualTimer=.32f;
     Health = FMath::Max(0.f, Health - Amount);
     NotifyFeedback(Health <= 0.f ? TEXT("SNAKE DOWN — RELOADING CHECKPOINT")
                                   : TEXT("INJURED — TAKE COVER"), TEXT("hurt"));
@@ -820,7 +1246,7 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
     {
         // A full failure flow will add death animation/AI reset; checkpoint
         // reload retains the versioned mission save.
-        UGameplayStatics::OpenLevel(this, FName(*GetWorld()->GetName()));
+        UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")));
     }
     return Accepted;
 }
@@ -829,6 +1255,10 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
 bool AMGPlayerCharacter::IsCombatAlertActive() const
 {
     if (!GetWorld()) return false;
+    for(TActorIterator<AMGGrayFoxMission> It(GetWorld());It;++It)if(It->IsTankEngaged())return true;
+    for(TActorIterator<AMGHindD> It(GetWorld());It;++It)if(It->IsEngaged())return true;
+    for(TActorIterator<AMGGuardDog> It(GetWorld());It;++It)if(It->Threat()>=3)return true;
+    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)if(It->Threat()>=3)return true;
     for (TActorIterator<AMGGuardActor> It(GetWorld()); It; ++It)
         if (!It->IsIncapacitated() && It->GetAwarenessState() >= 3)
             return true;
@@ -856,6 +1286,9 @@ void AMGPlayerCharacter::ApplyMenuTimeState()
 
 void AMGPlayerCharacter::ToggleCodec()
 {
+    if(bBinocularActive)ExitBinoculars();
+    if(bOpeningCinematic)return;
+    if(Evasion.Running())return;
     if (!GetWorld()) return;
     if (bCodecOpen)
     {
@@ -893,4 +1326,34 @@ void AMGPlayerCharacter::CycleGraphicsQuality()
         const TCHAR* Labels[] = {TEXT("Performance"), TEXT("Balanced"), TEXT("High"), TEXT("Ultra")};
         GEngine->AddOnScreenDebugMessage(91, 4.f, FColor::White, FString::Printf(TEXT("Graphics: %s"), Labels[QualityPreset]));
     }
+}
+
+bool AMGPlayerCharacter::IsBoxActive() const{
+    return bBoxRequested&&Equipment&&Equipment->IsItemEquipped(TEXT("CARDBOARD_BOX"))&&Health>0.f&&
+        bIsCrouched&&!bIsProne&&!bInCover&&!bAiming&&!bWading&&!bOpeningCinematic&&!bCodecOpen&&!Evasion.Running();
+}
+bool AMGPlayerCharacter::IsBoxConcealed(bool Calm,double Distance) const{
+    const auto At=GetActorLocation();
+    return Cardboard::Concealed(IsBoxActive(),Cardboard::Zone(At.X,At.Y,At.Z),BoxSettled>=.8f,Calm,Distance);
+}
+bool AMGPlayerCharacter::IsBoxCameraConcealed(bool Calm,bool Tracked,double Distance) const{
+    const auto At=GetActorLocation();
+    return Cardboard::CameraConcealed(IsBoxActive(),Cardboard::Zone(At.X,At.Y,At.Z),BoxSettled>=.8f,Calm,Tracked,Distance);
+}
+void AMGPlayerCharacter::ExitBox(){
+    bBoxRequested=false;BoxSettled=0.f;UpdateMovementState();
+}
+
+bool AMGPlayerCharacter::CanUseBinoculars() const{
+    const bool Blocked=bOpeningCinematic||bCodecOpen||bAiming||bWading||bInCover||bIsProne||bPendingProne||
+        Evasion.Running()||IsBoxActive()||Uniforms.Remaining>0.f||
+        (Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen()));
+    return Binoculars::Eligible(Equipment&&Equipment->IsItemEquipped(TEXT("BINOCULARS")),Health>0.f,
+        Controller&&GetCharacterMovement()->IsMovingOnGround(),Blocked,GetVelocity().Size2D()<8.f);
+}
+void AMGPlayerCharacter::ExitBinoculars(){
+    if(!bBinocularActive)return;
+    bBinocularActive=false;
+    BinocularCamera->Deactivate();FollowCamera->Activate();
+    UpdateMovementState();
 }

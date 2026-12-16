@@ -1,0 +1,64 @@
+ID,Stage,Location,Prerequisite,Speaker,Channel,Dialogue,Status,Source
+"tank.observe.sch","s10","Vehicle post","Before victory; manual call","Schneider","120.79","SCHNEIDER: The road widens into a vehicle yard.
+SCHNEIDER: There are sheltered edges. Watch first.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"tank.observe.hq","s10","Vehicle post","Before victory; manual call","Big Boss","120.85","BIG BOSS: The supply lorry carries mines.
+BIG BOSS: Don't waste your resources, Snake.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"tank.secure.sch","s10","Vehicle post","Tank defeated; manual call","Schneider","120.79","SCHNEIDER: The eastern checkpoint leads towards
+SCHNEIDER: Building Two. I don't know its current guard.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"tank.secure.hq","s10","Vehicle post","Tank defeated; manual call","Big Boss","120.85","BIG BOSS: Continue the mission. Find the scientist.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"desert.survey.sch","s10","Supply road","In Desert I; manual call","Schneider","120.79","SCHNEIDER: The wheel tracks follow the supply road.
+SCHNEIDER: Your detector can survey unfamiliar ground.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"desert.survey.hq","s10","Supply road","In Desert I; manual call","Big Boss","120.85","BIG BOSS: Head towards the next building.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"court.search.sch","s09","Courtyard","Card 4 not owned; manual call","Schneider","120.79","SCHNEIDER: The east rooms were used for stores.
+SCHNEIDER: Check the access-card locker.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"court.search.hq","s09","Courtyard","Card 4 not owned; manual call","Big Boss","120.85","BIG BOSS: Find the scientist. Stay alert.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"court.secure.sch","s09","Courtyard","Card 4 recovered; manual call","Schneider","120.79","SCHNEIDER: Keep that card. The eastern service road
+SCHNEIDER: connects to the outer perimeter.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"court.secure.hq","s09","Courtyard","Card 4 recovered; manual call","Big Boss","120.85","BIG BOSS: Continue towards Building Two.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"roof.lookout.sch","s09","Lookout","Hind active or not yet defeated; manual call","Schneider","120.79","SCHNEIDER: The service catwalk has a windbreak.
+SCHNEIDER: You can return to the stores from here.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"roof.lookout.hq","s09","Lookout","Hind active or not yet defeated; manual call","Big Boss","120.85","BIG BOSS: Watch the aircraft's movements.
+BIG BOSS: The roof armoury may have useful equipment.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"roof.secure.sch","s09","Lookout","Hind defeated; manual call","Schneider","120.79","SCHNEIDER: There's an emergency departure point
+SCHNEIDER: on the eastern edge.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"roof.secure.hq","s09","Lookout","Hind defeated; manual call","Big Boss","120.85","BIG BOSS: Select the parachute before departure.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"roof.detector.sch","s09","Survey store","Detector not owned; manual call","Schneider","120.79","SCHNEIDER: That was a survey equipment store.
+SCHNEIDER: Look for something to check the ground.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"roof.detector.hq","s09","Survey store","Detector not owned; manual call","Big Boss","120.85","BIG BOSS: Take useful equipment. Keep moving.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"roof.detector_owned.sch","s09","Survey store","Detector owned; manual call","Schneider","120.79","SCHNEIDER: Keep the detector for the ground below.
+SCHNEIDER: The service deck is south of you.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"roof.detector_owned.hq","s09","Survey store","Detector owned; manual call","Big Boss","120.85","BIG BOSS: Recover the parachute if you haven't.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"roof.deck.sch","s09","Service deck","Post-barracks, on deck; manual call","Schneider","120.79","SCHNEIDER: The service catwalk skirts the vents.
+SCHNEIDER: The other crossing is more exposed.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"roof.deck.hq","s09","Service deck","Post-barracks, on deck; manual call","Big Boss","120.85","BIG BOSS: The blast suit can help in the wind.
+BIG BOSS: Keep the parachute for departure.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.approach.sch","s10","B2 approach","Manual call; actual location","Schneider","120.79","SCHNEIDER: The personnel entrance has a duty booth.
+SCHNEIDER: There's a screen on the south side.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.approach.hq","s10","B2 approach","Manual call; actual location","Big Boss","120.85","BIG BOSS: Look like you belong, Snake.
+BIG BOSS: Keep your weapon out of sight.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.receiving.sch","s10","B2 receiving","Manual call; actual location","Schneider","120.79","SCHNEIDER: You're in the receiving hall.
+SCHNEIDER: I don't know the revised interior plans.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.receiving.hq","s10","B2 receiving","Manual call; actual location","Big Boss","120.85","BIG BOSS: Find the scientist. Keep your cover.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.works.sch","s11","Drainage 1F","Lane active, manual call","Schneider","120.79","SCHNEIDER: They weigh every load at the west end.
+SCHNEIDER: Bay One has the hold desk.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.works.hq","s11","Drainage 1F","Lane active, manual call","Big Boss","120.85","BIG BOSS: The lift is beyond the works.
+BIG BOSS: Use the drain walk if you need to.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.held.sch","s11","Drainage 1F","Machine held, manual call","Schneider","120.79","SCHNEIDER: The first bay runs round the scale.
+SCHNEIDER: You can pass it on foot.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.held.hq","s11","Drainage 1F","Machine held, manual call","Big Boss","120.85","BIG BOSS: Keep moving. Find the scientist.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.store.sch","s11","B2 roof","Before Card 5, manual call","Schneider","120.79","SCHNEIDER: They issue cards across the roof.
+SCHNEIDER: The south lift takes you back down.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.store.hq","s11","B2 roof","Before Card 5, manual call","Big Boss","120.85","BIG BOSS: Check the stores. Then take the south lift.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.carry.sch","s11","B2 roof","Card 5 collected, manual call","Schneider","120.79","SCHNEIDER: Take the south lift beside the store.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.carry.hq","s11","B2 roof","Card 5 collected, manual call","Big Boss","120.85","BIG BOSS: Keep the card with you, Snake.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.lobby.sch","s11","Drainage 1F","Card 5 collected, manual call","Schneider","120.79","SCHNEIDER: Door Five is east of the lift.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.lobby.hq","s11","Drainage 1F","Card 5 collected, manual call","Big Boss","120.85","BIG BOSS: Check the lower lobby. Keep your cover.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.static.sch","s12","B2 basement","Basement without antenna, manual call","Schneider","120.79","[Static. No reply from Schneider.]","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.static.hq","s12","B2 basement","Basement without antenna, manual call","Big Boss","120.85","BIG BOSS: I can hear you, Snake. Keep looking.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.records.sch","s12","B2 basement","Basement with antenna, before Card 6, manual call","Schneider","120.79","SCHNEIDER: Records is west of the pumps.
+SCHNEIDER: Look for the white stripe.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.records.hq","s12","B2 basement","Basement with antenna, before Card 6, manual call","Big Boss","120.85","BIG BOSS: Find out who signed for the transfer.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.return.sch","s12","B2 basement","Basement with antenna and Card 6, manual call","Schneider","120.79","SCHNEIDER: North lift. East of the pumps.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.return.hq","s12","B2 basement","Basement with antenna and Card 6, manual call","Big Boss","120.85","BIG BOSS: Keep the card. Check the other floors.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.six.sch","s12","B2 1F","First floor after Card 6, manual call","Schneider","120.79","SCHNEIDER: You can still get back through receiving.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.six.hq","s12","B2 1F","First floor after Card 6, manual call","Big Boss","120.85","BIG BOSS: Keep looking for the scientist.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"

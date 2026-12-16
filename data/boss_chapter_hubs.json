@@ -1,0 +1,403 @@
+{
+  "version": 1,
+  "source_policy": "Comparative MSX2 production plan. Exact J2ME room IDs, triggers, original weapon requirements and chronology remain source-gated. No new engine geometry claimed.",
+  "hubs": [
+    {
+      "id": "boss.four_mercenaries",
+      "stage": "s02",
+      "zone": "B1 upper-floor logistics",
+      "purpose": "Optional early tutorial for coordinated guards; introduce equipment and observation before capture.",
+      "requires": [
+        "handgun"
+      ],
+      "award": [],
+      "optional_award": [
+        "silencer"
+      ],
+      "spokes": "Aisles with safe observation, alternative passage to main lift; no encounter lock on main path.",
+      "intro": {
+        "id": "boss.four_mercenaries.intro",
+        "direction": "Four silhouettes confer briefly beside storage; player retains control.",
+        "control": "retain; optional authored safe cinematic later",
+        "commit": "none"
+      },
+      "outro": {
+        "id": "boss.four_mercenaries.outro",
+        "direction": "Optional quiet codec acknowledgement; no compulsory fight or reward.",
+        "control": "retain; optional safe scene later",
+        "commit": "gameplay milestone first; no scene-owned reward"
+      },
+      "return_path": "Return to lift or revisit cache; no mandatory silencer.",
+      "status": "Design",
+      "verification": "Unverified"
+    },
+    {
+      "id": "boss.shoot_gunner",
+      "stage": "s06",
+      "zone": "B1 security annex, current arena (8000,0)",
+      "purpose": "Reclaim agency after captivity; existing route and armoury preserved.",
+      "requires": [
+        "gear_recovered"
+      ],
+      "award": [
+        "boss_shoot"
+      ],
+      "optional_award": [],
+      "spokes": "Existing armoury, reversible west gate, six cover blocks, three firing positions. Later source-fidelity inventory recovery unresolved.",
+      "intro": {
+        "id": "boss.shoot_gunner.intro",
+        "direction": "At armoury, show the open passage and Gunner's presence with non-locking dialogue before engagement.",
+        "control": "retain; optional authored safe cinematic later",
+        "commit": "none"
+      },
+      "outro": {
+        "id": "boss.shoot_gunner.outro",
+        "direction": "After victory commit, quiet recognition of restored agency; Card 3 cache remains physical pickup.",
+        "control": "retain; optional safe scene later",
+        "commit": "gameplay milestone first; no scene-owned reward"
+      },
+      "return_path": "West to armoury, east to Card 3 then hidden uniform; no repeated victory reward.",
+      "status": "Source actor",
+      "verification": "Unverified"
+    },
+    {
+      "id": "boss.machinegun_kid",
+      "stage": "s08",
+      "zone": "B1 upper-floor barracks",
+      "purpose": "Apply aim, cover and reload skills; transition from confinement to roof exposure.",
+      "requires": [
+        "handgun",
+        "gear_recovered"
+      ],
+      "award": [
+        "boss_kid"
+      ],
+      "optional_award": [],
+      "spokes": "Connected service landing → utility equipment → floor/beam hazard and optional isolation → reserve → barracks → parachute cache. Elevator and full canonical loadout pending.",
+      "intro": {
+        "id": "boss.machinegun_kid.intro",
+        "direction": "Reveal through equipment preparation and purposeful movement; brief line from Kid.",
+        "control": "retain; optional authored safe cinematic later",
+        "commit": "none"
+      },
+      "outro": {
+        "id": "boss.machinegun_kid.outro",
+        "direction": "Quiet chamber opens toward parachute store; no item magically granted.",
+        "control": "retain; optional safe scene later",
+        "commit": "gameplay milestone first; no scene-owned reward"
+      },
+      "return_path": "Reverse through arena and service landing to original annex; no defeated boss respawn. Roof access pending.",
+      "status": "Source actor and arena; prototype stun weapon, procedural model, generated audio; engine unverified",
+      "verification": "Unverified"
+    },
+    {
+      "id": "boss.hind_d",
+      "stage": "s09",
+      "zone": "B1 roof",
+      "purpose": "Escalate scale and exposure; demonstrate traversal mastery.",
+      "requires": [
+        "grenade_launcher",
+        "parachute",
+        "blast_suit"
+      ],
+      "award": [
+        "boss_hind"
+      ],
+      "optional_award": [],
+      "spokes": "Roof threshold refuge, visible flight passes, source-verified counter equipment, clearly marked descent and landing.",
+      "intro": {
+        "id": "boss.hind_d.intro",
+        "direction": "Rotor audio before visual reveal; wide establishing view only in safe authored trigger.",
+        "control": "retain; optional authored safe cinematic later",
+        "commit": "none"
+      },
+      "outro": {
+        "id": "boss.hind_d.outro",
+        "direction": "Aircraft departure or defeat state; frame descent landmark, retain control.",
+        "control": "retain; optional safe scene later",
+        "commit": "gameplay milestone first; no scene-owned reward"
+      },
+      "return_path": "Roof exit and exterior return; Card 4 acquired after descent.",
+      "status": "Portable AI",
+      "verification": "Unverified"
+    },
+    {
+      "id": "boss.tank",
+      "stage": "s10",
+      "zone": "Desert I approach to B2",
+      "purpose": "Pay off earlier game-mine acquisition; reach uniform identity gate.",
+      "requires": [
+        "mine",
+        "mine_detector",
+        "enemy_uniform"
+      ],
+      "award": [
+        "boss_tank"
+      ],
+      "optional_award": [],
+      "spokes": "Pre-gate mine supplier, safe margins, retreat to truck; uniform checkpoint remains separate.",
+      "intro": {
+        "id": "boss.tank.intro",
+        "direction": "Engine noise and distant silhouette establish scale; no obligatory cinematic during danger.",
+        "control": "retain; optional authored safe cinematic later",
+        "commit": "none"
+      },
+      "outro": {
+        "id": "boss.tank.outro",
+        "direction": "Route becomes accessible, then identity gate checks uniform.",
+        "control": "retain; optional safe scene later",
+        "commit": "gameplay milestone first; no scene-owned reward"
+      },
+      "return_path": "Revisit exterior and B1; no vehicle respawn.",
+      "status": "Portable AI",
+      "verification": "Unverified"
+    },
+    {
+      "id": "boss.bulldozer",
+      "stage": "s11",
+      "zone": "B2 drainage / service approach",
+      "purpose": "Spatial pressure before deeper access; contrast vehicle weight with Snake's agility.",
+      "requires": [
+        "b2_access"
+      ],
+      "award": [],
+      "optional_award": [
+        "boss_dozer"
+      ],
+      "spokes": "Three bays, west scale hold and longer drain walk. North lift remains available by either route.",
+      "intro": {
+        "id": "boss.bulldozer.intro",
+        "direction": "cin.11.dozer, one caption on safe first sight. Phase warnings stay in gameplay.",
+        "control": "Retain camera and movement",
+        "commit": "none"
+      },
+      "outro": {
+        "id": "boss.bulldozer.outro",
+        "direction": "Held at west stop after a manual request. The player passes through the first bay.",
+        "control": "Retain camera and movement",
+        "commit": "Parked only. Card 5 remains in the rooftop locker."
+      },
+      "return_path": "South lift to 1F then west via the lane or the drain.",
+      "status": "Source prototype. Hold optional pending original route verification.",
+      "verification": "Unverified"
+    },
+    {
+      "id": "boss.fire_trooper",
+      "stage": "s12",
+      "zone": "B2 industrial passage",
+      "purpose": "Contrast controlled technical menace with prior spatial pressure; make resistance discoveries possible.",
+      "requires": [
+        "gear_recovered",
+        "card5"
+      ],
+      "award": [
+        "boss_fire"
+      ],
+      "optional_award": [],
+      "spokes": "Heat boundaries taught in safe room; protected alcoves and supplier before entry.",
+      "intro": {
+        "id": "boss.fire_trooper.intro",
+        "direction": "Masked figure's steady voice and deliberate gesture; no forced control while hazard active.",
+        "control": "retain; optional authored safe cinematic later",
+        "commit": "none"
+      },
+      "outro": {
+        "id": "boss.fire_trooper.outro",
+        "direction": "Heat clears; human encounter gives way to lab/false-lead narrative.",
+        "control": "retain; optional safe scene later",
+        "commit": "gameplay milestone first; no scene-owned reward"
+      },
+      "return_path": "Return to lift; no residual invisible hazard.",
+      "status": "Portable AI",
+      "verification": "Unverified"
+    },
+    {
+      "id": "boss.bloody_brad",
+      "stage": "s12",
+      "zone": "B2 lab security",
+      "purpose": "Foreshadow TX-55 through synthetic synchrony; reward resistance intelligence.",
+      "requires": [
+        "rocket",
+        "boss_fire"
+      ],
+      "award": [
+        "boss_brad"
+      ],
+      "optional_award": [],
+      "spokes": "Jennifer-linked rocket supplier first; two readable lanes, separate units and safe windows.",
+      "intro": {
+        "id": "boss.bloody_brad.intro",
+        "direction": "Paired machines activate in synchrony; short safe reveal, no invented human monologue.",
+        "control": "retain; optional authored safe cinematic later",
+        "commit": "none"
+      },
+      "outro": {
+        "id": "boss.bloody_brad.outro",
+        "direction": "Independent shutdown; Card 7 cache and lab evidence accessible.",
+        "control": "retain; optional safe scene later",
+        "commit": "gameplay milestone first; no scene-owned reward"
+      },
+      "return_path": "Return to supplier; defeated units remain disabled.",
+      "status": "Portable AI",
+      "verification": "Unverified"
+    },
+    {
+      "id": "boss.coward_duck",
+      "stage": "s15",
+      "zone": "B2 flooded hostage sector",
+      "purpose": "Test restraint, give prisoners narrative importance and final escape knowledge.",
+      "requires": [
+        "oxygen",
+        "gear_recovered"
+      ],
+      "award": [
+        "boss_duck"
+      ],
+      "optional_award": [],
+      "spokes": "Air refuge, precision lesson, hostage-safe cover and retreat; no forced rescue under unavoidable fire.",
+      "intro": {
+        "id": "boss.coward_duck.intro",
+        "direction": "Mercenary taunts from protected position; show hostages and threat clearly, retain player agency.",
+        "control": "retain; optional authored safe cinematic later",
+        "commit": "none"
+      },
+      "outro": {
+        "id": "boss.coward_duck.outro",
+        "direction": "Only after required rescue: brief gratitude and escape intelligence; Card 8 physical access.",
+        "control": "retain; optional safe scene later",
+        "commit": "gameplay milestone first; no scene-owned reward"
+      },
+      "return_path": "Return through water route, then B3; no duplicated rescue credit.",
+      "status": "Portable AI",
+      "verification": "Unverified"
+    },
+    {
+      "id": "boss.tx55",
+      "stage": "s16",
+      "zone": "B3 final facility",
+      "purpose": "Pay off Ellen and Madnar's intelligence; preserve sabotage rather than invent mobile duel.",
+      "requires": [
+        "card8",
+        "sabotage_intel",
+        "plastic",
+        "gas_mask"
+      ],
+      "award": [
+        "tx55_disabled"
+      ],
+      "optional_award": [],
+      "spokes": "Safety threshold, verified sequence and reserve before irreversible action; sensor cycles and retreat.",
+      "intro": {
+        "id": "boss.tx55.intro",
+        "direction": "Scale reveal, Madnar's repeatable instructions, no fabricated sequence.",
+        "control": "retain; optional authored safe cinematic later",
+        "commit": "none"
+      },
+      "outro": {
+        "id": "boss.tx55.outro",
+        "direction": "Machine state changes; countdown only at source-verified trigger, not assumed here.",
+        "control": "retain; optional safe scene later",
+        "commit": "gameplay milestone first; no scene-owned reward"
+      },
+      "return_path": "Checkpoint before commitment; final exit access distinct from sabotage.",
+      "status": "Portable AI; source sequence blocked",
+      "verification": "Unverified"
+    },
+    {
+      "id": "boss.big_boss",
+      "stage": "s17",
+      "zone": "B3 final confrontation / escape",
+      "purpose": "Resolve betrayal and accumulated character development; maintain 1987 player-facing identity.",
+      "requires": [
+        "tx55_disabled",
+        "escape_intel",
+        "gear_recovered"
+      ],
+      "award": [
+        "escaped"
+      ],
+      "optional_award": [],
+      "spokes": "Reserve and pre-countdown checkpoint; final duel and exit route without new mandatory skill.",
+      "intro": {
+        "id": "boss.big_boss.intro",
+        "direction": "Short controlled confrontation before combat; preserve identity reveal and skip-safe restoration.",
+        "control": "retain; optional authored safe cinematic later",
+        "commit": "none"
+      },
+      "outro": {
+        "id": "boss.big_boss.outro",
+        "direction": "Escape and epilogue only after committed outcome; no timer running behind a cutscene.",
+        "control": "retain; optional safe scene later",
+        "commit": "gameplay milestone first; no scene-owned reward"
+      },
+      "return_path": "Final point of no return signposted; repeat from prior checkpoint.",
+      "status": "Portable AI; final trigger blocked",
+      "verification": "Unverified"
+    }
+  ],
+  "intra_stage_order": {
+    "s02": [
+      "camera and hazard lessons",
+      "optional Four Mercenaries",
+      "main lift route unaffected"
+    ],
+    "s06": [
+      "gear_recovered",
+      "boss_shoot",
+      "card3"
+    ],
+    "s08": [
+      "thermal",
+      "boss_kid",
+      "parachute"
+    ],
+    "s09": [
+      "boss_hind",
+      "mine_detector",
+      "card4"
+    ],
+    "s10": [
+      "boss_tank",
+      "b2_access"
+    ],
+    "s11": [
+      "card5"
+    ],
+    "s12": [
+      "boss_fire",
+      "card6",
+      "madnar_request",
+      "rocket",
+      "boss_brad",
+      "card7",
+      "compass",
+      "antidote",
+      "flashlight"
+    ],
+    "s15": [
+      "boss_duck",
+      "card8",
+      "escape_intel"
+    ],
+    "s16": [
+      "tx55_disabled"
+    ],
+    "s17": [
+      "escaped"
+    ]
+  },
+  "scene_policy": {
+    "mandatory_story": [
+      "Insertion and briefing (s01)",
+      "Capture and confiscation (s03)",
+      "Gray Fox revelation (s04)",
+      "Madnar false lead and request (s12)",
+      "Ellen rescue and Madnar cooperation (s13)",
+      "Command contradictions (s14)",
+      "Hostages and escape intelligence (s15)",
+      "Final prisoner and sabotage (s16)",
+      "Betrayal, escape and epilogue (s17)"
+    ],
+    "rule": "Cutscene never owns mandatory state; skip and interruption restore input, camera, audio and return to same committed gameplay milestone. No spoiler beyond current stage; repeat hints in journal. Existing Gray Fox scene preserved."
+  }
+}

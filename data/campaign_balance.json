@@ -1,0 +1,359 @@
+{
+  "schema_version": 1,
+  "doctrine": "DOCTRINE_019",
+  "status": "design_baseline_not_playtested",
+  "source_policy": "Proposed production sequence based on comparative MSX2; exact J2ME source unresolved. Pressure is ordinal design intent, not measured player difficulty. Future item suppliers and gates require room-level contracts.",
+  "stages": [
+    {
+      "stage": "s01",
+      "pressure": "1/5",
+      "narrative": "Curiosity / professional confidence",
+      "entry_requirements": [],
+      "earned": [
+        "card1",
+        "gas_mask",
+        "handgun",
+        "mine"
+      ],
+      "optional": [
+        "binoculars",
+        "ration"
+      ],
+      "challenge": "Low patrol pressure, safe observation before crossing",
+      "learning": "Teach one mechanic at a time; safe truck search",
+      "metagame": "Start baseline; no assumed rescue rank",
+      "recovery": "Truck caches; early ration and ammunition; no forced firing",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s02",
+      "pressure": "2/5",
+      "narrative": "Discovery / expanding competence",
+      "entry_requirements": [
+        "card1",
+        "gas_mask",
+        "handgun"
+      ],
+      "earned": [
+        "card2",
+        "box",
+        "remote_missile",
+        "plastic",
+        "grenade_launcher"
+      ],
+      "optional": [
+        "silencer"
+      ],
+      "challenge": "CCTV then gas and power puzzle, not simultaneously on first lesson",
+      "learning": "One new system per room; combine only after introduction",
+      "metagame": "First eligible prisoners; rank not required for essential gear",
+      "recovery": "Renewable essential supply before each power gate; no chaff requirement",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s03",
+      "pressure": "2/5 → 0/5",
+      "narrative": "Confidence disrupted by captivity",
+      "entry_requirements": [
+        "card2",
+        "handgun"
+      ],
+      "earned": [
+        "smg",
+        "captured"
+      ],
+      "optional": [],
+      "challenge": "Scripted capture at verified story point; not punishment for good stealth",
+      "learning": "Preserve inventory snapshot and rank; control restored promptly",
+      "metagame": "Owned equipment dormant, not deleted",
+      "recovery": "No permanent loss of unique items; no escape route requiring confiscated weapon",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s04",
+      "pressure": "0/5 → 2/5",
+      "narrative": "Vulnerability, discovery, revelation",
+      "entry_requirements": [
+        "captured"
+      ],
+      "earned": [
+        "fox",
+        "escaped_cell"
+      ],
+      "optional": [],
+      "challenge": "Quiet cells, one corridor patrol; no cameras",
+      "learning": "Environmental clues and unarmed movement; no forced combat",
+      "metagame": "Story rescue distinct from ordinary rank credit",
+      "recovery": "Safe cell and post-breach retreat; no consumables needed",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s05",
+      "pressure": "2/5",
+      "narrative": "Autonomy and cautious optimism",
+      "entry_requirements": [
+        "fox",
+        "escaped_cell"
+      ],
+      "earned": [
+        "quay"
+      ],
+      "optional": [
+        "tag3",
+        "coveralls",
+        "crew_line",
+        "vale_intel"
+      ],
+      "challenge": "Four existing Snake patrols across districts; three viable routes",
+      "learning": "Observe, choose, execute, recover; optional interlude is relief",
+      "metagame": "Knowledge/route options grow; weapon power unchanged",
+      "recovery": "Tagless, no coveralls, no Vale route; zero ammo",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s06",
+      "pressure": "3/5",
+      "narrative": "Recover agency under pressure",
+      "entry_requirements": [
+        "quay",
+        "captured"
+      ],
+      "earned": [
+        "gear_recovered",
+        "boss_shoot",
+        "card3"
+      ],
+      "optional": [
+        "chaff"
+      ],
+      "challenge": "Named boss, readable exposure and recovery; no extra guard",
+      "learning": "Unarmed access to confiscated snapshot, then counterattack; current prototype deviation tracked",
+      "metagame": "Restore prior equipment/rank, not arbitrary power grant; discover transmitter",
+      "recovery": "Recoverable essential ammo before committed boss fight; no chaff prerequisite",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s07",
+      "pressure": "2/5",
+      "narrative": "Investigation and reward",
+      "entry_requirements": [
+        "card3",
+        "gear_recovered"
+      ],
+      "earned": [
+        "blast_suit",
+        "enemy_uniform"
+      ],
+      "optional": [],
+      "challenge": "Two independent surveillance lessons and hidden passage",
+      "learning": "Timed camera route before optional disruption; no boss overlap",
+      "metagame": "New situational access, no universal disguise",
+      "recovery": "Guaranteed charge supplier before panel; zero optional chaff/ammo; both retreats",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s08",
+      "pressure": "3/5",
+      "narrative": "Mastery / mounting danger",
+      "entry_requirements": [
+        "card3",
+        "gear_recovered",
+        "remote_missile"
+      ],
+      "earned": [
+        "thermal",
+        "parachute",
+        "boss_kid"
+      ],
+      "optional": [],
+      "challenge": "Electrical puzzle then sensor/cover encounter",
+      "learning": "Teach powered hazard safe boundary before combining with threat",
+      "metagame": "Thermal changes information, not raw damage",
+      "recovery": "Required power-control tool and ammunition available before room; reserve",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s09",
+      "pressure": "4/5",
+      "narrative": "Exposure and earned mobility",
+      "entry_requirements": [
+        "blast_suit"
+      ],
+      "earned": [
+        "mine_detector",
+        "card4",
+        "boss_hind"
+      ],
+      "optional": [],
+      "challenge": "Wind choice and rooftop aircraft prototype; do not infer mandatory aircraft or parachute bridge gate from static room data",
+      "learning": "Readable roof entry and refuge; marked descent",
+      "metagame": "New traversal link and hazard knowledge; no universal armour stacking",
+      "recovery": "Roof store reserve, reversible routes; verify actual departure conditions before implementing descent",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s10",
+      "pressure": "3/5",
+      "narrative": "Infiltrate deeper into fortress",
+      "entry_requirements": [
+        "enemy_uniform"
+      ],
+      "earned": [
+        "boss_tank",
+        "b2_access"
+      ],
+      "optional": [],
+      "challenge": "Optional terrain survey, vehicle encounter and provisional mandatory identity check",
+      "learning": "Hazard observation before named fight; uniform only at appropriate checkpoint",
+      "metagame": "Disguise grants access, does not bypass combat or camera",
+      "recovery": "Local capped game-mine reserve; private changing screen; repeatable check; safe egress; canonical courtyard reload",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s11",
+      "pressure": "3/5",
+      "narrative": "Renewed pressure",
+      "entry_requirements": [
+        "b2_access"
+      ],
+      "earned": [
+        "card5"
+      ],
+      "optional": [
+        "boss_dozer"
+      ],
+      "challenge": "Cross the works or follow the drain, find the separate roof store",
+      "learning": "Read movement rhythm, plan retreat",
+      "metagame": "Access expands rather than damage inflation",
+      "recovery": "Walk back, retry a hold or use either path without consumables",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s12",
+      "pressure": "4/5",
+      "narrative": "Mistrust and human cost",
+      "entry_requirements": [
+        "card5",
+        "gear_recovered"
+      ],
+      "earned": [
+        "card6",
+        "card7",
+        "rocket",
+        "compass",
+        "antidote",
+        "flashlight",
+        "madnar_request",
+        "boss_fire",
+        "boss_brad"
+      ],
+      "optional": [
+        "antenna"
+      ],
+      "challenge": "Separate false lead, Fire Trooper and pair fight; relief between",
+      "learning": "Acquire resistance support before armoured encounter; clue before request",
+      "metagame": "Resistance access and information; rank benefits bounded",
+      "recovery": "At the basement, the north lift and ground signs remain available with no antenna or Card 6. Later encounters still need route and reserve checks.",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s13",
+      "pressure": "2/5",
+      "narrative": "Personal stakes and payoff",
+      "entry_requirements": [
+        "card6",
+        "madnar_request",
+        "flashlight"
+      ],
+      "earned": [
+        "ellen",
+        "body_armour",
+        "sabotage_intel"
+      ],
+      "optional": [],
+      "challenge": "Return through earlier territory; changed access, not identical grind",
+      "learning": "Discover new route and rescue; pause before climax",
+      "metagame": "Permanent shortcut, intelligence, bounded armour benefit",
+      "recovery": "Repeatable essential dialogue; no optional clue gate",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s14",
+      "pressure": "3/5",
+      "narrative": "Suspicion / reconnaissance",
+      "entry_requirements": [
+        "compass",
+        "card7",
+        "gas_mask"
+      ],
+      "earned": [
+        "oxygen"
+      ],
+      "optional": [],
+      "challenge": "Desert navigation, hazard and first B3 visit; no final lock",
+      "learning": "Recognise contradictions, locate diving equipment, return",
+      "metagame": "Oxygen unlocks new traversal; not damage increase",
+      "recovery": "Safe desert route, antidote accessible, return before final commitment",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s15",
+      "pressure": "4/5",
+      "narrative": "Restraint and responsibility",
+      "entry_requirements": [
+        "oxygen",
+        "gear_recovered"
+      ],
+      "earned": [
+        "card8",
+        "escape_intel",
+        "boss_duck"
+      ],
+      "optional": [],
+      "challenge": "Flooded sector then hostage encounter; no overlapping unavoidable hazards",
+      "learning": "Protect prisoners, clear feedback, restart if critical failure",
+      "metagame": "Escape knowledge and final clearance; no rescue farming",
+      "recovery": "Air pockets, retreat, appropriate reserve; no rank softlock",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s16",
+      "pressure": "4/5",
+      "narrative": "Intelligence put into action",
+      "entry_requirements": [
+        "card8",
+        "sabotage_intel",
+        "plastic",
+        "gas_mask"
+      ],
+      "earned": [
+        "tx55_disabled"
+      ],
+      "optional": [],
+      "challenge": "Distinct laser and gas challenges then source-specific sabotage",
+      "learning": "Use earned knowledge and game charges; no invented generic duel",
+      "metagame": "World-state transformation, not another weapon upgrade",
+      "recovery": "Guaranteed required charges, repeatable sequence, checkpoint before timer",
+      "verification": "Unverified"
+    },
+    {
+      "stage": "s17",
+      "pressure": "5/5",
+      "narrative": "Betrayal, culmination and release",
+      "entry_requirements": [
+        "tx55_disabled",
+        "escape_intel",
+        "gear_recovered"
+      ],
+      "earned": [
+        "escaped"
+      ],
+      "optional": [],
+      "challenge": "Final adversary then escape; no unexplained new mandatory skill",
+      "learning": "Use learned mechanics and route intelligence; preserve control",
+      "metagame": "Debrief separates exploration, rescues, alerts and time",
+      "recovery": "Pre-countdown checkpoint and required reserve; no irreversible timer trap",
+      "verification": "Unverified"
+    }
+  ]
+}

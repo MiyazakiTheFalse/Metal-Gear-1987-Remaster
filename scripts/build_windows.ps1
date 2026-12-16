@@ -1,4 +1,4 @@
-# Windows package builder: requires Windows, UE5.7, VS C++ and Rust MSVC.
+# Windows package builder: requires Windows, UE5.9 (primary), VS C++ and Rust MSVC.
 # Does not use paid GitHub CI. Produces a locally archived test build.
 [CmdletBinding()]
 param(
@@ -24,26 +24,24 @@ if ($LASTEXITCODE -ne 0) { throw "Source contract tests failed: $LASTEXITCODE" }
 if ($LASTEXITCODE -ne 0) { throw "Beat contract validation failed: $LASTEXITCODE" }
 & python (Join-Path $Repo 'tools\validate_area_contracts.py')
 if ($LASTEXITCODE -ne 0) { throw "Area contract validation failed: $LASTEXITCODE" }
-Write-Host 'Building Rust gameplay core...'
-& cargo build --release --manifest-path $Manifest
-if ($LASTEXITCODE -ne 0) { throw "Rust build failed: $LASTEXITCODE" }
-# Generate the small vertex colour material on a clean checkout. Keep any
-# existing artist-authored replacement. The runtime has a flat-colour fallback.
-$Surface = Join-Path $Repo 'unreal\MGRemaster\Content\Foundry\M_FieldSurface.uasset'
-if (-not (Test-Path $Surface)) {
-    $Editor = Join-Path $UnrealRoot 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
-    $Build = Join-Path $UnrealRoot 'Engine\Build\BatchFiles\Build.bat'
-    $MaterialScript = Join-Path $Repo 'tools\build_field_material.py'
-    if ((Test-Path $Editor) -and (Test-Path $Build)) {
-        & $Build MGRemasterEditor Win64 Development "-Project=$Project" -WaitMutex
-        if ($LASTEXITCODE -eq 0) {
-            & $Editor $Project -run=pythonscript "-script=$MaterialScript" -unattended -nop4 -NullRHI
-        }
-    }
-    if (-not (Test-Path $Surface)) {
-        Write-Warning 'Field material unavailable. Packaging with flat-colour fallback.'
-    }
-}
+& python (Join-Path $Repo 'tools\validate_design_register.py')
+if ($LASTEXITCODE -ne 0) { throw 'Design register validation failed' }
+& python (Join-Path $Repo 'tools\validate_campaign_balance.py')
+if ($LASTEXITCODE -ne 0) { throw 'Campaign dependency or reverse portal validation failed' }
+& python (Join-Path $Repo 'tools\validate_ventilation_layout.py')
+if ($LASTEXITCODE -ne 0) { throw 'Ventilation layout regression failed' }
+& python (Join-Path $Repo 'tools\validate_exterior_layout.py')
+if ($LASTEXITCODE -ne 0) { throw 'Exterior layout regression failed' }
+& python (Join-Path $Repo 'tools\validate_bell_house.py')
+if ($LASTEXITCODE -ne 0) { throw 'Bell House layout regression failed' }
+& python (Join-Path $Repo 'tools\validate_remake_backlog.py')
+if ($LASTEXITCODE -ne 0) { throw 'Remake delivery tracker validation failed' }
+& python (Join-Path $Repo 'tools\run_portable_cpp_tests.py')
+if ($LASTEXITCODE -ne 0) { throw 'Portable C++ gameplay tests failed' }
+Write-Host 'Testing and building explicit Windows x64 Rust gameplay core...'
+& (Join-Path $Repo 'scripts\build_rust_windows.ps1') -RunTests
+# One native content path for both editor test and packaging.
+& (Join-Path $Repo 'scripts\prepare_content.ps1') -UnrealRoot $UnrealRoot -SkipRustBuild
 Write-Host 'Cooking, staging and packaging Unreal...'
 $UatArgs = @('BuildCookRun', "-project=$Project", '-noP4', '-platform=Win64', '-clientconfig=Development', '-build', '-cook', '-stage', '-pak', '-archive', '-prereqs', "-archivedirectory=$ArchiveDirectory")
 & $UAT @UatArgs

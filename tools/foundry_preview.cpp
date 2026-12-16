@@ -52,15 +52,19 @@ struct Model {
 };
 int main(int argc,char** argv) {
     const std::string Mode=argc>1 ? argv[1] : "";
+    Draw world{};
+    Draw exitPanel{470,0,0};
     if(Mode=="sorting" || Mode=="issue"){
-        Sorting::Art(Draw{},[](int x,int y,int z,unsigned col,int power,int radius,bool shadow){
+        Sorting::Art(world,[](int x,int y,int z,unsigned col,int power,int radius,bool shadow){
             std::printf("L %06x %d %d %d %d %d %d\n",col,x,y,z,power,radius,int(shadow));
         });
         Model Vest;
         Vest.Hanging=true;
         Suit(Vest,Petrol,false,false,Workwear::Hanger);
-        for(auto D:Sorting::Grilles)
-            Sorting::GrilleArt(Draw{double(D.X),double(D.Y),Mode=="issue"?485.:165.});
+        for(auto D:Sorting::Grilles){
+            Draw grille{double(D.X),double(D.Y),Mode=="issue"?485.:165.};
+            Sorting::GrilleArt(grille);
+        }
         if(Mode=="issue")return 0;
         Draw b{-1700,0,190};
         b(Iron,0,0,0,48,280,380);
@@ -69,11 +73,13 @@ int main(int argc,char** argv) {
         return 0;
     }
     if(Mode=="annex" || Mode=="gallery"){
-        Annex(Draw{},[](int x,int y,int z,unsigned col,int power,int radius,bool shadow){
+        Annex(world,[](int x,int y,int z,unsigned col,int power,int radius,bool shadow){
             std::printf("L %06x %d %d %d %d %d %d\n",col,x,y,z,power,radius,int(shadow));
         });
-        for(const auto& C:Tideworks::Controls)
-            Console(Draw{double(C.X),double(C.Y),-38},C.Marks,false);
+        for(const auto& C:Tideworks::Controls){
+            Draw console{double(C.X),double(C.Y),-38};
+            Console(console,C.Marks,false);
+        }
         for(const auto& R:Tideworks::Blocks) if(R.Gate){
             Draw b{double(R.X),double(R.Y),90};
             b(Iron,0,0,0,48,280,380);
@@ -86,10 +92,11 @@ int main(int argc,char** argv) {
         auto Lights=[](int x,int y,int z,unsigned col,int power,int radius,bool shadow){
             std::printf("L %06x %d %d %d %d %d %d\n",col,x,y,z,power,radius,int(shadow));
         };
-        Hall(Draw{},Lights);
-        RescueFixtures(Draw{},Lights);
-        Panel(Draw{470,0,0},2);
-        Bunk(Draw{110,240,-62});
+        Hall(world,Lights);
+        RescueFixtures(world,Lights);
+        Panel(exitPanel,2);
+        Draw bunk{110,240,-62};
+        Bunk(bunk);
         return 0;
     }
     Model body;
@@ -105,10 +112,14 @@ int main(int argc,char** argv) {
         body.Bow=Pose.Bow;
         Suit(body,Denim);
     } else Suit(body,Mode=="patrol" ? Petrol : Moss,Mode=="seized");
-    Hall(Draw{},[](int x,int y,int z,unsigned col,int power,int radius,bool shadow){
+    Hall(world,[](int x,int y,int z,unsigned col,int power,int radius,bool shadow){
         std::printf("L %06x %d %d %d %d %d %d\n",col,x,y,z,power,radius,int(shadow));
     });
-    if(Mode!="open") Panel(Draw{-300,0,0},1);
-    Panel(Draw{470,0,0},2);
-    for(int x : {-900,110}) Bunk(Draw{double(x),240,-62});
+    Draw entryPanel{-300,0,0};
+    if(Mode!="open") Panel(entryPanel,1);
+    Panel(exitPanel,2);
+    for(int x : {-900,110}){
+        Draw bunk{double(x),240,-62};
+        Bunk(bunk);
+    }
 }

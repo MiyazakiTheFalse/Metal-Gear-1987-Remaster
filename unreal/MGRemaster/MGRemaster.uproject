@@ -1,6 +1,6 @@
 {
   "FileVersion": 3,
-  "EngineAssociation": "5.7",
+  "EngineAssociation": "5.9",
   "Category": "Games",
   "Description": "PC-first, console-oriented 3D stealth remaster prototype; Android and iOS excluded",
   "Modules": [

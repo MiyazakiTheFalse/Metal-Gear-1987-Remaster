@@ -1,4 +1,7 @@
 #include "MGFoundry.h"
+#include "BellHouseArt.h"
+#include "B2DrainageArt.h"
+#include "ExteriorArt.h"
 #include "SortingFloor.h"
 #include "FreightGait.h"
 #include "TideworksArt.h"
@@ -232,6 +235,11 @@ bool DressSuit(UStaticMeshComponent* Mesh,bool bPatrol,bool bSeized)
     return FBodyBuilder().Build(Batch,bPatrol ? Foundry::Petrol : Foundry::Moss,bSeized);
 }
 
+bool DressMaintenance(UStaticMeshComponent* Mesh)
+{
+    FBatch Batch(Mesh);
+    return FBodyBuilder().Build(Batch,Foundry::Navy,true);
+}
 bool DressRunner(UStaticMeshComponent* Mesh,bool Relief)
 {
     FBatch Batch(Mesh);
@@ -276,7 +284,7 @@ void Stride(UStaticMeshComponent* Mesh,const Freight::Gait& Gait)
         }
     }
 }
-void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow)
+void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow,float HeadYaw)
 {
     if (!Mesh) return;
     for (USceneComponent* Part : Mesh->GetAttachChildren())
@@ -285,14 +293,15 @@ void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow)
         Part->SetRelativeRotation(FRotator(-Lean,0,0));
         for (USceneComponent* Child : Part->GetAttachChildren())
             if (Child && Child->ComponentHasTag(TEXT("FoundryHead")))
-                Child->SetRelativeRotation(FRotator(-Bow,0,0));
+                Child->SetRelativeRotation(FRotator(-Bow,HeadYaw,0));
     }
 }
 
 void DressConsole(UStaticMeshComponent* Mesh,int Bars,bool Used)
 {
     FBatch Batch(Mesh);
-    Foundry::Console(Batch,Bars,Used);
+    // Console takes its template argument by value. Keep the filled instance list.
+    Foundry::Console<FBatch&>(Batch,Bars,Used);
     Batch.Build();
 }
 
@@ -300,7 +309,43 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
 {
     FBatch Batch(Mesh);
     if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return;
-    if (Tag==TEXT("Floor") || Tag==TEXT("AnnexFloor") || Tag==TEXT("LinkFloor") || Tag==TEXT("SortFloor"))
+    if(Tag==TEXT("B2PumpIsland")){
+        B2WorksArt::Pumps(Batch);
+        Batch.Build();
+    }else if(Tag==TEXT("B2BasementDeck")){
+        B2WorksArt::LowerDeck(Batch);
+        Batch.Build(-Mesh->GetComponentLocation());
+    }else if(Tag==TEXT("B2DrainDeck")||Tag==TEXT("B2RoofDeck")){
+        B2WorksArt::Deck(Batch,Tag==TEXT("B2RoofDeck"));
+        Batch.Build(-Mesh->GetComponentLocation());
+    }else if(Tag==TEXT("B2Machine")){
+        B2WorksArt::Machine(Batch);
+        Batch.Build();
+    }else if(Tag==TEXT("B2Blade")){
+        B2WorksArt::Blade(Batch);
+        Batch.Build();
+    }else if(Tag==TEXT("ExteriorFloor")){
+        ExteriorArt::Dress(Batch);
+        Batch.Build(-Mesh->GetComponentLocation());
+    }else if(Tag==TEXT("ExteriorStructure")||Tag==TEXT("ExteriorWater")||Tag==TEXT("TruckRoof")||
+             Tag==TEXT("TruckCab")||Tag==TEXT("TruckWheel")||Tag==TEXT("TruckTrim")){
+        Mesh->SetVisibility(false,false);
+    }else if(Tag==TEXT("OpeningFloor")){
+        BellArt::Interior(Batch);
+        Batch.Build(-Mesh->GetComponentLocation());
+    }else if(Tag==TEXT("LiftPlatform")){
+        BellArt::CarDeck(Batch);
+        Batch.Build();
+    }else if(Tag==TEXT("ServiceShutter")){
+        const FVector Size=Mesh->GetComponentScale()*100.;
+        BellArt::Shutter(Batch,Size.X,Size.Y,Size.Z);
+        Batch.Build();
+    }else if(Tag==TEXT("OpeningStructure")||Tag==TEXT("ServiceWall")||Tag==TEXT("LoftWall")||
+             Tag==TEXT("ServiceTread")||Tag==TEXT("LoftFloor")||Tag==TEXT("ReturnFloor")){
+        // The opening floor owns the matching instanced visuals.
+        Mesh->SetVisibility(false,false);
+    }
+    else if (Tag==TEXT("Floor") || Tag==TEXT("AnnexFloor") || Tag==TEXT("LinkFloor") || Tag==TEXT("SortFloor"))
     {
         const FVector Origin=Mesh->GetComponentLocation();
         auto AddLight=[&](int X,int Y,int Z,unsigned Color,int Lumens,int Radius,bool bShadows)
@@ -323,6 +368,23 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         else if(Tag==TEXT("SortFloor")) Sorting::Art(Batch,AddLight);
         else Foundry::Annex(Batch,AddLight,Tag==TEXT("LinkFloor"));
         Batch.Build(-Origin);
+    }
+    else if (Tag==TEXT("UniformLocker"))
+    {
+        Batch(Foundry::Iron,0,0,0,110,180,196);
+        for(int S:{-1,1}){
+            Batch(Foundry::Zinc,S*28,92,4,51,5,170);
+            Batch(Foundry::Black,S*14,96,10,5,4,24);
+        }
+        Batch(Foundry::Black,0,94,62,84,8,28);
+        Batch(Foundry::Linen,0,101,82,45,2,7);
+        Batch.Build();
+    }
+    else if (Tag==TEXT("UniformKit"))
+    {
+        Batch(Foundry::Navy,0,0,0,76,9,24);
+        Batch(Foundry::Linen,0,6,0,30,2,8);
+        Batch.Build();
     }
     else if (Tag==TEXT("AnnexBlock"))
         Mesh->SetVisibility(false,false);

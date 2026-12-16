@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "MGSecurityResponseRules.h"
 #include "MGGuardActor.generated.h"
 
 class UStaticMeshComponent;
@@ -19,9 +20,20 @@ public:
                              AController* EventInstigator, AActor* DamageCauser) override;
 
     void AssignRound(int32 Index);
+    void ConfigureMercenary(int32 Index);
+    void ConfigureOpeningSecurity(bool Resting);
+    void ConfigureSocialSentry();
+    void ConfigureUtilityPatrol();
+    bool IsSocialSentry() const{return bSocialSentry;}
+    bool CanInspectUniform() const{return bSocialSentry&&!bIncapacitated&&!bCombatMemory&&AwarenessState<=1&&StaggerSeconds<=0.f;}
+    bool IsResting() const{return bResting;}
+    bool IsReporting() const{return RadioReport.Left>0.f;}
+    bool IsMercenary() const {return MercenaryIndex!=INDEX_NONE;}
     bool IsIncapacitated() const { return bIncapacitated; }
     uint32 GetAwarenessState() const { return AwarenessState; }
     float GetSuspicion() const { return Suspicion; }
+    bool IsWindingUpAttack() const { return AttackWindup > 0.f; }
+    float GetRecoveryRemaining() const { return RecoveryRemaining; }
     // Sound stimulus carries a world location, never Snake's position.
     void HearWallKnock(const FVector& SoundLocation, const FVector& WallNormal, float HearingRadius, AActor* SoundInstigator);
     bool IsInvestigatingNoise() const { return DistractionPhase != EDistractionPhase::None; }
@@ -48,6 +60,15 @@ private:
     TSharedPtr<Freight::Gait> Walking;
     FVector LastStridePosition=FVector::ZeroVector;
     int32 RoundIndex=INDEX_NONE;
+    int32 MercenaryIndex=INDEX_NONE;
+    bool bSocialSentry=false,bUtilityPatrol=false;
+    bool bSecurityEnabled=false,bResting=false,bReserve=false,bBodyReported=false;
+    float BodyScanTimer=0.f,RestCueTimer=0.f,WakeDelay=0.f;
+    SecurityResponse::Report RadioReport;
+    void WakeFromRest();
+    void PlaySecurityCue(const TCHAR* Cue,float Volume);
+    void DiscoverBody();
+    void ReceiveMercenaryCall(const FVector& Evidence);
     int32 NextStop=0;
     float PauseLeft=0.f;
     float BlockedTime=0.f;
@@ -60,5 +81,11 @@ private:
     float Health = 100.f;
     float StaggerSeconds = 0.f;
     float AttackCooldown = 0.f;
+    float AttackWindup = 0.f;
+    // Confirmation memory is distinct from current sight and ordinary sound.
+    bool bCombatMemory = false;
+    float LostSightSeconds = 0.f;
+    float RecoveryRemaining = 0.f;
+    float FootstepInvestigationCooldown = 0.f;
     uint32 AwarenessState = 0;
 };

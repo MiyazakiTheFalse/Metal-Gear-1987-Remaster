@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "scope": "All 11 boss encounter identities. Production briefs, not completed art.",
+  "style": "Grounded 1995 military-industrial realism with distinctive MGS character silhouettes and authored, readable gameplay performances.",
+  "status_enum": [
+    "Brief",
+    "Blockout",
+    "Imported",
+    "Engine validated",
+    "Packaged validated"
+  ],
+  "quality": {
+    "human": {
+      "lod0_triangles": [
+        45000,
+        75000
+      ],
+      "lods": 3,
+      "texture_max_px": 2048,
+      "face_and_hands": "Individual facial geometry and expression rig, physically plausible hands and equipment grip",
+      "rig": "Shared humanoid base where suitable; unique proportions, clothing and facial assets; no generic runner as final boss"
+    },
+    "machine": {
+      "lods": 3,
+      "texture_max_px": 2048,
+      "rig": "Articulated mechanical joints, pivots and collision aligned with rendered parts"
+    },
+    "audio": {
+      "sample_rate_hz": 48000,
+      "spatial": "Mono positional effects; music/codec mixed independently; no voice cloning or extracted samples",
+      "captions": true
+    },
+    "animation": "In-place clips synchronized to AI phase durations; collision and damage controlled by authoritative gameplay; real root motion only after validated integration",
+    "limits": "Provisional PC asset budgets; measure actual GPU/CPU and memory before Switch targets; original/licensed assets and provenance required."
+  },
+  "entries": [
+    {
+      "id": "boss.four_mercenaries",
+      "type": "Human group",
+      "model": "Four different faces, head shapes and gear silhouettes within one unit uniform; no invented ethnicity or caricature",
+      "motion": "Shared skeleton and locomotion, four individual idle/turn/signal/react layers; separate collapse and surrender",
+      "audio": "Quiet short calls, increasingly sparse acknowledgements as members fall; distinct breath and footfalls; no stereotyped accents",
+      "phase": "Signal→commit→recover→lane change; loss of individual only affects their performance",
+      "guardrail": "Optional bypass ends encounter without fake defeat performance",
+      "model_status": "Brief",
+      "animation_status": "Brief",
+      "voice_status": "Brief",
+      "sound_status": "Brief",
+      "runtime_status": "Native four-guard store; local confirmed-observation signal, individual incapacitation and persistent reward; phase performance and rigs pending",
+      "approval": "No final asset or packaged evidence"
+    },
+    {
+      "id": "boss.shoot_gunner",
+      "type": "Human",
+      "model": "Broad squared shoulders, severe close-cut hair, dark worn guard clothing, purposeful hand pose; silhouette from original manual, exact costume to approve",
+      "motion": "Observe: restrained breathing and gaze; precision: settle posture; wide: deliberate broader wind-up; recover: recoil and reset; search: head leads body; defeat: grounded slump",
+      "audio": "Low measured voice, clipped delivery; mechanical click, distinct wide warning, recoil, search footfalls and breath; no imitation of actor",
+      "phase": "Precision/wide aim and recovery use actual state lengths; alternate position only on movement; hit reaction never hides warning",
+      "guardrail": "No new medical diagnosis; no uniform changes or surprise invulnerability",
+      "model_status": "Brief",
+      "animation_status": "Brief",
+      "voice_status": "Brief",
+      "sound_status": "Blockout",
+      "runtime_status": "Native actor; optional rig adapter in this pass",
+      "approval": "No final asset or packaged evidence"
+    },
+    {
+      "id": "boss.machinegun_kid",
+      "type": "Human",
+      "model": "Lean, agile silhouette, practical period kit; face visibly distinct from Gunner, lighter equipment appearance",
+      "motion": "Fast but grounded steps; shoulder settles before commitment; brisk reload motion; expressive impatience on misses",
+      "audio": "Crisp competitive delivery; rhythmic suppression cue, audible reload, sharp boot cadence",
+      "phase": "Suppression, recovery and lane movement each visibly distinct; no firing motion after active phase",
+      "guardrail": "Needs actual sustained-fire/reload adapter, not Gunner animation reused unchanged",
+      "model_status": "Brief",
+      "animation_status": "Brief",
+      "voice_status": "Brief",
+      "sound_status": "Blockout",
+      "runtime_status": "Three source pressure stages, distinct warnings, bounded pulse scheduler, longer late reload, swept wider lane reposition, recovery-only handgun/SMG/melee credit; procedural fallback, engine unverified",
+      "approval": "No final asset or packaged evidence"
+    },
+    {
+      "id": "boss.hind_d",
+      "type": "Aircraft",
+      "model": "Period silhouette, weathered metal, rotor, canopy, separate articulated moving parts; pilot not an invented named boss",
+      "motion": "Bank, approach, pass, exit, turn; rotor movement independent of flight spline; damage-state effects bounded",
+      "audio": "Layered original rotor/engine ambience with distance/pitch changes; distinct warning motif; no human taunts",
+      "phase": "Flight state and actual trajectory synchronize; visible approach before active cue",
+      "guardrail": "Aircraft rig and roof traversal pending",
+      "model_status": "Brief",
+      "animation_status": "Brief",
+      "voice_status": "Brief",
+      "sound_status": "Brief",
+      "runtime_status": "Source-integrated Blueprintable primitive aircraft proxy, rotor motion, marked attack zone, recovery and durable launcher credit; no mandatory gate, engine unverified",
+      "approval": "No final asset or packaged evidence"
+    },
+    {
+      "id": "boss.tank",
+      "type": "Vehicle",
+      "model": "Low heavy hull, articulated turret and tracks; surface dust and wear; crew identity unspecified",
+      "motion": "Heavy acceleration, measured stop/turn, mechanical recovery; track visual motion matched to displacement",
+      "audio": "Engine strain, track rhythm and bounded metallic cues; no generic human groans",
+      "phase": "Advance/commit/recover and safe margin cues; animation cannot move collision independently",
+      "guardrail": "Game-item adapter and arena pending",
+      "model_status": "Brief",
+      "animation_status": "Brief",
+      "voice_status": "Brief",
+      "sound_status": "Brief",
+      "runtime_status": "Source-integrated primitive vehicle proxy and authored game course; durable stock/credits; UE unverified",
+      "approval": "No final asset or packaged evidence"
+    },
+    {
+      "id": "boss.bulldozer",
+      "type": "Vehicle",
+      "model": "Tall blunt industrial silhouette, articulated blade and track assembly; distinct from Tank",
+      "motion": "Blade motion before advance, deliberate pauses, reverse; keep collision within silhouette",
+      "audio": "Diesel-like original synthesis, hydraulic movement and load change; no human speech by default",
+      "phase": "Visible warning, advance, scale stop, reverse warning, return, rest. Yield on obstruction. Whole hull encloses the blade.",
+      "guardrail": "No fabricated operator backstory",
+      "model_status": "Brief",
+      "animation_status": "Brief",
+      "voice_status": "Brief",
+      "sound_status": "Brief",
+      "runtime_status": "MGB2Drainage.cpp uses a local works cycle, marked passing bays, a swept hull and a voluntary stop. Native test pending.",
+      "approval": "Source proxy only. Final rig, blade precision, audio mix and packaged evidence pending."
+    },
+    {
+      "id": "boss.fire_trooper",
+      "type": "Human",
+      "model": "Heavy protective suit, mask, visibly substantial equipment; materials distinguish fabric, rubber and metal",
+      "motion": "Weighted measured gait, controlled wind-up, heat-related breathing and longer posture reset; no invented injury",
+      "audio": "Muffled but intelligible calm voice; mechanical pressure cue, heat ambience, breath; accessible captions",
+      "phase": "Heat effect starts and stops with AI state, no lingering invisible damage",
+      "guardrail": "Heat fatigue artistic interpretation; not diagnosis or secret weakness",
+      "model_status": "Brief",
+      "animation_status": "Brief",
+      "voice_status": "Brief",
+      "sound_status": "Brief",
+      "runtime_status": "Portable policy only",
+      "approval": "No final asset or packaged evidence"
+    },
+    {
+      "id": "boss.bloody_brad",
+      "type": "Two cyberoids",
+      "model": "Matched synthetic bodies, precise mirrored construction, independent visual damage indicators",
+      "motion": "Mechanical synchrony, abrupt stops, paired turns, individual stagger and shutdown; no emotive human facial animation by default",
+      "audio": "Servo harmonics, alternating identifiers, separate mechanical shutdown; sparse machine speech only if approved",
+      "phase": "Unit identity binds sound, animation and independent credits; no defeated unit animation or attack",
+      "guardrail": "No shared health or invented human illness",
+      "model_status": "Brief",
+      "animation_status": "Brief",
+      "voice_status": "Brief",
+      "sound_status": "Brief",
+      "runtime_status": "Portable policy only",
+      "approval": "No final asset or packaged evidence"
+    },
+    {
+      "id": "boss.coward_duck",
+      "type": "Human",
+      "model": "Human mercenary, angular expressive face, guarded posture; no literal avian anatomy or costume without approval",
+      "motion": "Exaggerated feint, retracting posture, restless glances, quick retreat; confidence collapses when exposed; distinct surrender/defeat",
+      "audio": "Taunting delivery then clipped anxious breath; distinctive object-flight cue and prisoner-safe dialogue priority",
+      "phase": "Visible hostage-safe windows; never use hostage harm as a joke; rescue transaction separate",
+      "guardrail": "Optional nickname humour outside danger; no psychiatric diagnosis",
+      "model_status": "Brief",
+      "animation_status": "Brief",
+      "voice_status": "Brief",
+      "sound_status": "Brief",
+      "runtime_status": "Portable policy only",
+      "approval": "No final asset or packaged evidence"
+    },
+    {
+      "id": "boss.tx55",
+      "type": "Stationary machine",
+      "model": "Monumental period military prototype, structural scale, readable maintenance points and separate security apparatus",
+      "motion": "Minimal machine articulation, panel movement and sequential indicators; no mobile duel animation",
+      "audio": "Low machinery ambience, relay transitions, distinct sequence confirmation and failure cue; no personality or voice",
+      "phase": "Source-verified sequence controls feedback and state; no fake health bar",
+      "guardrail": "No fabricated sequence; source evidence remains blocker",
+      "model_status": "Brief",
+      "animation_status": "Brief",
+      "voice_status": "Brief",
+      "sound_status": "Brief",
+      "runtime_status": "Portable policy only",
+      "approval": "No final asset or packaged evidence"
+    },
+    {
+      "id": "boss.big_boss",
+      "type": "Human",
+      "model": "Recognisable 1995 veteran identity; source continuity review of physical details, no premature Venom reveal; weathered skin and cloth",
+      "motion": "Economical movement, controlled gaze, subtle adjustments, purposeful recovery; no automatic limp based on disability",
+      "audio": "Restrained original performance, pauses with intent; final motif distinct from earlier bosses; no voice clone",
+      "phase": "Duel, reposition, final transition and escape timing; no forced control loss during active threat",
+      "guardrail": "Preserve story reveal, do not infer inner thoughts or weaponise disability",
+      "model_status": "Brief",
+      "animation_status": "Brief",
+      "voice_status": "Brief",
+      "sound_status": "Brief",
+      "runtime_status": "Portable policy only",
+      "approval": "No final asset or packaged evidence"
+    }
+  ]
+}

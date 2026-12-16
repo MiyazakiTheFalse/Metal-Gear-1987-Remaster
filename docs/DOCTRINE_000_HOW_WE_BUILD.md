@@ -19,6 +19,16 @@ The product is the complete experience the player actually encounters, not a che
 7. **Learn and iterate.** Define falsifiable hypotheses and measurable observations (comprehension, input-to-cue latency, stall points, camera collisions, encounter success and recovery). Change timing or layout using player evidence, not arbitrary universal 'best' numbers.
 8. **Do not introduce avoidable debt.** Preserve compatibility with existing flags/saves/controls; document exceptions and migration. Reuse infrastructure, ensure tests can run locally without paid CI, and retain readable diffs/reviewable scope.
 
+## Six-question design bible — mandatory
+Every new object, outfit, pickup, guard, hazard, room, interaction, event, cinematic and UI system must have a stable contract ID, with these explicit fields before authoring:
+- **What:** the actual object, action, state and role in the game loop.
+- **When:** earliest valid progression state, prerequisites, trigger, timing, later lockouts and recovery.
+- **Where:** area, coordinate/anchor or known source room, approach, sightlines, placement reason and route consequences.
+- **Who:** player character, owner, relevant NPCs, observers and authority over state.
+- **Why:** diegetic logic, player value, narrative or mechanical function, trade-offs, and franchise evidence.
+- **How:** inputs, cues, animation, audio, AI response, state transaction, dependencies, persistence, interruption and testing.
+Mark each as source-faithful, later-series homage or original extension. A missing source fact is a blocker for fidelity claims; it is not a licence to fabricate. Use the beat/area registries for linked implementation and the specialist design bible for feature-specific detail. Existing contracts are audit candidates, not retrospectively certified. [Doctrine 007](DOCTRINE_007_DESIGN_REGISTER_AND_DIFFICULTY.md) adds the game-wide spreadsheet-compatible register and Normal difficulty acceptance gates; every new placement or player-facing entity requires an entry and linked evidence before sign-off. [Doctrine 006](DOCTRINE_006_UNIFORMS_AND_PLACEMENT.md) is the initial outfit/placement exemplar.
+
 ## Precedence and resolution of conflicts
 
 **Non-negotiable constraints:** law, legitimate asset/licensing permissions, safety, accessibility of critical information, source-truth labelling and honest claims of verification. These cannot be traded away for cinematic effect.
@@ -29,9 +39,12 @@ The product is the complete experience the player actually encounters, not a che
 - Resolve actual experienced flow across sight, sound, action, timing and consequences rather than maximizing individual departments (Doctrine 004).
 - Use spatial structure/legibility to create pacing and choices; scripted prompts are secondary (Doctrine 005).
 - Performance, maintainability and technical constraints are part of experience quality; do not silently degrade one platform to optimize another.
-- The [platform policy](PLATFORM_POLICY.md) is binding: Windows PC leads; console-class controls and mechanics are preserved. Steam Deck compatibility and a possible Switch 2 port may scale presentation, not remove the core stealth simulation. Android/iOS and touch-only gameplay are out of scope.
+- [Platform policy](PLATFORM_POLICY.md) is binding: PC and physical controller first, no Android/iOS or touch-only gameplay; Steam Deck and a possible Switch 2 port may scale presentation, not remove core stealth simulation. Main is the integration authority after the consolidated campaign PR merges.
 
 When two requirements conflict, add a short Architectural Decision Record in docs/decisions/ that describes the user-facing conflict, the source evidence, considered options, accessibility/technical cost, chosen compromise, test plan and explicit owner. **No undocumented exception and no stealth rewrite of canon.** Where uncertainty remains, implement a reversible prototype behind a clearly named tuneable, not a falsely definitive rule.
+
+## Creative justification gate
+Every non-source feature requires a meaningful justification (3D adaptation, expansion of an original mechanic, later-series homage, diegetic immersion or player agency) and a falsifiable acceptance test. Mandatory story, item and traversal dependencies require stronger source evidence than optional local counterplay. Remove test-only spaces from campaign play. Review route dominance and aggregate pacing, not just individual feature value. Weak or moderate additions are candidates for redesign, relocation or removal. See [fidelity decision](decisions/ADR_2026-12-16_FIDELITY_CORRECTIONS.md).
 
 ## Definitions of ready and done
 
@@ -57,3 +70,13 @@ Before approval ask: **What is the player trying to do? What can they reasonably
 - Validators can check contract completeness and format. They **cannot** substitute for Unity/Unreal playtesting, subjective pacing studies or licensed final art. The build gate must report this honestly.
 
 **Adoption note (2026-11-18):** Established as a project-wide engineering and game-design policy. Existing source-only systems are candidates for audit, not automatically compliant or completed.
+
+## Surveillance design gate
+[Doctrine 008 — Surveillance, placement and counterplay](DOCTRINE_008_SURVEILLANCE.md) is mandatory for camera placement, route fairness, audiovisual feedback, and original-edition provenance. No camera may be added without a placement contract and a resource-free route or a specifically verified original exception. Camera and item records are maintained in the design register; source-stage implementation is not playtest sign-off.
+
+## Unified campaign and return-journey gate
+[Doctrine 009](DOCTRINE_009_CAMPAIGN_AND_WORLD.md) through [Doctrine 018](DOCTRINE_018_DIFFICULTY_ACCESSIBILITY_EVALUATION.md) govern campaign topology, equipment, rank, AI, boss identity, hazards, narrative, exploration, audiovisual quality and evaluation. [Doctrine 019](DOCTRINE_019_CAMPAIGN_BALANCE.md) synchronises available equipment, mechanical pressure and story progression. [Doctrine 020](DOCTRINE_020_EASTER_EGGS.md) governs optional discoveries; [Doctrine 021](DOCTRINE_021_BACKTRACKING.md) governs physical return paths, world memory and resource recovery. Every new major beat must link the appropriate stage, area, item/encounter records and actual portal predicates before production. The campaign validator is a mandatory packaging preflight, not proof of runtime quality.
+
+[Doctrine 023 — Character production and performance](DOCTRINE_023_CHARACTER_PRODUCTION.md) binds both Snake and the entire boss roster to individual models, motion, audio and animation verification. No procedural proxy or untested clip may be called a finished character.
+
+[Remake delivery tracker](REMAKE_TRACKER.md) is the delivery-status view; `data/remake_backlog.json` is authoritative for dependency and evidence state. Existing placement contracts remain authoritative for individual entities. Every development pass updates the tracker and reports source, engine and packaged evidence separately. Packaging preflight validates its structure and synchronised view.

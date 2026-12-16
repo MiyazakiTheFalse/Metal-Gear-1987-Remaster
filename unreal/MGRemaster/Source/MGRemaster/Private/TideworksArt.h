@@ -8,7 +8,7 @@ namespace Foundry
 {
 // Keep the first three rooms on the hall actor. Their collision comes from
 // the same rectangles as the route checks, including the usable desk.
-template<class B,class L> void RescueFixtures(B Box,L Light)
+template<class B,class L> void RescueFixtures(B& Box,L Light)
 {
     for(const auto& R:Tideworks::Blocks){
         if(R.X>=1400)continue;
@@ -92,7 +92,7 @@ template<class B,class L> void RescueFixtures(B Box,L Light)
 
 // One instanced batch for all fixed equipment. Moving shutters and live
 // controls have their own owners so a state change never rebuilds the room.
-template<class B,class L> void Annex(B Box,L Light,bool Connected=false)
+template<class B,class L> void Annex(B& Box,L Light,bool Connected=false)
 {
     if(!Connected)Gallery::Art(Box,Light);
     Box(Black,3500,0,-105,4200,2400,9);
@@ -119,7 +119,7 @@ template<class B,class L> void Annex(B Box,L Light,bool Connected=false)
     }
     for(const auto& R : Tideworks::Blocks)
     {
-        if(R.Gate || R.X<1400 || (!Connected&&Gallery::Replaced(R)) || (Connected && (R.Y==1200 || R.X==5600 || R.X==5460))) continue;
+        if(R.Gate || R.X==5600 || R.X<1400 || (!Connected&&Gallery::Replaced(R)) || (Connected && (R.Y==1200 || R.X==5600 || R.X==5460))) continue;
         const Finish Tone=R.H<160 ? Zinc : (R.Y<0 ? Petrol : Iron);
         Box(Tone,R.X,R.Y,R.H*.5-100,R.W,R.D,R.H);
         Box(Black,R.X,R.Y,-91,R.W+2,R.D+2,18);
@@ -181,7 +181,7 @@ template<class B,class L> void Annex(B Box,L Light,bool Connected=false)
     }
 }
 
-template<class B> void Console(B Box,int Bars,bool Used)
+template<class B> void Console(B& Box,int Bars,bool Used)
 {
     Box(Black,0,0,0,50,50,124);
     Box(Iron,0,0,19,53,53,65);

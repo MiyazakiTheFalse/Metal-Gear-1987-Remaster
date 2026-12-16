@@ -1,0 +1,673 @@
+{
+  "schema": 1,
+  "profile": "current playable source slice; not full campaign",
+  "required": [
+    {
+      "package": "/Game/Maps/OuterHeavenTest",
+      "type": "World",
+      "extension": ".umap",
+      "module": "test_map"
+    },
+    {
+      "package": "/Game/Foundry/M_FieldSurface",
+      "type": "MaterialInterface",
+      "extension": ".uasset",
+      "module": "surface"
+    },
+    {
+      "package": "/Game/Feedback/camera_warn",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "surveillance_audio"
+    },
+    {
+      "package": "/Game/Feedback/camera_alarm",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "surveillance_audio"
+    },
+    {
+      "package": "/Game/Feedback/camera_jam",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "surveillance_audio"
+    },
+    {
+      "package": "/Game/Feedback/boss_aim",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "shoot_gunner_audio"
+    },
+    {
+      "package": "/Game/Feedback/boss_strike",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "shoot_gunner_audio"
+    },
+    {
+      "package": "/Game/Feedback/boss_recover",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "shoot_gunner_audio"
+    },
+    {
+      "package": "/Game/Feedback/boss_wide_aim",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "shoot_gunner_audio"
+    },
+    {
+      "package": "/Game/Feedback/boss_wide_strike",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "shoot_gunner_audio"
+    },
+    {
+      "package": "/Game/Feedback/boss_search",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "shoot_gunner_audio"
+    },
+    {
+      "package": "/Game/Feedback/boss_reposition",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "shoot_gunner_audio"
+    },
+    {
+      "package": "/Game/Feedback/boss_hit",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "shoot_gunner_audio"
+    },
+    {
+      "package": "/Game/Feedback/boss_defeat",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "shoot_gunner_audio"
+    },
+    {
+      "package": "/Game/Feedback/denied",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "ui_audio"
+    },
+    {
+      "package": "/Game/Feedback/select",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "ui_audio"
+    },
+    {
+      "package": "/Game/Feedback/menu",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "ui_audio"
+    },
+    {
+      "package": "/Game/Feedback/breach",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/rescue",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/stun",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/impact",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/whoosh",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/hurt",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/knock_metal",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/knock_wood",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/knock_concrete",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Greybox/floor_090",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "geometry"
+    },
+    {
+      "package": "/Game/Greybox/wall_300",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "geometry"
+    },
+    {
+      "package": "/Game/Greybox/door_170",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "geometry"
+    },
+    {
+      "package": "/Game/Greybox/crate_120",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "geometry"
+    },
+    {
+      "package": "/Game/Greybox/cover_180",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "geometry"
+    },
+    {
+      "package": "/Game/Greybox/console_100",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "geometry"
+    },
+    {
+      "package": "/Game/Feedback/kid_aim",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "machinegun_kid_audio"
+    },
+    {
+      "package": "/Game/Feedback/kid_burst",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "machinegun_kid_audio"
+    },
+    {
+      "package": "/Game/Feedback/kid_reload",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "machinegun_kid_audio"
+    },
+    {
+      "package": "/Game/Feedback/kid_defeat",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "machinegun_kid_audio"
+    },
+    {
+      "package": "/Game/Feedback/water_splash",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/water_soft",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Equipment/DT_EquipmentCatalog",
+      "type": "DataTable",
+      "extension": ".uasset",
+      "module": "equipment_catalog"
+    },
+    {
+      "package": "/Game/Feedback/handgun_fire",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/smg_fire",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/quiet_shot",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/mercenary_signal",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/box_rustle",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Greybox/cardboard_085",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "geometry"
+    },
+    {
+      "package": "/Game/Feedback/optics_use",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/pack_inspect",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/guard_rest",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/guard_wake",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/body_discovery",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/radio_prepare",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/dog_warning",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/dog_lunge",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Greybox/kennel_dog_proxy",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "geometry"
+    },
+    {
+      "package": "/Game/Feedback/social_check",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/utility_warning",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/utility_shock",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/kid_pressure",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/roof_exhaust",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/roof_wind",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/roof_creak",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/specialist_confirm",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/hind_warning",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/hind_pass",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/hind_recover",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/desert_survey",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/tank_warning",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/tank_motion",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/tank_settle",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/tank_credit",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/works_double",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/works_reverse",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/works_motor",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/works_stop",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    }
+  ],
+  "optional": {
+    "shoot_gunner": "/Game/Bosses/ShootGunner (full skeletal pack or fallback)",
+    "snake": "Final skeletal model and animation graph pending",
+    "cinematics": "Final sequencer assets pending"
+  },
+  "source": "Original authored greybox OBJs, synthesized placeholder sounds and runtime generated scene. No original copyrighted game assets imported.",
+  "modules": [
+    {
+      "id": "surface",
+      "kind": "material",
+      "depends": [],
+      "purpose": "Shared procedural environment surface; preserve existing artist material."
+    },
+    {
+      "id": "geometry",
+      "kind": "mesh",
+      "depends": [],
+      "purpose": "Reusable dimension-checked environment kit; no per-room duplicate meshes."
+    },
+    {
+      "id": "ui_audio",
+      "kind": "audio",
+      "depends": [],
+      "purpose": "Shared menu/selection/denial feedback."
+    },
+    {
+      "id": "player_audio",
+      "kind": "audio",
+      "depends": [],
+      "purpose": "Snake combat, reactions and surface-specific knock cues."
+    },
+    {
+      "id": "mission_audio",
+      "kind": "audio",
+      "depends": [],
+      "purpose": "Shared rescue and traversal feedback."
+    },
+    {
+      "id": "surveillance_audio",
+      "kind": "audio",
+      "depends": [],
+      "purpose": "CCTV warning, alert and disruption cues."
+    },
+    {
+      "id": "shoot_gunner_audio",
+      "kind": "audio",
+      "depends": [],
+      "purpose": "Shoot Gunner-specific attack, recovery and reaction cues."
+    },
+    {
+      "id": "machinegun_kid_audio",
+      "kind": "audio",
+      "depends": [],
+      "purpose": "Distinct warning, burst, reload and defeat cues"
+    },
+    {
+      "id": "equipment_catalog",
+      "kind": "data_table",
+      "depends": [],
+      "purpose": "Editable native equipment metadata; mission ownership stays authoritative."
+    },
+    {
+      "id": "test_map",
+      "kind": "map",
+      "depends": [
+        "surface",
+        "geometry",
+        "ui_audio",
+        "player_audio",
+        "mission_audio",
+        "surveillance_audio",
+        "shoot_gunner_audio",
+        "machinegun_kid_audio",
+        "equipment_catalog"
+      ],
+      "purpose": "Native launch shell for existing runtime-built world; complete dependency closure."
+    }
+  ],
+  "profiles": {
+    "full_test": [
+      "test_map"
+    ],
+    "package": [
+      "test_map"
+    ]
+  },
+  "future_packs": [
+    {
+      "id": "snake",
+      "root": "/Game/Characters/Snake",
+      "status": "planned",
+      "depends": [
+        "player_audio"
+      ],
+      "contract": "docs/SOLID_SNAKE_PERFORMANCE.md",
+      "note": "Existing player controller, wardrobe and pose inputs remain authoritative."
+    },
+    {
+      "id": "boss_FourMercenaries",
+      "root": "/Game/Bosses/FourMercenaries",
+      "status": "planned",
+      "depends": [
+        "geometry"
+      ],
+      "contract": "data/boss_performance_contracts.json"
+    },
+    {
+      "id": "boss_ShootGunner",
+      "root": "/Game/Bosses/ShootGunner",
+      "status": "optional rig adapter; assets pending",
+      "depends": [
+        "shoot_gunner_audio",
+        "geometry"
+      ],
+      "contract": "data/boss_performance_contracts.json"
+    },
+    {
+      "id": "boss_MachinegunKid",
+      "root": "/Game/Bosses/MachinegunKid",
+      "status": "source actor; skeletal assets pending",
+      "depends": [
+        "geometry",
+        "machinegun_kid_audio"
+      ],
+      "contract": "data/boss_performance_contracts.json"
+    },
+    {
+      "id": "boss_HindD",
+      "root": "/Game/Bosses/HindD",
+      "status": "planned",
+      "depends": [
+        "geometry"
+      ],
+      "contract": "data/boss_performance_contracts.json"
+    },
+    {
+      "id": "boss_Tank",
+      "root": "/Game/Bosses/Tank",
+      "status": "planned",
+      "depends": [
+        "geometry"
+      ],
+      "contract": "data/boss_performance_contracts.json"
+    },
+    {
+      "id": "boss_Bulldozer",
+      "root": "/Game/Bosses/Bulldozer",
+      "status": "planned",
+      "depends": [
+        "geometry"
+      ],
+      "contract": "data/boss_performance_contracts.json"
+    },
+    {
+      "id": "boss_FireTrooper",
+      "root": "/Game/Bosses/FireTrooper",
+      "status": "planned",
+      "depends": [
+        "geometry"
+      ],
+      "contract": "data/boss_performance_contracts.json"
+    },
+    {
+      "id": "boss_BloodyBrad",
+      "root": "/Game/Bosses/BloodyBrad",
+      "status": "planned",
+      "depends": [
+        "geometry"
+      ],
+      "contract": "data/boss_performance_contracts.json"
+    },
+    {
+      "id": "boss_CowardDuck",
+      "root": "/Game/Bosses/CowardDuck",
+      "status": "planned",
+      "depends": [
+        "geometry"
+      ],
+      "contract": "data/boss_performance_contracts.json"
+    },
+    {
+      "id": "boss_TX55",
+      "root": "/Game/Bosses/TX55",
+      "status": "planned",
+      "depends": [
+        "geometry"
+      ],
+      "contract": "data/boss_performance_contracts.json"
+    },
+    {
+      "id": "boss_BigBoss",
+      "root": "/Game/Bosses/BigBoss",
+      "status": "planned",
+      "depends": [
+        "geometry"
+      ],
+      "contract": "data/boss_performance_contracts.json"
+    },
+    {
+      "id": "cinematics",
+      "root": "/Game/Cinematics",
+      "status": "planned",
+      "depends": [],
+      "contract": "data/boss_chapter_hubs.json"
+    },
+    {
+      "id": "levels",
+      "root": "/Game/Levels",
+      "status": "planned",
+      "depends": [
+        "surface",
+        "geometry"
+      ],
+      "contract": "data/campaign_graph.json"
+    },
+    {
+      "id": "equipment",
+      "root": "/Game/Equipment",
+      "status": "native metadata import source; physical item meshes pending",
+      "depends": [],
+      "contract": "docs/DOCTRINE_010_EQUIPMENT_AND_ECONOMY.md"
+    }
+  ]
+}

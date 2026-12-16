@@ -174,8 +174,11 @@ int main(int argc,char**)
         assert(Walk(Start(4840,-940),Reverse)[Index(2680,-1040)]<Unreachable);
     }
     int boxes=0,lights=0;
-    Foundry::Annex([&](Foundry::Finish,double,double,double,double w,double d,double h,auto...){assert(w>0&&d>0&&h>0);++boxes;},
-        [&](auto...){++lights;});
+    auto checkBox=[&](Foundry::Finish,double,double,double,double w,double d,double h,auto...){
+        assert(w>0&&d>0&&h>0);
+        ++boxes;
+    };
+    Foundry::Annex(checkBox,[&](auto...){++lights;});
     assert(lights>0);
     for(unsigned m:{3u,7u,15u,31u})
     {

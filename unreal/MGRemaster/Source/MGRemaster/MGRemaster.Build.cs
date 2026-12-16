@@ -16,9 +16,18 @@ public class MGRemaster : ModuleRules
         if (Target.Platform == UnrealTargetPlatform.Win64)
         {
             string rustLib = Path.Combine(RustRoot, "target", "release", "mg_legacy_core.lib");
+            // Prefer the explicit MSVC x64 build; accept the legacy host output.
+            string targeted = Path.Combine(RustRoot, "target", "x86_64-pc-windows-msvc", "release", "mg_legacy_core.lib");
+            if (File.Exists(targeted)) rustLib = targeted;
             if (File.Exists(rustLib))
             {
                 PublicAdditionalLibraries.Add(rustLib);
+                // Rust std's Windows import dependencies are not guaranteed
+                // to be inherited when the library is linked by Unreal.
+                PublicSystemLibraries.AddRange(new string[] {
+                    "advapi32.lib", "bcrypt.lib", "kernel32.lib", "ntdll.lib",
+                    "userenv.lib", "ws2_32.lib", "dbghelp.lib"
+                });
                 withRust = true;
             }
         }

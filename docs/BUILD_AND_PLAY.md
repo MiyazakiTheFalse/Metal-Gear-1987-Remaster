@@ -1,29 +1,27 @@
-# Build and play plan
+# Build and play — current campaign branch
 
-## Immediate development
-The UE5 project contains an **asset-free test chamber** with placeholder geometry/characters. It is source code, not a tested Windows release. The Rust library implements perception; Unreal controls rendering, line-of-sight, camera and movement.
+Primary external build target: UE5.9, as recorded in MGRemaster.uproject and the external build audit. Earlier 5.7 references are historical. The integrated campaign is source-only until a real Windows Editor build and playtest pass.
 
-## Rust
-Install stable Rust. Run:
-\`\`\`sh
-cd rust
-cargo test
-cargo build --release
-cargo run --bin mg_probe -- ../content/legacy_raw
-\`\`\`
-On Windows, Unreal Build.cs links rust/target/release/mg_legacy_core.lib if present. Without it the Unreal guard prototype has a reduced C++ fallback. The fallback is not a replacement for all Rust functionality.
+## Windows workflow
+Use a Visual Studio Developer PowerShell with Python, Rust MSVC and the Windows SDK available. From a current checkout of campaign/outer-heaven-continuation:
 
-## Unreal
-On a machine with Unreal 5.7:
-1. Open \`unreal/MGRemaster/MGRemaster.uproject\`.
-2. Compile the C++ module. The default map is the Engine Entry map, and the GameMode spawns an untextured test chamber at runtime.
-3. Test with mouse + keyboard, then a gamepad. Package Windows from the editor or Unreal AutomationTool.
-4. Distribute the resulting **packaged Windows build**, not a .uproject, to testers. The recipient does not need Unreal installed.
+```powershell
+.\scripts\diagnose_editor_build.ps1 -UnrealRoot 'Z:\Programs\Epic Games\UE_5.9'
+```
 
-The core has **not** been compiled in this environment: Rust and UE are unavailable. Compatibility must be established by an actual Unreal build/test run before claiming that packaged binaries work.
+If successful:
 
-## Console and handheld feasibility
-Windows is the only current packaging target. Steam Deck compatibility should first be assessed with the Windows build under Proton. PlayStation 5 and Xbox Series X/S are prospective console targets; Nintendo Switch 2 is a stretch target, not a release commitment. Console builds require the relevant authorised SDK, supported Unreal toolchain, rights clearance and hardware testing. The Rust simulation must be built and linked for each supported target. Original Switch, Android and iOS are excluded; browser route previews are internal design tools. See [platform policy](PLATFORM_POLICY.md).
+```powershell
+.\scripts\prepare_content.ps1 -UnrealRoot 'Z:\Programs\Epic Games\UE_5.9' -Launch
+```
 
-## Low-spec first
-The base install uses a Performance preset. Higher presets are explicitly opted into with F6; HD content is a future optional package, never required for missions/saves. The test chamber does not yet represent graphics or performance of a final title.
+Then play the opening, capture, prison, annex, utility wing and roof staging with keyboard and controller. Record revision, first failure, screenshot/log, save state and reproduction steps. Run packaging only after those checks:
+
+```powershell
+.\scripts\build_windows.ps1 -UnrealRoot 'Z:\Programs\Epic Games\UE_5.9'
+```
+
+The packaging script validates registries and portable C++ rules, tests/builds the explicit x86_64-pc-windows-msvc Rust library and prepares native content before cooking. Do not distribute the .uproject as a playable release. The diagnostic log includes revision, engine metadata and Rust prebuild output; send the complete log if blocked.
+
+## Evidence boundary
+Portable tests are not Unreal compilation or gameplay verification. No successful integrated Windows build is recorded. Preserve Content and Saved when changing engine versions. Windows is the only current packaging path. Steam Deck is secondary; PS5/Xbox Series X/S are prospective and Switch 2 is stretch only. Console targets require authorised SDKs and devkit testing. Original Switch, Android and iOS are excluded. See [platform policy](PLATFORM_POLICY.md). Performance presets and native asset quality still need testing.

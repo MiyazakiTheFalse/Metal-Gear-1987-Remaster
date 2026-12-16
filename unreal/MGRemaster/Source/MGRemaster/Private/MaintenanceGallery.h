@@ -27,6 +27,23 @@ constexpr unsigned Connect(unsigned S){
 constexpr bool ValidLine(unsigned S){
     return Tideworks::Valid(S)&&West(S)&&(S&(Tideworks::Override|Tideworks::Record));
 }
+// A crew connection can change both the route and the crew flag, or just
+// the flag when the archive already opened the gallery.
+template<class Save>
+bool CommitProgress(unsigned& service,bool& crew,unsigned next,bool connect,Save save){
+    if(!Tideworks::Valid(service)||!Tideworks::Valid(next)||(next&service)!=service)return false;
+    if(connect){
+        if(crew||!West(service)||next!=Connect(service)||!ValidLine(next))return false;
+    }else if(next==service)return false;
+    const unsigned previous=service;
+    const bool previousCrew=crew;
+    service=next;
+    crew=crew||connect;
+    if(save())return true;
+    service=previous;
+    crew=previousCrew;
+    return false;
+}
 constexpr Tideworks::Point Resume(unsigned S,unsigned Mission,bool Crew){
     if(Crew&&ValidLine(S)&&!(S&Tideworks::Quay))return {3800,-1570};
     return Tideworks::Anchor(S,Mission);

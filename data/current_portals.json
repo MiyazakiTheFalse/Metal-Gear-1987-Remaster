@@ -1,0 +1,1275 @@
+{
+  "version": 1,
+  "scope": "Post-capture Snake world, coarse physical portal abstraction; opening is a separate authored mode transition (opening_route.json), optional Vale separate. Not full J2ME topology. B2 mask bit 0 represents valid passage and bit 1 represents Card 5. Lift edges model a successful voluntary journey. The physical check repeats on re-entry. B2 has one upward journey at the north console and one downward journey at the south console. Both share the 1F junction. The lower circuit runs from the south control behind Door 05 to the basement and returns via the north lift. Radio and Card 6 are not travel predicates.",
+  "rooms": [
+    "prison.snake_cell",
+    "prison.gray_fox_cell",
+    "prison.escape_corridor",
+    "tideworks.intake",
+    "tideworks.pumps",
+    "tideworks.quay",
+    "tideworks.gallery",
+    "annex3.armoury",
+    "annex3.shoot_gunner",
+    "annex3.card_store",
+    "annex3.charge_store",
+    "annex3.uniform_room",
+    "annex3.service_landing",
+    "upper.utility",
+    "upper.barracks",
+    "upper.roof_store",
+    "annex3.service_return",
+    "upper.service_loop",
+    "upper.social_post",
+    "annex3.kennel",
+    "upper.roof_deck",
+    "upper.roof_lookout",
+    "upper.detector_store",
+    "court.landing",
+    "court.card_corridor",
+    "court.card_store",
+    "desert.supply_road",
+    "desert.vehicle_post",
+    "b2.personnel_approach",
+    "b2.receiving",
+    "b2.drainage",
+    "b2.weighbridge",
+    "b2.north_lift",
+    "b2.roof_loop",
+    "b2.south_lift",
+    "b2.card5_store",
+    "b2.lower_lobby",
+    "b2.radio_recess",
+    "b2.pump_hall",
+    "b2.records",
+    "b2.contact_room"
+  ],
+  "edges": [
+    {
+      "id": "portal.first_breach.out",
+      "from": "prison.snake_cell",
+      "to": "prison.gray_fox_cell",
+      "any": [
+        {
+          "mission": 4
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.first_breach.back",
+      "from": "prison.gray_fox_cell",
+      "to": "prison.snake_cell",
+      "any": [
+        {
+          "mission": 4
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.second_breach.out",
+      "from": "prison.gray_fox_cell",
+      "to": "prison.escape_corridor",
+      "any": [
+        {
+          "mission": 16
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.second_breach.back",
+      "from": "prison.escape_corridor",
+      "to": "prison.gray_fox_cell",
+      "any": [
+        {
+          "mission": 16
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.intake.out",
+      "from": "prison.escape_corridor",
+      "to": "tideworks.intake",
+      "any": [
+        {
+          "mission": 16
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.intake.back",
+      "from": "tideworks.intake",
+      "to": "prison.escape_corridor",
+      "any": [
+        {
+          "mission": 16
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.pumps.out",
+      "from": "tideworks.intake",
+      "to": "tideworks.pumps",
+      "any": [
+        {
+          "mission": 16
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.pumps.back",
+      "from": "tideworks.pumps",
+      "to": "tideworks.intake",
+      "any": [
+        {
+          "mission": 16
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.quay_shutters.out",
+      "from": "tideworks.pumps",
+      "to": "tideworks.quay",
+      "any": [
+        {
+          "service": 4
+        },
+        {
+          "service": 16
+        },
+        {
+          "service": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.quay_shutters.back",
+      "from": "tideworks.quay",
+      "to": "tideworks.pumps",
+      "any": [
+        {
+          "service": 4
+        },
+        {
+          "service": 16
+        },
+        {
+          "service": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.gallery_west.out",
+      "from": "tideworks.pumps",
+      "to": "tideworks.gallery",
+      "any": [
+        {
+          "service": 64
+        },
+        {
+          "service": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.gallery_west.back",
+      "from": "tideworks.gallery",
+      "to": "tideworks.pumps",
+      "any": [
+        {
+          "service": 64
+        },
+        {
+          "service": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.gallery_east.out",
+      "from": "tideworks.gallery",
+      "to": "tideworks.quay",
+      "any": [
+        {
+          "service": 64
+        },
+        {
+          "service": 3,
+          "crew": true
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.gallery_east.back",
+      "from": "tideworks.quay",
+      "to": "tideworks.gallery",
+      "any": [
+        {
+          "service": 64
+        },
+        {
+          "service": 3,
+          "crew": true
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.annex_entry.out",
+      "from": "tideworks.quay",
+      "to": "annex3.armoury",
+      "any": [
+        {
+          "mission": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.annex_entry.back",
+      "from": "annex3.armoury",
+      "to": "tideworks.quay",
+      "any": [
+        {
+          "mission": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.arena.out",
+      "from": "annex3.armoury",
+      "to": "annex3.shoot_gunner",
+      "any": [
+        {
+          "annex": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.arena.back",
+      "from": "annex3.shoot_gunner",
+      "to": "annex3.armoury",
+      "any": [
+        {
+          "annex": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.victory.out",
+      "from": "annex3.shoot_gunner",
+      "to": "annex3.card_store",
+      "any": [
+        {
+          "annex": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.victory.back",
+      "from": "annex3.card_store",
+      "to": "annex3.shoot_gunner",
+      "any": [
+        {
+          "annex": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.card.out",
+      "from": "annex3.card_store",
+      "to": "annex3.charge_store",
+      "any": [
+        {
+          "annex": 4
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.card.back",
+      "from": "annex3.charge_store",
+      "to": "annex3.card_store",
+      "any": [
+        {
+          "annex": 4
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.panel.out",
+      "from": "annex3.charge_store",
+      "to": "annex3.uniform_room",
+      "any": [
+        {
+          "annex": 16
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.panel.back",
+      "from": "annex3.uniform_room",
+      "to": "annex3.charge_store",
+      "any": [
+        {
+          "annex": 16
+        }
+      ],
+      "kind": "physical",
+      "evidence": "coarse source-derived connectivity; runtime traversal unverified"
+    },
+    {
+      "id": "portal.landing.out",
+      "from": "annex3.uniform_room",
+      "to": "annex3.service_landing",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.landing.back",
+      "from": "annex3.service_landing",
+      "to": "annex3.uniform_room",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.upper_entry.out",
+      "from": "annex3.service_landing",
+      "to": "upper.utility",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.upper_entry.back",
+      "from": "upper.utility",
+      "to": "annex3.service_landing",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.upper_arena.out",
+      "from": "upper.utility",
+      "to": "upper.barracks",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.upper_arena.back",
+      "from": "upper.barracks",
+      "to": "upper.utility",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.upper_victory.out",
+      "from": "upper.barracks",
+      "to": "upper.roof_store",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 8
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.upper_victory.back",
+      "from": "upper.roof_store",
+      "to": "upper.barracks",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 8
+        }
+      ],
+      "kind": "physical",
+      "evidence": "source prototype, runtime unverified"
+    },
+    {
+      "id": "portal.basement_return.west.out",
+      "from": "annex3.card_store",
+      "to": "annex3.service_return",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Two physical hatches unlocked by existing uniform milestone; source only"
+    },
+    {
+      "id": "portal.basement_return.west.back",
+      "from": "annex3.service_return",
+      "to": "annex3.card_store",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Two physical hatches unlocked by existing uniform milestone; source only"
+    },
+    {
+      "id": "portal.basement_return.east.out",
+      "from": "annex3.uniform_room",
+      "to": "annex3.service_return",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Two physical hatches unlocked by existing uniform milestone; source only"
+    },
+    {
+      "id": "portal.basement_return.east.back",
+      "from": "annex3.service_return",
+      "to": "annex3.uniform_room",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Two physical hatches unlocked by existing uniform milestone; source only"
+    },
+    {
+      "id": "portal.upper.service_loop.out",
+      "from": "upper.utility",
+      "to": "upper.service_loop",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional branch approach, source prototype; social internal shutter is transient and not a graph gate"
+    },
+    {
+      "id": "portal.upper.service_loop.back",
+      "from": "upper.service_loop",
+      "to": "upper.utility",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional branch approach, source prototype; social internal shutter is transient and not a graph gate"
+    },
+    {
+      "id": "portal.upper.social_post.out",
+      "from": "upper.utility",
+      "to": "upper.social_post",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional branch approach, source prototype; social internal shutter is transient and not a graph gate"
+    },
+    {
+      "id": "portal.upper.social_post.back",
+      "from": "upper.social_post",
+      "to": "upper.utility",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional branch approach, source prototype; social internal shutter is transient and not a graph gate"
+    },
+    {
+      "id": "portal.annex3.kennel.out",
+      "from": "annex3.service_landing",
+      "to": "annex3.kennel",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional branch approach, source prototype; social internal shutter is transient and not a graph gate"
+    },
+    {
+      "id": "portal.annex3.kennel.back",
+      "from": "annex3.kennel",
+      "to": "annex3.service_landing",
+      "any": [
+        {
+          "annex": 32
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional branch approach, source prototype; social internal shutter is transient and not a graph gate"
+    },
+    {
+      "id": "portal.roof.deck.out",
+      "from": "upper.roof_store",
+      "to": "upper.roof_deck",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 8
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Reversible source geometry; engine traversal unverified"
+    },
+    {
+      "id": "portal.roof.deck.back",
+      "from": "upper.roof_deck",
+      "to": "upper.roof_store",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 8
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Reversible source geometry; engine traversal unverified"
+    },
+    {
+      "id": "portal.roof.lookout.out",
+      "from": "upper.roof_deck",
+      "to": "upper.roof_lookout",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 8
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Victory access; parachute reserved for departure; original gate unverified"
+    },
+    {
+      "id": "portal.roof.lookout.back",
+      "from": "upper.roof_lookout",
+      "to": "upper.roof_deck",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 8
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Victory access; parachute reserved for departure; original gate unverified"
+    },
+    {
+      "id": "portal.upper.detector_store.out",
+      "from": "upper.roof_deck",
+      "to": "upper.detector_store",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 8
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.upper.detector_store.back",
+      "from": "upper.detector_store",
+      "to": "upper.roof_deck",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 8
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.court.landing.out",
+      "from": "upper.roof_lookout",
+      "to": "court.landing",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "transfer",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.court.landing.back",
+      "from": "court.landing",
+      "to": "upper.roof_lookout",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "transfer",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.court.card_corridor.out",
+      "from": "court.landing",
+      "to": "court.card_corridor",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.court.card_corridor.back",
+      "from": "court.card_corridor",
+      "to": "court.landing",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.court.card_store.out",
+      "from": "court.card_corridor",
+      "to": "court.card_store",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.court.card_store.back",
+      "from": "court.card_store",
+      "to": "court.card_corridor",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.desert.supply_road.out",
+      "from": "court.card_store",
+      "to": "desert.supply_road",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Remake-authored reversible ground approach; no new card/gear gate"
+    },
+    {
+      "id": "portal.desert.supply_road.back",
+      "from": "desert.supply_road",
+      "to": "court.card_store",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Remake-authored reversible ground approach; no new card/gear gate"
+    },
+    {
+      "id": "portal.desert.vehicle_post.out",
+      "from": "desert.supply_road",
+      "to": "desert.vehicle_post",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Reversible prototype vehicle post; B2 boundary closed"
+    },
+    {
+      "id": "portal.desert.vehicle_post.back",
+      "from": "desert.vehicle_post",
+      "to": "desert.supply_road",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Reversible prototype vehicle post; B2 boundary closed"
+    },
+    {
+      "id": "portal.b2.personnel_approach.out",
+      "from": "desert.vehicle_post",
+      "to": "b2.personnel_approach",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Abstract access after valid admission; actual inward passage rechecks uniform, outward release unconditional"
+    },
+    {
+      "id": "portal.b2.personnel_approach.back",
+      "from": "b2.personnel_approach",
+      "to": "desert.vehicle_post",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Abstract access after valid admission; actual inward passage rechecks uniform, outward release unconditional"
+    },
+    {
+      "id": "portal.b2.receiving.out",
+      "from": "b2.personnel_approach",
+      "to": "b2.receiving",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Abstract access after valid admission; actual inward passage rechecks uniform, outward release unconditional"
+    },
+    {
+      "id": "portal.b2.receiving.back",
+      "from": "b2.receiving",
+      "to": "b2.personnel_approach",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Abstract access after valid admission; actual inward passage rechecks uniform, outward release unconditional"
+    },
+    {
+      "id": "portal.b2.receiving.b2.drainage.out",
+      "from": "b2.receiving",
+      "to": "b2.drainage",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Open mouth after personnel admission"
+    },
+    {
+      "id": "portal.b2.receiving.b2.drainage.back",
+      "from": "b2.drainage",
+      "to": "b2.receiving",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Open mouth after personnel admission"
+    },
+    {
+      "id": "portal.b2.drainage.b2.weighbridge.out",
+      "from": "b2.drainage",
+      "to": "b2.weighbridge",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Direct works lane via three passing bays"
+    },
+    {
+      "id": "portal.b2.drainage.b2.weighbridge.back",
+      "from": "b2.weighbridge",
+      "to": "b2.drainage",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Direct works lane via three passing bays"
+    },
+    {
+      "id": "portal.b2.drainage.b2.north_lift.out",
+      "from": "b2.drainage",
+      "to": "b2.north_lift",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Staggered drain walk, independent of the dozer"
+    },
+    {
+      "id": "portal.b2.drainage.b2.north_lift.back",
+      "from": "b2.north_lift",
+      "to": "b2.drainage",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Staggered drain walk, independent of the dozer"
+    },
+    {
+      "id": "portal.b2.weighbridge.b2.north_lift.out",
+      "from": "b2.weighbridge",
+      "to": "b2.north_lift",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Time a crossing or hold the machine on the scale"
+    },
+    {
+      "id": "portal.b2.weighbridge.b2.north_lift.back",
+      "from": "b2.north_lift",
+      "to": "b2.weighbridge",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Time a crossing or hold the machine on the scale"
+    },
+    {
+      "id": "portal.b2.north_lift.b2.roof_loop.out",
+      "from": "b2.north_lift",
+      "to": "b2.roof_loop",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "lift",
+      "evidence": "Manual north lift after destination validation and successful checkpoint"
+    },
+    {
+      "id": "portal.b2.south_lift.b2.north_lift.down",
+      "from": "b2.south_lift",
+      "to": "b2.north_lift",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "lift",
+      "evidence": "South lift returns to the 1F junction without Card 5. Radio row 244, port chain 13/28 to 8/30."
+    },
+    {
+      "id": "portal.b2.roof_loop.b2.card5_store.out",
+      "from": "b2.roof_loop",
+      "to": "b2.card5_store",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Both sides of the plant lead to a single store entrance"
+    },
+    {
+      "id": "portal.b2.roof_loop.b2.card5_store.back",
+      "from": "b2.card5_store",
+      "to": "b2.roof_loop",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Both sides of the plant lead to a single store entrance"
+    },
+    {
+      "id": "portal.b2.north_lift.b2.lower_lobby.out",
+      "from": "b2.north_lift",
+      "to": "b2.lower_lobby",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Admission and the exact card recovered at the roof locker"
+    },
+    {
+      "id": "portal.b2.north_lift.b2.lower_lobby.back",
+      "from": "b2.lower_lobby",
+      "to": "b2.north_lift",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Admission and the exact card recovered at the roof locker"
+    },
+    {
+      "id": "portal.b2.roof_loop.b2.south_lift.walk",
+      "from": "b2.roof_loop",
+      "to": "b2.south_lift",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Walk from the roof path to the south control, outside the issue store."
+    },
+    {
+      "id": "portal.b2.south_lift.b2.roof_loop.walk",
+      "from": "b2.south_lift",
+      "to": "b2.roof_loop",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Walk from the roof path to the south control, outside the issue store."
+    },
+    {
+      "id": "portal.b2.drainage.b2.radio_recess.physical",
+      "from": "b2.drainage",
+      "to": "b2.radio_recess",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Radio spares in the drain before the junction"
+    },
+    {
+      "id": "portal.b2.radio_recess.b2.drainage.physical",
+      "from": "b2.radio_recess",
+      "to": "b2.drainage",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Radio spares in the drain before the junction"
+    },
+    {
+      "id": "portal.b2.pump_hall.b2.records.physical",
+      "from": "b2.pump_hall",
+      "to": "b2.records",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Two footpaths converge at the west records door"
+    },
+    {
+      "id": "portal.b2.records.b2.pump_hall.physical",
+      "from": "b2.records",
+      "to": "b2.pump_hall",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Two footpaths converge at the west records door"
+    },
+    {
+      "id": "portal.b2.lower_lobby.b2.pump_hall.lift",
+      "from": "b2.lower_lobby",
+      "to": "b2.pump_hall",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "lift",
+      "evidence": "The 1F south console is beyond Door 05. Save after arrival."
+    },
+    {
+      "id": "portal.b2.pump_hall.b2.north_lift.lift",
+      "from": "b2.pump_hall",
+      "to": "b2.north_lift",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "lift",
+      "evidence": "The north lift returns to the 1F junction without the antenna or Card 6."
+    },
+    {
+      "id": "portal.b2.contact_room.b2.pump_hall.physical",
+      "from": "b2.contact_room",
+      "to": "b2.pump_hall",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Static connection to 10/29. No cinematic or trap event."
+    },
+    {
+      "id": "portal.b2.pump_hall.b2.contact_room.physical",
+      "from": "b2.pump_hall",
+      "to": "b2.contact_room",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Static connection to 10/29. No cinematic or trap event."
+    },
+    {
+      "id": "portal.b2.contact_room.b2.records.physical",
+      "from": "b2.contact_room",
+      "to": "b2.records",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Static connection to 10/29. No cinematic or trap event."
+    },
+    {
+      "id": "portal.b2.records.b2.contact_room.physical",
+      "from": "b2.records",
+      "to": "b2.contact_room",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Static connection to 10/29. No cinematic or trap event."
+    }
+  ],
+  "mode_transitions": [
+    {
+      "id": "transfer047",
+      "from": "tideworks.quay",
+      "destination": "freight.sorting",
+      "return": "tideworks.quay",
+      "requires": {
+        "mission": 32,
+        "service": 128
+      },
+      "entry": "Manual lift interaction outside alert",
+      "return_option": "ReturnFrom047",
+      "state": "Preserve Snake progression and snapshot; latest outcome and sticky tape only"
+    },
+    {
+      "id": "opening_capture",
+      "from": "opening.transfer",
+      "destination": "prison.snake_cell",
+      "return": "none (story capture)",
+      "requires": {
+        "opening": 15
+      },
+      "entry": "Explicit interaction, out of alert and durable snapshot",
+      "state": "Schema 2 opening flags and actual acquired ammo/rations/capability saved before travel"
+    }
+  ]
+}

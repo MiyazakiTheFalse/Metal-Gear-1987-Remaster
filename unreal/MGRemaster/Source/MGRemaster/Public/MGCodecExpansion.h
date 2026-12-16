@@ -1,0 +1,53 @@
+#pragma once
+#include <cstddef>
+namespace CodecExpansion {
+enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby,Static,RecordsRoom,ReturnLift,Six };
+struct Evidence {bool opening=false,atCourt=false,tank=false,tankWon=false,desert=false,card4=false,roofReady=false,detectorRoom=false,detector=false,lookout=false,hindWon=false,deck=false,b2=false,b2Inside=false,works=false,worksRoof=false,hold=false,card5=false,basement=false,antenna=false,card6=false;};
+constexpr Context Select(Evidence e){
+    if(e.opening)return Context::None;
+    if(e.atCourt){
+        if(e.works){
+            if(e.basement)return !e.antenna?Context::Static:e.card6?Context::ReturnLift:Context::RecordsRoom;
+            if(e.worksRoof)return e.card5?Context::Carry:Context::Store;
+            if(e.card6)return Context::Six;
+            if(e.card5)return Context::Lobby;
+            return e.hold?Context::Held:Context::Works;
+        }
+        if(e.b2)return e.b2Inside?Context::B2Receiving:Context::B2Approach;
+        if(e.tank)return e.tankWon?Context::TankSecure:Context::TankObserve;
+        if(e.desert)return Context::DesertSurvey;
+        return e.card4?Context::CourtSecure:Context::CourtSearch;
+    }
+    if(!e.roofReady)return Context::None;
+    if(e.detectorRoom)return e.detector?Context::RoofDetectorOwned:Context::RoofDetector;
+    if(e.lookout)return e.hindWon?Context::RoofSecure:Context::RoofLookout;
+    if(e.deck)return Context::RoofDeck;
+    return Context::None;
+}
+struct Record{const char* Id;const char* Resistance;const char* Command;};
+inline constexpr Record Records[]={
+    {"", "", ""},
+    {"tank.observe","SCHNEIDER: The road widens into a vehicle yard.\nSCHNEIDER: There are sheltered edges. Watch first.","BIG BOSS: The supply lorry carries mines.\nBIG BOSS: Don't waste your resources, Snake."},
+    {"tank.secure","SCHNEIDER: The eastern checkpoint leads towards\nSCHNEIDER: Building Two. I don't know its current guard.","BIG BOSS: Continue the mission. Find the scientist."},
+    {"desert.survey","SCHNEIDER: The wheel tracks follow the supply road.\nSCHNEIDER: Your detector can survey unfamiliar ground.","BIG BOSS: Head towards the next building."},
+    {"court.search","SCHNEIDER: The east rooms were used for stores.\nSCHNEIDER: Check the access-card locker.","BIG BOSS: Find the scientist. Stay alert."},
+    {"court.secure","SCHNEIDER: Keep that card. The eastern service road\nSCHNEIDER: connects to the outer perimeter.","BIG BOSS: Continue towards Building Two."},
+    {"roof.lookout","SCHNEIDER: The service catwalk has a windbreak.\nSCHNEIDER: You can return to the stores from here.","BIG BOSS: Watch the aircraft's movements.\nBIG BOSS: The roof armoury may have useful equipment."},
+    {"roof.secure","SCHNEIDER: There's an emergency departure point\nSCHNEIDER: on the eastern edge.","BIG BOSS: Select the parachute before departure."},
+    {"roof.detector","SCHNEIDER: That was a survey equipment store.\nSCHNEIDER: Look for something to check the ground.","BIG BOSS: Take useful equipment. Keep moving."},
+    {"roof.detector_owned","SCHNEIDER: Keep the detector for the ground below.\nSCHNEIDER: The service deck is south of you.","BIG BOSS: Recover the parachute if you haven't."},
+    {"roof.deck","SCHNEIDER: The service catwalk skirts the vents.\nSCHNEIDER: The other crossing is more exposed.","BIG BOSS: The blast suit can help in the wind.\nBIG BOSS: Keep the parachute for departure."},
+    {"b2.approach","SCHNEIDER: The personnel entrance has a duty booth.\nSCHNEIDER: There's a screen on the south side.","BIG BOSS: Look like you belong, Snake.\nBIG BOSS: Keep your weapon out of sight."},
+    {"b2.receiving","SCHNEIDER: You're in the receiving hall.\nSCHNEIDER: I don't know the revised interior plans.","BIG BOSS: Find the scientist. Keep your cover."},
+    {"b2.works","SCHNEIDER: They weigh every load at the west end.\nSCHNEIDER: Bay One has the hold desk.","BIG BOSS: The lift is beyond the works.\nBIG BOSS: Use the drain walk if you need to."},
+    {"b2.held","SCHNEIDER: The first bay runs round the scale.\nSCHNEIDER: You can pass it on foot.","BIG BOSS: Keep moving. Find the scientist."},
+    {"b2.store","SCHNEIDER: They issue cards across the roof.\nSCHNEIDER: The south lift takes you back down.","BIG BOSS: Check the stores. Then take the south lift."},
+    {"b2.carry","SCHNEIDER: Take the south lift beside the store.","BIG BOSS: Keep the card with you, Snake."},
+    {"b2.lobby","SCHNEIDER: Door Five is east of the lift.","BIG BOSS: Check the lower lobby. Keep your cover."},
+    {"b2.static","[Static. No reply from Schneider.]","BIG BOSS: I can hear you, Snake. Keep looking."},
+    {"b2.records","SCHNEIDER: Records is west of the pumps.\nSCHNEIDER: Look for the white stripe.","BIG BOSS: Find out who signed for the transfer."},
+    {"b2.return","SCHNEIDER: North lift. East of the pumps.","BIG BOSS: Keep the card. Check the other floors."},
+    {"b2.six","SCHNEIDER: You can still get back through receiving.","BIG BOSS: Keep looking for the scientist."},
+};
+constexpr const Record& Read(Context c){return Records[static_cast<unsigned>(c)];}
+}

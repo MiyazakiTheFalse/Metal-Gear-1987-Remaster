@@ -413,7 +413,7 @@
         "timing_status": "targets_pending_playtest"
       },
       "state": {
-        "transaction": "Record intake checkpoint and present the fork",
+        "transaction": "Commit the arrival before presenting the fork. Retry in place after a failed write.",
         "persistence": "Separate route flags and fixed recovery points",
         "ai_knowledge": "No automatic awareness change"
       },
@@ -424,7 +424,8 @@
       "verification": [
         "No input lock",
         "Repeated use is harmless",
-        "Inspect saved and restored route"
+        "Inspect saved and restored route",
+        "Leave the intake during a retry. Confirm no remote credit and re-enter to save."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -457,7 +458,7 @@
         "timing_status": "targets_pending_playtest"
       },
       "state": {
-        "transaction": "Light the used control and remove the linked shutter or explain the missing prerequisite",
+        "transaction": "Save the credential or control before changing its appearance or removing the shutter.",
         "persistence": "Separate route flags and fixed recovery points",
         "ai_knowledge": "No automatic awareness change"
       },
@@ -468,7 +469,8 @@
       "verification": [
         "No input lock",
         "Repeated use is harmless",
-        "Inspect saved and restored route"
+        "Inspect saved and restored route",
+        "Fail either Tag III source, retry from the other and confirm one credential. Fail each control and recheck the shutter."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -501,7 +503,7 @@
         "timing_status": "targets_pending_playtest"
       },
       "state": {
-        "transaction": "Record arrival, preserve the optional log and complete only on lift use",
+        "transaction": "Commit arrival and the optional archive record separately. Complete only on lift use.",
         "persistence": "Separate route flags and fixed recovery points",
         "ai_knowledge": "No automatic awareness change"
       },
@@ -512,7 +514,8 @@
       "verification": [
         "No input lock",
         "Repeated use is harmless",
-        "Inspect saved and restored route"
+        "Inspect saved and restored route",
+        "Fail the archive write and check the previous gallery access remains unchanged."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -633,7 +636,7 @@
         "timing_status": "targets_pending_playtest"
       },
       "state": {
-        "transaction": "Crew back the register and hold the first crossing for three seconds",
+        "transaction": "Commit crew support and any new route flag together before opening the east exit.",
         "persistence": "Crew line and routes restore from the rescue checkpoint",
         "ai_knowledge": "No additional tracker or report. Returning does not reset the encounter."
       },
@@ -644,7 +647,8 @@
       "verification": [
         "Try both approaches",
         "Reload after connecting",
-        "Test the east doorway during a quay round"
+        "Test the east doorway during a quay round",
+        "Test a connection via Tag III and via the record. A failed write must preserve the previous exit state."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -919,6 +923,1383 @@
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
+    },
+    {
+      "id": "tideworks.uniform",
+      "kind": "equipment",
+      "provenance": "original_extension",
+      "intent": "Reward optional exploration with context-specific industrial disguise, without bypassing original enemy-uniform progression",
+      "design_bible": {
+        "what": "Navy maintenance coveralls, acquisition and reversible wardrobe change",
+        "when": "After Gray Fox rescue and second breach; gallery access via record or Tag III and intake; before leaving prison sequence",
+        "where": "Crew issue cabinet at (4700,-1790) cm inside gallery, east of switchboard",
+        "who": "Outer Heaven maintenance crew supplies; Solid Snake acquires; existing patrols observe; Vale retains separate inventory",
+        "why": "Worker clothing has an environmental purpose and opens a different approach; later-series homage, not original J2ME claim",
+        "how": "Face locker E/X; hold LB/Tab, select, release, Y; stand concealed for two seconds; model and recognition change together; save ownership and completed outfit"
+      },
+      "trigger": "Face issue cabinet within 180 cm with valid gallery access; use E/X once",
+      "action": "Acquire coveralls; manually select and change while concealed",
+      "visual": {
+        "foreshadow": "Blue folded kit and pale label at service cabinet",
+        "impact": "Kit removed; inventory confirmation; two-second changing progress",
+        "aftermath": "Worn uniform label and navy body; empty cabinet persists on restore"
+      },
+      "audio": {
+        "origin": "Interface feedback",
+        "response": "Existing selection and denied cues if available; bespoke cloth cue pending",
+        "non_audio_equivalent": "Text, progress and worn outfit"
+      },
+      "timing": {
+        "start_event": "Manual interact then separate change request",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "targets_pending_playtest"
+      },
+      "state": {
+        "transaction": "Save locker ownership before removing the garment. A failed outfit change keeps the previously worn garment.",
+        "persistence": "Snake rescue checkpoint only; legacy defaults to field; pending change discarded",
+        "ai_knowledge": "Existing suspicion not reset; distant calm patrol recognition reduced only for normal walking in industrial annex; close or suspicious behaviour removes benefit"
+      },
+      "interruptions": [
+        "Movement",
+        "Guard observation",
+        "Damage",
+        "Alert",
+        "Codec/equipment window",
+        "Reload",
+        "Reverse traversal"
+      ],
+      "verification": [
+        "Approach both gallery entries; no pickup through wall or before unlock",
+        "Compare field and coveralls at near and far distance, sprint, crouch and alert",
+        "Cancel and retry change; no partial visual state",
+        "Check legacy save, invalid ID, transfer isolation and empty locker",
+        "Check 720p and gamepad interface",
+        "Fail pickup and timed change separately. Check the locker, ownership, selection and worn label after reload."
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.entry",
+      "kind": "transition",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Keep rescue milestone intact and make east continuation clear",
+      "trigger": "Completed lift; approach eastern gate",
+      "action": "Walk through; optional Vale remains at lift",
+      "visual": {
+        "foreshadow": "Distinct door and east passage",
+        "impact": "Gate opens visibly",
+        "aftermath": "Quay stays accessible"
+      },
+      "audio": {
+        "origin": "Local world source or non-spatial inventory cue",
+        "response": "Door motor and release caption",
+        "non_audio_equivalent": "Readable motion, text, shape and state; no reliance on colour"
+      },
+      "timing": {
+        "start_event": "Completed lift; approach eastern gate",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "No change to existing rescue flags; gate derived from rescue state",
+        "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
+        "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Reverse traversal",
+        "Rapid input",
+        "Codec or equipment menu"
+      ],
+      "verification": [
+        "Save before/after lift; no early entry; return and replay Vale",
+        "Both shoulders, controller and muted audio; 30/60/120 Hz"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.recovery",
+      "kind": "equipment",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Restore preparedness without erasing capture stakes",
+      "trigger": "Reach armoury after rescue",
+      "action": "Interact E/X; recover prototype kit; reserve if low",
+      "visual": {
+        "foreshadow": "Recognisable equipment cache",
+        "impact": "Inventory and quantities update",
+        "aftermath": "Empty/used feedback; retreat to reserve"
+      },
+      "audio": {
+        "origin": "Local world source or non-spatial inventory cue",
+        "response": "Case latch and equipment cue",
+        "non_audio_equivalent": "Readable motion, text, shape and state; no reliance on colour"
+      },
+      "timing": {
+        "start_event": "Reach armoury after rescue",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Restore the captured campaign kit or practice stock. Commit equipment, transmitter and recovery together before opening the arena.",
+        "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
+        "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Reverse traversal",
+        "Rapid input",
+        "Codec or equipment menu"
+      ],
+      "verification": [
+        "Empty inventory; refill; save; no duplicate; record in-arena recovery fidelity gap",
+        "Both shoulders, controller and muted audio; 30/60/120 Hz",
+        "Fail recovery with empty stock and a full kit. Repeat the reserve interaction at every class cap."
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.shoot_gunner",
+      "kind": "boss",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Readable attack and counterattack; original identity",
+      "trigger": "Enter arena after gear flag",
+      "action": "Observe marked attack radius; move, evade or use cover, then counter during readable recovery. Boss chooses authored alternate firing angle using last observed evidence.",
+      "visual": {
+        "foreshadow": "Boss silhouette and cover",
+        "impact": "Projected attack region, warning and recovery bars, muzzle-obstruction reticle; existing boss silhouette and cover.",
+        "aftermath": "Victory gate and cleared arena"
+      },
+      "audio": {
+        "origin": "Local world source or non-spatial inventory cue",
+        "response": "Original spatial aim, strike and recovery cues; dedicated cue rather than duplicated generic warning beep.",
+        "non_audio_equivalent": "Readable motion, text, shape and state; no reliance on colour"
+      },
+      "timing": {
+        "start_event": "Enter arena after gear flag",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Three recovery-window hits complete the fight. Save victory before opening the exit. Keep the defeated actor inactive while retrying.",
+        "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
+        "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Reverse traversal",
+        "Rapid input",
+        "Codec or equipment menu"
+      ],
+      "verification": [
+        "Retreat; zero ammo and resupply; missed shot; checkpoint; no through-wall damage",
+        "Both shoulders, controller and muted audio; 30/60/120 Hz",
+        "Test later cooldown reposition while Snake blocks path, cover from both firing angles, retreat and re-entry, and unchanged save flags.",
+        "Test collision-respecting Space / aim+B step, neutral/held directions, stance transitions, blocked muzzle with no ammo consumption, and full versus micro retreat.",
+        "Fail two checkpoint writes. Verify one denial cue, a visible objective, a single exit opening and no transfer before success."
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.card_camera",
+      "kind": "surveillance",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Teach timing and local security",
+      "trigger": "Boss defeated; camera activates",
+      "action": "Observe sweep; cross, hide, chaff or prototype disruption; retrieve Card 3",
+      "visual": {
+        "foreshadow": "Mount at (8890,-958,155); observe from victory aperture",
+        "impact": "Warning, alarm and denial",
+        "aftermath": "Recovery opens interaction; gate state committed on pickup"
+      },
+      "audio": {
+        "origin": "Local world source or non-spatial inventory cue",
+        "response": "Servo candidate, local warning/alarm, caption and radar",
+        "non_audio_equivalent": "Readable motion, text, shape and state; no reliance on colour"
+      },
+      "timing": {
+        "start_event": "Boss defeated; camera activates",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Commit Card 3 once before refreshing the door. Keep camera contact history independent.",
+        "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
+        "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Reverse traversal",
+        "Rapid input",
+        "Codec or equipment menu"
+      ],
+      "verification": [
+        "All 32 phases zero resources; detection then recovery; chaff; old save; no boss overlap",
+        "Both shoulders, controller and muted audio; 30/60/120 Hz",
+        "Fail the write and verify cache, selection and door before retrying."
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.charge_camera",
+      "kind": "surveillance",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Apply learned surveillance without mandatory resources",
+      "trigger": "Card 3 acquired; second camera activates",
+      "action": "Observe opposite sweep; cross or disrupt; retrieve charge",
+      "visual": {
+        "foreshadow": "Mount (9320,958,155); observe from central gate",
+        "impact": "Warning and local cache lock",
+        "aftermath": "Charge pickup and retreat"
+      },
+      "audio": {
+        "origin": "Local world source or non-spatial inventory cue",
+        "response": "Same vocabulary; offset motion and local warning",
+        "non_audio_equivalent": "Readable motion, text, shape and state; no reliance on colour"
+      },
+      "timing": {
+        "start_event": "Card 3 acquired; second camera activates",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Save store ownership and the single item together. Keep camera state independent.",
+        "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
+        "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Reverse traversal",
+        "Rapid input",
+        "Codec or equipment menu"
+      ],
+      "verification": [
+        "All 32 phases; no chaff; retreat; no permanent denial",
+        "Both shoulders, controller and muted audio; 30/60/120 Hz",
+        "Fail pickup, retry, reload and verify exactly one item."
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.hidden_uniform",
+      "kind": "equipment",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Reward finding concealed room, prepare for later identity gate",
+      "trigger": "Card 3 plus breach charge",
+      "action": "Inspect repaired panel; use charge, acquire uniform, select and change in privacy",
+      "visual": {
+        "foreshadow": "Seam and altered concrete; folded uniform",
+        "impact": "Panel opens; inventory and worn appearance update",
+        "aftermath": "Return through breach; no universal disguise"
+      },
+      "audio": {
+        "origin": "Local world source or non-spatial inventory cue",
+        "response": "Breach, pickup and cloth cue candidate",
+        "non_audio_equivalent": "Readable motion, text, shape and state; no reliance on colour"
+      },
+      "timing": {
+        "start_event": "Card 3 plus breach charge",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Commit panel access and item removal together. Grant the garment in a separate transaction. A failed change keeps the previous outfit.",
+        "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
+        "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Reverse traversal",
+        "Rapid input",
+        "Codec or equipment menu"
+      ],
+      "verification": [
+        "Missing item denial, reverse traversal, duplicate input, reload and B2 ownership check",
+        "Both shoulders, controller and muted audio; 30/60/120 Hz",
+        "Retry the panel with the item selected. Check that a failed write preserves the item, selection, cover and panel."
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.service_landing",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Connect uniform discovery to a reversible preparation space",
+      "trigger": "Annex state 63",
+      "action": "Walk east, optionally replenish ammunition and read directory, return freely",
+      "visual": {
+        "foreshadow": "East gate",
+        "impact": "Lit landing and two consoles",
+        "aftermath": "Explicit test boundary"
+      },
+      "audio": {
+        "origin": "Existing inventory cue",
+        "response": "Reserve feedback and directory",
+        "non_audio_equivalent": "Objective and radar"
+      },
+      "timing": {
+        "start_event": "Uniform acquired",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "The landing opens on saved uniform ownership. A failed reserve refill restores the previous quantity.",
+        "persistence": "Existing annex checkpoint",
+        "ai_knowledge": "No new threats"
+      },
+      "interruptions": [
+        "Reload",
+        "Backtrack",
+        "Repeat interaction"
+      ],
+      "verification": [
+        "Gate opens only at 63",
+        "Walk both directions",
+        "Reserve only when low",
+        "Reload and radar",
+        "Compare the current count, saved count and class cap before failure, after retry and on reload."
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "opening.briefing_and_yard",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Insertion",
+      "trigger": "Three guard zones; optional ration; no equipment before pickups",
+      "action": "Safe refuge, supply consoles, Card 1, ration",
+      "visual": {
+        "foreshadow": "Authored approach and landmarks",
+        "impact": "Safe refuge, supply consoles, Card 1, ration",
+        "aftermath": "Committed state, forward access and reversible route where appropriate"
+      },
+      "audio": {
+        "origin": "Existing feedback and local boss cues",
+        "response": "Phase captions and contextual sound; original voice pending",
+        "non_audio_equivalent": "HUD prompts and visible gate/actor state"
+      },
+      "timing": {
+        "start_event": "Insertion",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 12,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "forced_lock_justification": "12-second safe briefing; E/X skip at any time; existing pawn view and inputs restored; first patrol outside perception range.",
+      "state": {
+        "transaction": "Three guard zones; optional ration; no equipment before pickups",
+        "persistence": "Additive schema 2 checkpoint; no repeated reward",
+        "ai_knowledge": "Observed evidence only; no target through cover"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Skip or repeat input",
+        "Backtrack",
+        "Missing resources"
+      ],
+      "verification": [
+        "All legal states",
+        "Forward and reverse route",
+        "Keyboard/controller and both shoulders",
+        "Audio muted and save reload"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "opening.security_wing",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Security exploration",
+      "trigger": "Weapon and Card 1 open gate; Card 2 opens east transfer; retreat west",
+      "action": "Card 2 and optional prisoner intel",
+      "visual": {
+        "foreshadow": "Authored approach and landmarks",
+        "impact": "Card 2 and optional prisoner intel",
+        "aftermath": "Committed state, forward access and reversible route where appropriate"
+      },
+      "audio": {
+        "origin": "Existing feedback and local boss cues",
+        "response": "Phase captions and contextual sound; original voice pending",
+        "non_audio_equivalent": "HUD prompts and visible gate/actor state"
+      },
+      "timing": {
+        "start_event": "Security exploration",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Weapon and Card 1 open gate; Card 2 opens east transfer; retreat west",
+        "persistence": "Additive schema 2 checkpoint; no repeated reward",
+        "ai_knowledge": "Observed evidence only; no target through cover"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Skip or repeat input",
+        "Backtrack",
+        "Missing resources"
+      ],
+      "verification": [
+        "All legal states",
+        "Forward and reverse route",
+        "Keyboard/controller and both shoulders",
+        "Audio muted and save reload"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "opening.capture",
+      "kind": "narrative",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Authored capture",
+      "trigger": "No capture by arbitrary detection; snapshot then travel",
+      "action": "Transfer terminal",
+      "visual": {
+        "foreshadow": "Authored approach and landmarks",
+        "impact": "Transfer terminal",
+        "aftermath": "Committed state, forward access and reversible route where appropriate"
+      },
+      "audio": {
+        "origin": "Existing feedback and local boss cues",
+        "response": "Phase captions and contextual sound; original voice pending",
+        "non_audio_equivalent": "HUD prompts and visible gate/actor state"
+      },
+      "timing": {
+        "start_event": "Authored capture",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "No capture by arbitrary detection; snapshot then travel",
+        "persistence": "Additive schema 2 checkpoint; no repeated reward",
+        "ai_knowledge": "Observed evidence only; no target through cover"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Skip or repeat input",
+        "Backtrack",
+        "Missing resources"
+      ],
+      "verification": [
+        "All legal states",
+        "Forward and reverse route",
+        "Keyboard/controller and both shoulders",
+        "Audio muted and save reload"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "upper.preparation",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Utility and security wing",
+      "trigger": "Uniform opens east wing; side walks or power isolation; beam hold expires",
+      "action": "Blast suit, infrared, electrical switch and reserve",
+      "visual": {
+        "foreshadow": "Authored approach and landmarks",
+        "impact": "Blast suit, infrared, electrical switch and reserve",
+        "aftermath": "Committed state, forward access and reversible route where appropriate"
+      },
+      "audio": {
+        "origin": "Existing feedback and local boss cues",
+        "response": "Phase captions and contextual sound; original voice pending",
+        "non_audio_equivalent": "HUD prompts and visible gate/actor state"
+      },
+      "timing": {
+        "start_event": "Utility and security wing",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Uniform opens east wing; side walks or power isolation; beam hold expires",
+        "persistence": "Additive schema 2 checkpoint; no repeated reward",
+        "ai_knowledge": "Observed evidence only; no target through cover"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Skip or repeat input",
+        "Backtrack",
+        "Missing resources"
+      ],
+      "verification": [
+        "All legal states",
+        "Forward and reverse route",
+        "Keyboard/controller and both shoulders",
+        "Audio muted and save reload"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "upper.machinegun_kid",
+      "kind": "boss",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Machinegun Kid",
+      "trigger": "Requires blast suit and infrared ownership; retreat west to reserve",
+      "action": "Four recovery hits, warning and suppression",
+      "visual": {
+        "foreshadow": "Authored approach and landmarks",
+        "impact": "Four recovery hits, warning and suppression",
+        "aftermath": "Committed state, forward access and reversible route where appropriate"
+      },
+      "audio": {
+        "origin": "Existing feedback and local boss cues",
+        "response": "Phase captions and contextual sound; original voice pending",
+        "non_audio_equivalent": "HUD prompts and visible gate/actor state"
+      },
+      "timing": {
+        "start_event": "Machinegun Kid",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Require the blast suit and infrared equipment. Keep the west reserve reachable and save the victory before opening the exit.",
+        "persistence": "Additive schema 2 checkpoint; no repeated reward",
+        "ai_knowledge": "Observed evidence only; no target through cover"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Skip or repeat input",
+        "Backtrack",
+        "Missing resources"
+      ],
+      "verification": [
+        "All legal states",
+        "Forward and reverse route",
+        "Keyboard/controller and both shoulders",
+        "Audio muted and save reload",
+        "Fail the victory save, wait through two retries and verify that defeat effects play once."
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "upper.parachute",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Choose between equipping the blast suit and following the sheltered route. Both lead back to the store.",
+      "trigger": "Barracks victory opens deck and both crossings; parachute acquisition separate",
+      "action": "Explore roof, recover parachute and optionally depart at the explicit access point.",
+      "visual": {
+        "foreshadow": "Deck markings and live signs at both bridge ends",
+        "impact": "The equipped suit protects against exhaust and removes the wind cap. The side route stays sheltered.",
+        "aftermath": "Return freely or use explicit departure to courtyard."
+      },
+      "audio": {
+        "origin": "Existing roof_exhaust, roof_wind and roof_creak feedback cues",
+        "response": "Exhaust entry, exposed bridge entry, phase or suit change. No per-frame replay.",
+        "non_audio_equivalent": "Signs, item feedback and captions show weather and suit protection"
+      },
+      "timing": {
+        "start_event": "Victory reward",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Barracks victory opens deck and both crossings; parachute acquisition separate",
+        "persistence": "Additive schema 2 checkpoint; no repeated reward",
+        "ai_knowledge": "Observed evidence only; no target through cover"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Skip or repeat input",
+        "Backtrack",
+        "Missing resources"
+      ],
+      "verification": [
+        "All legal states",
+        "Forward and reverse route",
+        "Keyboard/controller and both shoulders",
+        "Audio muted and save reload",
+        "Switch the active item during a gust and retreat",
+        "Compare rooftop flags against docs/J2ME_ROOM_AUDIT.md",
+        "Reach lookout without parachute"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_roof_rules.cpp",
+        "tools/test_opening_upper.cpp",
+        "tools/test_j2me_rooms.py"
+      ]
+    },
+    {
+      "id": "rescue.optional",
+      "kind": "interaction",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Reward voluntary exploration and restraint",
+      "trigger": "Unique unresolved prisoner; visible interaction range and no alert",
+      "action": "E/X rescue; intel subtitle and class feedback",
+      "visual": {
+        "foreshadow": "Visible prisoner or inventory item; contextual prompt",
+        "impact": "E/X rescue; intel subtitle and class feedback",
+        "aftermath": "HUD feedback and persisted state"
+      },
+      "audio": {
+        "origin": "Existing feedback cues",
+        "response": "Rescue/select/denial cue and caption",
+        "non_audio_equivalent": "Class and equipment HUD"
+      },
+      "timing": {
+        "start_event": "Unique unresolved prisoner; visible interaction range and no alert",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Resolve exactly one identity; update capacity and save",
+        "persistence": "Additive schema 2 fields; no repeated reward",
+        "ai_knowledge": "No through-wall knowledge; CCTV existing sight predicate"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Repeated use",
+        "Alert or interrupted approach"
+      ],
+      "verification": [
+        "Source rules and cap checks",
+        "UE capture and reload",
+        "Visibility and alarm recovery",
+        "Optional path without reward"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "annex3.transmitter",
+      "kind": "interaction",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Unexpected equipment discovery with fair local disadvantage",
+      "trigger": "Fresh campaign gear recovered",
+      "action": "Inspect item window; select transmitter and use to discard",
+      "visual": {
+        "foreshadow": "Visible prisoner or inventory item; contextual prompt",
+        "impact": "Inspect item window; select transmitter and use to discard",
+        "aftermath": "HUD feedback and persisted state"
+      },
+      "audio": {
+        "origin": "Existing feedback cues",
+        "response": "Rescue/select/denial cue and caption",
+        "non_audio_equivalent": "Class and equipment HUD"
+      },
+      "timing": {
+        "start_event": "Fresh campaign gear recovered",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Discard the selected transmitter and clear its saved flag together. Restore the item and selection on failure.",
+        "persistence": "Additive schema 2 fields; no repeated reward",
+        "ai_knowledge": "No through-wall knowledge; CCTV existing sight predicate"
+      },
+      "interruptions": [
+        "Death/reload",
+        "Repeated use",
+        "Alert or interrupted approach"
+      ],
+      "verification": [
+        "Source rules and cap checks",
+        "UE capture and reload",
+        "Visibility and alarm recovery",
+        "Optional path without reward",
+        "Fail discard and reload. Retry, transfer and return without restoring the discarded item."
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
+    },
+    {
+      "id": "opening.ventilation_loop",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Equipment-led alternate route with a reversible hazard and meaningful optional supply",
+      "trigger": "Opening Card 1 and weapon acquired",
+      "action": "Discover gas mask, equip or isolate ventilation, explore supply store, exit via either airlock",
+      "visual": {
+        "foreshadow": "Physical GAS/MASK signs and respirator station before hazard",
+        "impact": "Clean-air vestibules, marked threshold, overhead ducts, local light and phase HUD",
+        "aftermath": "Vent isolation changes lighting and hazard state; cache remains if full"
+      },
+      "audio": {
+        "origin": "Existing denial, selection and injury cues",
+        "response": "Exposure and successful isolation feedback",
+        "non_audio_equivalent": "Persistent phase text and item prompts; no colour-only requirement"
+      },
+      "timing": {
+        "start_event": "Enter marked gas bounds without equipped mask",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Opening bits 64/128/256 additive, no new capture gate",
+        "persistence": "Gas mask confiscated and restored with gear; ventilation and cache state saved",
+        "ai_knowledge": "No special gas-based enemy knowledge or patrol immunity"
+      },
+      "interruptions": [
+        "Leave either airlock",
+        "Equip or unequip mask",
+        "Save/reload",
+        "Ration capacity full"
+      ],
+      "verification": [
+        "71 static legal states",
+        "Exposure pulse at 30/60/120 Hz",
+        "UE collision, camera, LOS, signage, audio, reload and alert pursuit"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked"
+    },
+    {
+      "id": "opening.bell_house_loop",
+      "kind": "traversal",
+      "provenance": "original_extension",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "intent": "Let a player recognise a locked return path, discover its cause upstairs and choose a quieter or shorter way back.",
+      "trigger": "Enter Security through the first gate. Either stair or landing can be revisited once open.",
+      "action": "Walk the centre stairs or use the lift. The west desk opens a permanent path to the yard. Door 02 leads to the east stairs.",
+      "visual": {
+        "foreshadow": "Locked shutter by supplies, stripe to the lift, three labelled entrances",
+        "impact": "The platform carries the player between physical floors. A clock faces the upper exit.",
+        "aftermath": "The office lamp, prompts, radar and usable passage reflect the saved release."
+      },
+      "audio": {
+        "origin": "Spatial metal cue at the lift brake or the opening yard shutter",
+        "response": "Nearby patrols may investigate the machine. Existing alerts continue.",
+        "non_audio_equivalent": "Noise warning before use, motion and event captions"
+      },
+      "timing": {
+        "start_event": "E or X at a valid stop or release",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "2.4 seconds per lift trip in the model. Player movement remains available."
+      },
+      "state": {
+        "transaction": "Close both doors before moving. Only the arrived floor opens. Persist bit 512 before any shutter feedback.",
+        "persistence": "Use existing 1F anchors and start with the car downstairs. No pickup, card or story flag granted.",
+        "ai_knowledge": "Report only the sound source. No change of level and no reset of pursuit."
+      },
+      "interruptions": [
+        "Repeat call",
+        "Occupied car",
+        "Movement or posture change",
+        "Save failure",
+        "Reload during travel"
+      ],
+      "verification": [
+        "135 legal states and 24 model trips",
+        "Check real movement base, clank response, framing and saved reload in UE"
+      ],
+      "test_evidence": [
+        "tools/test_bell_house.cpp",
+        "tools/test_bell_art.cpp",
+        "tools/validate_bell_house.py"
+      ]
+    },
+    {
+      "id": "opening.coastal_approach",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Teach observation and equipment choice before entering the guarded yard",
+      "trigger": "Briefing complete",
+      "action": "Choose dry road or shallows; inspect two lorries and optional waders",
+      "visual": {
+        "foreshadow": "Coast reveal and numbered lorries; marked shallows",
+        "impact": "Water surface, road strip and distinct vehicle silhouettes",
+        "aftermath": "Building 1 sign at shared yard entry"
+      },
+      "audio": {
+        "origin": "Original synthesized soft and loud splashes",
+        "response": "Movement-cadenced positional splash; actual guard noise factor",
+        "non_audio_equivalent": "Equipment and terrain HUD, physical signs"
+      },
+      "timing": {
+        "start_event": "Enter water or inspect cargo",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Waders ownership committed once, rollback on failed save",
+        "persistence": "Additive schema 2; no changes to card or capture gates",
+        "ai_knowledge": "Existing guard perception; no invisibility or combat noise reduction"
+      },
+      "interruptions": [
+        "Leave water",
+        "Unequip waders",
+        "Reload",
+        "Backtrack"
+      ],
+      "verification": [
+        "64 noise combinations and boundary checks",
+        "Four static clearance scenarios",
+        "Engine splash, camera, collision and patrol response"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked"
+    },
+    {
+      "id": "narrative.command_authority",
+      "kind": "narrative",
+      "provenance": "remake_expansion_pending_j2me",
+      "intent": "Earn trust in the command interface and distinguish orders from factual mission state without spoiling betrayal.",
+      "trigger": "Player initialised, valid checkpoint and current mission stage",
+      "action": "Read optional HQ order and separate local objective; continue normally",
+      "visual": {
+        "foreshadow": "Stable neutral HQ strip from first playable scene",
+        "impact": "Broad stage-appropriate order; no change to actual affordances",
+        "aftermath": "Local facts and interaction prompts remain readable"
+      },
+      "audio": {
+        "origin": "Existing optional Codec; no compulsory cue",
+        "response": "Ordinary repeatable command dialogue",
+        "non_audio_equivalent": "Order text, local facts and transcript"
+      },
+      "timing": {
+        "start_event": "Current validated mission state",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Read-only order selection; late events require verified source adapter",
+        "persistence": "Derive early guidance from existing mission flags; no new fields",
+        "ai_knowledge": "No inferred tracking; observed report required for future location claim"
+      },
+      "interruptions": [
+        "Skip radio",
+        "Reload",
+        "Backtrack",
+        "Pause or exit",
+        "Read log"
+      ],
+      "verification": [
+        "All portable order combinations",
+        "No spoilers",
+        "No change in actual route access",
+        "Readable HUD and transcript",
+        "Later order integration gated on source playback"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_command_rules.cpp"
+      ]
+    },
+    {
+      "id": "upper.roof_journey",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Preserve separate source room discoveries and land without an invented Hind gate.",
+      "trigger": "Barracks victory; selected parachute for provisional explicit departure",
+      "action": "Explore detector store, depart to courtyard, search separate service room for Card 4",
+      "visual": {
+        "foreshadow": "Distinct locker and departure sign",
+        "impact": "Validated sector transfer with brief fade",
+        "aftermath": "Courtyard checkpoint and separate Card 4 pickup"
+      },
+      "audio": {
+        "origin": "Existing interaction cue",
+        "response": "Confirmation only after durable save",
+        "non_audio_equivalent": "Caption, physical route and local objective"
+      },
+      "timing": {
+        "start_event": "Explicit E/X",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Validate actual destination, move and save; rollback on failure",
+        "persistence": "Additive detector/landing/Card 4/current sector bits; restore validated anchor",
+        "ai_knowledge": "Hind not a mandatory prerequisite; no fictional telemetry"
+      },
+      "interruptions": [
+        "Failed save",
+        "Blocked destination",
+        "Wrong item",
+        "Return",
+        "Death/reload"
+      ],
+      "verification": [
+        "Legal and invalid progression masks",
+        "Both directions and actual destination collision",
+        "Independent pickups",
+        "No defeat gate",
+        "Controller and fade timing"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_roof_journey.cpp"
+      ]
+    },
+    {
+      "id": "desert.reconnaissance",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Turn the original detector into an MGS-style observation decision rather than an arbitrary key.",
+      "trigger": "Enter desert from courtyard service room",
+      "action": "Read supply road, equip detector for local survey or follow safe perimeter; visit lorry if useful",
+      "visual": {
+        "foreshadow": "Logistics surface and survey sign before hazard",
+        "impact": "Local world and radar echoes",
+        "aftermath": "Spent hazard vanishes for current attempt; route remains open"
+      },
+      "audio": {
+        "origin": "Detector cue in existing feedback path",
+        "response": "New local return only; injury feedback on contact",
+        "non_audio_equivalent": "Spatial marker and caption"
+      },
+      "timing": {
+        "start_event": "Detector selected near tile",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Local segment-contact rule; supply award and checkpoint transaction",
+        "persistence": "No new save schema; spent tiles reset on reload; courtyard anchor unchanged",
+        "ai_knowledge": "No omniscient route reveal or fictional guard report"
+      },
+      "interruptions": [
+        "Unequip",
+        "Retreat",
+        "Hitch",
+        "Death/reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Safe routes",
+        "Detector radius and floor",
+        "Contact and repeat prevention",
+        "Native clearance, pacing and readability"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_desert_rules.cpp"
+      ]
+    },
+    {
+      "id": "desert.tank",
+      "kind": "boss",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Preserve original game-mine encounter identity through observable vehicle movement.",
+      "trigger": "Enter vehicle post after courtyard access",
+      "action": "Read the authored course; use the game-specific contact interaction or retreat",
+      "visual": {
+        "foreshadow": "Visible vehicle and supply route",
+        "impact": "Vehicle movement and contact confirmation",
+        "aftermath": "Disabled vehicle, closed B2 boundary until next implementation"
+      },
+      "audio": {
+        "origin": "Original warning/movement cues",
+        "response": "Settle and contact cues",
+        "non_audio_equivalent": "Motion and captions"
+      },
+      "timing": {
+        "start_event": "Enter engagement area",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Durable game stock and encounter credit",
+        "persistence": "Validated additive Tank progress and stock",
+        "ai_knowledge": "Authored course independent of hidden inventory"
+      },
+      "interruptions": [
+        "Retreat",
+        "Failed save",
+        "Reload"
+      ],
+      "verification": [
+        "All phases",
+        "Credit rollback",
+        "Local supply and retry",
+        "Native playtest"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified",
+      "test_evidence": [
+        "tools/test_tank_game.cpp"
+      ]
+    },
+    {
+      "id": "b2.identity",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Translate the original uniform gate into a readable social-stealth moment, not a scripted cutscene.",
+      "trigger": "Reach personnel approach after desert",
+      "action": "Observe booth, change behind screen, report in correct uniform with weapon holstered and wait briefly.",
+      "visual": {
+        "foreshadow": "Duty booth, privacy screen and inspection mark",
+        "impact": "Physical shutter opens after completed check",
+        "aftermath": "Receiving hall and reversible return"
+      },
+      "audio": {
+        "origin": "Existing social check cue and original dialogue captions",
+        "response": "Confirmation after saved clearance",
+        "non_audio_equivalent": "Officer subtitles and shutter movement"
+      },
+      "timing": {
+        "start_event": "Manual interaction",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "First successful inspection commits validated milestone before shutter opens; subsequent checks transient",
+        "persistence": "Additive admission boolean, no new respawn anchor; canonical courtyard reload",
+        "ai_knowledge": "Actual observation ray within approach; no hidden tracking"
+      },
+      "interruptions": [
+        "Move",
+        "Alert",
+        "Unequip",
+        "Save failure",
+        "Retreat"
+      ],
+      "verification": [
+        "All eligibility/provenance cases",
+        "Cancelled and failed checks",
+        "No save reward on reinspection",
+        "Native geometry and visibility"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_entry.cpp"
+      ]
+    },
+    {
+      "id": "b2.works",
+      "kind": "encounter",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Let a machine define passing space. Preserve a longer alternative.",
+      "trigger": "Admitted and local on 1F, sightline cue only when visible",
+      "action": "Observe, pass via a bay, hold the west scale or take the drain",
+      "visual": {
+        "foreshadow": "Striped plate, blade lift and numbered bays",
+        "impact": "Observe, pass via a bay, hold the west scale or take the drain",
+        "aftermath": "The held hull stays in bay 01 with room to pass"
+      },
+      "audio": {
+        "origin": "Double note, motor, reverse and stop",
+        "response": "Local action and phase changes",
+        "non_audio_equivalent": "World marks, caption and interaction prompt"
+      },
+      "timing": {
+        "start_event": "Admitted and local on 1F, sightline cue only when visible",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Only a manual hold during the west stop can save Parked. The cue grants nothing.",
+        "persistence": "Parked survives return. A transient cycle idles away from the lane.",
+        "ai_knowledge": "Local clock and occupancy only. No tracking across rooms."
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Resource-free traversal",
+        "Repeat and failure checks",
+        "Native playtest pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.lift",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Connect the decks in a return loop. North goes up and south goes down.",
+      "trigger": "Face the north control on 1F or the south control on the roof",
+      "action": "E/X while standing with equipment closed",
+      "visual": {
+        "foreshadow": "North and south lift signs with destinations",
+        "impact": "E/X while standing with equipment closed",
+        "aftermath": "Arrive facing the issue route or numbered door"
+      },
+      "audio": {
+        "origin": "Existing confirmation and refusal cues",
+        "response": "Local action and phase changes",
+        "non_audio_equivalent": "World marks, caption and interaction prompt"
+      },
+      "timing": {
+        "start_event": "Face the north control on 1F or the south control on the roof",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Validate support, travel, save and fade. Restore the transform on failure.",
+        "persistence": "OnRoof chooses the landing. The anchor is independent of arbitrary saved coordinates.",
+        "ai_knowledge": "Local clock and occupancy only. No tracking across rooms."
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Resource-free traversal",
+        "Repeat and failure checks",
+        "Native playtest pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.issue",
+      "kind": "pickup",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Keep the physical reward separate from the machine.",
+      "trigger": "Reach the issue locker on the roof",
+      "action": "E/X to take Card 5",
+      "visual": {
+        "foreshadow": "Door 05 seen below, single labelled store above",
+        "impact": "E/X to take Card 5",
+        "aftermath": "Numbered shutter opens on 1F"
+      },
+      "audio": {
+        "origin": "Pickup feedback",
+        "response": "Local action and phase changes",
+        "non_audio_equivalent": "World marks, caption and interaction prompt"
+      },
+      "timing": {
+        "start_event": "Reach the issue locker on the roof",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "AMGEquipmentPickup and mission flag roll back together. Door uses exact bit 5.",
+        "persistence": "Rebuild card ownership before equipped IDs. Restore without duplicating the locker.",
+        "ai_knowledge": "Local clock and occupancy only. No tracking across rooms."
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Resource-free traversal",
+        "Repeat and failure checks",
+        "Native playtest pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.radio_recess",
+      "kind": "pickup",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Schneider can be heard in the basement",
+      "trigger": "1F (35380, -810)",
+      "action": "E/X at the antenna box",
+      "visual": {
+        "foreshadow": "Radio spares sign",
+        "impact": "E/X at the antenna box",
+        "aftermath": "Schneider can be heard in the basement"
+      },
+      "audio": {
+        "origin": "Pickup feedback",
+        "response": "Local action and phase changes",
+        "non_audio_equivalent": "World marks, caption and interaction prompt"
+      },
+      "timing": {
+        "start_event": "1F (35380, -810)",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Award only on successful save. Restore the pickup on failure.",
+        "persistence": "Restore floor and owned items before the saved selection. Keep each reward independent.",
+        "ai_knowledge": "No encounter activation."
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Take the detour or pass it completely",
+        "Leave via the drain with or without the aerial",
+        "Test on both control schemes in UE"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.pump_hall",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Reach the basement, then return by the north lift",
+      "trigger": "1F (39100, -620) to basement (39100, -300)",
+      "action": "E/X at the local departure control",
+      "visual": {
+        "foreshadow": "White stripe around pump island",
+        "impact": "E/X at the local departure control",
+        "aftermath": "Reach the basement, then return by the north lift"
+      },
+      "audio": {
+        "origin": "Lift feedback",
+        "response": "Local action and phase changes",
+        "non_audio_equivalent": "World marks, caption and interaction prompt"
+      },
+      "timing": {
+        "start_event": "1F (39100, -620) to basement (39100, -300)",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Check floor and clearance, teleport, save, then fade. Undo if save fails.",
+        "persistence": "Restore floor and owned items before the saved selection. Keep each reward independent.",
+        "ai_knowledge": "No encounter activation."
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Try the two paths and leave without collecting anything",
+        "North lift (38400, 680) to 1F",
+        "Test on both control schemes in UE"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.records",
+      "kind": "pickup",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Secure Card 6 without revealing the impostor",
+      "trigger": "Basement (36000, 440)",
+      "action": "E/X at the west locker",
+      "visual": {
+        "foreshadow": "Records sign at X 36500",
+        "impact": "E/X at the west locker",
+        "aftermath": "Secure Card 6 without revealing the impostor"
+      },
+      "audio": {
+        "origin": "Pickup feedback",
+        "response": "Local action and phase changes",
+        "non_audio_equivalent": "World marks, caption and interaction prompt"
+      },
+      "timing": {
+        "start_event": "Basement (36000, 440)",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Rollback inventory and mission flag together on failure.",
+        "persistence": "Restore floor and owned items before the saved selection. Keep each reward independent.",
+        "ai_knowledge": "No encounter activation."
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Pick up the card with and without the radio antenna",
+        "Rejoin either path and return via the north lift",
+        "Test on both control schemes in UE"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

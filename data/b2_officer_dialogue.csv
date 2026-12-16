@@ -1,0 +1,5 @@
+ID,Stage,Speaker,Trigger,Dialogue,Status
+b2.officer.deny,s10,Checkpoint Officer,Failed eligibility,"Personnel only. Standard uniform. Weapons away.",Source implemented
+b2.officer.start,s10,Checkpoint Officer,Check starts,Hold there a moment.,Source implemented
+b2.officer.interrupt,s10,Checkpoint Officer,Inspection interrupted,Stand still. We'll try again.,Source implemented
+b2.officer.clear,s10,Checkpoint Officer,Inspection completed and admission saved,All right. Through you go.,Source implemented

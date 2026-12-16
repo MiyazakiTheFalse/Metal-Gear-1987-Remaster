@@ -1,0 +1,809 @@
+{
+  "cin.01.insertion": {
+    "work": [
+      "INSERT",
+      "CIN"
+    ],
+    "areas": [
+      "opening.coast"
+    ],
+    "beats": [
+      "opening.briefing_and_yard",
+      "opening.coastal_approach"
+    ],
+    "location": "Coast spawn (−11800, 0, −11). Camera starts at (−12000, −740, 300).",
+    "evidence": "prototype",
+    "implementation": "One camera moves once. Three text windows divide 12 seconds. E/X and timeout release view and input before the Brief write. A failed save leaves a warning and a session-only flag.",
+    "check": "Skip in all three windows. Lose the camera at 5 s and reload with and without Brief.",
+    "hooks": [
+      {
+        "file": "MGOpeningCampaign.cpp",
+        "symbol": "InitializeOpening",
+        "marker": "IntroRemaining=12.f"
+      },
+      {
+        "file": "MGOpeningCampaign.cpp",
+        "symbol": "GetOpeningIntroText",
+        "marker": "IntroRemaining>8.f"
+      },
+      {
+        "file": "MGOpeningCampaign.cpp",
+        "symbol": "FinishOpeningIntro",
+        "marker": "SetOpeningCinematic(false)"
+      },
+      {
+        "file": "MGOpeningCampaign.cpp",
+        "symbol": "TickOpening",
+        "marker": "!IsValid(OpeningCamera)"
+      }
+    ],
+    "line_sources": {
+      "cin.01.insertion.l01": "MGOpeningCampaign.cpp",
+      "cin.01.insertion.l02": "MGOpeningCampaign.cpp",
+      "cin.01.insertion.l03": "MGOpeningCampaign.cpp",
+      "cin.01.insertion.l04": "MGOpeningCampaign.cpp"
+    }
+  },
+  "cin.02.prisoner": {
+    "work": [
+      "EARLY",
+      "CODEC"
+    ],
+    "areas": [
+      "opening.security"
+    ],
+    "beats": [
+      "opening.security_wing"
+    ],
+    "location": "Security wing (−6100, 650). The earlier workbook groups this line with s03. The C++ station is before capture.",
+    "evidence": "prototype",
+    "implementation": "Fixed interaction within 210 cm. The Intel bit and six-second line belong to this station. The five rank sites use a different resolver.",
+    "check": "Fail the write, retry, check the log and reload. No rank credit for this station.",
+    "hooks": [
+      {
+        "file": "MGOpeningCampaign.cpp",
+        "symbol": "InteractOpening",
+        "marker": "I!=RescuePrisoner"
+      },
+      {
+        "file": "MGGrayFoxMission.cpp",
+        "symbol": "GetMissionLogText",
+        "marker": "Opening::Intel"
+      }
+    ],
+    "line_sources": {
+      "cin.02.prisoner.l01": "MGOpeningCampaign.cpp"
+    }
+  },
+  "cin.03.capture": {
+    "work": [
+      "CAPTURE",
+      "INV"
+    ],
+    "areas": [
+      "opening.transfer",
+      "prison.snake_cell"
+    ],
+    "beats": [
+      "opening.capture",
+      "gray_fox.capture_and_control"
+    ],
+    "location": "Transfer (−4200, 0) → prison (−950, 0, −11). Compare 1/11 → 4/27.",
+    "evidence": "event_only",
+    "implementation": "Snapshot before OpenLevel, then 0.8 s arrival fade with FromOpeningCapture. The proposed 13-second performance and both lines are absent.",
+    "check": "Deny during alert and fail the write. Compare stock, selections and prison spawn after success and after reload.",
+    "hooks": [
+      {
+        "file": "MGOpeningCampaign.cpp",
+        "symbol": "InteractOpening",
+        "marker": "SaveOpening(Player,true)"
+      },
+      {
+        "file": "MGOpeningCampaign.cpp",
+        "symbol": "SaveOpening",
+        "marker": "MG_FOX_CONFISCATED"
+      },
+      {
+        "file": "MGGrayFoxMission.cpp",
+        "symbol": "InitializePlayerIfReady",
+        "marker": "FromOpeningCapture"
+      }
+    ],
+    "line_sources": {}
+  },
+  "cin.04.fox": {
+    "work": [
+      "PRISON"
+    ],
+    "areas": [
+      "prison.gray_fox_cell"
+    ],
+    "beats": [
+      "gray_fox.fox_revelation"
+    ],
+    "location": "Adjacent cell proxy (130, 0, −11).",
+    "evidence": "prototype",
+    "implementation": "After the breach, E/X within 210 cm commits the rescue flag. Only line 01 plays for seven seconds. The proxy has a 1.35 s posture change. The two follow-up lines remain drafts.",
+    "check": "Fail and retry the rescue. On reload preserve the clue and skip the posture change.",
+    "hooks": [
+      {
+        "file": "MGGrayFoxMission.cpp",
+        "symbol": "TryInteract",
+        "marker": "CanReach(Player, FoxProxy"
+      },
+      {
+        "file": "MGGrayFoxMission.cpp",
+        "symbol": "ApplyAction",
+        "marker": "case MG_FOX_RESCUE:"
+      },
+      {
+        "file": "MGGrayFoxMission.cpp",
+        "symbol": "Tick",
+        "marker": "Foundry::Recovery"
+      }
+    ],
+    "line_sources": {
+      "cin.04.fox.l01": "MGGrayFoxMission.cpp"
+    },
+    "contact_candidates": [
+      {
+        "room": [
+          4,
+          26
+        ],
+        "type": 88,
+        "index": 0
+      }
+    ]
+  },
+  "cin.05.quay": {
+    "work": [
+      "PRISON",
+      "CIN"
+    ],
+    "areas": [
+      "tideworks.quay"
+    ],
+    "beats": [
+      "tideworks.quay",
+      "gray_fox.escape_and_recovery"
+    ],
+    "location": "Tideworks freight lift (5360, 800), first interaction.",
+    "evidence": "event_only",
+    "implementation": "MG_FOX_ESCAPE commits before the annex refresh. The current checkpoint caption differs from the proposed line. A second interaction is a separate choice.",
+    "check": "Fail the lift save. Confirm no exit credit. Retry and walk east without starting the transfer.",
+    "hooks": [
+      {
+        "file": "MGGrayFoxMission.cpp",
+        "symbol": "TryInteract",
+        "marker": "ApplyAction(MG_FOX_ESCAPE"
+      },
+      {
+        "file": "MGGrayFoxMission.cpp",
+        "symbol": "ApplyAction",
+        "marker": "case MG_FOX_ESCAPE:"
+      }
+    ],
+    "line_sources": {}
+  },
+  "cin.opt.047": {
+    "work": [
+      "CIN",
+      "CODEC"
+    ],
+    "areas": [
+      "tideworks.quay",
+      "freight.sorting",
+      "freight.yard"
+    ],
+    "beats": [
+      "freight.sorting",
+      "freight.yard"
+    ],
+    "location": "Second lift press (5360, 800) → sorting → yard cab (1350, 820, 327).",
+    "evidence": "prototype",
+    "implementation": "Re-read checkpoint before optional travel. ManifestShot starts in the yard. Real camera insert with cuts at 4 and 6.5 s. Four timed captions. Practice cannot file a campaign result.",
+    "check": "Enter holding movement. Return to neutral and move again, then try Space/A. Verify the saved campaign on return.",
+    "hooks": [
+      {
+        "file": "MGGrayFoxMission.cpp",
+        "symbol": "TryInteract",
+        "marker": "?YardOnly?FromRescue"
+      },
+      {
+        "file": "FreightMode.cpp",
+        "symbol": "AFreightMode::Tick",
+        "marker": "Link.Entered && !Shot.Seen"
+      },
+      {
+        "file": "FreightMode.cpp",
+        "symbol": "BeginManifest",
+        "marker": "Shot.Begin()"
+      },
+      {
+        "file": "FreightMode.cpp",
+        "symbol": "FrameManifest",
+        "marker": "Shot.Step("
+      },
+      {
+        "file": "FreightMode.cpp",
+        "symbol": "FileOutcome",
+        "marker": "Save->TransferOutcome"
+      }
+    ],
+    "line_sources": {
+      "cin.opt.047.l01": "FreightManifest.h",
+      "cin.opt.047.l02": "FreightManifest.h",
+      "cin.opt.047.l03": "FreightManifest.h",
+      "cin.opt.047.l04": "FreightManifest.h"
+    }
+  },
+  "cin.06.shoot": {
+    "work": [
+      "GUNNER"
+    ],
+    "areas": [
+      "annex3.shoot_gunner"
+    ],
+    "beats": [
+      "annex3.shoot_gunner"
+    ],
+    "location": "Annex boss at (8000, 0), beyond the armoury.",
+    "evidence": "event_only",
+    "implementation": "The observed encounter exists. The recognition line and authored introduction are absent. Current source places gear recovery first.",
+    "check": "Approach from cover, retreat and re-enter. Keep real warnings independent of any future line. Fail the victory checkpoint twice. The exit must stay closed until the write succeeds and the defeat must play only once.",
+    "hooks": [
+      {
+        "file": "MGShotmaker.cpp",
+        "symbol": "Tick",
+        "marker": "Combat::Engaged"
+      },
+      {
+        "file": "MGAnnexCampaign.cpp",
+        "symbol": "TickVictoryCheckpoint",
+        "marker": "CommitAnnex(Annex3::Defeated"
+      }
+    ],
+    "line_sources": {}
+  },
+  "cin.06.armoury": {
+    "work": [
+      "INV",
+      "GUNNER"
+    ],
+    "areas": [
+      "annex3.armoury"
+    ],
+    "beats": [
+      "annex3.recovery"
+    ],
+    "location": "Recovery console (6100, −560), currently before the encounter.",
+    "evidence": "event_only",
+    "implementation": "CommitAnnex now saves the restored stock, recovery flag and transmitter before refreshing the arena. InteractAnnex confirms the pickup only on success. The scripted line is still pending.",
+    "check": "Fail recovery once, then retry and reload. Compare captured quantities, transmitter and gate state. Confirm no line on failure or repeat visits.",
+    "hooks": [
+      {
+        "file": "MGAnnexCampaign.cpp",
+        "symbol": "CommitAnnex",
+        "marker": "RestoreAnnexEquipment"
+      },
+      {
+        "file": "MGAnnexCampaign.cpp",
+        "symbol": "InteractAnnex",
+        "marker": "CommitAnnex(Gear,Player)"
+      }
+    ],
+    "line_sources": {}
+  },
+  "cin.07.uniform": {
+    "work": [
+      "DISGUISE"
+    ],
+    "areas": [
+      "annex3.uniform_room"
+    ],
+    "beats": [
+      "annex3.hidden_uniform"
+    ],
+    "location": "Pickup at (9750, −560). Change can finish anywhere private.",
+    "evidence": "event_only",
+    "implementation": "The cache saves ownership before opening the landing. The wardrobe timer commits the worn outfit separately. A failed change keeps the old outfit. The first-change line and its presentation flag remain pending.",
+    "check": "Fail pickup, retry, interrupt a change, then fail the completed change and retry. Only a successful first change into the enemy uniform qualifies for a future line.",
+    "hooks": [
+      {
+        "file": "MGAnnexCampaign.cpp",
+        "symbol": "CommitAnnex",
+        "marker": "AcquireUniformDurably(Wardrobe::Enemy"
+      },
+      {
+        "file": "MGPlayerCharacter.cpp",
+        "symbol": "Tick",
+        "marker": "UniformResult>0"
+      },
+      {
+        "file": "MGGrayFoxMission.cpp",
+        "symbol": "PersistUniform",
+        "marker": "SaveProgress(Player)"
+      }
+    ],
+    "line_sources": {}
+  },
+  "cin.08.kid": {
+    "work": [
+      "KID"
+    ],
+    "areas": [
+      "upper.barracks"
+    ],
+    "beats": [
+      "upper.machinegun_kid"
+    ],
+    "location": "Barracks X 14400–16700, encounter origin (15900, 0).",
+    "evidence": "event_only",
+    "implementation": "Engagement and observation drive the existing encounter. No authored line or camera change.",
+    "check": "Withdraw before observation and approach again. No premature line or delay. Fail the victory checkpoint twice. The exit must stay closed until the write succeeds and the defeat must play only once.",
+    "hooks": [
+      {
+        "file": "MGMachinegunKid.cpp",
+        "symbol": "Tick",
+        "marker": "UpperWing::Engaged"
+      },
+      {
+        "file": "MGAnnexCampaign.cpp",
+        "symbol": "TickVictoryCheckpoint",
+        "marker": "CommitUpper(UpperWing::KidDefeated"
+      }
+    ],
+    "line_sources": {}
+  },
+  "cin.09.roof": {
+    "work": [
+      "ROOF"
+    ],
+    "areas": [
+      "upper.roof_deck"
+    ],
+    "beats": [
+      "upper.roof_journey"
+    ],
+    "location": "Roof west deck X 17800–19000.",
+    "evidence": "event_only",
+    "implementation": "Wind and crossing cues exist. No first-view or idle performance trigger.",
+    "check": "Walk straight through, stop and return. Traversal must remain immediate.",
+    "hooks": [
+      {
+        "file": "MGRoof.cpp",
+        "symbol": "TickRoof",
+        "marker": "Roof::ReadWind"
+      }
+    ],
+    "line_sources": {}
+  },
+  "cin.09.hind": {
+    "work": [
+      "HIND"
+    ],
+    "areas": [
+      "upper.roof_lookout"
+    ],
+    "beats": [
+      "upper.roof_journey"
+    ],
+    "location": "Lookout X 19900–21470. Compare candidate 7/10.",
+    "evidence": "event_only",
+    "implementation": "Local observation and warning exist. The proposed silhouette reveal has no independent presentation binding.",
+    "check": "Test an unseen approach, disengagement and the separate departure.",
+    "hooks": [
+      {
+        "file": "MGHindD.cpp",
+        "symbol": "Tick",
+        "marker": "HindRules::InArena"
+      }
+    ],
+    "line_sources": {}
+  },
+  "cin.09.descent": {
+    "work": [
+      "ROOF"
+    ],
+    "areas": [
+      "upper.roof_lookout",
+      "court.landing"
+    ],
+    "beats": [
+      "upper.roof_journey"
+    ],
+    "location": "Departure (21350, −700) → (23250, 0). Maintenance return to (19780, 650).",
+    "evidence": "prototype",
+    "implementation": "Selected parachute, supported destination, teleport and save precede a 0.35 s fade. The proposed eight-second descent has no animated flight yet.",
+    "check": "Block the arrival, fail the save and try the return. Check the independent Card 4 state.",
+    "hooks": [
+      {
+        "file": "MGRoofJourney.cpp",
+        "symbol": "TransferRoofJourney",
+        "marker": "StartCameraFade"
+      }
+    ],
+    "line_sources": {}
+  },
+  "cin.10.tank": {
+    "work": [
+      "TANK"
+    ],
+    "areas": [
+      "desert.vehicle_post"
+    ],
+    "beats": [
+      "desert.tank"
+    ],
+    "location": "Vehicle post X 29600–32800.",
+    "evidence": "event_only",
+    "implementation": "The local course owns cues and progress. There is no separate first-sight presentation.",
+    "check": "Enter, retreat and resume. No camera lock or automatic progress.",
+    "hooks": [
+      {
+        "file": "MGTankArena.cpp",
+        "symbol": "TickTank",
+        "marker": "TankCycle.Step"
+      }
+    ],
+    "line_sources": {}
+  },
+  "cin.10.entry": {
+    "work": [
+      "B2"
+    ],
+    "areas": [
+      "b2.personnel_approach",
+      "b2.receiving"
+    ],
+    "beats": [
+      "b2.identity"
+    ],
+    "location": "Inspection gate X 33400. Officer proxy at (33260, 650, 25).",
+    "evidence": "prototype",
+    "implementation": "Start caption on manual check. Clearance follows the 1.2 s check and durable admission. Denied and interrupted variants remain in b2_officer_dialogue.csv.",
+    "check": "Interrupt, repeat, leave from inside and return. Admission must never bypass a fresh inspection.",
+    "hooks": [
+      {
+        "file": "MGB2Entry.cpp",
+        "symbol": "InteractB2Entry",
+        "marker": "B2Check.Start"
+      },
+      {
+        "file": "MGB2Entry.cpp",
+        "symbol": "TickB2Entry",
+        "marker": "B2Entry::Admit"
+      }
+    ],
+    "line_sources": {
+      "cin.10.entry.l01": "MGB2Entry.cpp",
+      "cin.10.entry.l02": "MGB2Entry.cpp"
+    }
+  },
+  "cin.11.dozer": {
+    "work": [
+      "DOZER",
+      "B2"
+    ],
+    "areas": [
+      "b2.drainage",
+      "b2.weighbridge"
+    ],
+    "beats": [
+      "b2.works"
+    ],
+    "location": "1F lane entrance, 34200 ≤ X < 34800 and −190 < Y < 190. Desk (35200, 660).",
+    "evidence": "prototype",
+    "implementation": "View direction, an unobstructed camera ray and no alert allow one three-second caption per loaded world. Machine phases own native cues. The two-second follow-through is player time. The desk and roof locker commit separately.",
+    "check": "Look away, enter on the drain side, then face the machine. Compare motion and stock with the sightline cue omitted.",
+    "hooks": [
+      {
+        "file": "MGB2Drainage.cpp",
+        "symbol": "TickDrainage",
+        "marker": "D::Reveal("
+      },
+      {
+        "file": "MGB2Drainage.cpp",
+        "symbol": "InteractDrainage",
+        "marker": "WorksCycle.Park()"
+      },
+      {
+        "file": "MGB2Drainage.cpp",
+        "symbol": "TravelWorksLift",
+        "marker": "D::Travel("
+      }
+    ],
+    "line_sources": {
+      "cin.11.dozer.l01": "MGB2Drainage.cpp"
+    }
+  },
+  "cin.12.impostor": {
+    "work": [
+      "B2"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "B2 basement 10/29, linked to 10/5 and Card 6 room 10/28. The UE blockout reserves (36000, −660) on the floor at Z −700.",
+    "evidence": "unbound",
+    "implementation": "Script 14, mode 1, guard 76 is bound to this room. It has no explicit room transfer in the decoded subset. Verify the initiating interaction, warning and consequence in playback. The two openings and desk are scenery only. Entering, speaking or taking a card must never substitute for the missing event.",
+    "check": "Enter without evidence. Do not reveal the deception.",
+    "hooks": [],
+    "line_sources": {},
+    "contact_candidates": [
+      {
+        "room": [
+          10,
+          29
+        ],
+        "type": 90,
+        "index": 25
+      }
+    ],
+    "staging_area": "b2.contact_room",
+    "staging_hook": {
+      "file": "MGB2Drainage.cpp",
+      "symbol": "CreateDrainage",
+      "marker": "D::ContactDesk"
+    }
+  },
+  "cin.12.fire": {
+    "work": [
+      "FIRE"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "B2 basement near the north lift. Investigate 10/2 between 10/5 and 12/2.",
+    "evidence": "unbound",
+    "implementation": "Actor 81 and script 20 occupy 10/2. The association with this encounter needs playback. After confirmation, use a first clear view from the entrance, retain control and let the player retreat.",
+    "check": "Retreat without starting a camera sequence.",
+    "hooks": [],
+    "line_sources": {}
+  },
+  "cin.12.madnar": {
+    "work": [
+      "MADNAR"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "B2 second floor, candidate 9/27 off 9/2. Compare the separate basement contact at 10/29.",
+    "evidence": "unbound",
+    "implementation": "Messages 140 and 116 agree with the second-floor lead and family request. On confirmation, save the request and the log before allowing a skip. The basement contact cannot grant it.",
+    "check": "Skip and re-read the request. No early cooperation.",
+    "hooks": [],
+    "line_sources": {},
+    "contact_candidates": [
+      {
+        "room": [
+          9,
+          27
+        ],
+        "type": 90,
+        "index": 1
+      }
+    ]
+  },
+  "cin.12.brad": {
+    "work": [
+      "BRAD"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "B2 second floor, 9/4. Test the approaches from 9/1 and 9/5.",
+    "evidence": "unbound",
+    "implementation": "A pair of actor 75 records, scripts 24 and 79 and radio row 260 coincide here. The supplied edition uses a different name. Confirm the pair in play before adding the first-view cue. No credit for looking.",
+    "check": "Approach without sight of the pair.",
+    "hooks": [],
+    "line_sources": {}
+  },
+  "cin.12.resistance": {
+    "work": [
+      "MADNAR",
+      "CODEC"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "Two candidate introductions, 3/37 for Diane and 9/31 for Jennifer. Test them separately against radio rows 258 and 265–266.",
+    "evidence": "unbound",
+    "implementation": "Rows 258 and 265–266 are distinct contacts. A room lookup alone cannot prove when each is earned. Preserve any earlier unlock, commit each introduction independently and play its line on a manual call.",
+    "check": "Earn only one contact and check the other stays absent.",
+    "hooks": [],
+    "line_sources": {},
+    "contact_candidates": [
+      {
+        "room": [
+          3,
+          37
+        ],
+        "type": 87,
+        "index": 6
+      },
+      {
+        "room": [
+          9,
+          31
+        ],
+        "type": 87,
+        "index": 18
+      }
+    ]
+  },
+  "cin.13.ellen": {
+    "work": [
+      "MADNAR",
+      "TUNNELS"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "Building 1 return, candidate 4/29. Gallery checkpoints 34–35 connect 10/9 and 4/2.",
+    "evidence": "unbound",
+    "implementation": "Check the actual route from the gallery and the Card 6 access condition. On verified rescue, save the result before playing the scene. Preserve the interaction after failed writes.",
+    "check": "Failed writes must leave the rescue available.",
+    "hooks": [],
+    "line_sources": {},
+    "contact_candidates": [
+      {
+        "room": [
+          4,
+          29
+        ],
+        "type": 89,
+        "index": 2
+      }
+    ]
+  },
+  "cin.13.madnar_return": {
+    "work": [
+      "MADNAR"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "Return to 9/27 if playback confirms the same contact as cin.12.madnar.",
+    "evidence": "unbound",
+    "implementation": "Message 139 is the only entry in the 115–140 sequence without a matching placed contact index. Test a conditional response after the rescue. Do not invent a second scientist location.",
+    "check": "Try returning before and after rescue. Verify skip parity.",
+    "hooks": [],
+    "line_sources": {}
+  },
+  "cin.14.false_order": {
+    "work": [
+      "FINAL",
+      "CODEC"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "Two possible calls at 11/2 and 14/1, on either side of checkpoint 40.",
+    "evidence": "unbound",
+    "implementation": "HQ rows 210 and 211 refer to different choices. Check their consequences separately before deciding which supports this scene. Keep both physical paths independent of listening.",
+    "check": "Continue with the radio closed. Physical facts stay unchanged.",
+    "hooks": [],
+    "line_sources": {}
+  },
+  "cin.15.duck": {
+    "work": [
+      "DUCK"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "East room 14/28 off 14/3. Check the B2 water passage to 14/0 and checkpoint 38.",
+    "evidence": "unbound",
+    "implementation": "Radio row 270 names the encounter and the captive connection. Actor 82 and scripts 21 and 49 share the room. Resolve the edition naming difference before binding the first-view cue. Do not infer a rescue from it.",
+    "check": "Verify that looking alone cannot alter hostages or Card 8.",
+    "hooks": [],
+    "line_sources": {}
+  },
+  "cin.15.escape_intel": {
+    "work": [
+      "DUCK",
+      "CODEC"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "The relevant captive interaction at the east room. Test 14/28 separately from the approach.",
+    "evidence": "unbound",
+    "implementation": "Three captives share 14/28. Index 20 is the candidate for the direction clue. Compare message 135 with radio row 270. Save this clue only for the relevant rescue and keep it readable if skipped.",
+    "check": "Reload without listening and read the same clue.",
+    "hooks": [],
+    "line_sources": {},
+    "contact_candidates": [
+      {
+        "room": [
+          14,
+          28
+        ],
+        "type": 87,
+        "index": 20
+      }
+    ]
+  },
+  "cin.16.tx55": {
+    "work": [
+      "TX55"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "B3 lower floor. Checkpoint 43 connects 15/5 to 15/6.",
+    "evidence": "unbound",
+    "implementation": "Check the threshold against script 41 on entry and script 22 in 15/6. Establish its order relative to the prisoner, then use the safe observation point for a skippable reveal with no objective credit.",
+    "check": "Approach and skip without objective credit.",
+    "hooks": [],
+    "line_sources": {}
+  },
+  "cin.16.prisoner_reveal": {
+    "work": [
+      "TX55",
+      "FINAL"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "B3, candidate 15/26 off 15/4. Inspect both before and after the directive at 15/0.",
+    "evidence": "unbound",
+    "implementation": "Message 138 contains the identity revelation. Distinguish it from the interrupted radio lead at 14/27. Only the verified conversation can persist the fact for later calls.",
+    "check": "Try early calls and older saves. No disclosure.",
+    "hooks": [],
+    "line_sources": {},
+    "contact_candidates": [
+      {
+        "room": [
+          15,
+          26
+        ],
+        "type": 87,
+        "index": 23
+      }
+    ]
+  },
+  "cin.17.final_order": {
+    "work": [
+      "FINAL",
+      "CODEC"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "B3, 15/0. Test entry from 15/4 before the final facility. The stage label is provisional.",
+    "evidence": "unbound",
+    "implementation": "HQ row 212 is present here, alongside a separate contact at row 269. This may move the directive earlier than stage 17. Verify conditions in play, keep real controls intact and record refusal separately.",
+    "check": "Ignore the call. Verify real pause and quit remain available.",
+    "hooks": [],
+    "line_sources": {}
+  },
+  "cin.17.confront": {
+    "work": [
+      "FINAL"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "B3, 15/7. Test entry from 15/6 before the link to 17/0.",
+    "evidence": "unbound",
+    "implementation": "Actor 83, scripts 23 and 59 and radio row 264 coincide here. Confirm the preceding revelation and safe start. Skip and natural completion must restore the same view, control and health.",
+    "check": "Match skip and natural start, including control and health.",
+    "hooks": [],
+    "line_sources": {}
+  },
+  "cin.17.escape": {
+    "work": [
+      "FINAL"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "Compare the exit from 15/7 with arrival at 17/0 and the passage to 17/1.",
+    "evidence": "unbound",
+    "implementation": "Check scripts 59 and 60 to locate the actual start event. Persist the start once and begin elapsed time on the playable handoff. A reload must preserve spent time.",
+    "check": "Interrupt and reload. Check elapsed time cannot be reset.",
+    "hooks": [],
+    "line_sources": {}
+  },
+  "cin.17.epilogue": {
+    "work": [
+      "FINAL"
+    ],
+    "areas": [],
+    "beats": [],
+    "location": "Beyond the final exit from 17/2 to the terminal port 99/3.",
+    "evidence": "unbound",
+    "implementation": "The terminal port is a boundary, not proof of the success condition. Confirm escape success and commit completion before rolling the ending. Keep credits independently skippable.",
+    "check": "Skip, reload and confirm the same end state.",
+    "hooks": [],
+    "line_sources": {}
+  }
+}

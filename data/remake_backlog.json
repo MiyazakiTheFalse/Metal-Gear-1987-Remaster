@@ -1,0 +1,681 @@
+{
+  "schema": 1,
+  "updated": "2026-12-16",
+  "branch": "campaign/outer-heaven-continuation",
+  "scope": "All gaps across the current first act and complete planned campaign. Design register remains placement authority; this is delivery and evidence tracker.",
+  "statuses": [
+    "planned",
+    "partial",
+    "blocked",
+    "source_implemented",
+    "engine_verified",
+    "done"
+  ],
+  "sources": {
+    "original": "https://metalgear.konami.net/manual/mc1/mg1_msx/pc/en/page11.html",
+    "route": "https://thesnakesoup.org/metal-gear-msx-walkthrough/",
+    "mobile": "https://www.zakugiri.com/?p=18",
+    "mobile_audit": "docs/J2ME_ROOM_AUDIT.md"
+  },
+  "items": [
+    {
+      "id": "BUILD",
+      "priority": "P0",
+      "area": "Build",
+      "title": "Compile current UE5.9 and fix actual errors",
+      "depends": [],
+      "basis": "Current first-test exit 6; build diagnosis",
+      "acceptance": "Clean Editor build; open map; no missing native packages",
+      "status": "blocked",
+      "evidence": "Current .uproject EngineAssociation is 5.9; earlier 5.7 integration notes differ. Actual installed engine and complete build log required. Packaging now uses the shared explicit x64 Rust build, portable inventory test is included, diagnostic log captures Rust prebuild, and current build guide targets UE5.9. External host still required.",
+      "verification": "unverified"
+    },
+    {
+      "id": "SOURCE",
+      "priority": "P0",
+      "area": "Fidelity",
+      "title": "Decode and compare supplied mobile edition",
+      "depends": [],
+      "basis": "Supplied Connect2Media 3.3.0 (a1) JAR, compared with the provisional campaign graph and rooftop design",
+      "acceptance": "Room/event/item evidence with exact edition; no invented mandatory gates",
+      "status": "partial",
+      "evidence": "docs/J2ME_ROOM_AUDIT.md and tools/test_j2me_rooms.py cover 252 populated slots, 600 resolved exits, one terminal exit, 58 pickup rows, 111 radio rows, 44 checkpoints and 75 bindings to 51 scripts. Confirmed active suit check, three distinct parachute checks and courtyard-side Card 4. Next compare actual mobile play at 7/13, 7/10, 7/26 and the three departure rooms, including saves and return variants. Entry conditions and full route order remain open. Stage 11 reference tests verify the two static approach chains, north lift labels, 13/2 and the separate Card 5 locker 13/27. No playback claim.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "INV",
+      "priority": "P1",
+      "area": "Systems",
+      "title": "Generalise inventory, stable item IDs, capacity and capture snapshot",
+      "depends": [],
+      "basis": "MSX inventory + MGS equipment windows",
+      "acceptance": "No duplicate or missing item across capture/reload/transfer; caps and empty-state tested",
+      "status": "partial",
+      "evidence": "Rank-aware stun/ration capacities, actual reserve refill, compatible capture and checkpoint clamps; generic inventory/weapon migration remains. Bounded overflow-safe awards, duplicate nonconsumable rejection, owned-only cycling, stale selection cleanup and stable ID queries. Generic save migration still pending. First weapon ID migrated without changing saved ammo fields. Native editable equipment DataTable import registered with 21 stable metadata rows; runtime ownership remains authoritative; native generation pending. Native catalogue labels consumed at runtime with safe fallback; equipment HUD displays owned items, bounded scrolling and weapon ammo. UE validation pending. Blueprint-subclassable native pickup actor integrated with existing yard handgun and ration; existing mission bits still own persistence. Independent SMG ammo and ownership milestone restored on load; legacy save field defaults zero. Additive stable equipped weapon/item IDs in both checkpoint paths; resolution only after validated ownership and quantities, invalid IDs fall back to NONE, capture clears selection, optional Transfer 047 preserves fields and validates checkpoint before departure. Central selection sanitization covers removed cards, clothing and exhausted consumables. Portable rule assertions authored; UE integration tests pending. Native durable pickup transaction rolls back the exact stock entry and milestone on failed save; six existing caches (handgun, ration, silencer, binoculars, box, SMG) hide only after success. Upper gear, power and victory milestones save before world refresh. No save schema change; native I/O and remaining non-native inventory transactions pending. Added test_durable_pickup.cpp. Annex armoury recovery now snapshots full inventory/selection state and commits restored stock, Gear and transmitter before spawning the boss or opening the arena; failed write rolls back and permits retry. Composite transaction assertions added to test_durable_pickup.cpp; UE fault-injection pending. The remaining annex milestones, six renewable reserves, service credentials, clothing and transmitter discard now handle checkpoint failures. Automatic arrivals and both victories use a three-second retry. See docs/DURABLE_PICKUP_DESIGN.md and tools/test_inventory_checkpoints.cpp. All 39 portable C++ targets passed. Native save and transfer tests and general inventory migration remain open. Shared engine-neutral stock award policy now drives both stable item and weapon IDs; explicitly capped consumables and weapons fail closed if unmapped, ownership-only items cannot stack, empty weapons remain valid, stale unowned stock is ignored and direct awards respect confiscation. Portable regression assertions added; actual native build and save migration remain open.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "RANK",
+      "priority": "P1",
+      "area": "Systems",
+      "title": "Prisoner rescue, four class levels, capacity and harm consequence",
+      "depends": [
+        "INV"
+      ],
+      "basis": "MSX five-rescue progression; MGSV optional rescue routes",
+      "acceptance": "Distinct rescue IDs, class 1–4, health/capacity reflect rank; repeat/rescue/harm/reload tested",
+      "status": "partial",
+      "evidence": "Five distinct optional sites and persistent rescue/harm masks; class 2 reachable; life and capacity implemented. Class 3/4 require later prisoners; full rescue performance and UE tests pending. See docs/RESCUE_AND_TRANSMITTER.md. Durable rescue/harm transaction: checkpoint write precedes removal and rank changes; failure restores pending state with no healing or inventory clamp; same-floor reach; validated origin/annex save masks and Transfer 047 rescue/harm/transmitter verification. Four-class threshold/cap policy tested independently; class 3/4 physical sites still source-gated. Added existing rescue/transmitter and new transaction regression targets.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "CARDS",
+      "priority": "P1",
+      "area": "Systems",
+      "title": "Cards 1–8 and reusable numbered door actors",
+      "depends": [
+        "INV"
+      ],
+      "basis": "MSX doors + MGS1 contextual interaction",
+      "acceptance": "Wrong card cannot open; earlier cards remain valid; reverse routes",
+      "status": "partial",
+      "evidence": "Cards 1–6 have physical pickup sites in source. Doors use Cards 1, 2, 3 and 5. Card 4 has a courtyard pickup. The supplied edition places them at 1/27, 3/35, 4/30, 1/34, 13/27 and 10/28. Return from the court remains independent of collecting Card 4. Card 5 persists across the return circuit and opens Door 05. Card 6 is in basement records. Its later doors are pending. Cards 7–8 remain unowned catalogue entries. See docs/J2ME_ROOM_AUDIT.md, docs/ROOF_JOURNEY_DESIGN.md and docs/B2_DRAINAGE.md. Native checks remain open.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "WEAPONS",
+      "priority": "P1",
+      "area": "Systems",
+      "title": "Handgun, SMG, silencer and original game weapon classes",
+      "depends": [
+        "INV"
+      ],
+      "basis": "MSX equipment and later MGS aim/feedback",
+      "acceptance": "Distinct resource, animation, obstruction and save tests; stun remains optional prototype",
+      "status": "partial",
+      "evidence": "Existing physical opening pickup, recovery, resupply and firing slot migrated to stable HANDGUN ID; scalar legacy ammo saves preserved. Combat damage/KO and audio are still prototype; SMG, silencer and independent ammo pools pending. Optional SMG pickup in utility wing; independent rank-bounded ammo, additive checkpoint persistence and firing integration. Shared prototype damage/cue; sustained fire and silencer pending. Held SMG input repeat with cancellation on aim release, obstruction, empty ammo, menus or death; distinct synthesized handgun/SMG feedback registered. Prototype damage remains shared. Optional persistent silencer cache before capture; equipped item affects handgun-only game perception noise and feedback, preserving movement noise, previous loud shot and unchanged visual/damage rules. Four Mercenaries reward migration pending. Silencer reward moved to four-guard store; earlier owned saves retained. Specialist prototype stock and authored contact path added; no generic damage or forced new weapon dependency.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "TOOLS",
+      "priority": "P1",
+      "area": "Systems",
+      "title": "Cigarettes, binoculars and cardboard box",
+      "depends": [
+        "INV"
+      ],
+      "basis": "MSX items; MGS1 and MGSV reconnaissance and concealment",
+      "acceptance": "Acquisition, equip, context, cost and meaningful counterplay",
+      "status": "partial",
+      "evidence": "Cardboard box: optional 2F packing cache, persistent capture/recovery ownership, crouched slow movement, contextual guard/CCTV concealment and transmitter limitation; original OBJ and rustle cue. Binoculars: first-lorry optional pickup, persistence/recovery, stationary eye-level view, no hidden markers or radar, interruption on movement and danger. Cigarettes: initial campaign personal effects restored after capture; optional safe inspection, no damage, stat, timer, reward or progression change; original cue and native catalogue entry. Endgame callback remains source-gated; engine tests pending. Corrected the southern storage bay to match the marked footprint at (9185, -525). Both edges and adjacent outside positions covered by test_cardboard.cpp.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "GAS",
+      "priority": "P2",
+      "area": "Hazards",
+      "title": "Gas mask and toxic gas rooms",
+      "depends": [
+        "INV"
+      ],
+      "basis": "MSX gas rooms; MGS environmental hazard readability",
+      "acceptance": "Mask before entry; bounded exposure, safe retreat, save/equip test",
+      "status": "source_implemented",
+      "evidence": "B1 connected 18x12m ventilation branch, gas mask, optional isolation and ration, persistent opening bits and capture recovery. Compiled rule tests and 71 static states passed. Final fog/audio and UE validation pending. docs/B1_VENTILATION.md",
+      "verification": "source_checked"
+    },
+    {
+      "id": "CHARGES",
+      "priority": "P2",
+      "area": "Systems",
+      "title": "Plastic charges, mines, remote missile and specialist launcher game tools",
+      "depends": [
+        "INV"
+      ],
+      "basis": "Original game equipment gates",
+      "acceptance": "Abstract game interactions, authored targets, finite costs and reserve; no softlock",
+      "status": "partial",
+      "evidence": "Existing single breach charge substitute; provisional specialist launcher acquired after Machinegun Kid via native durable pickup; independent rank-bounded charge stock and additive validated saves, capped nearby reserve, authored simulator accepts only unobstructed aim and consumes one charge on successful checkpoint. No damage to unrelated actors, no new progression gate. Actual Hind adapter, source-specific weapon placement, mines and remote tools pending. See docs/SPECIALIST_PREPARATION.md. Removed simulator from campaign; actual recovery-only Hind contact uses durable resource and boss credit transaction.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "FLOORS",
+      "priority": "P2",
+      "area": "World",
+      "title": "Building 1 actual floors, lift hub and numbered doors",
+      "depends": [
+        "CARDS"
+      ],
+      "basis": "MSX backtracking + MGS1 Shadow Moses/MGS2 Big Shell",
+      "acceptance": "Multi-level connections, clear landmarks, meaningful reverse routes, compatible saves",
+      "status": "partial",
+      "evidence": "First two physical levels, service lift, two stairways, linked 02 door and persistent yard return. 135 static states and 24 model trips. More floors, UE platform movement and playtest evidence outstanding. docs/B1_BELL_HOUSE.md",
+      "verification": "source_checked"
+    },
+    {
+      "id": "INSERT",
+      "priority": "P2",
+      "area": "World",
+      "title": "Water insertion, exterior trucks and fortress reveal",
+      "depends": [
+        "FLOORS"
+      ],
+      "basis": "MSX approach + MGS1 dock",
+      "acceptance": "Safe skip, unarmed start, sightline lesson and enterable supply trucks",
+      "status": "partial",
+      "evidence": "Coastal shallow-water approach, two enterable supply lorries, optional persistent waders, distinct splash/noise and speed, dry return to existing yard. True swimming and finished insertion scene, UE playtest pending. docs/B1_COAST.md",
+      "verification": "source_checked"
+    },
+    {
+      "id": "EARLY",
+      "priority": "P2",
+      "area": "World",
+      "title": "Pre-capture exploration, gas, moving security and supplies",
+      "depends": [
+        "FLOORS",
+        "GAS",
+        "TOOLS",
+        "WEAPONS",
+        "CHARGES"
+      ],
+      "basis": "MSX pre-capture route + MGS2 traversal",
+      "acceptance": "Physical item placement before dependencies; optional rescue paths; return loop",
+      "status": "partial",
+      "evidence": "Two gates, three patrols, optional intel, two-airlock chemical store, mask, ventilation isolation and a reversible loft with a supply shortcut. Remaining rooms, tools and UE playtests pending. Coastal supply route now joins the existing yard; no required gate changed.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "MERC",
+      "priority": "P2",
+      "area": "Boss",
+      "title": "Four Mercenaries and silencer reward",
+      "depends": [
+        "EARLY",
+        "WEAPONS"
+      ],
+      "basis": "MSX encounter; bypass pending mobile evidence",
+      "acceptance": "Individual coordinated actors; reward once; optionality explicit",
+      "status": "partial",
+      "evidence": "Portable rules only Silencer functionality available via provisional store; four-guard encounter itself remains unimplemented. Native optional four-actor training store after Card 2; local signal and investigation, serialized attack windups, bounded movement, bypass and persistent victory; silencer cache relocated. UE validation pending.",
+      "verification": "unverified"
+    },
+    {
+      "id": "CAPTURE",
+      "priority": "P2",
+      "area": "Story",
+      "title": "Capture performance, confiscation and interrogation",
+      "depends": [
+        "INV",
+        "EARLY"
+      ],
+      "basis": "MSX capture + MGS1 prison scene",
+      "acceptance": "Actual inventory retained; safe scene/skip; no arbitrary equipment grant",
+      "status": "partial",
+      "evidence": "Existing inventory snapshot before level travel and fade at the cell. Full scene planned. See cin.03.capture.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "PRISON",
+      "priority": "P2",
+      "area": "World",
+      "title": "Weak wall sound, punch interaction and Gray Fox revelation",
+      "depends": [],
+      "basis": "MSX wall discovery; MGS sound feedback",
+      "acceptance": "Different wall acoustics, readable physical action, preserve accessible interaction",
+      "status": "partial",
+      "evidence": "The rescue, breach and lift interactions update the scene after a successful checkpoint write. See cin.04.fox for the caption and posture change. Acoustic and native checks remain open.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "GUNNER",
+      "priority": "P2",
+      "area": "Boss",
+      "title": "Reconcile Shoot Gunner gear recovery timing",
+      "depends": [
+        "SOURCE",
+        "INV",
+        "WEAPONS"
+      ],
+      "basis": "MSX gear in arena; mobile variant to verify",
+      "acceptance": "Fair unarmed route, equipment recover once, retreat/zero ammo tests",
+      "status": "partial",
+      "evidence": "Current boss and armoury retained pending evidence",
+      "verification": "unverified"
+    },
+    {
+      "id": "TRACKER",
+      "priority": "P2",
+      "area": "Systems",
+      "title": "Unwanted transmitter and discovery/discard",
+      "depends": [
+        "INV"
+      ],
+      "basis": "MSX equipment recovery surprise; MGS systemic alert",
+      "acceptance": "Persistent unwanted item, bounded local security effect, remove once, no omniscient pursuit",
+      "status": "source_implemented",
+      "evidence": "Fresh campaign armoury adds unwanted transmitter; visible CCTV suspicion +25%, discard via equipped item; legacy saves unchanged. Portable tests passed, UE unverified. See docs/RESCUE_AND_TRANSMITTER.md. Failed discard restores the mission flag, item and active selection. Success clears the selection before serialisation.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "BASEMENT",
+      "priority": "P2",
+      "area": "World",
+      "title": "Hidden passages, dogs and blast suit store",
+      "depends": [
+        "FLOORS",
+        "CHARGES",
+        "DOGS"
+      ],
+      "basis": "MSX spiral rooms + MGS3 exploration",
+      "acceptance": "Sound/visual evidence, optional paths, source gates and return",
+      "status": "partial",
+      "evidence": "Existing uniform and suit; optional kennel and two-way sheltered service return between card and uniform rooms after uniform milestone, physical gates and baffles, optional maintenance diagram, portal and return contracts. Original spiral geometry, source mapping, additional equipment discoveries and engine tests pending.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "DOGS",
+      "priority": "P2",
+      "area": "AI",
+      "title": "Guard dogs and distinct perception",
+      "depends": [],
+      "basis": "MSX dogs + MGS1 kennel",
+      "acceptance": "Readable pursuit, nonlethal avoidance, no through-wall detection",
+      "status": "partial",
+      "evidence": "Optional post-uniform kennel branch with distinct local dog actor, abstract proximity/movement evidence and real occlusion, warning/recovery and bounded pursuit, read-only maintenance log, no mandatory gate, original mesh/cues. Handler relationship, rig and UE verification pending. Added kennel bed, water tray, actual rest pause with interruption and locally relevant duty log; no unrelated tutorial.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "SECURITY",
+      "priority": "P2",
+      "area": "AI",
+      "title": "Sleeping guards, communications, reinforcement and body discovery",
+      "depends": [],
+      "basis": "MSX guards + MGS2/MGSV escalation",
+      "acceptance": "Evidence-driven alarm, finite response, body states and recoverable escape",
+      "status": "partial",
+      "evidence": "Opening and optional store opt-in body discovery with actual sight and finite evidence; sleeping guards wake to credible game stimuli, readable posture/caption and delay; mercenary reports require uninterrupted observation and cancel on stagger/lost sight; finite preplaced reserve joins investigation, no spawned waves. Source prototype; lethal/nonlethal distinction, expanded sector deployment, UE balance and navigation pending.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "DISGUISE",
+      "priority": "P2",
+      "area": "Systems",
+      "title": "Enemy uniform social gate and context recognition",
+      "depends": [
+        "CARDS"
+      ],
+      "basis": "MSX B2 entrance + MGS3 disguise",
+      "acceptance": "Correct attire gate; not universal immunity; suspicion and change privacy",
+      "status": "partial",
+      "evidence": "Existing wardrobe plus opt-in social sentry, contextual enemy-uniform recognition, explicit live inspection, actual line of sight, wrong outfit/weapon/posture denial, interruptible check and optional supply post with safe egress. No canonical B2 entrance yet; runtime navigation, balance and art pending. B2 personnel entrance with physical privacy screen, booth proxy and local LOS, worn enemy uniform/holster/ordinary stance and 1.2s interruptible check; durable first admission and repeatable inward check with safe interior egress. Locker and annex pickups now checkpoint before granting access. A failed timed change restores the worn outfit and cancels the timer.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "UTILITY",
+      "priority": "P2",
+      "area": "World",
+      "title": "Utility wing and infrared/power depth",
+      "depends": [
+        "FLOORS",
+        "SECURITY",
+        "CHARGES"
+      ],
+      "basis": "MSX electrical and laser rooms + MGS2 Big Shell",
+      "acceptance": "Patrol/alternate path, equipment use, readable reset and resupply",
+      "status": "partial",
+      "evidence": "Timed infrared beam (crossing-time phase and floor height), readable live/clear state, electrical floor entry grace and repeat exposure, persistent isolation, side markings and optional reversible north service loop with bounded patrol, two original cues, portal/area contracts. UE, final audio/visuals and source provenance pending.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "KID",
+      "priority": "P2",
+      "area": "Boss",
+      "title": "Machinegun Kid encounter and alternatives",
+      "depends": [
+        "WEAPONS",
+        "UTILITY"
+      ],
+      "basis": "MSX boss + MGS4 cover and evasion",
+      "acceptance": "Distinct pressure, fair safe paths, reload, alternate approaches, save",
+      "status": "partial",
+      "evidence": "Three progress-linked suppression patterns with distinct telegraphs, bounded pulse scheduler, unchanged four recovery credits, late recovery relief, wider swept lanes and new solid cover, handgun/SMG/optional contact melee, retreat/resupply, original pressure cue. UE navigation, weapon balance and character animation pending.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "MOVEMENT",
+      "priority": "P2",
+      "area": "Systems",
+      "title": "Roll/dive animation, stance and CQC finish",
+      "depends": [],
+      "basis": "MGS4 roll + MGSV dive",
+      "acceptance": "Collision-safe, input responsive, no invulnerability, optional prone finish; controller review",
+      "status": "partial",
+      "evidence": "Evade and melee source",
+      "verification": "unverified"
+    },
+    {
+      "id": "CODEC",
+      "priority": "P2",
+      "area": "Story",
+      "title": "Contacts, frequencies, evolving hints and transcript",
+      "depends": [
+        "RANK"
+      ],
+      "basis": "MSX radio + MGS codec presentation",
+      "acceptance": "Contacts at appropriate milestones; repeatable intel, no premature spoiler",
+      "status": "partial",
+      "evidence": "The two established channels have 21 paired manual contexts, including five for the works and roof plus four for the basement and return. See data/codec_expansion.csv, MGCodecExpansion.h and docs/BIG_BOSS_AUTHORITY_DESIGN.md. The four personnel captions and lane sightline cue use separate events. The cinematic map links draft and source lines. Late scenes and native presentation remain open.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "ROOF",
+      "priority": "P3",
+      "area": "World",
+      "title": "Rooftop wind, bridges, blast suit, parachute descent",
+      "depends": [
+        "KID",
+        "FLOORS"
+      ],
+      "basis": "Mobile script 38 and wind guidance, comparative MSX route and original 3D layout",
+      "acceptance": "Safe preview, actual equipment effect, route and landing checkpoint",
+      "status": "partial",
+      "evidence": "docs/ROOFTOP_TRAVERSAL_DESIGN.md and tools/test_roof_rules.cpp. The equipped blast suit protects against both hot exhaust and exposed bridge wind. Signs and feedback follow selection and phase. Both 7 m routes remain reversible, with a sheltered bypass and lookout reserve. The existing parachute gate is provisional. Mid-gust switches checked at 30, 60 and 120 Hz. Encounter, bridge collapse decision, descent, landing checkpoint and Unreal tests pending. Removed unsupported parachute bridge gate. Distinct direct and sheltered reference paths, machinery screen, source graph/area contracts aligned; departure still closed. Separate roof detector room, selected-item departure to distinct courtyard sector, corridor and Card 4 room, validated additive checkpoint and provisional reversible maintenance access. Source event conditions, actual parachute animation and native UE verification pending. See docs/ROOF_JOURNEY_DESIGN.md.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "HIND",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Hind D rooftop encounter, detector and Card 4",
+      "depends": [
+        "ROOF",
+        "CHARGES"
+      ],
+      "basis": "Mobile room and radio records, comparative MSX encounter and MGS pacing",
+      "acceptance": "Readable pass, cover, bounded resources, descent and reward",
+      "status": "partial",
+      "evidence": "Portable rules only. docs/J2ME_ROOM_AUDIT.md links 7/10 with the Hind D radio entry, 7/26 with the detector, 7/14 with the 1/13 courtyard checkpoint and 1/34 with Card 4. Keep these separate. Encounter, pickups, descent and playtest remain open. Blueprintable aircraft proxy source adapter with marked warning, LOS and local recovery, four transactional counter credits (intermediate progress session-only), retreat and persisted disengagement. No compulsory victory gate; detector and descent not implemented. Separate roof detector room, selected-item departure to distinct courtyard sector, corridor and Card 4 room, validated additive checkpoint and provisional reversible maintenance access. Source event conditions, actual parachute animation and native UE verification pending. See docs/ROOF_JOURNEY_DESIGN.md.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "DESERT1",
+      "priority": "P3",
+      "area": "World",
+      "title": "First desert, mine detector, mines and B2 approach",
+      "depends": [
+        "HIND",
+        "CHARGES",
+        "DISGUISE"
+      ],
+      "basis": "MSX traversal + MGSV observation",
+      "acceptance": "Reveal hazards, safe verge, B1 return and correct uniform gate",
+      "status": "partial",
+      "evidence": "Connected courtyard-to-desert source prototype, active local detector echoes in world and radar, fictional swept contact with one hit per tile per attempt, safe perimeter alternatives, supply lorry durable capped ammunition, reversible B1 route and closed east staging. Exact source route, vehicle encounter, uniform gate, finished art and UE testing pending. See docs/DESERT_I_DESIGN.md.  Connected vehicle post; lorry now provides separate specialist game stock. Connected B2 receiving via provisional Tank victory and uniform inspection; no arbitrary Card 4 gate.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "TANK",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Tank",
+      "depends": [
+        "DESERT1"
+      ],
+      "basis": "MSX encounter + MGS vehicle spectacle",
+      "acceptance": "Readable movement, game-tool counterplay and reserve, durable victory",
+      "status": "partial",
+      "evidence": "Portable rules Source-integrated primitive vehicle proxy, observable course, durable game stock and three credits, bounded contact, reserve and retreat. B2 identity gate, exact source placement, animation and UE testing pending.",
+      "verification": "unverified"
+    },
+    {
+      "id": "DOZER",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Bulldozer and Building 2 drainage/roof",
+      "depends": [
+        "TANK",
+        "CHARGES"
+      ],
+      "basis": "MSX B2 progression",
+      "acceptance": "Safe alcoves and alternate route, Card 5 physical pickup",
+      "status": "partial",
+      "evidence": "Stage 11 source in docs/B2_DRAINAGE.md. Moving proxy, safe bays, optional durable hold, longer drain, north ascent, rooftop loop, south descent, physical Card 5 and Door 05. Portable clearance, motion and rollback tests. Encounter identity, bypass legality, native collision and performance still need verification.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "B2",
+      "priority": "P3",
+      "area": "World",
+      "title": "B2 floors, antenna, Card 6, impostor trap",
+      "depends": [
+        "DOZER",
+        "CARDS",
+        "CODEC"
+      ],
+      "basis": "MSX labyrinth + MGS2 industrial interiors",
+      "acceptance": "Door and trap cues, lift return route, communication recovery",
+      "status": "partial",
+      "evidence": "Source connects the 1F antenna recess, Door 05, south descent, two routes to the separate Card 6 locker and north return. HQ and signs remain available if the antenna was missed. Two exits and a desk reserve 10/29. Verify script 14 and the outcome in playback before binding cin.12.impostor. Second floor and native validation pending.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "FIRE",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Fire Trooper",
+      "depends": [
+        "B2"
+      ],
+      "basis": "MSX fire encounter + MGS readable hazards",
+      "acceptance": "Distinct heat zones, safe counterplay and durable gate",
+      "status": "partial",
+      "evidence": "Portable rules",
+      "verification": "unverified"
+    },
+    {
+      "id": "MADNAR",
+      "priority": "P3",
+      "area": "Story",
+      "title": "Madnar, Ellen, resistance and return journey",
+      "depends": [
+        "FIRE",
+        "RANK",
+        "CODEC"
+      ],
+      "basis": "MSX family rescue + MGS story delivery",
+      "acceptance": "Correct causal order; meaningful return shortcut; no stranded intel",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "BRAD",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Bloody Brad pair, rocket supply and Card 7",
+      "depends": [
+        "MADNAR",
+        "WEAPONS"
+      ],
+      "basis": "MSX cyberoids + MGS machine identity",
+      "acceptance": "Independent states, alternating pressure, viable supply and reward",
+      "status": "partial",
+      "evidence": "Portable rules",
+      "verification": "unverified"
+    },
+    {
+      "id": "TUNNELS",
+      "priority": "P3",
+      "area": "World",
+      "title": "Dark tunnels, flashlight, body armour and Ellen return",
+      "depends": [
+        "MADNAR",
+        "CARDS"
+      ],
+      "basis": "MSX return route + MGS exploration",
+      "acceptance": "Light/collision readability, persistent rescue, reusable shortcut",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "DESERT2",
+      "priority": "P3",
+      "area": "World",
+      "title": "Second desert, compass, poison, antidote and B3 visit",
+      "depends": [
+        "BRAD",
+        "TUNNELS"
+      ],
+      "basis": "MSX navigation + MGSV landscape readability",
+      "acceptance": "Supplier before hazard; map landmarks, no blind lock",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "WATER",
+      "priority": "P3",
+      "area": "World",
+      "title": "Oxygen, underwater routes and air refuge",
+      "depends": [
+        "DESERT2"
+      ],
+      "basis": "MSX flooded sector + MGS2 swimming",
+      "acceptance": "Readable oxygen; return, equipment and failure tests",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "DUCK",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Coward Duck and hostages, Card 8",
+      "depends": [
+        "WATER",
+        "RANK"
+      ],
+      "basis": "MSX hostage encounter + MGS restraint",
+      "acceptance": "Protect hostages, independent rescue outcome, reward and escape intel",
+      "status": "partial",
+      "evidence": "Portable rules",
+      "verification": "unverified"
+    },
+    {
+      "id": "TX55",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Metal Gear facility and source-verified sabotage",
+      "depends": [
+        "DUCK",
+        "MADNAR",
+        "SOURCE"
+      ],
+      "basis": "MSX stationary prototype; no invented sequence",
+      "acceptance": "Actual verified game sequence, repeatable intel, reserve, security and checkpoint",
+      "status": "blocked",
+      "evidence": "Source sequence unresolved; portable rules",
+      "verification": "unverified"
+    },
+    {
+      "id": "FINAL",
+      "priority": "P3",
+      "area": "Boss",
+      "title": "Big Boss, countdown and escape",
+      "depends": [
+        "TX55",
+        "SOURCE"
+      ],
+      "basis": "MSX betrayal + MGS cinematic confrontation",
+      "acceptance": "Correct identity/reveal, tested timer and route, skip/retry and epilogue",
+      "status": "partial",
+      "evidence": "Portable rules, source trigger unresolved Signature authority design: docs/BIG_BOSS_AUTHORITY_DESIGN.md. Early attributed HQ strip and separate factual objective, portable source-gated order policy and tests; no late events activated or source sequence assumed. Cinematic slate and shot-by-shot draft bible (32 proposed scene records across s01-s17 plus Transfer 047) linked to structured register and dialogue CSV; all unimplemented beats remain planned, exact source order/engine capture pending.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "CIN",
+      "priority": "P2",
+      "area": "Presentation",
+      "title": "Opening, capture, boss and narrative cinematics",
+      "depends": [
+        "BUILD"
+      ],
+      "basis": "MGS1 restraint and MGSV handoff",
+      "acceptance": "Safe/skip-equivalent sequences, original performances; no lost rewards",
+      "status": "partial",
+      "evidence": "docs/CUTSCENE_IMPLEMENTATION.md locates 32 proposed scenes, checks source hooks and separates seven presentation prototypes from gameplay-only events and unbound designs. cin.11.dozer runs in world. Native footage and late-event evidence outstanding.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "ART",
+      "priority": "P2",
+      "area": "Presentation",
+      "title": "Snake and all boss character models, rig and animation",
+      "depends": [
+        "BUILD"
+      ],
+      "basis": "Original silhouettes + MGS4/V grounded performance",
+      "acceptance": "Native imported rigs, distinct motion, LOD, collision and capture approval",
+      "status": "partial",
+      "evidence": "Procedural and optional adapters; restored Foundry, Tideworks and Sorting art sink reference semantics; original coastal lorry and water dressing. Native rig and engine art review pending. Equipment Content Drawer module registered; native import pending.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "AUDIO",
+      "priority": "P2",
+      "area": "Presentation",
+      "title": "Original VO, spatial sound and adaptive music",
+      "depends": [
+        "BUILD"
+      ],
+      "basis": "MGS alert/codec and boss motif language",
+      "acceptance": "Permission-cleared recorded/created assets, mix, captions and engine proof",
+      "status": "partial",
+      "evidence": "The feedback generator defines 63 placeholder cues, including separate water splashes and four original works cues. The latter are registered in the content manifest. WAV generation checked. Native import, mix, ambience and voices pending.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "MENU",
+      "priority": "P2",
+      "area": "Systems",
+      "title": "Main menu, New Game/Continue/practice, difficulty, save UI",
+      "depends": [
+        "BUILD"
+      ],
+      "basis": "MGS menu/readability",
+      "acceptance": "Safe backup, input/controller and resolution, difficulty/accessibility test",
+      "status": "partial",
+      "evidence": "F10 and HUD only",
+      "verification": "unverified"
+    },
+    {
+      "id": "EGGS",
+      "priority": "P3",
+      "area": "World",
+      "title": "Optional discoveries and series homages",
+      "depends": [
+        "FLOORS"
+      ],
+      "basis": "MGS environmental humour",
+      "acceptance": "Discoverable, context-appropriate, no mandatory reward or lore contradiction",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "QA",
+      "priority": "P0",
+      "area": "Validation",
+      "title": "Full first-act playtest and regression",
+      "depends": [
+        "BUILD"
+      ],
+      "basis": "Doctrine 000 verification",
+      "acceptance": "Keyboard/controller fresh→parachute; deaths, skips, ammo, save/load, optional routes; record failures",
+      "status": "blocked",
+      "evidence": "The Windows playtest still depends on BUILD. Fixed Foundry and Tideworks callback compilation and a failing annex storage bay boundary. The 48 baseline Python tests and 14 room audit tests passed with the private reference supplied. All 24 portable C++ targets passed on GCC 14.2. No Unreal run.",
+      "verification": "unverified"
+    }
+  ]
+}

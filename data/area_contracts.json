@@ -429,7 +429,8 @@
         "adjacency": [
           "tideworks.pumps",
           "tideworks.gallery",
-          "freight.sorting"
+          "freight.sorting",
+          "annex3.armoury after completed rescue"
         ],
         "gates": [
           "Cross into the quay then use the lift"
@@ -639,7 +640,8 @@
       "id": "tideworks.gallery",
       "stage": "Crew contact",
       "beat_ids": [
-        "tideworks.gallery"
+        "tideworks.gallery",
+        "tideworks.uniform"
       ],
       "provenance": "original_extension",
       "verification_status": "unverified",
@@ -662,12 +664,13 @@
         "choices": [
           "Connect the reels",
           "Inspect the quay from the window",
-          "Return to the pumps"
+          "Return to the pumps",
+          "Inspect crew issue cabinet east of switchboard for optional coveralls"
         ],
         "camera_clearance": "Test both shoulders at consoles and gate jambs."
       },
       "visual": {
-        "forewarning": "Twin reels beside the observation window",
+        "forewarning": "Twin reels beside the observation window; folded navy kit on existing recessed service fixture",
         "reveal": "Crew back the register and hold the first crossing for three seconds",
         "spatial_readability": "Counted lights, physical openings and captioned prompts"
       },
@@ -707,7 +710,9 @@
       "tests": [
         "Try both approaches",
         "Reload after connecting",
-        "Test the east doorway during a quay round"
+        "Test the east doorway during a quay round",
+        "Acquire kit from both approaches, then leave and reload; confirm original route still works without it",
+        "Check normal walk in coveralls vs field fatigue with the quay patrol; no gate bypass"
       ]
     },
     {
@@ -950,6 +955,3540 @@
         "Inspect the hanger from both shoulders",
         "Take the vest once and reload the rescue slot",
         "Call for a clue, request direct help, then interrupt with movement and interaction"
+      ]
+    },
+    {
+      "id": "annex3.armoury",
+      "stage": "Preparation",
+      "beat_ids": [
+        "annex3.entry",
+        "annex3.recovery",
+        "annex3.transmitter"
+      ],
+      "provenance": "original_extension_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Coordinates reflect current remake source only. Preserve original causality; no engine sign-off.",
+      "arrival": {
+        "entry": "Quay east gate / 5600,0",
+        "safe_observation": "Armoury central lane, no new guard or CCTV",
+        "first_goal": "Recover equipment",
+        "landmark": "Armoury cache (6100,-560)"
+      },
+      "topology": {
+        "adjacency": [
+          "tideworks.quay",
+          "annex3.shoot_gunner"
+        ],
+        "gates": [
+          "Rescue completed",
+          "Gear recovery opens arena gate"
+        ],
+        "choices": [
+          "Return to quay",
+          "Recover gear",
+          "Emergency reserve"
+        ],
+        "camera_clearance": "Both shoulders and actual UE capsule/trace tests required"
+      },
+      "visual": {
+        "forewarning": "Armoury cache (6100,-560)",
+        "reveal": "Recover equipment",
+        "spatial_readability": "Clear route, gate and cover silhouettes; no colour-only dependency"
+      },
+      "audio": {
+        "sources": [
+          "Local mechanical cues",
+          "Context-specific threat and interaction sounds"
+        ],
+        "occlusion": "Physical geometry; actual mix and cue playback pending",
+        "non_audio_equivalent": "Caption and visible state"
+      },
+      "risk": {
+        "safe_points": [
+          "Armoury central lane, no new guard or CCTV"
+        ],
+        "exposure_windows": [
+          "Observe approach and test all relevant sweep/attack phases"
+        ],
+        "pressure": "No mandatory combat during current armoury prototype; redesign for source in-arena recovery"
+      },
+      "timing": {
+        "trigger": "Quay east gate / 5600,0",
+        "hint_policy": "Contextual observation first; optional manual codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Threat and interaction captions",
+        "control_plan": "Keyboard E/X gamepad; remappable later"
+      },
+      "failure": {
+        "interrupts": [
+          "Death",
+          "Reload",
+          "Reverse travel",
+          "Missed resource"
+        ],
+        "recovery": "Last committed checkpoint; return to previous unlocked district; no irreversible resource lock"
+      },
+      "tests": [
+        "All legal prerequisite states",
+        "Forward and reverse route; no pickup through wall",
+        "Safe observation and recovery; controller and both shoulders",
+        "Save/load including optional Vale"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "annex3.shoot_gunner",
+      "stage": "Combat milestone",
+      "beat_ids": [
+        "annex3.shoot_gunner"
+      ],
+      "provenance": "original_extension_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Coordinates reflect current remake source only. Preserve original causality; no engine sign-off.",
+      "arrival": {
+        "entry": "Arena gate / 6800,0",
+        "safe_observation": "Cover outside boss view; verify camera clearance",
+        "first_goal": "Learn pattern and counterattack",
+        "landmark": "Boss (8000,0)"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.armoury",
+          "annex3.card_store"
+        ],
+        "gates": [
+          "Gear acquired",
+          "Victory opens east gate"
+        ],
+        "choices": [
+          "Retreat to reserve",
+          "Cover or evade then counter"
+        ],
+        "camera_clearance": "Both shoulders and actual UE capsule/trace tests required"
+      },
+      "visual": {
+        "forewarning": "Boss (8000,0)",
+        "reveal": "Learn pattern and counterattack",
+        "spatial_readability": "Clear route, gate and cover silhouettes; no colour-only dependency"
+      },
+      "audio": {
+        "sources": [
+          "Local mechanical cues",
+          "Context-specific threat and interaction sounds"
+        ],
+        "occlusion": "Physical geometry; actual mix and cue playback pending",
+        "non_audio_equivalent": "Caption and visible state"
+      },
+      "risk": {
+        "safe_points": [
+          "Cover outside boss view; verify camera clearance"
+        ],
+        "exposure_windows": [
+          "Observe approach and test all relevant sweep/attack phases"
+        ],
+        "pressure": "One boss; no additional ordinary guard or CCTV"
+      },
+      "timing": {
+        "trigger": "Arena gate / 6800,0",
+        "hint_policy": "Contextual observation first; optional manual codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Threat and interaction captions",
+        "control_plan": "Keyboard E/X gamepad; remappable later"
+      },
+      "failure": {
+        "interrupts": [
+          "Death",
+          "Reload",
+          "Reverse travel",
+          "Missed resource"
+        ],
+        "recovery": "Last committed checkpoint; return to previous unlocked district; no irreversible resource lock"
+      },
+      "tests": [
+        "All legal prerequisite states",
+        "Forward and reverse route; no pickup through wall",
+        "Safe observation and recovery; controller and both shoulders",
+        "Save/load including optional Vale"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "annex3.card_store",
+      "stage": "Surveillance introduction",
+      "beat_ids": [
+        "annex3.card_camera",
+        "annex3.transmitter"
+      ],
+      "provenance": "original_extension_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Coordinates reflect current remake source only. Preserve original causality; no engine sign-off.",
+      "arrival": {
+        "entry": "Victory gate / 8500,0",
+        "safe_observation": "Central aperture and jamb",
+        "first_goal": "Retrieve Card 3",
+        "landmark": "Cache (8750,-560); camera (8890,-958,155)"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.shoot_gunner",
+          "annex3.charge_store",
+          "annex3.service_return"
+        ],
+        "gates": [
+          "Boss defeated",
+          "Card 3 opens current prototype gate"
+        ],
+        "choices": [
+          "Time sweep",
+          "Occlusion",
+          "Optional chaff or disruption"
+        ],
+        "camera_clearance": "Both shoulders and actual UE capsule/trace tests required"
+      },
+      "visual": {
+        "forewarning": "Cache (8750,-560); camera (8890,-958,155)",
+        "reveal": "Retrieve Card 3",
+        "spatial_readability": "Clear route, gate and cover silhouettes; no colour-only dependency"
+      },
+      "audio": {
+        "sources": [
+          "Local mechanical cues",
+          "Context-specific threat and interaction sounds"
+        ],
+        "occlusion": "Physical geometry; actual mix and cue playback pending",
+        "non_audio_equivalent": "Caption and visible state"
+      },
+      "risk": {
+        "safe_points": [
+          "Central aperture and jamb"
+        ],
+        "exposure_windows": [
+          "Observe approach and test all relevant sweep/attack phases"
+        ],
+        "pressure": "Camera local alarm; no spawned patrol; all 32 phases source grid checked"
+      },
+      "timing": {
+        "trigger": "Victory gate / 8500,0",
+        "hint_policy": "Contextual observation first; optional manual codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Threat and interaction captions",
+        "control_plan": "Keyboard E/X gamepad; remappable later"
+      },
+      "failure": {
+        "interrupts": [
+          "Death",
+          "Reload",
+          "Reverse travel",
+          "Missed resource"
+        ],
+        "recovery": "Last committed checkpoint; return to previous unlocked district; no irreversible resource lock"
+      },
+      "tests": [
+        "All legal prerequisite states",
+        "Forward and reverse route; no pickup through wall",
+        "Safe observation and recovery; controller and both shoulders",
+        "Save/load including optional Vale",
+        "Exact Card 3 ownership; failed save leaves cache and door unchanged; earlier cards remain owned; return gate stays open"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "annex3.charge_store",
+      "stage": "Surveillance mastery",
+      "beat_ids": [
+        "annex3.charge_camera",
+        "annex3.transmitter"
+      ],
+      "provenance": "original_extension_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Coordinates reflect current remake source only. Preserve original causality; no engine sign-off.",
+      "arrival": {
+        "entry": "Card gate / 8950,0",
+        "safe_observation": "Central bulkhead",
+        "first_goal": "Retrieve charge; identify repaired panel",
+        "landmark": "Cache (9160,650); camera (9320,958,155)"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.card_store",
+          "annex3.uniform_room"
+        ],
+        "gates": [
+          "Card 3",
+          "Charge required for panel"
+        ],
+        "choices": [
+          "Time sweep",
+          "Occlusion",
+          "Optional disruption"
+        ],
+        "camera_clearance": "Both shoulders and actual UE capsule/trace tests required"
+      },
+      "visual": {
+        "forewarning": "Cache (9160,650); camera (9320,958,155)",
+        "reveal": "Retrieve charge; identify repaired panel",
+        "spatial_readability": "Clear route, gate and cover silhouettes; no colour-only dependency"
+      },
+      "audio": {
+        "sources": [
+          "Local mechanical cues",
+          "Context-specific threat and interaction sounds"
+        ],
+        "occlusion": "Physical geometry; actual mix and cue playback pending",
+        "non_audio_equivalent": "Caption and visible state"
+      },
+      "risk": {
+        "safe_points": [
+          "Central bulkhead"
+        ],
+        "exposure_windows": [
+          "Observe approach and test all relevant sweep/attack phases"
+        ],
+        "pressure": "Second camera only; local denial recoverable"
+      },
+      "timing": {
+        "trigger": "Card gate / 8950,0",
+        "hint_policy": "Contextual observation first; optional manual codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Threat and interaction captions",
+        "control_plan": "Keyboard E/X gamepad; remappable later"
+      },
+      "failure": {
+        "interrupts": [
+          "Death",
+          "Reload",
+          "Reverse travel",
+          "Missed resource"
+        ],
+        "recovery": "Last committed checkpoint; return to previous unlocked district; no irreversible resource lock"
+      },
+      "tests": [
+        "All legal prerequisite states",
+        "Forward and reverse route; no pickup through wall",
+        "Safe observation and recovery; controller and both shoulders",
+        "Save/load including optional Vale",
+        "Exact Card 3 ownership; failed save leaves cache and door unchanged; earlier cards remain owned; return gate stays open"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "annex3.uniform_room",
+      "stage": "Discovery reward",
+      "beat_ids": [
+        "annex3.hidden_uniform"
+      ],
+      "provenance": "original_extension_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Coordinates reflect current remake source only. Preserve original causality; no engine sign-off.",
+      "arrival": {
+        "entry": "Repaired panel / 9400,-600",
+        "safe_observation": "Concealed room, no camera",
+        "first_goal": "Acquire uniform and return",
+        "landmark": "Cache (9750,-560)"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.charge_store",
+          "annex3.service_landing",
+          "annex3.service_return"
+        ],
+        "gates": [
+          "Breach charge used"
+        ],
+        "choices": [
+          "Inspect room",
+          "Change in privacy",
+          "Return to quay"
+        ],
+        "camera_clearance": "Both shoulders and actual UE capsule/trace tests required"
+      },
+      "visual": {
+        "forewarning": "Cache (9750,-560)",
+        "reveal": "Acquire uniform and return",
+        "spatial_readability": "Clear route, gate and cover silhouettes; no colour-only dependency"
+      },
+      "audio": {
+        "sources": [
+          "Local mechanical cues",
+          "Context-specific threat and interaction sounds"
+        ],
+        "occlusion": "Physical geometry; actual mix and cue playback pending",
+        "non_audio_equivalent": "Caption and visible state"
+      },
+      "risk": {
+        "safe_points": [
+          "Concealed room, no camera"
+        ],
+        "exposure_windows": [
+          "Observe approach and test all relevant sweep/attack phases"
+        ],
+        "pressure": "Quiet reward; original identity gate not yet present"
+      },
+      "timing": {
+        "trigger": "Repaired panel / 9400,-600",
+        "hint_policy": "Contextual observation first; optional manual codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Threat and interaction captions",
+        "control_plan": "Keyboard E/X gamepad; remappable later"
+      },
+      "failure": {
+        "interrupts": [
+          "Death",
+          "Reload",
+          "Reverse travel",
+          "Missed resource"
+        ],
+        "recovery": "Last committed checkpoint; return to previous unlocked district; no irreversible resource lock"
+      },
+      "tests": [
+        "All legal prerequisite states",
+        "Forward and reverse route; no pickup through wall",
+        "Safe observation and recovery; controller and both shoulders",
+        "Save/load including optional Vale"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "annex3.service_landing",
+      "stage": "Preparation before future barracks",
+      "beat_ids": [
+        "annex3.service_landing"
+      ],
+      "provenance": "original_extension_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "14 x 10 m provisional landing; east wing now connected in source. Optional southern kennel; main landing remains outside dog evidence and movement bounds.",
+      "arrival": {
+        "entry": "East gate (10000,-560)",
+        "safe_observation": "Clear landing",
+        "first_goal": "Read directory or resupply",
+        "landmark": "Two consoles"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.uniform_room",
+          "upper.utility",
+          "annex3.kennel"
+        ],
+        "gates": [
+          "Uniform acquisition"
+        ],
+        "choices": [
+          "Resupply",
+          "Read directory",
+          "Return west"
+        ],
+        "camera_clearance": "UE test required"
+      },
+      "visual": {
+        "forewarning": "East gate",
+        "reveal": "Lit landing",
+        "spatial_readability": "Labels and radar"
+      },
+      "audio": {
+        "sources": [
+          "Inventory cues"
+        ],
+        "occlusion": "No new hostile audio",
+        "non_audio_equivalent": "Text"
+      },
+      "risk": {
+        "safe_points": [
+          "Landing"
+        ],
+        "exposure_windows": [
+          "No new encounter"
+        ],
+        "pressure": "Recovery"
+      },
+      "timing": {
+        "trigger": "Uniform acquired",
+        "hint_policy": "Contextual hint",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Directory and reserve",
+        "control_plan": "E / X"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse travel"
+        ],
+        "recovery": "Existing milestone anchor and west route"
+      },
+      "tests": [
+        "Gate legal states",
+        "Both directions",
+        "Reserve and repeat interactions",
+        "Reload and radar"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "opening.perimeter",
+      "stage": "Insertion",
+      "beat_ids": [
+        "opening.briefing_and_yard",
+        "rescue.optional",
+        "opening.bell_house_loop"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional geometry; original J2ME room source and engine evidence pending.",
+      "arrival": {
+        "entry": "Insertion",
+        "safe_observation": "Reversible approach and refuge",
+        "first_goal": "Safe refuge, supply consoles, Card 1, ration",
+        "landmark": "Safe refuge, supply consoles, Card 1, ration"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.security",
+          "opening.yard_link",
+          "opening.coast"
+        ],
+        "gates": [
+          "Three guard zones; optional ration; no equipment before pickups"
+        ],
+        "choices": [
+          "Observe",
+          "Proceed",
+          "Return if before capture"
+        ],
+        "camera_clearance": "UE capsule, both shoulders and line trace required"
+      },
+      "visual": {
+        "forewarning": "Room geometry and readable gate",
+        "reveal": "Safe refuge, supply consoles, Card 1, ration",
+        "spatial_readability": "Radar, caption, cover silhouette"
+      },
+      "audio": {
+        "sources": [
+          "Local feedback",
+          "Distinct boss cues where applicable"
+        ],
+        "occlusion": "Real UE validation pending",
+        "non_audio_equivalent": "HUD and readable motion"
+      },
+      "risk": {
+        "safe_points": [
+          "Approach and return corridor"
+        ],
+        "exposure_windows": [
+          "Observe before commitment"
+        ],
+        "pressure": "Three guard zones; optional ration; no equipment before pickups"
+      },
+      "timing": {
+        "trigger": "Three guard zones; optional ration; no equipment before pickups",
+        "hint_policy": "Repeatable contextual objective",
+        "lock_seconds": 12
+      },
+      "forced_lock_justification": "Skippable briefing in isolated refuge.",
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for every required cue",
+        "control_plan": "E/X and existing controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse travel",
+          "Repeated pickup"
+        ],
+        "recovery": "Validated milestone anchor; captured inventory restored at armoury"
+      },
+      "tests": [
+        "Legal gate states",
+        "Proximity and facing",
+        "Reverse path",
+        "Save/load",
+        "No duplicate pickups"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "opening.security",
+      "stage": "Security exploration",
+      "beat_ids": [
+        "opening.security_wing",
+        "rescue.optional",
+        "opening.bell_house_loop"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional geometry; original J2ME room source and engine evidence pending.",
+      "arrival": {
+        "entry": "Security exploration",
+        "safe_observation": "Reversible approach and refuge",
+        "first_goal": "Card 2 and optional prisoner intel",
+        "landmark": "Card 2 and optional prisoner intel"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.perimeter",
+          "opening.transfer",
+          "opening.ventilation",
+          "opening.bell_house",
+          "opening.yard_link"
+        ],
+        "gates": [
+          "Weapon and Card 1 open gate; Card 2 opens east transfer; retreat west"
+        ],
+        "choices": [
+          "Observe",
+          "Proceed",
+          "Return if before capture"
+        ],
+        "camera_clearance": "UE capsule, both shoulders and line trace required"
+      },
+      "visual": {
+        "forewarning": "Room geometry and readable gate",
+        "reveal": "Card 2 and optional prisoner intel",
+        "spatial_readability": "Radar, caption, cover silhouette"
+      },
+      "audio": {
+        "sources": [
+          "Local feedback",
+          "Distinct boss cues where applicable"
+        ],
+        "occlusion": "Real UE validation pending",
+        "non_audio_equivalent": "HUD and readable motion"
+      },
+      "risk": {
+        "safe_points": [
+          "Approach and return corridor"
+        ],
+        "exposure_windows": [
+          "Observe before commitment"
+        ],
+        "pressure": "Weapon and Card 1 open gate; Card 2 opens east transfer; retreat west"
+      },
+      "timing": {
+        "trigger": "Weapon and Card 1 open gate; Card 2 opens east transfer; retreat west",
+        "hint_policy": "Repeatable contextual objective",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for every required cue",
+        "control_plan": "E/X and existing controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse travel",
+          "Repeated pickup"
+        ],
+        "recovery": "Validated milestone anchor; captured inventory restored at armoury"
+      },
+      "tests": [
+        "Legal gate states",
+        "Proximity and facing",
+        "Reverse path",
+        "Save/load",
+        "No duplicate pickups"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "opening.transfer",
+      "stage": "Authored capture",
+      "beat_ids": [
+        "opening.capture",
+        "rescue.optional",
+        "opening.bell_house_loop"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional geometry; original J2ME room source and engine evidence pending.",
+      "arrival": {
+        "entry": "Authored capture",
+        "safe_observation": "Reversible approach and refuge",
+        "first_goal": "Transfer terminal",
+        "landmark": "Transfer terminal"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.security",
+          "prison.snake_cell (mode transition)",
+          "opening.east_landing"
+        ],
+        "gates": [
+          "No capture by arbitrary detection; snapshot then travel"
+        ],
+        "choices": [
+          "Observe",
+          "Proceed",
+          "Return if before capture"
+        ],
+        "camera_clearance": "UE capsule, both shoulders and line trace required"
+      },
+      "visual": {
+        "forewarning": "Room geometry and readable gate",
+        "reveal": "Transfer terminal",
+        "spatial_readability": "Radar, caption, cover silhouette"
+      },
+      "audio": {
+        "sources": [
+          "Local feedback",
+          "Distinct boss cues where applicable"
+        ],
+        "occlusion": "Real UE validation pending",
+        "non_audio_equivalent": "HUD and readable motion"
+      },
+      "risk": {
+        "safe_points": [
+          "Approach and return corridor"
+        ],
+        "exposure_windows": [
+          "Observe before commitment"
+        ],
+        "pressure": "No capture by arbitrary detection; snapshot then travel"
+      },
+      "timing": {
+        "trigger": "No capture by arbitrary detection; snapshot then travel",
+        "hint_policy": "Repeatable contextual objective",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for every required cue",
+        "control_plan": "E/X and existing controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse travel",
+          "Repeated pickup"
+        ],
+        "recovery": "Validated milestone anchor; captured inventory restored at armoury"
+      },
+      "tests": [
+        "Legal gate states",
+        "Proximity and facing",
+        "Reverse path",
+        "Save/load",
+        "No duplicate pickups"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "upper.utility",
+      "stage": "Utility and security wing",
+      "beat_ids": [
+        "upper.preparation",
+        "rescue.optional"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional geometry; original J2ME room source and engine evidence pending.",
+      "arrival": {
+        "entry": "Utility and security wing",
+        "safe_observation": "Reversible approach and refuge",
+        "first_goal": "Blast suit, infrared, electrical switch and reserve",
+        "landmark": "Blast suit, infrared, electrical switch and reserve"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.service_landing",
+          "upper.barracks",
+          "upper.social_post",
+          "upper.service_loop"
+        ],
+        "gates": [
+          "Uniform opens east wing; side walks or power isolation; beam hold expires"
+        ],
+        "choices": [
+          "Permanent side lanes",
+          "Timed infrared crossing",
+          "Persistent power isolation",
+          "Patrolled service loop",
+          "Retreat"
+        ],
+        "camera_clearance": "UE capsule, both shoulders and line trace required"
+      },
+      "visual": {
+        "forewarning": "Live-floor sign, side lane markers and beam status text",
+        "reveal": "Blast suit, infrared, electrical switch and reserve",
+        "spatial_readability": "Radar, caption, cover silhouette"
+      },
+      "audio": {
+        "sources": [
+          "Local feedback",
+          "Distinct boss cues where applicable",
+          "Original electrical warning and exposure cues"
+        ],
+        "occlusion": "Real UE validation pending",
+        "non_audio_equivalent": "HUD and readable motion"
+      },
+      "risk": {
+        "safe_points": [
+          "Approach and return corridor"
+        ],
+        "exposure_windows": [
+          "Observe before commitment"
+        ],
+        "pressure": "Uniform opens east wing; side walks or power isolation; beam hold expires"
+      },
+      "timing": {
+        "trigger": "6-second beam cycle; floor grace and repeat exposure; persistent power isolation",
+        "hint_policy": "Repeatable contextual objective",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for every required cue",
+        "control_plan": "E/X and existing controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse travel",
+          "Repeated pickup"
+        ],
+        "recovery": "Validated milestone anchor; captured inventory restored at armoury"
+      },
+      "tests": [
+        "Legal gate states",
+        "Proximity and facing",
+        "Reverse path",
+        "Save/load",
+        "No duplicate pickups",
+        "Active/clear beam at crossing instant, reverse and long-frame crossing",
+        "Floor threshold, grace, exit and power isolation",
+        "No-resource side route; optional loop patrol cannot leave branch"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "upper.barracks",
+      "stage": "Machinegun Kid",
+      "beat_ids": [
+        "upper.machinegun_kid"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional geometry; original J2ME room source and engine evidence pending.",
+      "arrival": {
+        "entry": "Machinegun Kid",
+        "safe_observation": "Reversible approach and refuge",
+        "first_goal": "Four recovery hits, warning and suppression",
+        "landmark": "Four recovery hits, warning and suppression"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.utility",
+          "upper.roof_store"
+        ],
+        "gates": [
+          "Requires blast suit and infrared ownership; retreat west to reserve"
+        ],
+        "choices": [
+          "Observe from west",
+          "Use staggered solid cover and counter during reload",
+          "Optional close-range recovery contact",
+          "Retreat for reserve"
+        ],
+        "camera_clearance": "UE capsule, both shoulders and line trace required"
+      },
+      "visual": {
+        "forewarning": "Distinct phase text and audio, solid cover and clear west retreat",
+        "reveal": "Four recovery hits, warning and suppression",
+        "spatial_readability": "Radar, caption, cover silhouette"
+      },
+      "audio": {
+        "sources": [
+          "Local feedback",
+          "Distinct boss cues where applicable"
+        ],
+        "occlusion": "Real UE validation pending",
+        "non_audio_equivalent": "HUD and readable motion"
+      },
+      "risk": {
+        "safe_points": [
+          "Approach and return corridor"
+        ],
+        "exposure_windows": [
+          "Observe before commitment"
+        ],
+        "pressure": "Three committed suppression patterns, four recovery credits; no compulsory hit"
+      },
+      "timing": {
+        "trigger": "Requires blast suit and infrared ownership; retreat west to reserve",
+        "hint_policy": "Repeatable contextual objective",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for every required cue",
+        "control_plan": "E/X and existing controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse travel",
+          "Repeated pickup"
+        ],
+        "recovery": "Validated milestone anchor; captured inventory restored at armoury"
+      },
+      "tests": [
+        "Legal gate states",
+        "Proximity and facing",
+        "Reverse path",
+        "Save/load",
+        "No duplicate pickups",
+        "All three stages, no line-of-sight damage",
+        "Handgun only, SMG no extra credit, melee actual contact",
+        "Retreat during telegraph and active, reload from checkpoint",
+        "Lane swept movement and clear side routes"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "upper.roof_store",
+      "stage": "Victory reward",
+      "beat_ids": [
+        "upper.parachute"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional geometry; original J2ME room source and engine evidence pending.",
+      "arrival": {
+        "entry": "Victory reward",
+        "safe_observation": "Reversible approach and refuge",
+        "first_goal": "Parachute cache and roof security armoury",
+        "landmark": "Parachute cache and marked deck threshold"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.barracks",
+          "upper.roof_deck"
+        ],
+        "gates": [
+          "Barracks victory before store and deck; no parachute bridge lock"
+        ],
+        "choices": [
+          "Recover parachute",
+          "Inspect deck",
+          "Return west",
+          "Refill specialist charges before future encounter",
+          "Collect launcher and replenish specialist stock before aircraft encounter"
+        ],
+        "camera_clearance": "UE capsule, both shoulders and line trace required"
+      },
+      "visual": {
+        "forewarning": "Room geometry and readable gate",
+        "reveal": "Parachute cache and marked deck threshold",
+        "spatial_readability": "Radar, caption, cover silhouette"
+      },
+      "audio": {
+        "sources": [
+          "Local feedback",
+          "Distinct boss cues where applicable"
+        ],
+        "occlusion": "Real UE validation pending",
+        "non_audio_equivalent": "HUD and readable motion"
+      },
+      "risk": {
+        "safe_points": [
+          "Approach and return corridor"
+        ],
+        "exposure_windows": [
+          "Observe before commitment"
+        ],
+        "pressure": "Safe store. Both bridges open on barracks victory."
+      },
+      "timing": {
+        "trigger": "Barracks victory committed",
+        "hint_policy": "Repeatable contextual objective",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text for every required cue",
+        "control_plan": "E/X and existing controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse travel",
+          "Repeated pickup"
+        ],
+        "recovery": "Validated milestone anchor; captured inventory restored at armoury"
+      },
+      "tests": [
+        "Legal gate states",
+        "Proximity and facing",
+        "Reverse path",
+        "Save/load",
+        "No duplicate pickups",
+        "Legacy and invalid provenance restore no specialist stock",
+        "Capped refill; rejected contact, blocked aim and failed save retain charges",
+        "Existing parachute cache and main corridor remain accessible"
+      ],
+      "test_evidence": [
+        "tools/test_roof_rules.cpp",
+        "tools/test_opening_upper.cpp",
+        "tools/test_j2me_rooms.py"
+      ]
+    },
+    {
+      "id": "opening.ventilation",
+      "stage": "s02 / B1 security wing",
+      "beat_ids": [
+        "opening.ventilation_loop"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "18 x 12 m, flat provisional topology; 4m west and 3m east airlocks, 5.2m divider; preserve both card gates",
+      "arrival": {
+        "entry": "Both airlocks off the south boundary of existing security corridor",
+        "safe_observation": "Mask station and vestibules before marked hazard",
+        "first_goal": "Choose main route, mask or isolation",
+        "landmark": "Labeled ventilation duct and control"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.security"
+        ],
+        "gates": [
+          "Existing Card 1 and weapon only"
+        ],
+        "choices": [
+          "Main route without mask",
+          "Gas route with mask",
+          "Isolate from east vestibule; return freely"
+        ],
+        "camera_clearance": "Standing clearance checked statically; both shoulder views in UE pending"
+      },
+      "visual": {
+        "forewarning": "GAS/MASK signs at door",
+        "reveal": "Industrial store, extraction ducts, airlock baffle and threshold strips",
+        "spatial_readability": "Clean-air and active/isolated gas phase labels; expanded radar"
+      },
+      "audio": {
+        "sources": [
+          "Existing UI and injury cues"
+        ],
+        "occlusion": "Native UE test required",
+        "non_audio_equivalent": "Text and threshold geometry"
+      },
+      "risk": {
+        "safe_points": [
+          "West and east vestibules; ordinary security corridor"
+        ],
+        "exposure_windows": [
+          "First pulse after 1.25s then 4 damage per .5s if unprotected"
+        ],
+        "pressure": "Optional hazard; mask or isolation removes exposure"
+      },
+      "timing": {
+        "trigger": "Enter gas boundary",
+        "hint_policy": "Contextual prompts; no forced camera",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Gas state and item prompts",
+        "control_plan": "Existing E/X, item window and use controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Death/reload",
+          "Alert pursuit",
+          "Unequip mask",
+          "Full ration capacity"
+        ],
+        "recovery": "Both exits; existing safe checkpoint anchors; no mandatory health cost"
+      },
+      "tests": [
+        "71 legal state connectivity",
+        "Each airlock reachable; no gate bypass",
+        "Mask/vent/cache save and capture restoration",
+        "Controller and keyboard, signage, actual camera"
+      ],
+      "test_evidence": [
+        "tools/test_ventilation_rules.cpp",
+        "tools/validate_ventilation_layout.py"
+      ]
+    },
+    {
+      "id": "opening.bell_house",
+      "stage": "s02 / Bell House",
+      "beat_ids": [
+        "opening.bell_house_loop"
+      ],
+      "provenance": "original_extension",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Optional pre-transfer loop. The existing main route and card requirements remain available throughout.",
+      "arrival": {
+        "entry": "Lift or centre stairs in Security",
+        "safe_observation": "Landing behind the filing shelves",
+        "first_goal": "Find the west office and look for the release.",
+        "landmark": "Clock above the 2F landing"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.security",
+          "opening.east_landing"
+        ],
+        "gates": [
+          "First gate for stairs and lift",
+          "Card 2 only on east crossing"
+        ],
+        "choices": [
+          "Lift with a brake clank",
+          "Walk the centre stairs",
+          "Release the return shutter or leave it alone"
+        ],
+        "camera_clearance": "Static 42 cm clearance model. Test camera retraction on both shoulders and in low posture in UE."
+      },
+      "visual": {
+        "forewarning": "Gate 1 reveals the lift sign and a paired stair entrance.",
+        "reveal": "West office controls the shutter seen by the yard supplies.",
+        "spatial_readability": "One stripe to the yard, two to door 02. Local floor plan switches on ascent."
+      },
+      "audio": {
+        "sources": [
+          "Lift brake at the foot of the shaft",
+          "Shutter at the yard cut-through"
+        ],
+        "occlusion": "Existing metal impact and guard hearing query. Check audibility at both landings in UE.",
+        "non_audio_equivalent": "Brake and shutter captions, physical doors and current deck on the radar"
+      },
+      "risk": {
+        "safe_points": [
+          "Landing behind the filing shelves"
+        ],
+        "exposure_windows": [
+          "The brake can draw the nearby patrol towards the lobby."
+        ],
+        "pressure": "Patrol can investigate a clank without receiving the player position. No new patrol spawns."
+      },
+      "timing": {
+        "trigger": "Approach a doorway or deliberately operate a control",
+        "hint_policy": "Contextual phase, optional radio and visible signs",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Room names, stair nosings, numbered signs and operation captions",
+        "control_plan": "Walk both ways. Use E or X inside the car, at a closed landing or facing the office desk."
+      },
+      "failure": {
+        "interrupts": [
+          "Alert",
+          "Interrupted ride or reload",
+          "Blocked lift",
+          "Missing Card 2",
+          "Failed checkpoint write"
+        ],
+        "recovery": "Use the centre stairs with no lift, yard release or Card 2. On reload, start at the established 1F checkpoint."
+      },
+      "tests": [
+        "Board and call from each end at 30, 60 and 120 Hz",
+        "Cross the floor with the lift sealed",
+        "Check both stair directions and crouched cabin travel in UE"
+      ],
+      "test_evidence": [
+        "tools/test_bell_house.cpp",
+        "tools/test_bell_art.cpp",
+        "tools/validate_bell_house.py"
+      ]
+    },
+    {
+      "id": "opening.east_landing",
+      "stage": "s02 / Bell House",
+      "beat_ids": [
+        "opening.bell_house_loop"
+      ],
+      "provenance": "original_extension",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Optional pre-transfer loop. The existing main route and card requirements remain available throughout.",
+      "arrival": {
+        "entry": "Upper door 02 or east stairs in Transfer",
+        "safe_observation": "Recess behind the landing cabinet",
+        "first_goal": "Choose a return route before inspecting the transfer terminal.",
+        "landmark": "Paired floor lines through door 02"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.bell_house",
+          "opening.transfer"
+        ],
+        "gates": [
+          "Card 2 opens both transfer doors"
+        ],
+        "choices": [
+          "Stay on 1F",
+          "Cross the loft in either direction"
+        ],
+        "camera_clearance": "Static 42 cm clearance model. Test camera retraction on both shoulders and in low posture in UE."
+      },
+      "visual": {
+        "forewarning": "Door 02 and prompt point to Security before the player commits.",
+        "reveal": "The second stair arrives beside the transfer patrol area.",
+        "spatial_readability": "One stripe to the yard, two to door 02. Local floor plan switches on ascent."
+      },
+      "audio": {
+        "sources": [
+          "Lift brake at the foot of the shaft",
+          "Shutter at the yard cut-through"
+        ],
+        "occlusion": "Existing metal impact and guard hearing query. Check audibility at both landings in UE.",
+        "non_audio_equivalent": "Brake and shutter captions, physical doors and current deck on the radar"
+      },
+      "risk": {
+        "safe_points": [
+          "Recess behind the landing cabinet"
+        ],
+        "exposure_windows": [
+          "Check the lower exit before crossing the threshold."
+        ],
+        "pressure": "Patrol can investigate a clank without receiving the player position. No new patrol spawns."
+      },
+      "timing": {
+        "trigger": "Approach a doorway or deliberately operate a control",
+        "hint_policy": "Contextual phase, optional radio and visible signs",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Room names, stair nosings, numbered signs and operation captions",
+        "control_plan": "Walk both ways. Use E or X inside the car, at a closed landing or facing the office desk."
+      },
+      "failure": {
+        "interrupts": [
+          "Alert",
+          "Interrupted ride or reload",
+          "Blocked lift",
+          "Missing Card 2",
+          "Failed checkpoint write"
+        ],
+        "recovery": "Retrace the same stairs or return on the main floor."
+      },
+      "tests": [
+        "Verify both approaches require Card 2",
+        "Close the lower route in a test and check the independent upper crossing"
+      ],
+      "test_evidence": [
+        "tools/test_bell_house.cpp",
+        "tools/test_bell_art.cpp",
+        "tools/validate_bell_house.py"
+      ]
+    },
+    {
+      "id": "opening.yard_link",
+      "stage": "s02 / Bell House",
+      "beat_ids": [
+        "opening.bell_house_loop"
+      ],
+      "provenance": "original_extension",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Optional pre-transfer loop. The existing main route and card requirements remain available throughout.",
+      "arrival": {
+        "entry": "Supply-side opening or lift lobby",
+        "safe_observation": "Sheltered return bay beside the shutter",
+        "first_goal": "Connect both sides from the marked desk upstairs.",
+        "landmark": "Single stripe to the reserve"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.perimeter",
+          "opening.security"
+        ],
+        "gates": [
+          "Yard through route requires first gate and saved release"
+        ],
+        "choices": [
+          "Return to the reserve",
+          "Take the existing centre gate instead"
+        ],
+        "camera_clearance": "Static 42 cm clearance model. Test camera retraction on both shoulders and in low posture in UE."
+      },
+      "visual": {
+        "forewarning": "Sign facing the supply aisle before the first gate.",
+        "reveal": "The shutter moves out of the route after a successful release.",
+        "spatial_readability": "One stripe to the yard, two to door 02. Local floor plan switches on ascent."
+      },
+      "audio": {
+        "sources": [
+          "Lift brake at the foot of the shaft",
+          "Shutter at the yard cut-through"
+        ],
+        "occlusion": "Existing metal impact and guard hearing query. Check audibility at both landings in UE.",
+        "non_audio_equivalent": "Brake and shutter captions, physical doors and current deck on the radar"
+      },
+      "risk": {
+        "safe_points": [
+          "Sheltered return bay beside the shutter"
+        ],
+        "exposure_windows": [
+          "The first clank may attract the security round."
+        ],
+        "pressure": "Patrol can investigate a clank without receiving the player position. No new patrol spawns."
+      },
+      "timing": {
+        "trigger": "Approach a doorway or deliberately operate a control",
+        "hint_policy": "Contextual phase, optional radio and visible signs",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Room names, stair nosings, numbered signs and operation captions",
+        "control_plan": "Walk both ways. Use E or X inside the car, at a closed landing or facing the office desk."
+      },
+      "failure": {
+        "interrupts": [
+          "Alert",
+          "Interrupted ride or reload",
+          "Blocked lift",
+          "Missing Card 2",
+          "Failed checkpoint write"
+        ],
+        "recovery": "A failed save leaves the desk usable. Gate 1 stays available. Reload never repeats the clank."
+      },
+      "tests": [
+        "Test both approaches before and after release",
+        "Check both gate predicates and inventory on reload",
+        "Measure the walk to the supplies with the shutter closed and open"
+      ],
+      "test_evidence": [
+        "tools/test_bell_house.cpp",
+        "tools/test_bell_art.cpp",
+        "tools/validate_bell_house.py"
+      ]
+    },
+    {
+      "id": "opening.coast",
+      "stage": "s01 / coastal supply road",
+      "beat_ids": [
+        "opening.coastal_approach"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "25 x 20 m provisional flat shoreline and shallow water; no true swimming; legacy yard retained",
+      "arrival": {
+        "entry": "Safe west insertion after briefing",
+        "safe_observation": "Dry shore outside initial patrol approach",
+        "first_goal": "Observe road, choose approach, reach yard",
+        "landmark": "Numbered supply lorries and Building 1 sign"
+      },
+      "topology": {
+        "adjacency": [
+          "opening.perimeter"
+        ],
+        "gates": [
+          "Briefing; no additional mandatory equipment"
+        ],
+        "choices": [
+          "Dry road",
+          "Shallows",
+          "Optional waders and vehicle manifest"
+        ],
+        "camera_clearance": "42 cm static horizontal clearance tested; roof and actual shoulder camera pending"
+      },
+      "visual": {
+        "forewarning": "Signs, road markings and visible water boundary",
+        "reveal": "Olive cargo lorries with windows, wheels, roof, slatted cargo interior and lighting",
+        "spatial_readability": "Physical openings, signs and expanded radar"
+      },
+      "audio": {
+        "sources": [
+          "Original water splash cues",
+          "Existing guard and UI feedback"
+        ],
+        "occlusion": "Actual mix and attenuation pending",
+        "non_audio_equivalent": "Water and item status captions"
+      },
+      "risk": {
+        "safe_points": [
+          "Insertion shore",
+          "Dry route",
+          "Truck cover"
+        ],
+        "exposure_windows": [
+          "Road patrol and noisy unprotected shallows"
+        ],
+        "pressure": "Optional speed/noise cost; no mandatory damage"
+      },
+      "timing": {
+        "trigger": "Enter shallow area",
+        "hint_policy": "Contextual HUD and manifest",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Signs and status text",
+        "control_plan": "Existing movement, item window and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Reverse movement",
+          "Unequip",
+          "Save failure"
+        ],
+        "recovery": "Dry road and reversible yard connection; initial safe anchor"
+      },
+      "tests": [
+        "Four static routes",
+        "Waders ownership and equipped distinction",
+        "Water speed/noise rules",
+        "Actual engine camera/collision and save"
+      ],
+      "test_evidence": [
+        "tools/test_exterior_rules.cpp",
+        "tools/validate_exterior_layout.py"
+      ]
+    },
+    {
+      "id": "opening.mercenary_store",
+      "stage": "opening",
+      "beat_ids": [
+        "opening.security_wing",
+        "stealth.guard_sound_investigation"
+      ],
+      "provenance": "remake_addition_comparative_msx2_pending_target_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_greybox",
+      "constraints": "Optional after Card 2; no mandatory gate depends on it; no duplicate silencer",
+      "test_evidence": [],
+      "arrival": {
+        "entry": "South branch of transfer corridor",
+        "safe_observation": "Behind entrance baffle; corridor bypass",
+        "first_goal": "Read optional store label and decide whether to enter",
+        "landmark": "Training store sign and shelving"
+      },
+      "topology": {
+        "adjacency": [
+          "Opening transfer corridor"
+        ],
+        "gates": [
+          "Existing Card 2 gate to district; reward requires all four incapacitated"
+        ],
+        "choices": [
+          "Ignore branch",
+          "Observe and enter",
+          "Retreat and resupply"
+        ],
+        "camera_clearance": "Measure in UE"
+      },
+      "visual": {
+        "forewarning": "Sign and baffle",
+        "reveal": "Four individual guards and reward station",
+        "spatial_readability": "Shelf silhouettes and clear labels"
+      },
+      "audio": {
+        "sources": [
+          "Local signal cue",
+          "Existing guard feedback"
+        ],
+        "occlusion": "Sight and movement use existing collision; spatial mix pending",
+        "non_audio_equivalent": "Signal HUD caption and reward denial"
+      },
+      "risk": {
+        "safe_points": [
+          "Main corridor outside room"
+        ],
+        "exposure_windows": [
+          "Observe separated posts and existing guard windup"
+        ],
+        "pressure": "Four finite actors; no forced encounter"
+      },
+      "timing": {
+        "trigger": "Player approach and actual guard observation",
+        "hint_policy": "Optional interaction prompt",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Signal and reward captions",
+        "control_plan": "Existing aim, interact, movement and retreat"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Death",
+          "Reload",
+          "Capture",
+          "Missing actor spawn"
+        ],
+        "recovery": "Return corridor and existing reserve; failed actor spawn cannot grant reward"
+      },
+      "tests": [
+        "Bypass all guards",
+        "Defeat four",
+        "Reload before and after victory",
+        "Collect once",
+        "Legacy silencer ownership",
+        "Both shoulders and low-resolution"
+      ]
+    },
+    {
+      "id": "annex3.kennel",
+      "stage": "Optional preparation branch after uniform",
+      "beat_ids": [
+        "annex3.service_landing",
+        "stealth.guard_sound_investigation"
+      ],
+      "provenance": "remake_addition_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "12 x 12.5m side room, one dog, no required gate or reward",
+      "arrival": {
+        "entry": "Southern opening x10400–10700",
+        "safe_observation": "Main landing y<0",
+        "first_goal": "Observe canine duty routine and decide whether to read the handler log",
+        "landmark": "Handler-only entrance, bed and water tray"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.service_landing"
+        ],
+        "gates": [
+          "Existing uniform acquisition; no additional gate"
+        ],
+        "choices": [
+          "Bypass kennel",
+          "Observe then cross quietly",
+          "Retreat to landing"
+        ],
+        "camera_clearance": "UE verification pending"
+      },
+      "visual": {
+        "forewarning": "Sign and visible dog",
+        "reveal": "Canine patrol with rest pause at bed",
+        "spatial_readability": "Wide open apron and return opening"
+      },
+      "audio": {
+        "sources": [
+          "Original warning and contact cues"
+        ],
+        "occlusion": "Evidence requires clear world trace; final spatial mix pending",
+        "non_audio_equivalent": "DOG caption and warning feedback"
+      },
+      "risk": {
+        "safe_points": [
+          "Main landing outside kennel"
+        ],
+        "exposure_windows": [
+          "Patrol movement and warning recovery"
+        ],
+        "pressure": "One finite actor confined to room; no waves"
+      },
+      "timing": {
+        "trigger": "Uniform acquired, local credible evidence only",
+        "hint_policy": "Handler log explains canine recognition, not unrelated equipment",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "DOG and explicit retreat text",
+        "control_plan": "Existing movement and interaction"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Damage",
+          "Reload"
+        ],
+        "recovery": "Exit through same opening; no permanent gate"
+      },
+      "tests": [
+        "Bypass without gear",
+        "Quiet and loud approaches",
+        "Box and uniform do not defeat close evidence",
+        "Wall and floor occlusion",
+        "Retreat during warning",
+        "Recovery at 30/60/120Hz",
+        "Reload and both shoulders",
+        "Bed pause and immediate response to credible evidence"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "annex3.service_return",
+      "stage": "Optional post-uniform return",
+      "beat_ids": [
+        "annex3.hidden_uniform",
+        "annex3.card_camera"
+      ],
+      "provenance": "remake_addition_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "15 x 4.8m service loop; two 2m hatches; both unlock only after uniform; no progression bypass",
+      "arrival": {
+        "entry": "Either service hatch",
+        "safe_observation": "Centre behind offset baffles",
+        "first_goal": "Choose west card store or east uniform room",
+        "landmark": "Return diagram and directional signs"
+      },
+      "topology": {
+        "adjacency": [
+          "annex3.card_store",
+          "annex3.uniform_room"
+        ],
+        "gates": [
+          "Existing Uniform milestone"
+        ],
+        "choices": [
+          "Original security route",
+          "Sheltered service return",
+          "Read optional diagram"
+        ],
+        "camera_clearance": "Measure at both bends in UE"
+      },
+      "visual": {
+        "forewarning": "Labelled closed hatches",
+        "reveal": "Service lighting and two turns",
+        "spatial_readability": "East/west destination labels"
+      },
+      "audio": {
+        "sources": [
+          "Existing footstep and interaction cues"
+        ],
+        "occlusion": "Solid baffles; audio mix pending",
+        "non_audio_equivalent": "Signs and optional diagram"
+      },
+      "risk": {
+        "safe_points": [
+          "Interior behind baffles"
+        ],
+        "exposure_windows": [
+          "Exits into existing security rooms"
+        ],
+        "pressure": "No added patrols or camera; existing alert unchanged"
+      },
+      "timing": {
+        "trigger": "Uniform acquired",
+        "hint_policy": "Optional read and directional signs",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Labels and diagram",
+        "control_plan": "Standard movement and E / X"
+      },
+      "failure": {
+        "interrupts": [
+          "Alert",
+          "Reload",
+          "Retreat"
+        ],
+        "recovery": "Two reversible exits; original route always remains"
+      },
+      "tests": [
+        "All legal milestone states",
+        "Both directions",
+        "Zero consumables",
+        "No premature uniform access",
+        "CCTV occlusion and retained alarm",
+        "Camera and crouch clearances",
+        "Reload"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "upper.social_post",
+      "stage": "Optional utility service personnel post",
+      "beat_ids": [
+        "upper.preparation",
+        "annex3.hidden_uniform"
+      ],
+      "provenance": "remake_addition_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "8 x 10.5m side bay; one stationary sentry; no required gate or progression bypass.",
+      "arrival": {
+        "entry": "Utility wall opening x11800–12200 at y1000",
+        "safe_observation": "Main corridor outside post sensing bounds",
+        "first_goal": "Read uniform check sign, choose to enter or bypass",
+        "landmark": "Marked inspection strip and personnel shutter"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.utility"
+        ],
+        "gates": [
+          "Existing uniform acquisition for utility access; voluntary transient inspection"
+        ],
+        "choices": [
+          "Bypass",
+          "Wear correct uniform, stow weapon and submit to inspection",
+          "Leave at any time"
+        ],
+        "camera_clearance": "UE verification pending"
+      },
+      "visual": {
+        "forewarning": "Personnel sign",
+        "reveal": "Sentry and reserve",
+        "spatial_readability": "Door label and marked waiting area"
+      },
+      "audio": {
+        "sources": [
+          "Original inspection cue",
+          "Existing alert and interaction cues"
+        ],
+        "occlusion": "Real trace required for inspection; guard confined to local sensing",
+        "non_audio_equivalent": "Check prompt and caption"
+      },
+      "risk": {
+        "safe_points": [
+          "Main corridor",
+          "Return through open entrance"
+        ],
+        "exposure_windows": [
+          "Inspection while stationary",
+          "Suspicious posture or nearby scrutiny"
+        ],
+        "pressure": "One fixed actor; no wave or mandatory delay"
+      },
+      "timing": {
+        "trigger": "Explicit interaction while compliant and in reach",
+        "hint_policy": "Reason on denial",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "CHECK, acceptance and interruption text",
+        "control_plan": "Item use, select no weapon, E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Movement",
+          "Alert",
+          "Wrong outfit",
+          "Weapon selected",
+          "Reload"
+        ],
+        "recovery": "Retreat through same entrance; unconditional outward gate operation"
+      },
+      "tests": [
+        "No uniform substitute",
+        "Weapon selected",
+        "Aim/sprint/crouch",
+        "Alert and close recognition",
+        "Interrupted and successful inspection",
+        "Downed sentry cannot authorize",
+        "Return and reload",
+        "Mandatory utility route unchanged"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "upper.service_loop",
+      "stage": "Optional utility bypass",
+      "beat_ids": [
+        "upper.preparation",
+        "stealth.guard_sound_investigation"
+      ],
+      "provenance": "remake_addition_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "14 x 9m reversible service passage; one bounded patrol; no bypass of barracks progression",
+      "arrival": {
+        "entry": "North wall openings x12900–13200 and x13800–14100",
+        "safe_observation": "Main corridor outside patrol sensing bounds",
+        "first_goal": "Observe patrol, choose alternate route or main side lane",
+        "landmark": "Service loop signage and cool lighting"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.utility"
+        ],
+        "gates": [
+          "Existing utility access only"
+        ],
+        "choices": [
+          "Main lane",
+          "Patrolled loop",
+          "Reverse exit"
+        ],
+        "camera_clearance": "UE validation pending"
+      },
+      "visual": {
+        "forewarning": "Entry sign",
+        "reveal": "Patrol and storage cover",
+        "spatial_readability": "Clear centre lane and two exits"
+      },
+      "audio": {
+        "sources": [
+          "Existing guard and footstep feedback"
+        ],
+        "occlusion": "World trace; patrol sensing confined to loop",
+        "non_audio_equivalent": "Visible patrol and alert captions"
+      },
+      "risk": {
+        "safe_points": [
+          "Main utility corridor"
+        ],
+        "exposure_windows": [
+          "Patrol turns and cover"
+        ],
+        "pressure": "One bounded guard, no additional wave"
+      },
+      "timing": {
+        "trigger": "Utility unlocked",
+        "hint_policy": "Signs",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Existing guard indicators",
+        "control_plan": "Standard movement"
+      },
+      "failure": {
+        "interrupts": [
+          "Alert",
+          "Reload",
+          "Retreat"
+        ],
+        "recovery": "Either exit; no lock"
+      },
+      "tests": [
+        "Observe and bypass",
+        "Both directions",
+        "Patrol confinement",
+        "No required item or ammunition",
+        "Camera shoulders and checkpoint"
+      ],
+      "test_evidence": []
+    },
+    {
+      "id": "upper.roof_deck",
+      "stage": "Roof approach",
+      "beat_ids": [
+        "upper.parachute"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "12 x 20m deck, exhaust in centre, permanent side verges; no irreversible drop",
+      "arrival": {
+        "entry": "Victory store east",
+        "safe_observation": "West approach and side verges",
+        "first_goal": "Use suit and direct catwalk, or follow sheltered service route",
+        "landmark": "Exhaust markings and two bridge signs"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.roof_store",
+          "upper.roof_lookout",
+          "upper.detector_store"
+        ],
+        "gates": [
+          "Barracks victory; neither bridge requires parachute"
+        ],
+        "choices": [
+          "Protected centre",
+          "Safe verges",
+          "Return west"
+        ],
+        "camera_clearance": "UE pending"
+      },
+      "visual": {
+        "forewarning": "Exhaust sign and hazard stripes",
+        "reveal": "Dual crossings and lookout",
+        "spatial_readability": "Side verges and labelled gates"
+      },
+      "audio": {
+        "sources": [
+          "Original exhaust, wind and creak cues"
+        ],
+        "occlusion": "Positional mix pending",
+        "non_audio_equivalent": "Text and markings"
+      },
+      "risk": {
+        "safe_points": [
+          "Side verges"
+        ],
+        "exposure_windows": [
+          "Exhaust grace and retreat"
+        ],
+        "pressure": "Equip the blast suit against exhaust and wind or use safe verges and the sheltered bridge"
+      },
+      "timing": {
+        "trigger": "Kid defeated",
+        "hint_policy": "Signs and codec hint",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Explicit hazard and counterplay",
+        "control_plan": "Existing item and movement controls"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Reload"
+        ],
+        "recovery": "West return"
+      },
+      "tests": [
+        "Both verges",
+        "Suit equipped vs owned",
+        "Same floor and grace",
+        "Legacy save"
+      ],
+      "test_evidence": [
+        "tools/test_roof_rules.cpp",
+        "tools/test_opening_upper.cpp",
+        "tools/test_j2me_rooms.py"
+      ]
+    },
+    {
+      "id": "upper.roof_lookout",
+      "stage": "Bridge and lookout",
+      "beat_ids": [
+        "upper.parachute"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Two 7m guarded crossings, 18 x 20m lookout; explicit selected-item departure prototype",
+      "arrival": {
+        "entry": "Either bridge",
+        "safe_observation": "Deck before crossing",
+        "first_goal": "Choose exposed or sheltered crossing; inspect lookout",
+        "landmark": "Wind sign, cover and reserve"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.roof_deck",
+          "court.landing"
+        ],
+        "gates": [
+          "Barracks victory; neither bridge requires parachute; selected parachute at explicit departure (provisional)"
+        ],
+        "choices": [
+          "Short direct catwalk with wind exposure",
+          "Longer sheltered service approach beside machinery",
+          "Prototype Hind D counterplay",
+          "Reverse travel",
+          "Depart with parachute selected"
+        ],
+        "camera_clearance": "Actual UE sweep pending"
+      },
+      "visual": {
+        "forewarning": "Both signs show the gate, wind phase and active suit protection",
+        "reveal": "Separate bridges and open lookout",
+        "spatial_readability": "Rail boundaries and labelled safe route"
+      },
+      "audio": {
+        "sources": [
+          "Original wind and bridge creak"
+        ],
+        "occlusion": "Final spatial sound pending",
+        "non_audio_equivalent": "Calm/gust signs and captions"
+      },
+      "risk": {
+        "safe_points": [
+          "Sheltered bridge",
+          "Lookout platform"
+        ],
+        "exposure_windows": [
+          "5s calm / 3s gust"
+        ],
+        "pressure": "Direct route retains wind cap unless suit equipped. Sheltered route has longer approach and transverse machinery screen. Aircraft locks a marked game-space area, readable warning and recovery window; retreat west cancels pressure."
+      },
+      "timing": {
+        "trigger": "Barracks victory; enter actual lookout to engage aircraft",
+        "hint_policy": "Live signs",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Wind state and movement warning",
+        "control_plan": "Normal controls; no inversion"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Reload"
+        ],
+        "recovery": "Return via either bridge, existing store checkpoint"
+      },
+      "tests": [
+        "Both paths in both directions",
+        "No gear beyond parachute required",
+        "Speed cap restores on exit",
+        "No fall at seams",
+        "Actual camera and collision",
+        "Switch the active item mid-gust in both directions",
+        "Crouch and evade without exceeding normal movement limits",
+        "Bridge without parachute",
+        "Compare path cost with/without suit",
+        "Aircraft target LOS, warning zone, recovery-only contact, failed save retry and retreat",
+        "Safe departure without defeating Hind; blocked/failed transfer preserves state"
+      ],
+      "test_evidence": [
+        "tools/test_roof_rules.cpp",
+        "tools/test_opening_upper.cpp",
+        "tools/test_j2me_rooms.py"
+      ]
+    },
+    {
+      "id": "upper.detector_store",
+      "stage": "Separate rooftop survey store",
+      "beat_ids": [
+        "upper.roof_journey"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Room relationship supported by static audit; exact geometry, source conditions and engine behaviour pending.",
+      "arrival": {
+        "entry": "North deck opening; victory access",
+        "safe_observation": "Supported floor and visible return path",
+        "first_goal": "Recover detector or bypass",
+        "landmark": "Survey equipment locker"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.roof_deck"
+        ],
+        "gates": [
+          "Barracks victory; no Hind prerequisite"
+        ],
+        "choices": [
+          "Collect",
+          "Return"
+        ],
+        "camera_clearance": "Native capsule and both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Physical threshold and labelled local equipment",
+        "reveal": "Survey equipment locker",
+        "spatial_readability": "Continuous floor, distinct connected rooms"
+      },
+      "audio": {
+        "sources": [
+          "Existing interaction confirmation cue"
+        ],
+        "occlusion": "UE validation pending",
+        "non_audio_equivalent": "Prompt and caption"
+      },
+      "risk": {
+        "safe_points": [
+          "Arrival pad",
+          "Reversible route"
+        ],
+        "exposure_windows": [
+          "Observe before interaction"
+        ],
+        "pressure": "Optional item; no unrelated puzzle"
+      },
+      "timing": {
+        "trigger": "North deck opening; victory access",
+        "hint_policy": "Local factual objective, optional Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text and physical affordance",
+        "control_plan": "E/X, item selection"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Blocked destination",
+          "Failed save",
+          "Repeated interaction"
+        ],
+        "recovery": "Validated sector checkpoint; no duplicate reward"
+      },
+      "tests": [
+        "Pickup before/after Hind",
+        "Reload",
+        "Return through door"
+      ],
+      "test_evidence": [
+        "tools/test_roof_journey.cpp"
+      ]
+    },
+    {
+      "id": "court.landing",
+      "stage": "Courtyard landing",
+      "beat_ids": [
+        "upper.roof_journey"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Room relationship supported by static audit; exact geometry, source conditions and engine behaviour pending.",
+      "arrival": {
+        "entry": "Explicit parachute departure",
+        "safe_observation": "Supported floor and visible return path",
+        "first_goal": "Observe courtyard and east passage",
+        "landmark": "Landing pad and maintenance access"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.roof_lookout",
+          "court.card_corridor"
+        ],
+        "gates": [
+          "Validated departure; no Hind or detector prerequisite"
+        ],
+        "choices": [
+          "Explore",
+          "Return to roof"
+        ],
+        "camera_clearance": "Native capsule and both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Physical threshold and labelled local equipment",
+        "reveal": "Landing pad and maintenance access",
+        "spatial_readability": "Continuous floor, distinct connected rooms"
+      },
+      "audio": {
+        "sources": [
+          "Existing interaction confirmation cue"
+        ],
+        "occlusion": "UE validation pending",
+        "non_audio_equivalent": "Prompt and caption"
+      },
+      "risk": {
+        "safe_points": [
+          "Arrival pad",
+          "Reversible route"
+        ],
+        "exposure_windows": [
+          "Observe before interaction"
+        ],
+        "pressure": "No forced damage; return is provisional"
+      },
+      "timing": {
+        "trigger": "Explicit parachute departure",
+        "hint_policy": "Local factual objective, optional Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text and physical affordance",
+        "control_plan": "E/X, item selection"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Blocked destination",
+          "Failed save",
+          "Repeated interaction"
+        ],
+        "recovery": "Validated sector checkpoint; no duplicate reward"
+      },
+      "tests": [
+        "Failed save rollback",
+        "Reload at landing",
+        "Maintenance return",
+        "No equipped parachute denial"
+      ],
+      "test_evidence": [
+        "tools/test_roof_journey.cpp"
+      ]
+    },
+    {
+      "id": "court.card_corridor",
+      "stage": "Service passage",
+      "beat_ids": [
+        "upper.roof_journey"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Room relationship supported by static audit; exact geometry, source conditions and engine behaviour pending.",
+      "arrival": {
+        "entry": "East courtyard opening",
+        "safe_observation": "Supported floor and visible return path",
+        "first_goal": "Find separate issue room",
+        "landmark": "Service access"
+      },
+      "topology": {
+        "adjacency": [
+          "court.landing",
+          "court.card_store"
+        ],
+        "gates": [
+          "Landed"
+        ],
+        "choices": [
+          "Continue",
+          "Return"
+        ],
+        "camera_clearance": "Native capsule and both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Physical threshold and labelled local equipment",
+        "reveal": "Service access",
+        "spatial_readability": "Continuous floor, distinct connected rooms"
+      },
+      "audio": {
+        "sources": [
+          "Existing interaction confirmation cue"
+        ],
+        "occlusion": "UE validation pending",
+        "non_audio_equivalent": "Prompt and caption"
+      },
+      "risk": {
+        "safe_points": [
+          "Arrival pad",
+          "Reversible route"
+        ],
+        "exposure_windows": [
+          "Observe before interaction"
+        ],
+        "pressure": "No invented numbered gate"
+      },
+      "timing": {
+        "trigger": "East courtyard opening",
+        "hint_policy": "Local factual objective, optional Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text and physical affordance",
+        "control_plan": "E/X, item selection"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Blocked destination",
+          "Failed save",
+          "Repeated interaction"
+        ],
+        "recovery": "Validated sector checkpoint; no duplicate reward"
+      },
+      "tests": [
+        "Both directions",
+        "No automatic card award"
+      ],
+      "test_evidence": [
+        "tools/test_roof_journey.cpp"
+      ]
+    },
+    {
+      "id": "court.card_store",
+      "stage": "Card 4 issue room",
+      "beat_ids": [
+        "upper.roof_journey"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Room relationship supported by static audit; exact geometry, source conditions and engine behaviour pending.",
+      "arrival": {
+        "entry": "Service corridor",
+        "safe_observation": "Supported floor and visible return path",
+        "first_goal": "Recover Card 4",
+        "landmark": "Security issue locker"
+      },
+      "topology": {
+        "adjacency": [
+          "court.card_corridor",
+          "desert.supply_road"
+        ],
+        "gates": [
+          "Landed"
+        ],
+        "choices": [
+          "Collect",
+          "Return"
+        ],
+        "camera_clearance": "Native capsule and both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Physical threshold and labelled local equipment",
+        "reveal": "Security issue locker",
+        "spatial_readability": "Continuous floor, distinct connected rooms"
+      },
+      "audio": {
+        "sources": [
+          "Existing interaction confirmation cue"
+        ],
+        "occlusion": "UE validation pending",
+        "non_audio_equivalent": "Prompt and caption"
+      },
+      "risk": {
+        "safe_points": [
+          "Arrival pad",
+          "Reversible route"
+        ],
+        "exposure_windows": [
+          "Observe before interaction"
+        ],
+        "pressure": "Separate discovery; no new required door"
+      },
+      "timing": {
+        "trigger": "Service corridor",
+        "hint_policy": "Local factual objective, optional Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text and physical affordance",
+        "control_plan": "E/X, item selection"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Blocked destination",
+          "Failed save",
+          "Repeated interaction"
+        ],
+        "recovery": "Validated sector checkpoint; no duplicate reward"
+      },
+      "tests": [
+        "Card ownership and reload",
+        "Repeat interaction",
+        "Prior cards unaffected"
+      ],
+      "test_evidence": [
+        "tools/test_roof_journey.cpp"
+      ]
+    },
+    {
+      "id": "desert.supply_road",
+      "stage": "Desert I / supply approach",
+      "beat_ids": [
+        "desert.reconnaissance"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Fictional 38 x 20m sector; no new mandatory equipment, card or boss gate",
+      "arrival": {
+        "entry": "East service room opening",
+        "safe_observation": "Sheltered threshold before field",
+        "first_goal": "Choose survey line or perimeter road; observe east checkpoint",
+        "landmark": "Supply lorry and security wall"
+      },
+      "topology": {
+        "adjacency": [
+          "court.card_store",
+          "desert.vehicle_post"
+        ],
+        "gates": [
+          "Courtyard access; east opening to vehicle post"
+        ],
+        "choices": [
+          "Detector-led central survey",
+          "South supply road",
+          "North perimeter verge",
+          "Return west"
+        ],
+        "camera_clearance": "UE pending"
+      },
+      "visual": {
+        "forewarning": "Road surface, survey sign, visible checkpoint",
+        "reveal": "Local detector echoes only with selected item",
+        "spatial_readability": "Safe verge, broken central field and lorry silhouette"
+      },
+      "audio": {
+        "sources": [
+          "Original survey cue, existing injury feedback"
+        ],
+        "occlusion": "UE positional mix pending",
+        "non_audio_equivalent": "World and radar markers, caption"
+      },
+      "risk": {
+        "safe_points": [
+          "Perimeter roads",
+          "Lorry approach"
+        ],
+        "exposure_windows": [
+          "Local fictional hazard contact only"
+        ],
+        "pressure": "Detector reveals local hazards, does not remove them; no required damage"
+      },
+      "timing": {
+        "trigger": "Actual sector entry and selected detector",
+        "hint_policy": "Local signs and optional Schneider guidance",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Detector return caption and position markers",
+        "control_plan": "Existing item window and movement"
+      },
+      "failure": {
+        "interrupts": [
+          "Damage",
+          "Unequip",
+          "Reload",
+          "Retreat",
+          "Failed reserve save"
+        ],
+        "recovery": "Reversible courtyard path; hazard state resets on reload, no stock farming"
+      },
+      "tests": [
+        "Long-frame contact and same-floor filtering",
+        "No repeated damage from spent tile",
+        "Both safe verge centerlines",
+        "Detector equipped versus owned",
+        "Lorry capped durable award",
+        "Return and later tank staging"
+      ],
+      "test_evidence": [
+        "tools/test_desert_rules.cpp"
+      ]
+    },
+    {
+      "id": "desert.vehicle_post",
+      "stage": "Tank / vehicle post",
+      "beat_ids": [
+        "desert.tank"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Vehicle post and personnel approach; no canonical room coordinates asserted.",
+      "arrival": {
+        "entry": "East supply road",
+        "safe_observation": "West threshold before engagement",
+        "first_goal": "Observe vehicle cycle and prepare from supply lorry",
+        "landmark": "Armoured vehicle and eastern security checkpoint"
+      },
+      "topology": {
+        "adjacency": [
+          "desert.supply_road",
+          "b2.personnel_approach"
+        ],
+        "gates": [
+          "Courtyard access; eastern personnel approach open; inspection controls actual B2 entry"
+        ],
+        "choices": [
+          "Observe",
+          "Use game-mine interaction",
+          "Retreat for supplies"
+        ],
+        "camera_clearance": "UE pending"
+      },
+      "visual": {
+        "forewarning": "Vehicle silhouette, wheel-worn yard and warning caption",
+        "reveal": "Movement cycle and authored game contact markers",
+        "spatial_readability": "Three lanes and edge refuge"
+      },
+      "audio": {
+        "sources": [
+          "Warning, movement, settle and credit cues"
+        ],
+        "occlusion": "Pending",
+        "non_audio_equivalent": "Motion and captions"
+      },
+      "risk": {
+        "safe_points": [
+          "West threshold",
+          "Outer edges"
+        ],
+        "exposure_windows": [
+          "Read movement and wait"
+        ],
+        "pressure": "Abstract contact event; no mandatory damage"
+      },
+      "timing": {
+        "trigger": "Actual arena engagement",
+        "hint_policy": "Optional character-specific Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Motion and credit captions",
+        "control_plan": "Existing weapon window and interaction"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Death/reload",
+          "Failed save"
+        ],
+        "recovery": "Durable credits and capped nearby resupply"
+      },
+      "tests": [
+        "Complete at 30/60/120 Hz",
+        "Failed save retains stock and credit",
+        "Retreat preserves committed progress",
+        "Native clearance and visibility"
+      ],
+      "test_evidence": [
+        "tools/test_tank_game.cpp"
+      ]
+    },
+    {
+      "id": "b2.personnel_approach",
+      "stage": "B2 personnel approach",
+      "beat_ids": [
+        "b2.identity"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional 3D adaptation of original uniform entrance; exact source placement and UE clearance pending.",
+      "arrival": {
+        "entry": "East vehicle yard",
+        "safe_observation": "Protected approach or receiving-side egress",
+        "first_goal": "Prepare appropriate disguise in privacy",
+        "landmark": "Duty booth and changing screen"
+      },
+      "topology": {
+        "adjacency": [
+          "desert.vehicle_post",
+          "b2.receiving"
+        ],
+        "gates": [
+          "Courtyard access"
+        ],
+        "choices": [
+          "Observe",
+          "Change behind screen",
+          "Return west",
+          "Request inspection"
+        ],
+        "camera_clearance": "UE both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Personnel signage, booth, inspection mark",
+        "reveal": "Operator proxy and shutter",
+        "spatial_readability": "Screen, inspection mark and open return route"
+      },
+      "audio": {
+        "sources": [
+          "Existing check and confirmation cues"
+        ],
+        "occlusion": "Native mix pending",
+        "non_audio_equivalent": "Officer subtitles and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "South privacy screen",
+          "Receiving hall"
+        ],
+        "exposure_windows": [
+          "1.2s check"
+        ],
+        "pressure": "Wrong attire or suspicious behaviour refuses entry; no invented combat attack."
+      },
+      "timing": {
+        "trigger": "East vehicle yard",
+        "hint_policy": "Optional contextual Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Officer dialogue and status",
+        "control_plan": "Existing uniform, holster and interact"
+      },
+      "failure": {
+        "interrupts": [
+          "Movement",
+          "Alert",
+          "Wrong attire",
+          "Failed save"
+        ],
+        "recovery": "Retreat, clear alert, recheck; safe interior egress"
+      },
+      "tests": [
+        "All eligibility combinations",
+        "No clearance without completed check",
+        "Save failure and retry",
+        "Same-floor and line of sight",
+        "No closure on capsule",
+        "Both directions"
+      ],
+      "test_evidence": [
+        "tools/test_b2_entry.cpp"
+      ]
+    },
+    {
+      "id": "b2.receiving",
+      "stage": "B2 receiving hall",
+      "beat_ids": [
+        "b2.identity"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional 3D adaptation of original uniform entrance; exact source placement and UE clearance pending.",
+      "arrival": {
+        "entry": "Successful personnel inspection",
+        "safe_observation": "Protected approach or receiving-side egress",
+        "first_goal": "Follow the works sign east or return to the personnel shutter",
+        "landmark": "Receiving sign and return shutter"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.personnel_approach",
+          "b2.drainage"
+        ],
+        "gates": [
+          "Tank victory and owned worn enemy uniform; calm, holstered, stationary, clear local inspection"
+        ],
+        "choices": [
+          "Enter",
+          "Exit without inspection",
+          "Recheck on reentry"
+        ],
+        "camera_clearance": "UE both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Personnel signage, booth, inspection mark",
+        "reveal": "Operator proxy and shutter",
+        "spatial_readability": "Screen, inspection mark and open return route"
+      },
+      "audio": {
+        "sources": [
+          "Existing check and confirmation cues"
+        ],
+        "occlusion": "Native mix pending",
+        "non_audio_equivalent": "Officer subtitles and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "South privacy screen",
+          "Receiving hall"
+        ],
+        "exposure_windows": [
+          "1.2s check"
+        ],
+        "pressure": "No universal immunity; future interior patrols independent."
+      },
+      "timing": {
+        "trigger": "Successful personnel inspection",
+        "hint_policy": "Optional contextual Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Officer dialogue and status",
+        "control_plan": "Existing uniform, holster and interact"
+      },
+      "failure": {
+        "interrupts": [
+          "Movement",
+          "Alert",
+          "Wrong attire",
+          "Failed save"
+        ],
+        "recovery": "Retreat, clear alert, recheck; safe interior egress"
+      },
+      "tests": [
+        "All eligibility combinations",
+        "No clearance without completed check",
+        "Save failure and retry",
+        "Same-floor and line of sight",
+        "No closure on capsule",
+        "Both directions"
+      ],
+      "test_evidence": [
+        "tools/test_b2_entry.cpp"
+      ]
+    },
+    {
+      "id": "b2.drainage",
+      "stage": "B2 1F works entrance",
+      "beat_ids": [
+        "b2.works"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "Receiving east opening at X 34200",
+        "safe_observation": "Drain grilles and lane mouth",
+        "first_goal": "Reach north lift",
+        "landmark": "Drain grilles and lane mouth"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.receiving",
+          "b2.weighbridge",
+          "b2.north_lift",
+          "b2.radio_recess"
+        ],
+        "gates": [
+          "Open mouth after personnel admission"
+        ],
+        "choices": [
+          "Choose the protected drain walk or the lane",
+          "Return via b2.receiving"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Drain grilles and lane mouth",
+        "reveal": "Unobstructed view of the machine from safety",
+        "spatial_readability": "Choose the protected drain walk or the lane"
+      },
+      "audio": {
+        "sources": [
+          "Works cycle and spatial cues"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Drain grilles and lane mouth"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Stay clear of the moving lane"
+      },
+      "timing": {
+        "trigger": "Receiving east opening at X 34200",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Reverse via b2.receiving. Retry the interaction locally."
+      },
+      "tests": [
+        "Choose the protected drain walk or the lane",
+        "Return from both directions",
+        "Reload after success and failed writes"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.weighbridge",
+      "stage": "B2 1F lane",
+      "beat_ids": [
+        "b2.works"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "First bay beside X 35200",
+        "safe_observation": "Scale stripes and numbered bays",
+        "first_goal": "Cross to the east or hold the dozer on its scale",
+        "landmark": "Scale stripes and numbered bays"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.drainage",
+          "b2.north_lift"
+        ],
+        "gates": [
+          "Direct works lane via three passing bays"
+        ],
+        "choices": [
+          "Use a passing bay, hold at west dwell or return to the drain",
+          "Return via b2.drainage"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Scale stripes and numbered bays",
+        "reveal": "Three recesses visible from the west",
+        "spatial_readability": "Use a passing bay, hold at west dwell or return to the drain"
+      },
+      "audio": {
+        "sources": [
+          "Works cycle and spatial cues"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Scale stripes and numbered bays"
+        ],
+        "exposure_windows": [
+          "1.6 s warning and 2.4 s west dwell"
+        ],
+        "pressure": "Machine yields on obstruction, never advances through a player"
+      },
+      "timing": {
+        "trigger": "First bay beside X 35200",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Reverse via b2.drainage. Retry the interaction locally."
+      },
+      "tests": [
+        "Use a passing bay, hold at west dwell or return to the drain",
+        "Return from both directions",
+        "Reload after success and failed writes"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.north_lift",
+      "stage": "B2 1F lift junction",
+      "beat_ids": [
+        "b2.lift"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "North ascent at (38200, 520) and south return at (38200, −300)",
+        "safe_observation": "Paired landing marks and door 05",
+        "first_goal": "Reach the roof issue store",
+        "landmark": "Paired landing marks and door 05"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.drainage",
+          "b2.weighbridge",
+          "b2.roof_loop",
+          "b2.lower_lobby"
+        ],
+        "gates": [
+          "Staggered drain walk, independent of the dozer",
+          "Time a crossing or hold the machine on the scale",
+          "North control goes up only. The return arrives from the south lift."
+        ],
+        "choices": [
+          "Lift, inspect closed door or return west",
+          "Return via b2.drainage"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Paired landing marks and door 05",
+        "reveal": "North up to roof. South arrivals only.",
+        "spatial_readability": "Lift, inspect closed door or return west"
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Paired landing marks and door 05"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Stand clear of console"
+      },
+      "timing": {
+        "trigger": "Junction at X 38200",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Reverse via b2.drainage. Retry the interaction locally."
+      },
+      "tests": [
+        "Lift, inspect closed door or return west",
+        "Return from both directions",
+        "Reload after success and failed writes"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.roof_loop",
+      "stage": "B2 Roof plant",
+      "beat_ids": [
+        "b2.lift"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "North lift upstairs, Z 589",
+        "safe_observation": "Petrol bands, plant island",
+        "first_goal": "Circle the plant towards the issue store",
+        "landmark": "Petrol bands, plant island"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.south_lift",
+          "b2.card5_store"
+        ],
+        "gates": [
+          "Manual north lift after destination validation and successful checkpoint"
+        ],
+        "choices": [
+          "Take either side of the plant to the store or the south control",
+          "Return via b2.south_lift"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Petrol bands, plant island",
+        "reveal": "Paths merge at X 40320",
+        "spatial_readability": "Two routes converge at the east junction. The south lift is on the store side of the plant."
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Petrol bands, plant island"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Roof perimeter remains closed"
+      },
+      "timing": {
+        "trigger": "North lift upstairs, Z 589",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Return on the south lift, with or without Card 5."
+      },
+      "tests": [
+        "Follow either path to the south control with the locker untouched",
+        "Return from both directions",
+        "Reload after success and failed writes"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.south_lift",
+      "stage": "B2 roof south lift",
+      "beat_ids": [
+        "b2.lift"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "South console (40320, −820) on the roof",
+        "safe_observation": "Store junction, east of the plant",
+        "first_goal": "Descend to 1F",
+        "landmark": "South lift sign"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.roof_loop",
+          "b2.north_lift"
+        ],
+        "gates": [
+          "Descent after landing and save validation. No Card 5 requirement."
+        ],
+        "choices": [
+          "Return to 1F",
+          "Go back to the store"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Stripe to south console",
+        "reveal": "1F exit beside Door 05",
+        "spatial_readability": "The north arrival has no down control."
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "South lift waiting area"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Stand clear of console"
+      },
+      "timing": {
+        "trigger": "Manual interaction beside the south control",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Retry from the same spot on failure. Ride the north lift again from 1F if the card was missed."
+      },
+      "tests": [
+        "Come back with and without Card 5",
+        "Fail descent and retry",
+        "Reload downstairs and check the upper loop remains reachable"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.card5_store",
+      "stage": "B2 Roof issue store",
+      "beat_ids": [
+        "b2.issue"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "Single east doorway at X 40600",
+        "safe_observation": "Issue 05 console",
+        "first_goal": "Collect Card 5 deliberately",
+        "landmark": "Issue 05 console"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.roof_loop"
+        ],
+        "gates": [
+          "Both sides of the plant lead to a single store entrance"
+        ],
+        "choices": [
+          "Take the card or return later",
+          "Return via b2.roof_loop"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Issue 05 console",
+        "reveal": "Door 05 is downstairs",
+        "spatial_readability": "Take the card or return later"
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Issue 05 console"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "No duplicate card or remote pickup"
+      },
+      "timing": {
+        "trigger": "Single east doorway at X 40600",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Reverse via b2.roof_loop. Retry the interaction locally."
+      },
+      "tests": [
+        "Take the card or return later",
+        "Return from both directions",
+        "Reload after success and failed writes"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.lower_lobby",
+      "stage": "B2 1F lower lobby",
+      "beat_ids": [
+        "b2.issue"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "Door 05 at X 38600",
+        "safe_observation": "Numbered signs on both sides",
+        "first_goal": "Look south for the basement lift",
+        "landmark": "Numbered signs on both sides"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.north_lift",
+          "b2.pump_hall"
+        ],
+        "gates": [
+          "Admission and the exact card recovered at the roof locker"
+        ],
+        "choices": [
+          "Go down or turn back for the optional antenna",
+          "Return via b2.north_lift"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Numbered signs on both sides",
+        "reveal": "South lift to the basement beyond Door 05",
+        "spatial_readability": "Enter and return after collecting Card 5"
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Numbered signs on both sides"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Decide whether to go below or check the radio recess first"
+      },
+      "timing": {
+        "trigger": "Door 05 at X 38600",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Reverse via b2.north_lift. Retry the interaction locally."
+      },
+      "tests": [
+        "Enter and return after collecting Card 5",
+        "Return from both directions",
+        "Reload after success and failed writes"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.radio_recess",
+      "stage": "B2 drain radio recess",
+      "beat_ids": [
+        "b2.radio_recess"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "1F (35380, -810)",
+        "safe_observation": "Radio spares sign",
+        "first_goal": "E/X at the antenna box",
+        "landmark": "Radio spares sign"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.drainage"
+        ],
+        "gates": [
+          "1F admission"
+        ],
+        "choices": [
+          "Take the detour or pass it completely",
+          "Leave via the drain with or without the aerial"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Radio spares sign",
+        "reveal": "Schneider can be heard in the basement",
+        "spatial_readability": "Take the detour or pass it completely"
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Radio spares sign"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Manual choice, no forced delay"
+      },
+      "timing": {
+        "trigger": "1F (35380, -810)",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Leave via the drain with or without the aerial"
+      },
+      "tests": [
+        "Take the detour or pass it completely",
+        "Leave via the drain with or without the aerial",
+        "Interrupt the write, retry and reload"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.pump_hall",
+      "stage": "B2 basement pump hall",
+      "beat_ids": [
+        "b2.pump_hall"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "1F (39100, -620) to basement (39100, -300)",
+        "safe_observation": "White stripe around pump island",
+        "first_goal": "E/X at the local departure control",
+        "landmark": "White stripe around pump island"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.records",
+          "b2.north_lift",
+          "b2.contact_room"
+        ],
+        "gates": [
+          "Card 5 at Door 05"
+        ],
+        "choices": [
+          "Try the two paths and leave without collecting anything",
+          "North lift (38400, 680) to 1F"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "White stripe around pump island",
+        "reveal": "Reach the basement, then return by the north lift",
+        "spatial_readability": "Try the two paths and leave without collecting anything"
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "White stripe around pump island"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Manual choice, no forced delay"
+      },
+      "timing": {
+        "trigger": "1F (39100, -620) to basement (39100, -300)",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "North lift (38400, 680) to 1F"
+      },
+      "tests": [
+        "Try the two paths and leave without collecting anything",
+        "North lift (38400, 680) to 1F",
+        "Interrupt the write, retry and reload"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.records",
+      "stage": "B2 basement records room",
+      "beat_ids": [
+        "b2.records"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "Basement (36000, 440)",
+        "safe_observation": "Records sign at X 36500",
+        "first_goal": "E/X at the west locker",
+        "landmark": "Records sign at X 36500"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.pump_hall",
+          "b2.contact_room"
+        ],
+        "gates": [
+          "Reached basement"
+        ],
+        "choices": [
+          "Pick up the card with and without the radio antenna",
+          "Rejoin either path and return via the north lift"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Records sign at X 36500",
+        "reveal": "Secure Card 6 without revealing the impostor",
+        "spatial_readability": "Pick up the card with and without the radio antenna"
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Records sign at X 36500"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Manual choice, no forced delay"
+      },
+      "timing": {
+        "trigger": "Basement (36000, 440)",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Rejoin either path and return via the north lift"
+      },
+      "tests": [
+        "Pick up the card with and without the radio antenna",
+        "Rejoin either path and return via the north lift",
+        "Interrupt the write, retry and reload"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.contact_room",
+      "stage": "B2 basement interview room",
+      "beat_ids": [
+        "b2.pump_hall"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Reserved staging for cin.12.impostor only. No conversation, reveal or trap is bound.",
+      "arrival": {
+        "entry": "East from pump hall or north via records",
+        "safe_observation": "Label on east door",
+        "first_goal": "Read the adjoining rooms",
+        "landmark": "Interview desk"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.pump_hall",
+          "b2.records"
+        ],
+        "gates": [
+          "None after descending"
+        ],
+        "choices": [
+          "Return to the pump hall",
+          "Exit into records"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Interview sign",
+        "reveal": "Two doorways and an empty desk",
+        "spatial_readability": "Cross to the records door or leave to the east"
+      },
+      "audio": {
+        "sources": [
+          "No performance"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Both doorways"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Manual choice, no forced delay"
+      },
+      "timing": {
+        "trigger": "None. Space only.",
+        "hint_policy": "No false lead before verification",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Leave either way without story changes"
+      },
+      "tests": [
+        "Leave via the records doorway",
+        "Leave via the east opening",
+        "Check no encounter or radio fact fires"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
       ]
     }
   ]

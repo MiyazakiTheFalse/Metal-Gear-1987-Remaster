@@ -83,16 +83,24 @@ pub fn step_guard(frame: GuardFrame) -> GuardResult {
         && distance <= frame.hearing_range_m {
         unit_clamped(frame.noise) * (1.0 - distance / frame.hearing_range_m).max(0.0)
     } else { 0.0 };
-    let gain = dt * (visual * 2.4 + sound * 1.1);
-    let decay = if gain > 0.005 { 0.0 } else { dt * 0.12 };
-    let suspicion = (unit_clamped(frame.suspicion) + gain - decay).clamp(0.0, 1.0);
+    // Sound provides investigation evidence, not visual confirmation.
+    let seen = visual >= 0.025;
+    let heard = sound >= 0.06;
+    let old = unit_clamped(frame.suspicion);
+    let suspicion = if seen {
+        (old + dt * (visual * 1.25 + if heard { sound * 0.55 } else { 0.0 })).min(1.0)
+    } else if heard && old < 0.58 {
+        (old + dt * sound * 0.55).min(0.58)
+    } else if !heard || old > 0.58 {
+        (old - dt * 0.23).max(if heard { 0.58 } else { 0.0 })
+    } else { old };
     let state = if suspicion >= 0.99 { ALERT }
         else if suspicion >= 0.68 { SEARCH }
         else if suspicion >= 0.22 { INVESTIGATE }
         else { PATROL };
     GuardResult {
-        suspicion, state, sees_player: has_sight as u32,
-        hears_player: (sound > 0.01) as u32,
+        suspicion, state, sees_player: seen as u32,
+        hears_player: heard as u32,
         visual_threat: visual, sound_threat: sound
     }
 }
@@ -145,6 +153,29 @@ mod tests {
     #[test] fn invalid_numbers_do_not_poison_output() {
         let mut f=sample(); f.noise=f32::NAN; f.suspicion=f32::NAN;
         assert!(step_guard(f).suspicion.is_finite());
+    }
+    #[test] fn sound_alone_never_confirms_alert() {
+        let mut f=sample(); f.line_of_sight=0; f.noise=1.0;
+        for _ in 0..600 { let r=step_guard(f); assert!(r.state<ALERT); f.suspicion=r.suspicion; }
+        assert!((f.suspicion-0.58).abs()<0.001);
+    }
+    #[test] fn ordinary_exposure_has_readable_window() {
+        for hz in [30.0,60.0,120.0] {
+            let mut f=sample(); f.player_pos.x=5.0; f.vision_range_m=12.0;
+            f.hearing_range_m=11.0; f.noise=0.3; f.delta_seconds=1.0/hz;
+            let mut t=0.0; let mut warning=None;
+            while t<4.0 {
+                let r=step_guard(f); t+=f.delta_seconds; f.suspicion=r.suspicion;
+                if r.state>=INVESTIGATE && warning.is_none(){warning=Some(t);}
+                if r.state==ALERT{break;}
+            }
+            assert!(t<2.0 && t-warning.unwrap()>=0.75);
+        }
+    }
+    #[test] fn weak_or_occluded_noise_does_not_accumulate() {
+        let mut f=sample(); f.line_of_sight=0; f.noise=0.04;
+        for _ in 0..600 { f.suspicion=step_guard(f).suspicion; }
+        assert_eq!(f.suspicion,0.0);
     }
     #[test] fn ffi_rejects_null() {
         assert_eq!(unsafe {mg_step_guard(std::ptr::null(), std::ptr::null_mut())},0);
