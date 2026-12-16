@@ -63,3 +63,7 @@ Existing melee, cover, body evidence, guard cooperation, time and optional rewar
 ## Series identity integration
 
 [Doctrine 025](DOCTRINE_025_SERIES_IDENTITY.md) applies this gate alongside all relevant specialist doctrines and the [convention matrix](../data/series_conventions.csv). A convention is not a reason to add a separate system. Prefer its meaningful function using the existing vocabulary; record the interaction and the counterexample.
+
+### Worked implementation: props as part of the existing sound vocabulary
+
+A truck panel or bed frame can be tapped using the existing melee input when actual character contact is absent. Existing collision and material, line of contact, finite investigation, wall knock cooldown, guard evidence priority, placement, risk and route choice now interact. Noise comes from the contacted object; the caption names the material, never a hidden guard. The lift and shutter use the mechanism's own floor layer, not a mission actor transform. No new resource or scripted mandatory solution. Counterexamples: inaccessible decorative trim, protected cache/door, guard in reach, other floor, confirmed combat and body/report evidence. See security response design for native acceptance.

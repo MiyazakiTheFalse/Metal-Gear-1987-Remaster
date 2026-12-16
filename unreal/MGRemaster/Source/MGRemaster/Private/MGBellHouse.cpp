@@ -26,12 +26,12 @@ void SetBellDoor(AStaticMeshActor* Door,bool Open){
 
 // Reuse the existing metal clank at the mechanism. Report its location once,
 // never the player's location or the contents of the opening inventory.
-void RingMechanism(AMGGrayFoxMission* Mission,const FVector& At,float Radius){
+void RingMechanism(AMGGrayFoxMission* Mission,const FVector& At,float Radius,double SourceFloorZ){
     if(auto* Sound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Feedback/knock_metal.knock_metal")))
         UGameplayStatics::PlaySoundAtLocation(Mission,Sound,At,.8f);
     for(TActorIterator<AMGGuardActor> It(Mission->GetWorld());It;++It){
-        if(FVector::DistSquared(It->GetActorLocation(),At)<=FMath::Square(double(Radius)))
-            It->HearWallKnock(At,FVector::ZeroVector,Radius,Mission);
+        if(FVector::DistSquared2D(It->GetActorLocation(),At)<=FMath::Square(double(Radius)))
+            It->HearEnvironmentalSound(At,FVector::ZeroVector,Radius,SourceFloorZ,Mission);
     }
 }
 }
@@ -223,7 +223,7 @@ bool AMGGrayFoxMission::InteractBellHouse(AMGPlayerCharacter* Player,EBellUse Us
             return true;
         }
         RefreshBellHouse();
-        RingMechanism(this,FVector(YardGate.X,YardGate.Y,30),float(ShutterRange));
+        RingMechanism(this,FVector(YardGate.X,YardGate.Y,GroundZ+130),float(ShutterRange),GroundZ+89);
         Player->NotifyFeedback(TEXT("SHUTTER CLANG / 1F YARD RETURN OPEN"),TEXT("select"));
         return true;
     }
@@ -243,7 +243,9 @@ bool AMGGrayFoxMission::InteractBellHouse(AMGPlayerCharacter* Player,EBellUse Us
     }
     if(Player->IsInCover())Player->LeaveCover();
     RefreshBellHouse();
-    RingMechanism(this,FVector(Car.X,LowerLip-30,35),float(BrakeRange));
+    const bool Top=ServiceCar.AtTop;
+    const double BrakeFloor=Top?LoftZ:GroundZ;
+    RingMechanism(this,FVector(Car.X,Top?UpperLip+30:LowerLip-30,BrakeFloor+135),float(BrakeRange),BrakeFloor+89);
     Player->NotifyFeedback(Riding?TEXT("LIFT BRAKE / DOORS CLOSED"):TEXT("LIFT CALLED / BRAKE RELEASED"),TEXT("select"));
     return true;
 }

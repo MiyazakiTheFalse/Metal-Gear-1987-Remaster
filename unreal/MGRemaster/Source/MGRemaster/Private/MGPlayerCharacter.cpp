@@ -1236,6 +1236,30 @@ void AMGPlayerCharacter::UseItem()
     }
     else NotifyFeedback(TEXT("EQUIP A RATION FIRST"), TEXT("denied"));
 }
+bool AMGPlayerCharacter::TryTapProp(const FVector& Origin,const FVector& Forward,float Now)
+{
+    // Existing melee input, only after actual guard/boss contact is excluded.
+    // The low trace reaches the bed frame or truck panel, not decorative art.
+    const FVector Start=Origin+FVector(0,0,-30);
+    FHitResult Hit;FCollisionQueryParams Query(SCENE_QUERY_STAT(MGPropTap),false,this);
+    if(!GetWorld()->LineTraceSingleByChannel(Hit,Start,Start+Forward*165.f,ECC_Visibility,Query))return false;
+    const auto* Actor=Hit.GetActor();const auto* Surface=Hit.GetComponent();
+    if(!IsValid(Actor)||!IsValid(Surface))return false;
+    const bool Metal=Actor->ActorHasTag(TEXT("TruckCab"))&&Surface->ComponentHasTag(TEXT("MG_Surface_Metal"));
+    const bool Wood=Actor->ActorHasTag(TEXT("Bed"))&&Surface->ComponentHasTag(TEXT("MG_Surface_Wood"));
+    if(!SecurityResponse::PropTap(Metal||Wood,Actor->ActorHasTag(TEXT("MG_Breachable")),Hit.bBlockingHit,Hit.Distance,Hit.ImpactNormal.Z))return false;
+    MeleeVisualTimer=0.f;MeleeComboStep=0;LastMeleeTime=-100.f;
+    // Share the wall-knock cooldown; alternating objects is not a stun lock.
+    if(Now<NextWallKnockTime)return true;
+    NextWallKnockTime=Now+.70f;WallKnockVisualTimer=.30f;
+    const TCHAR* Ref=Metal?TEXT("/Game/Feedback/knock_metal.knock_metal"):TEXT("/Game/Feedback/knock_wood.knock_wood");
+    if(auto* Sound=LoadObject<USoundBase>(nullptr,Ref))
+        UGameplayStatics::PlaySoundAtLocation(this,Sound,Hit.ImpactPoint,.70f);
+    NotifyFeedback(Metal?TEXT("METAL PANEL / CLANG"):TEXT("BED FRAME / TAP"),NAME_None);
+    for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It)
+        if(IsValid(*It))It->HearEnvironmentalSound(Hit.ImpactPoint,Hit.ImpactNormal,SecurityResponse::PropRadius(Metal),Origin.Z,this);
+    return true;
+}
 void AMGPlayerCharacter::MeleeAttack()
 {
     if(!GetWorld()||!Controller||!Combat::CanMelee(Health>0.f,GetCharacterMovement()->IsMovingOnGround(),
@@ -1254,7 +1278,6 @@ void AMGPlayerCharacter::MeleeAttack()
     MeleeComboStep = (Now - LastMeleeTime > 1.0f) ? 1 : (MeleeComboStep % 3) + 1;
     LastMeleeTime = Now;
     MeleeVisualTimer = 0.22f;
-    CombatNoiseTimer = 0.45f;
     const FVector Forward = FRotator(0.f, Controller->GetControlRotation().Yaw, 0.f).Vector();
     const FVector Origin = GetActorLocation();
     AMGGuardActor* Target = nullptr;
@@ -1278,6 +1301,7 @@ void AMGPlayerCharacter::MeleeAttack()
     }
     if (Target)
     {
+        CombatNoiseTimer=0.45f;
         const float ComboCredit[3] = {35.f, 35.f, 40.f};
         const bool Down=Target->ApplyUnarmedContact(ComboCredit[MeleeComboStep-1],this);
         if(Down)RecordMissionEvent(MissionRecord::Event::Knockout);
@@ -1295,8 +1319,11 @@ void AMGPlayerCharacter::MeleeAttack()
             const bool Clear=!GetWorld()->LineTraceSingleByChannel(Hit,Origin+FVector(0,0,44),
                 It->GetActorLocation()+FVector(0,0,44),ECC_Visibility,Q)||Hit.GetActor()==*It;
             if(!Clear)continue;
+            CombatNoiseTimer=0.45f;
             UGameplayStatics::ApplyDamage(*It,35.f,Controller,this,UDamageType::StaticClass());return;
         }
+        if(TryTapProp(Origin,Forward,Now))return;
+        CombatNoiseTimer=0.45f;
         NotifyFeedback(TEXT("UNARMED STRIKE — NO TARGET"),TEXT("whoosh"));
     }
 }

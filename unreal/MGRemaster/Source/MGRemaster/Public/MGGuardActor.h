@@ -44,6 +44,7 @@ public:
     float GetRecoveryRemaining() const { return RecoveryRemaining; }
     // Sound stimulus carries a world location, never Snake's position.
     void HearWallKnock(const FVector& SoundLocation, const FVector& WallNormal, float HearingRadius, AActor* SoundInstigator);
+    void HearEnvironmentalSound(const FVector& SoundLocation,const FVector& SurfaceNormal,float HearingRadius,double SourceFloorZ,AActor* SoundInstigator);
     bool IsInvestigatingNoise() const { return DistractionPhase != EDistractionPhase::None; }
 
 private:

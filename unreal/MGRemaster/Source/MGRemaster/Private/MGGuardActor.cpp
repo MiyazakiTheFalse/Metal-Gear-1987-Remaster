@@ -95,9 +95,14 @@ void AMGGuardActor::DiscoverBody(){
 }
 void AMGGuardActor::HearWallKnock(const FVector& SoundLocation, const FVector& WallNormal, float HearingRadius, AActor* SoundInstigator)
 {
-    if(!SecurityResponse::SoundMayRedirect(InvestigationEvidence,bSocialSentry))return;
     const double SourceZ=IsValid(SoundInstigator)?SoundInstigator->GetActorLocation().Z:SoundLocation.Z;
-    if (!GetWorld() || !SecurityResponse::CanDistract(SecurityResponse::SameFloor(SourceZ-GetActorLocation().Z),IsIncapacitated(),bCombatMemory,AwarenessState)) return;
+    HearEnvironmentalSound(SoundLocation,WallNormal,HearingRadius,SourceZ,SoundInstigator);
+}
+void AMGGuardActor::HearEnvironmentalSound(const FVector& SoundLocation,const FVector& WallNormal,float HearingRadius,double SourceFloorZ,AActor* SoundInstigator)
+{
+    if(!SecurityResponse::SoundMayRedirect(InvestigationEvidence,bSocialSentry))return;
+    // The producing prop/mechanism owns its layer, not an unrelated mission actor.
+    if (!GetWorld() || !SecurityResponse::CanDistract(SecurityResponse::SameFloor(SourceFloorZ-GetActorLocation().Z),IsIncapacitated(),bCombatMemory,AwarenessState)) return;
     const float Distance = FVector::Dist2D(GetActorLocation(), SoundLocation);
     if (Distance > HearingRadius) return;
     const FVector GuardSide = (GetActorLocation() - SoundLocation).GetSafeNormal2D();
@@ -113,7 +118,7 @@ void AMGGuardActor::HearWallKnock(const FVector& SoundLocation, const FVector& W
     const bool bSourceWallOccludes = FVector::DotProduct(GuardSide, WallNormal) < -0.10f;
     const bool bOtherObstacle = bBlocked &&
         FVector::Dist(Obstacle.ImpactPoint, SoundLocation + FVector(0.f, 0.f, 18.f)) > 28.f;
-    if (Distance > HearingRadius * ((bSourceWallOccludes || bOtherObstacle) ? 0.55f : 1.f)) return;
+    if (!SecurityResponse::SoundReach(Distance,HearingRadius,bSourceWallOccludes||bOtherObstacle)) return;
 
     const bool Active=DistractionPhase!=EDistractionPhase::None;
     const bool SameSource=Active&&bHasKnockSource&&FVector::Dist2D(LastKnockSource,SoundLocation)<180.;

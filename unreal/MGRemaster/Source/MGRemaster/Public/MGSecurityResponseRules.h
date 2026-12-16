@@ -7,6 +7,15 @@ constexpr bool SameFloor(double dz){return dz>-110.&&dz<110.;}
 constexpr bool CanDistract(bool sameFloor,bool down,bool combatMemory,unsigned awareness){
     return sameFloor&&!down&&!combatMemory&&awareness<2;
 }
+// Authored fictional game stimuli, not physical acoustics. A tagged prop
+// must be the first actual contact, not a floor, person or mission device.
+constexpr bool PropTap(bool resonant,bool protectedProp,bool blocking,double distance,double normalZ){
+    return resonant&&!protectedProp&&blocking&&distance>=0.&&distance<=165.&&normalZ>-.22&&normalZ<.22;
+}
+constexpr float PropRadius(bool metal){return metal?850.f:500.f;}
+constexpr bool SoundReach(double distance,float radius,bool occluded){
+    return distance>=0.&&radius>0.f&&distance<=radius*(occluded?.55f:1.f);
+}
 enum class Evidence{None,Sound,Radio,Body};
 // Observed colleagues are stronger evidence than an unexplained sound. Neither
 // a knock nor a radio cue can erase that evidence or confirmed combat memory.

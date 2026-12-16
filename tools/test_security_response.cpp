@@ -4,6 +4,16 @@
 int main(){
     using namespace SecurityResponse;
     static_assert(BodyVisible(true,true,true,650,.57));
+    static_assert(PropRadius(true)>PropRadius(false));
+    for(unsigned mask=0;mask<8;++mask)
+        assert(PropTap(mask&1,mask&2,mask&4,100.,0.)==(mask==5));
+    static_assert(!PropTap(true,false,true,166.,0.)&&!PropTap(true,false,true,100.,1.));
+    static_assert(!PropTap(true,false,true,-1.,0.)&&PropTap(true,false,true,165.,.1));
+    static_assert(SoundReach(850.,850.f,false)&&!SoundReach(851.,850.f,false));
+    static_assert(SoundReach(460.,850.f,true)&&!SoundReach(500.,850.f,true));
+    // Lower and upper lift layers use their respective capsule-level anchors.
+    static_assert(SameFloor((-100+89)-(-11))&&!SameFloor((400+89)-(-11)));
+    static_assert(SameFloor((400+89)-489)&&!SameFloor((-100+89)-489));
     static_assert(!BodyVisible(true,true,false,200,1));
     static_assert(!BodyVisible(true,false,true,200,1));
     static_assert(!BodyVisible(true,true,true,651,1));

@@ -260,6 +260,7 @@ private:
     bool TryAutoEnterCover(const FVector& WorldDirection);
     bool FindContactWall(const FVector& Direction, float Reach, FHitResult& OutHit) const;
     void KnockOnWall();
+    bool TryTapProp(const FVector& Origin,const FVector& Forward,float Now);
     void UpdateCornerPeek(float DeltaSeconds);
     void ToggleCodec();
     void ApplyMenuTimeState();
