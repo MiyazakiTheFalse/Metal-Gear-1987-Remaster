@@ -23,6 +23,25 @@ AMGRescuePrisoner* AMGGrayFoxMission::FocusedRescue(const AMGPlayerCharacter* Pl
         if(IsValid(P)&&Rescue.Pending(P->GetRescueId())&&RescueRank::SameFloor(P->GetActorLocation().Z-Player->GetActorLocation().Z)&&CanReach(Player,P,190.f))return P;
     return nullptr;
 }
+FString AMGGrayFoxMission::GetRescueStatusText() const{
+    // The opening is not revisitable after capture; rescue practice never
+    // includes those three contacts. The utility wing remains a future route.
+    const auto P=RescueRank::Summarize(Rescue,RescueRank::AllowedMask(bOpeningActive,true));
+    FString Result=FString::Printf(TEXT("RESCUED %u / INJURED %u / CLASS %u"),P.Rescued,P.Harmed,P.Rank);
+    if(P.Rank==4)Result+=TEXT(" / MAX CLASS");
+    else if(P.CanPromoteInRegisteredSites)
+        Result+=FString::Printf(TEXT(" / %u TO NEXT CLASS"),P.ToNext);
+    else if(P.ToNext>0)Result+=TEXT(" / MORE CONTACTS NEEDED");
+    else Result+=TEXT(" / PROMOTION UNAVAILABLE");
+    return Result;
+}
+TArray<FString> AMGGrayFoxMission::GetRescueIntelLines() const{
+    TArray<FString> Lines;
+    for(const auto& Site:RescueRank::Sites)
+        if(RescueRank::HasIntel(Rescue,Site.Id))
+            Lines.Add(FString(UTF8_TO_TCHAR(Site.Intel)));
+    return Lines;
+}
 void AMGGrayFoxMission::RestoreRescueRank(AMGPlayerCharacter* Player) const{
     if(Player)Player->SetRescueClass(Rescue.Class(),true);
 }
@@ -54,8 +73,11 @@ bool AMGGrayFoxMission::ResolvePrisoner(AMGRescuePrisoner* P,AMGPlayerCharacter*
         Dialogue=FString(TEXT("PRISONER: "))+UTF8_TO_TCHAR(Site.Intel);
         DialogueTimeRemaining=7.f;break;
     }
-    Player->NotifyFeedback(FString::Printf(
-        Rescue.Class()>Before?TEXT("CLASS PROMOTED / %u / %u RESCUED"):TEXT("PRISONER RESCUED / CLASS %u / %u RESCUED"),
+    if(Rescue.Class()>Before){
+        Player->NotifyFeedback(FString::Printf(TEXT("CLASS %u / LIFE %.0f / AMMO %d / RATIONS %d"),
+            Rescue.Class(),RescueRank::LifeCap(Rescue.Class()),
+            RescueRank::AmmoCap(Rescue.Class()),RescueRank::RationCap(Rescue.Class())),TEXT("rescue"));
+    }else Player->NotifyFeedback(FString::Printf(TEXT("PRISONER RESCUED / CLASS %u / %u RESCUED"),
         Rescue.Class(),RescueRank::Count(Rescue.Rescued)),TEXT("rescue"));
     return true;
 }

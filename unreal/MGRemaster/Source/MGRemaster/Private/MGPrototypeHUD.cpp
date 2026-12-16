@@ -422,12 +422,18 @@ void AMGPrototypeHUD::DrawHUD()
             DrawText(Routes,HudGreen,Margin+12.f*UiScale,Margin+233.f*UiScale,nullptr,.76f*UiScale,false);
         }
         const FString Intel = Mission->GetMissionLogText();
-        if (Player->IsMissionLogVisible() && !Intel.IsEmpty())
+        if (Player->IsMissionLogVisible() && !Player->IsCodecOpen())
         {
-            DrawRect(HudPanel, Margin, Height - 167.f * UiScale,
-                     Width - 2.f * Margin, 41.f * UiScale);
-            DrawText(Intel, HudGreen, Margin + 12.f * UiScale,
-                     Height - 156.f * UiScale, nullptr, 0.78f * UiScale, false);
+            const auto RescueIntel=Mission->GetRescueIntelLines();
+            const float Row=19.f*UiScale;
+            const float PanelHeight=(RescueIntel.Num()+2)*Row+12.f*UiScale;
+            const float Top=Height-126.f*UiScale-PanelHeight;
+            DrawRect(HudPanel,Margin,Top,Width-2.f*Margin,PanelHeight);
+            DrawText(Mission->GetRescueStatusText(),HudGreen,Margin+12.f*UiScale,Top+6.f*UiScale,nullptr,.78f*UiScale,false);
+            if(!Intel.IsEmpty())
+                DrawText(Intel,HudMuted,Margin+12.f*UiScale,Top+6.f*UiScale+Row,nullptr,.78f*UiScale,false);
+            for(int32 I=0;I<RescueIntel.Num();++I)
+                DrawText(RescueIntel[I],FLinearColor::White,Margin+12.f*UiScale,Top+6.f*UiScale+(I+2)*Row,nullptr,.78f*UiScale,false);
         }
         const FString Cue = Mission->GetRecentDialogue();
         if (!Cue.IsEmpty())
