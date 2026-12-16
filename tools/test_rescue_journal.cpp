@@ -5,6 +5,9 @@ int main(){
     using namespace RescueRank;
     static_assert(Summarize(State{}).ToNext==5);
     static_assert(Summarize(State{}).CanPromoteInRegisteredSites);
+    static_assert(!Summarize(State{},UpperMask).CanPromoteInRegisteredSites);
+    static_assert(Summarize(State{7,0},UpperMask).CanPromoteInRegisteredSites);
+    static_assert(!Summarize(State{3,0},UpperMask).CanPromoteInRegisteredSites);
     static_assert(Summarize(State{31,0}).Rank==2);
     static_assert(!Summarize(State{31,0}).CanPromoteInRegisteredSites);
     static_assert(Summarize(State{0,1}).ToNext==10);
