@@ -46,3 +46,5 @@ The UE source tracks location and controller view changes between frames; it doe
 ## Merge versus production ship
 
 Source contracts and sensible tunables may be merged into the main source branch as **unverified engineering changes** after review. They are not release-cleared until UE5.7 compilation, engine and packaged smoke tests, sight/audio animation capture, AI movement testing and first-time playtest evidence exist. Mark each beat accordingly.
+
+The [series field guide](METAL_GEAR_DESIGN_FIELD_GUIDE.md) adds primary comparative sources and P12/P19 acceptance questions. Measure actual pressure and relief, player confusion and retry overhead; no universal tension curve or fixed time is proven by the references.

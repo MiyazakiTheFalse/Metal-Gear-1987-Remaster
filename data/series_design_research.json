@@ -1,0 +1,832 @@
+{
+  "schema": 1,
+  "reviewed_on": "2026-12-16",
+  "policy": "Comparative research and project design hypotheses only. No new original-edition event evidence, native gameplay or playthrough claim.",
+  "sources": [
+    {
+      "id": "R01",
+      "type": "Creator interview",
+      "title": "Kojima reflects on 25 years of Metal Gear",
+      "url": "https://blog.playstation.com/?p=80519",
+      "scope": "Original infiltration concept and changing design priorities"
+    },
+    {
+      "id": "R02",
+      "type": "Creator interview",
+      "title": "BAFTA Fellowship interview (2020)",
+      "url": "https://www.bafta.org/stories/the-fellowship-2020-hideo-kojima/",
+      "scope": "Avoidance of combat as an expressive design decision"
+    },
+    {
+      "id": "R03",
+      "type": "Conference reporting",
+      "title": "GDC 2009: Kojima's design evolution",
+      "url": "https://www.gamedeveloper.com/game-platforms/gdc-how-kojima-defied-the-impossible-throughout-i-metal-gear-i-s-history",
+      "scope": "Hardware constraints, environmental interaction and systems evolution"
+    },
+    {
+      "id": "R04",
+      "type": "Official retrospective",
+      "title": "Metal Gear 2: Solid Snake introduction",
+      "url": "https://www.konami.com/mg/archive/mg2/intro.html",
+      "scope": "Noise, prone movement, radar and enemy vision"
+    },
+    {
+      "id": "R05",
+      "type": "Contemporary developer reporting",
+      "title": "The Final Hours of Metal Gear Solid 2",
+      "url": "https://www.gamespot.com/articles/the-final-hours-of-metal-gear-solid-2-sons-of-liberty/1100-6376810/",
+      "scope": "Gameplay/story co-design, environment presence, spatial prototypes"
+    },
+    {
+      "id": "R06",
+      "type": "Official mechanics",
+      "title": "MGS3 system overview",
+      "url": "https://www.konami.com/mg/archive/mgs3/uk/system_main.html",
+      "scope": "Camouflage, stamina, survival and close interaction"
+    },
+    {
+      "id": "R07",
+      "type": "Developer interview",
+      "title": "Ryan Payton on MGS4",
+      "url": "https://www.gamedeveloper.com/production/infiltrating-kojima-productions-ryan-payton-talks-metal-gear-solid-4",
+      "scope": "Contextual radio and battlefield integration"
+    },
+    {
+      "id": "R08",
+      "type": "Creator interview",
+      "title": "Kojima on MGS4 situation-based stealth",
+      "url": "https://www.gamespot.com/articles/go3-kojima-on-metal-gear-solid-4/1100-6168414/",
+      "scope": "Situation and changing context rather than location alone"
+    },
+    {
+      "id": "R09",
+      "type": "Official guide",
+      "title": "Peace Walker field guide",
+      "url": "https://blog.playstation.com/2010/04/16/metal-gear-solid-peace-walker-a-field-guide/",
+      "scope": "Planning and mission structure; co-op is comparative, not a requirement"
+    },
+    {
+      "id": "R10",
+      "type": "Creator interview",
+      "title": "Ground Zeroes on PS4",
+      "url": "https://blog.playstation.com/2013/11/19/hideo-kojima-talks-metal-gear-solid-5-ground-zeroes-on-ps4/",
+      "scope": "Free infiltration, scattered information and player-generated stories"
+    },
+    {
+      "id": "R11",
+      "type": "Official mechanics",
+      "title": "MGSV sneaking",
+      "url": "https://eu-support.konami.com/hc/en-gb/articles/9667348797975-Metal-Gear-Solid-V-Sneaking",
+      "scope": "Detection, reaction opportunity and persistent reinforcements"
+    },
+    {
+      "id": "R12",
+      "type": "Official mechanics",
+      "title": "MGSV tactics",
+      "url": "https://eu-support.konami.com/hc/en-gb/articles/9667449199255-Metal-Gear-Solid-V-Tactics",
+      "scope": "Non-shooting interaction options and information gathering"
+    },
+    {
+      "id": "R13",
+      "type": "Developer conference overview",
+      "title": "Photorealism Through the Eyes of a FOX",
+      "url": "https://gdcvault.com/play/1019121/Photorealism-Through-the-Eyes-of",
+      "scope": "Asset creation and rendering workflow; session description, not full talk transcript"
+    },
+    {
+      "id": "R14",
+      "type": "Official artist interview",
+      "title": "Yoji Shinkawa on MGS2 artwork",
+      "url": "https://www.konami.com/mg/archive/mgs2/art/first.html",
+      "scope": "Environmental presence and art direction"
+    },
+    {
+      "id": "R15",
+      "type": "Translated contemporary interview",
+      "title": "Metal Gear Solid 1998 developer interview",
+      "url": "https://shmuplations.com/metalgearsolid/",
+      "scope": "Character design and mechanics influence one another"
+    },
+    {
+      "id": "R16",
+      "type": "Developer interview",
+      "title": "Creating MGS2's soundtrack",
+      "url": "https://www.gamedeveloper.com/audio/creating-the-iconic-soundtrack-for-metal-gear-solid-2-sons-of-liberty",
+      "scope": "Dynamic music and production constraints"
+    },
+    {
+      "id": "R17",
+      "type": "Secondary design analysis",
+      "title": "The fourth wall in Metal Gear Solid",
+      "url": "https://www.gamedeveloper.com/design/the-4th-wall-let-s-look-at-metal-gear-solid",
+      "scope": "Platform-specific surprise as game interaction"
+    },
+    {
+      "id": "R18",
+      "type": "Official remake reference",
+      "title": "Metal Gear Solid Delta: Snake Eater",
+      "url": "https://www.konami.com/games/eu/en/products/mgs3r/",
+      "scope": "Modern controls and presentation while preserving original identity"
+    },
+    {
+      "id": "R19",
+      "type": "Industry accessibility guidelines",
+      "title": "Xbox Accessibility Guidelines",
+      "url": "https://learn.microsoft.com/gaming/accessibility/guidelines",
+      "scope": "Contrast, captions, navigation and accessible game feedback"
+    },
+    {
+      "id": "R20",
+      "type": "Cross-game developer conference reporting",
+      "title": "Bringing Balance to Stealth AI in Splinter Cell: Blacklist",
+      "url": "https://www.gamedeveloper.com/design/bringing-balance-to-stealth-ai-in-splinter-cell-blacklist",
+      "scope": "Fairness of AI transitions and information"
+    },
+    {
+      "id": "R21",
+      "type": "Academic book abstract",
+      "title": "Hideo Kojima: Progressive Game Design from Metal Gear to Death Stranding",
+      "url": "https://waseda.elsevierpure.com/en/publications/hideo-kojima-progressive-game-design-from-metal-gear-to-death-str/",
+      "scope": "Thematic systems, cinema and reflexive spaces; abstract only"
+    },
+    {
+      "id": "R22",
+      "type": "Official series catalogue",
+      "title": "Master Collection Vol. 1",
+      "url": "https://eu-support.konami.com/hc/en-gb/articles/18517161855895-METAL-GEAR-SOLID-MASTER-COLLECTION-Vol-1",
+      "scope": "Edition distinctions and study of early titles"
+    },
+    {
+      "id": "R23",
+      "type": "Creator interview",
+      "title": "BAFTA annual games lecture",
+      "url": "https://www.bafta.org/media-centre/press-releases/2012-annual-games-lecture-delivered-by-hideo-kojima/",
+      "scope": "Player-created experience and narrative ambition"
+    },
+    {
+      "id": "R24",
+      "type": "Official artist interview",
+      "title": "Inside the Artwork: Yoji Shinkawa",
+      "url": "https://blog.playstation.com/2019/02/11/inside-the-artwork-an-interview-with-yoji-shinkawa/",
+      "scope": "Artist process; different project, comparative only"
+    }
+  ],
+  "principles": [
+    {
+      "id": "P01",
+      "title": "Infiltration is the objective, fighting is an option",
+      "sources": [
+        "R01",
+        "R02"
+      ],
+      "passes": [
+        "NUANCE",
+        "LEVEL",
+        "PACE"
+      ],
+      "application": "Author ordinary rooms around access, observation and evasion. Combat may be required by verified events, not by a generic enemy-clear lock.",
+      "test": "On an ordinary route compare cautious, direct and recovery runs; record whether avoiding combat actually works and whether each forced fight has source or narrative justification.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P02",
+      "title": "Information creates stealth tension",
+      "sources": [
+        "R03",
+        "R04",
+        "R11",
+        "R20"
+      ],
+      "passes": [
+        "NUANCE",
+        "UX",
+        "UI",
+        "SOUND",
+        "LIGHT"
+      ],
+      "application": "World cues precede detection; guards respond to sensed or communicated evidence. Show readable suspicion, investigation, alert and recovery; do not let radar reveal facts the player has not earned.",
+      "test": "Record cue-to-response, detection cause, radio propagation, line-of-sight and successful disengagement; test with audio off and with HUD options.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P03",
+      "title": "Small spaces support several decisions",
+      "sources": [
+        "R04",
+        "R05",
+        "R10"
+      ],
+      "passes": [
+        "LEVEL",
+        "NUANCE",
+        "DRESS"
+      ],
+      "application": "Give a room a purpose, an observation position, an intelligible risk and a real alternative when appropriate; routes must differ in resources, information or time rather than colour alone.",
+      "test": "Compare a room plan and actual traversals; test cover, route viability, camera and return; remove duplicate corridors.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P04",
+      "title": "Environment as an interactive vocabulary",
+      "sources": [
+        "R03",
+        "R05"
+      ],
+      "passes": [
+        "DRESS",
+        "LEVEL",
+        "NUANCE",
+        "ART"
+      ],
+      "application": "Teach reusable object affordances: hiding, noise, shelter, access, clues and state changes. Decoration must not impersonate a usable object.",
+      "test": "Track first recognition and reuse across rooms; verify collisions, signals, and negative interaction feedback.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P05",
+      "title": "Equipment is a trade-off, not a door token",
+      "sources": [
+        "R06",
+        "R12"
+      ],
+      "passes": [
+        "NUANCE",
+        "UX",
+        "UI"
+      ],
+      "application": "Give earned tools a situational advantage and limitation. Preserve actual source dependencies. Make inventory choice responsive; avoid compulsory menu churn.",
+      "test": "Compare a route with and without an optional tool; test switching, confiscation, depleted stock, reload and meaningful benefit.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P06",
+      "title": "Context alters the same space",
+      "sources": [
+        "R08",
+        "R11"
+      ],
+      "passes": [
+        "LEVEL",
+        "NUANCE",
+        "PACE",
+        "SOUND",
+        "LIGHT"
+      ],
+      "application": "Return routes can change through earned knowledge, legitimate security state, opened shortcuts or changed environmental conditions. Do not respawn enemies solely to pad length.",
+      "test": "Measure return time, new decisions, persistent state and whether changes are communicated before danger.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P07",
+      "title": "A boss should ask a different question",
+      "sources": [
+        "R03",
+        "R15",
+        "R17"
+      ],
+      "passes": [
+        "NUANCE",
+        "LEVEL",
+        "CIN",
+        "PACE"
+      ],
+      "application": "Choose a unique central decision for each encounter; do not standardise every fight into three exposure credits. Treat phases as communication tools, not a template.",
+      "test": "Compare boss decision sequences and player explanations; if removing names and skins makes encounters equivalent, redesign one.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P08",
+      "title": "Surprise arises from established rules",
+      "sources": [
+        "R17",
+        "R21"
+      ],
+      "passes": [
+        "NUANCE",
+        "UX",
+        "CIN",
+        "UI"
+      ],
+      "application": "Use established in-game information and expectations creatively. Never access unrelated personal files, fake OS failure, damage saves or require obsolete peripherals. No forced gimmick.",
+      "test": "Test without prior franchise knowledge and with accessibility options; reveal clue chain, recovery and actual controls.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P09",
+      "title": "Story and gameplay are written together",
+      "sources": [
+        "R05",
+        "R21"
+      ],
+      "passes": [
+        "CIN",
+        "NUANCE",
+        "PACE"
+      ],
+      "application": "Specify what is learned, what the player does, what changes, and where control returns for each beat; avoid a scene that repeats everything gameplay already told us.",
+      "test": "Test skip and natural completion parity, comprehension, control state, journal and persistent flags.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P10",
+      "title": "Radio is a relationship, not an objective billboard",
+      "sources": [
+        "R07",
+        "R10"
+      ],
+      "passes": [
+        "UX",
+        "UI",
+        "CIN",
+        "SOUND"
+      ],
+      "application": "Provide optional contextual calls, character-specific knowledge and appropriately paced help; distinguish facts from hypotheses and command claims.",
+      "test": "Test first-time understanding without mandatory calls, optional hint escalation, interruption and caption priority.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P11",
+      "title": "Freedom within a coherent mission",
+      "sources": [
+        "R09",
+        "R10",
+        "R23"
+      ],
+      "passes": [
+        "LEVEL",
+        "NUANCE",
+        "PACE"
+      ],
+      "application": "Use compact authored infiltration spaces and a clear macro story; allow local choice and consequences without importing open-world scale, grinding, or base management.",
+      "test": "Test route variation and equivalent earned progression; measure excess walking and time lost to repeated retries.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P12",
+      "title": "Contrast creates rhythm",
+      "sources": [
+        "R05",
+        "R08",
+        "R23"
+      ],
+      "passes": [
+        "PACE",
+        "CIN",
+        "SOUND",
+        "LIGHT"
+      ],
+      "application": "Sequence anticipation, decision, consequence and relief. Quiet exploration has purpose. Avoid identical consecutive boss/reward cycles and mandatory idle timers.",
+      "test": "Plot measured beat lengths, pressure, recovery and player-reported fatigue on first and repeat runs.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P13",
+      "title": "Character form expresses function",
+      "sources": [
+        "R14",
+        "R15",
+        "R24"
+      ],
+      "passes": [
+        "ART",
+        "CIN",
+        "NUANCE"
+      ],
+      "application": "Start with story role, movement, recognisable silhouette and spatial affordance; iterate model and mechanics together. Create original assets, not franchise lookalikes copied from references.",
+      "test": "Review silhouettes at gameplay distance, pose, rig, hit/collision match and authored rights/provenance.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P14",
+      "title": "A believable facility has an operational history",
+      "sources": [
+        "R05",
+        "R13",
+        "R14"
+      ],
+      "passes": [
+        "DRESS",
+        "ART",
+        "LEVEL"
+      ],
+      "application": "Each zone needs a plausible civilian or military-industrial function, material family, service paths, wear and maintenance story. Keep props period-appropriate to 1995.",
+      "test": "Review function maps, prop purpose, material references, clutter budget and sightline/camera evidence.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P15",
+      "title": "Lighting communicates before it decorates",
+      "sources": [
+        "R10",
+        "R13",
+        "R19"
+      ],
+      "passes": [
+        "LIGHT",
+        "ART",
+        "LEVEL",
+        "UX"
+      ],
+      "application": "Use motivated light, readable silhouettes and distinct zone contrast. Any light-linked AI effect needs explicit gameplay support; art alone must not imply safe invisibility.",
+      "test": "Compare actual visibility rules with both bright/dark captures, exposure transitions and alternate settings.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P16",
+      "title": "Sound is a state language",
+      "sources": [
+        "R16",
+        "R19"
+      ],
+      "passes": [
+        "SOUND",
+        "UX",
+        "PACE",
+        "UI"
+      ],
+      "application": "Compose original cue families for world, equipment, threat, radio and resolution. Mix for decision-critical priority, occlusion and meaningful silence. Preserve accessible equivalent cues.",
+      "test": "Record synchronized state transitions, cue audibility, overlap, mute-play and caption comprehension.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P17",
+      "title": "Modern controls must preserve challenge",
+      "sources": [
+        "R18",
+        "R19"
+      ],
+      "passes": [
+        "UI",
+        "UX",
+        "LEVEL"
+      ],
+      "application": "Modernise input, camera, readability and menu flow without secretly changing encounter geometry or challenge. Compare both shoulders, bindings and safe focus transitions.",
+      "test": "Test keyboard/controller, remapping, 720p/1080p, focus, cancel, pause, aim and camera obstruction.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P18",
+      "title": "Accessibility belongs to core mechanics",
+      "sources": [
+        "R19"
+      ],
+      "passes": [
+        "UI",
+        "UX",
+        "SOUND",
+        "LIGHT",
+        "CIN"
+      ],
+      "application": "Provide non-colour and non-audio equivalents, readable text and subtitles, consistent focus, configurable effects and difficulty where feasible. Do not claim guideline compliance before testing.",
+      "test": "Run contrast/caption/focus checks, muted audio, alternative controls and representative accessibility evaluation.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P19",
+      "title": "Observation before numerical tuning",
+      "sources": [
+        "R05",
+        "R19",
+        "R20"
+      ],
+      "passes": [
+        "UX",
+        "PACE",
+        "NUANCE",
+        "LEVEL"
+      ],
+      "application": "Study what players infer, where they hesitate, why they fail and what they try next. Treat timings, kill counts and completion rates as context-dependent hypotheses.",
+      "test": "Separate first-time and familiar testers; log revision, settings, attempts, errors, qualitative explanation and confounds; avoid leading prompts.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P20",
+      "title": "Fidelity is not feature accumulation",
+      "sources": [
+        "R01",
+        "R03",
+        "R18",
+        "R22"
+      ],
+      "passes": [
+        "NUANCE",
+        "ART",
+        "LEVEL",
+        "CIN"
+      ],
+      "application": "Keep verified 1987/J2ME events and identity primary, later series as comparative craft. No new lore, economy, map scale or modern gadget merely because it appeared later.",
+      "test": "Link exact source evidence for mandatory gates; label invented adaptations and compare impact; cut unsupported scope.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P21",
+      "title": "Cinematics need spatial and mechanical continuity",
+      "sources": [
+        "R05",
+        "R07",
+        "R18"
+      ],
+      "passes": [
+        "CIN",
+        "ART",
+        "LIGHT",
+        "SOUND"
+      ],
+      "application": "Use establishing views, gaze, character blocking, screen direction and physical sound to establish place; do not teleport the player into danger or conceal a broken transition with a cut.",
+      "test": "Review shot purpose, scene-to-gameplay positions, subtitle timing, skip/save parity, and immediate safe control.",
+      "evidence_status": "comparative_design_hypothesis"
+    },
+    {
+      "id": "P22",
+      "title": "Prototype to learn, not to certify quality",
+      "sources": [
+        "R03",
+        "R05",
+        "R13",
+        "R19"
+      ],
+      "passes": [
+        "NUANCE",
+        "UX",
+        "LEVEL",
+        "CIN",
+        "PACE",
+        "DRESS",
+        "UI",
+        "ART",
+        "SOUND",
+        "LIGHT"
+      ],
+      "application": "Use greybox tests and source gates before investing in presentation. Native capture and unfamiliar-player evidence remain separate. Replace temporary practice labels, props and scripted trial loops only after canonical gates are verified.",
+      "test": "Check actual build, state, capture, provenance and evaluation evidence before promoting any review or asset status.",
+      "evidence_status": "comparative_design_hypothesis"
+    }
+  ],
+  "pass_index": {
+    "NUANCE": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P11",
+      "P13",
+      "P19",
+      "P20",
+      "P22"
+    ],
+    "UX": [
+      "P02",
+      "P05",
+      "P08",
+      "P10",
+      "P15",
+      "P16",
+      "P17",
+      "P18",
+      "P19",
+      "P22"
+    ],
+    "LEVEL": [
+      "P01",
+      "P03",
+      "P04",
+      "P06",
+      "P07",
+      "P11",
+      "P14",
+      "P15",
+      "P17",
+      "P19",
+      "P20",
+      "P22"
+    ],
+    "CIN": [
+      "P07",
+      "P08",
+      "P09",
+      "P10",
+      "P12",
+      "P13",
+      "P18",
+      "P20",
+      "P21",
+      "P22"
+    ],
+    "PACE": [
+      "P01",
+      "P06",
+      "P07",
+      "P09",
+      "P11",
+      "P12",
+      "P16",
+      "P19",
+      "P22"
+    ],
+    "DRESS": [
+      "P03",
+      "P04",
+      "P14",
+      "P22"
+    ],
+    "UI": [
+      "P02",
+      "P05",
+      "P08",
+      "P10",
+      "P16",
+      "P17",
+      "P18",
+      "P22"
+    ],
+    "ART": [
+      "P04",
+      "P13",
+      "P14",
+      "P15",
+      "P20",
+      "P21",
+      "P22"
+    ],
+    "SOUND": [
+      "P02",
+      "P06",
+      "P10",
+      "P12",
+      "P16",
+      "P18",
+      "P21",
+      "P22"
+    ],
+    "LIGHT": [
+      "P02",
+      "P06",
+      "P12",
+      "P15",
+      "P18",
+      "P21",
+      "P22"
+    ]
+  },
+  "stage_focus": [
+    {
+      "stage": "s01",
+      "principles": [
+        "P01",
+        "P02",
+        "P03"
+      ],
+      "focus": "The player should enter as an infiltrator, not a soldier seeking kills."
+    },
+    {
+      "stage": "s02",
+      "principles": [
+        "P02",
+        "P04",
+        "P05"
+      ],
+      "focus": "A camera, door and rescue should interact as a small readable system."
+    },
+    {
+      "stage": "s03",
+      "principles": [
+        "P09",
+        "P17",
+        "P20"
+      ],
+      "focus": "Capture preserves a clear causal story and honest control policy."
+    },
+    {
+      "stage": "s04",
+      "principles": [
+        "P03",
+        "P04",
+        "P10"
+      ],
+      "focus": "Discovery through sound and physical evidence, then earned intelligence."
+    },
+    {
+      "stage": "s05",
+      "principles": [
+        "P01",
+        "P03",
+        "P06"
+      ],
+      "focus": "A service yard supports multiple plausible ways through."
+    },
+    {
+      "stage": "s06",
+      "principles": [
+        "P05",
+        "P07",
+        "P09"
+      ],
+      "focus": "Equipment loss/recovery defines the challenge, not hit count."
+    },
+    {
+      "stage": "s07",
+      "principles": [
+        "P02",
+        "P04",
+        "P05"
+      ],
+      "focus": "Dark passages and equipment have intrinsic exploration value."
+    },
+    {
+      "stage": "s08",
+      "principles": [
+        "P02",
+        "P06",
+        "P07"
+      ],
+      "focus": "Power and sensors alter the space; Kid tests a distinct decision."
+    },
+    {
+      "stage": "s09",
+      "principles": [
+        "P05",
+        "P07",
+        "P12"
+      ],
+      "focus": "Roof exposure, preparation and descent create spatial tension."
+    },
+    {
+      "stage": "s10",
+      "principles": [
+        "P02",
+        "P03",
+        "P05"
+      ],
+      "focus": "Navigation and identification matter before vehicle confrontation."
+    },
+    {
+      "stage": "s11",
+      "principles": [
+        "P03",
+        "P06",
+        "P14"
+      ],
+      "focus": "Drainage and lifts feel like a facility with real service connections."
+    },
+    {
+      "stage": "s12",
+      "principles": [
+        "P07",
+        "P09",
+        "P12"
+      ],
+      "focus": "Split thermal, pair and investigation decision types; avoid repeated trial loops."
+    },
+    {
+      "stage": "s13",
+      "principles": [
+        "P06",
+        "P09",
+        "P10"
+      ],
+      "focus": "Helping Ellen changes knowledge and makes returning purposeful."
+    },
+    {
+      "stage": "s14",
+      "principles": [
+        "P03",
+        "P08",
+        "P10"
+      ],
+      "focus": "Let observed evidence challenge command assumptions, without deceptive actual UI."
+    },
+    {
+      "stage": "s15",
+      "principles": [
+        "P05",
+        "P07",
+        "P18"
+      ],
+      "focus": "Air economy and protected contacts are fundamentally different challenges."
+    },
+    {
+      "stage": "s16",
+      "principles": [
+        "P07",
+        "P09",
+        "P20"
+      ],
+      "focus": "Earned knowledge pays off in a source-verified fictional interaction; survey is not victory."
+    },
+    {
+      "stage": "s17",
+      "principles": [
+        "P08",
+        "P09",
+        "P12"
+      ],
+      "focus": "Betrayal and escape change meaning of familiar systems; keep real controls trustworthy."
+    }
+  ]
+}

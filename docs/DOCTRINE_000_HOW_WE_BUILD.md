@@ -84,3 +84,7 @@ Before approval ask: **What is the player trying to do? What can they reasonably
 ## Mandatory post-major-implementation refinement
 
 The ten [production review passes](PRODUCTION_REVIEW_PASSES.md) are binding acceptance work, not optional polish: game design nuance, UX, level design, cutscene direction, pacing, set dressing, UI, art, sound and lighting. Each has a stage-by-stage worksheet and issue-log parent. Major gameplay implementation must itself already honour this doctrine; the later passes do not excuse poor design now. Formal passes follow a native playable baseline, iterate across disciplines and finish with integrated packaged evidence. No pass may be marked complete merely because its plan exists.
+
+## Series research standard
+
+[Metal Gear design field guide](METAL_GEAR_DESIGN_FIELD_GUIDE.md) and [research register](../data/series_design_research.json) translate comparative evidence into actionable principles and tests. Apply the relevant P IDs during implementation, not only at review. Do not import later-game mechanics without a purpose or substitute research for exact-edition playback. Repository [agent instructions](../AGENTS.md) require this process.

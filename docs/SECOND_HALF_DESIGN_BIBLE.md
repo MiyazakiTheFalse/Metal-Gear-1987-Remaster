@@ -349,3 +349,7 @@ The existing macro graph lists s12 awards and a proposed intra-stage order. Curr
 ## Source fidelity handoff
 
 The [eleven-case playback plan](SOURCE_FIDELITY_PASS.md) now links the late design packages to individual fix IDs and recorded candidate rooms. All remain pending observed original gameplay. The optional prototypes continue to be separate from canonical awards.
+
+## Comparative design refinement
+
+Read the [field guide](METAL_GEAR_DESIGN_FIELD_GUIDE.md), especially P03, P06–P12 and P20. Prioritise real spatial decision, differentiated encounters, earned knowledge and source-verified outcomes over further serial practice corridors. The existing long 2F expansion remains provisional until native and source review; no new canonical implementation is implied.

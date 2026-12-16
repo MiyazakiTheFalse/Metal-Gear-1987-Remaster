@@ -35,3 +35,7 @@ Executed local C++17 checks on the extracted engine-neutral rule definitions (g+
 [Combat readiness](COMBAT_READINESS.md) binds actual controller abilities, encounter behaviour and arena evidence. New bosses remain gated on the required player capability and actual geometry. The existing Shoot Gunner is the benchmark, not a replacement project.
 
 [Doctrine 022](DOCTRINE_022_CHARACTER_BOSS_AI.md) and [boss character profiles](../data/boss_character_profiles.csv) are mandatory for individual movement, performance, canon provenance and AI integration. All remaining encounters now have portable decision policies; actor and arena adapters are pending. Shoot Gunner has a source-integrated adaptive policy.
+
+## Differentiation review
+
+Apply field-guide P07 before extending any boss. The current practice stations and repeated phase/credit scaffolds are not the intended final design. Test distinct player decisions, not merely distinct attack labels. Source-specific weapon/reward prerequisites remain authoritative. Compare adjacent bosses and revise duplicate loops before art production.

@@ -23,6 +23,7 @@ def main():
         assert r["Review ID"] not in ids, r["Review ID"]
         ids.add(r["Review ID"])
         assert r["Status"] in STATUSES, key
+        assert r["Research principles"].strip(), key
         assert r["Backlog ID"] == "PASS_" + r["Pass"] and r["Backlog ID"] in backlog, key
         assert r["Fix ID"] in fixes and r["Backlog ID"] in fixes[r["Fix ID"]]["Backlog IDs"].split(";"), key
         assert all(r[k].strip() for k in ("Review ID","Area","Owner role","Review task","Acceptance","Evidence to collect")), key

@@ -40,3 +40,7 @@ These are overlapping workstreams, not an assembly line. Every change to lightin
 Planned → In review → Changes required → Ready to verify → Verified. Blocked is available for an external dependency. Record revision, capture or test link, actual observation, reviewer and resulting fix IDs. "Verified" requires evidence from the integrated native/packaged build, not source tests or screenshots alone. For each review, record failures, player choices and confounds; distinguish proposed targets from measured outcomes. Use keyboard and controller, representative settings, normal difficulty baseline plus other modes and accessibility where relevant. Native build, source, packaging and user evaluation remain separate gates. No mobile target is introduced.
 
 The structural validator checks every stage/pass pair, links to existing issues/work packages, and requires evidence fields before verification. It does not validate game quality. The initial matrix is deliberately entirely Planned.
+
+## Research-backed review references
+
+The [field guide](METAL_GEAR_DESIGN_FIELD_GUIDE.md) defines reusable comparative principles and specific acceptance questions. Each review row now links to the corresponding P IDs; stage focus lives in the [research register](../data/series_design_research.json). Use these alongside its existing task and evidence requirements; research does not mark a pass performed.
