@@ -1,6 +1,7 @@
 #pragma once
 #include "MGB2DrainageRules.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 namespace Flooded {
 using B2Drain::Point;using B2Drain::Rect;
@@ -13,6 +14,13 @@ constexpr bool Has(unsigned s,Bit b){return (s&b)!=0;}
 constexpr bool Local(double x,double y,double z){return x>=Start&&x<64800&&B2Drain::Second(x,y,z);}
 constexpr bool Inside(Rect r,double x,double y){return x>=r.X-r.W/2.&&x<=r.X+r.W/2.&&y>=r.Y-r.D/2.&&y<=r.Y+r.D/2.;}
 constexpr bool Wet(double x,double y,double z){return Local(x,y,z)&&(Inside(WetZones[0],x,y)||Inside(WetZones[1],x,y));}
+// Flat painted route markings are derived from the same rectangles as the air rule.
+// Dimensions are centimetres, relative to the visible wet surface centre.
+struct CrossingMark{int X,Y,W,D;bool DryEdge;};
+constexpr std::array<CrossingMark,4> CrossingMarks(int width,int depth){
+    return {{{0,-depth/2-28,width,24,true},{0,depth/2+28,width,24,true},
+             {-width/2-12,0,20,depth,false},{width/2+12,0,20,depth,false}}};
+}
 constexpr unsigned Restore(unsigned s,bool admitted,unsigned works){return admitted&&B2Drain::Has(works,B2Drain::Card)&&B2Drain::Has(works,B2Drain::Six)&&!(s&~7u)?s:0;}
 constexpr unsigned Mark(unsigned s,Bit b,bool admitted,unsigned works,bool local,bool dry){
     return admitted&&local&&dry&&B2Drain::Has(works,B2Drain::Card)&&B2Drain::Has(works,B2Drain::Six)&&Restore(s,admitted,works)==s&&(b==Gear||b==Refuge||b==Exit)?s|unsigned(b):s;

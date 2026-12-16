@@ -36,6 +36,20 @@ int main(){
         assert(!b.Step(100.,false,false,false)&&b.Remaining==1.);
         assert(!b.Step(std::numeric_limits<double>::quiet_NaN(),true,true,false)&&b.Remaining==1.);
     }
+    // The painted paths must never promise a dry route inside the breath volume.
+    for(const auto zone:WetZones){
+        const auto marks=CrossingMarks(zone.W,zone.D);
+        for(const auto m:marks){
+            assert(m.W>0&&m.D>0);
+            for(int dx:{-m.W/2,m.W/2})for(int dy:{-m.D/2,m.D/2}){
+                const double x=zone.X+m.X+dx,y=zone.Y+m.Y+dy;
+                assert(Local(x,y,B2Drain::SecondZ-11));
+                assert(!Wet(x,y,B2Drain::SecondZ-11));
+            }
+        }
+        assert(marks[0].DryEdge&&marks[1].DryEdge&&!marks[2].DryEdge&&!marks[3].DryEdge);
+        assert(marks[0].Y==-marks[1].Y&&marks[2].X==-marks[3].X);
+    }
     static_assert(Wet(59800,0,289)&&!Wet(59800,800,289)&&!Wet(59800,0,-11));
     static_assert(!Wet(60400,0,289)&&!Wet(63400,0,289));
 }

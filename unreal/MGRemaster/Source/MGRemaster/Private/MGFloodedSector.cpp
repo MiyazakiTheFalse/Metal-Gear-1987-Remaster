@@ -28,15 +28,22 @@ void AMGGrayFoxMission::CreateFloodedSector(){
     FloodedRefuge=Station(Flooded::RefugeSite);FloodedExit=Station(Flooded::ExitSite);
     for(const auto R:Flooded::WetZones){
         FloodedPads.Add(SpawnBlock(TEXT("FloodedSurface"),FVector(R.X,R.Y,Z-96),FVector(R.W*.01,R.D*.01,.04),false));
-        FloodedLabels.Add(Sign(FVector(R.X-R.W/2-30,0,Z+125),TEXT("FLOODED / DRY EDGES OPEN")));
-        FloodedLabels.Add(Sign(FVector(R.X+R.W/2+30,0,Z+125),TEXT("FLOODED / DRY EDGES OPEN"),0));
+        FloodedLabels.Add(Sign(FVector(R.X-R.W/2-30,0,Z+125),TEXT("WATER INLET / WHITE EDGE WALKWAYS")));
+        FloodedLabels.Add(Sign(FVector(R.X+R.W/2+30,0,Z+125),TEXT("WATER INLET / WHITE EDGE WALKWAYS"),0));
     }
-    Sign(FVector(59000,0,Z+185),TEXT("FLOODED SERVICE WING / DRY EDGES"));
+    Sign(FVector(59000,0,Z+185),TEXT("PUMP SERVICE / WHITE WALKWAY LINES"));
     Sign(FVector(59200,-830,Z+140),TEXT("DIVING AIR KIT"),90);
     Sign(FVector(60400,0,Z+145),TEXT("DRY AIR REFUGE / CHECKPOINT"));
-    Sign(FVector(60700,0,Z+185),TEXT("LONG CROSSING / EQUIP AIR OR USE EDGE"));
+    Sign(FVector(60700,0,Z+185),TEXT("INLET 02 / LONG CROSSING / DRY EDGE ROUTE"));
     Sign(FVector(63400,0,Z+155),TEXT("DRY EXIT / CHECKPOINT"));
     Sign(FVector(64600,0,Z+170),TEXT("OPTIONAL DETENTION TRIAL / EAST"));
+    // Local signs face both directions at the two actual dry safe stations.
+    Sign(FVector(60540,0,Z+145),TEXT("AIR REFUGE / INLET 01 WEST"),0);
+    Sign(FVector(63540,0,Z+155),TEXT("DRY REFUGE / INLET 02 WEST"),0);
+    for(int Side:{-1,1}){
+        Sign(FVector(59350,Side*820,Z+110),TEXT("DRY WALKWAY"),180);
+        Sign(FVector(62700,Side*820,Z+110),TEXT("DRY WALKWAY"),0);
+    }
     for(int X:{59200,59800,60400,61700,63400,64300}){
         auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(X,0,Z+275));
         L->SetIntensity(5300.f);L->SetAttenuationRadius(1400.f);L->SetCastShadows(false);

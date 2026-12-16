@@ -1,4 +1,5 @@
 #include "MGFoundry.h"
+#include "MGFloodedRules.h"
 #include "BellHouseArt.h"
 #include "B2DrainageArt.h"
 #include "ExteriorArt.h"
@@ -309,7 +310,19 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
 {
     FBatch Batch(Mesh);
     if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return;
-    if(Tag==TEXT("B2PumpIsland")){
+    if(Tag==TEXT("FloodedSurface")){
+        // Same footprint as the non-colliding wet proxy. The original deck owns
+        // traversal and traces; instanced paint is visual only.
+        const FVector Size=Mesh->GetComponentScale()*100.;
+        const int W=FMath::RoundToInt(Size.X),D=FMath::RoundToInt(Size.Y);
+        Batch(Foundry::Petrol,0,0,0,W,D,4);
+        for(const auto M:Flooded::CrossingMarks(W,D))
+            Batch(M.DryEdge?Foundry::Chalk:Foundry::Amber,M.X,M.Y,2.5,M.W,M.D,1);
+        // Narrow seam bands suggest submerged service-deck panels, not a route.
+        for(int X=-W/2+100;X<W/2;X+=200)
+            Batch(Foundry::Navy,X,0,2.1,3,D-12,.2);
+        Batch.Build();
+    }else if(Tag==TEXT("B2PumpIsland")){
         B2WorksArt::Pumps(Batch);
         Batch.Build();
     }else if(Tag==TEXT("B2BasementDeck")){
