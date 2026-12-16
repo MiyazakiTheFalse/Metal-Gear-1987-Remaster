@@ -88,7 +88,7 @@ def validate():
     # Admission permits both works paths. A held machine never gates the lift or card.
     works={"b2.drainage","b2.weighbridge","b2.north_lift","b2.roof_loop","b2.south_lift","b2.card5_store","b2.radio_recess"}
     lower={"b2.lower_lobby","b2.pump_hall","b2.records","b2.contact_room"}
-    second={"b2.second_floor"}
+    second={"b2.second_floor","b2.thermal_approach"}
     for flags in (0,1,3,7):
         def explore(graph,origin):
             return reach(graph,origin,63,255,63,False,24,10,flags)
@@ -105,6 +105,10 @@ def validate():
                     cut=dict(p,edges=[e for e in p["edges"] if optional not in (e["from"],e["to"])])
                     assert "b2.pump_hall" in explore(cut,"b2.receiving")
                     assert "b2.receiving" in explore(cut,"b2.pump_hall")
+            if flags==7:
+                cut=dict(p,edges=[e for e in p["edges"] if "b2.thermal_approach" not in (e["from"],e["to"])])
+                assert "b2.second_floor" in explore(cut,"b2.receiving")
+                assert "b2.receiving" in explore(cut,"b2.second_floor")
             # Removing either lift must break just that direction of the circuit.
             for origin,target in lifts:
                 if flags!=7 and (origin in second or target in second):continue

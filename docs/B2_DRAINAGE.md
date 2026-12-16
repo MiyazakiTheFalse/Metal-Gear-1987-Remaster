@@ -40,11 +40,11 @@ The [room audit](J2ME_ROOM_AUDIT.md#contact-candidates) identifies two physical 
 | 1F radio recess · 8/28 | (35380, −810) off the drain | Face the box and use E/X. The antenna restores Schneider in the basement. HQ stays available. The item works while carried. |
 | South lift · 12/0 → 10/31 | (39100, −620) on 1F → (39100, −300) below | The control beyond Door 05 checks Card 5. The player arrives facing west. The basement floor is Z −700. |
 | Pump hall · 10/6 to 10/5 | Obstacle centred at (37600, 0) | Follow either white stripe to records. A radio call is optional. |
-| Records · 10/28 | (36000, 440) | E/X collects Card 6. The pickup and ownership change together after a successful save. Its later doors are still pending. |
+| Records · 10/28 | (36000, 440) | E/X collects Card 6. The pickup and ownership change together after a successful save. It opens the provisional [second-floor reader](B2_SECOND_FLOOR.md); source-specific later doors remain pending. |
 | Interview room · 10/29 | Reserved mark (36000, −660), desk (35740, −680) | The east opening leads to the pumps. The north opening leads to records. Both exits work. Neither starts [the proposed impostor scene](CUTSCENE_BIBLE.md#cin-12-impostor). |
 | North lift · 10/2 → 12/2 | (38400, 680) below → (38200, −300) on 1F | The player can return without the antenna or Card 6. The north and south returns share a 1F landing in this blockout. |
 
-The private room checks support object type 90, index 25 and script 14 in 10/29. The role of the room is a strong inference. Verify the trigger, warning, skip result and consequence in the source edition before giving the desk an interaction. The second floor remains out of reach.
+The private room checks support object type 90, index 25 and script 14 in 10/29. The role of the room is a strong inference. Verify the trigger, warning, skip result and consequence in the source edition before giving the desk an interaction. The second floor now has a reversible Card 6 lift and [thermal service approach](FIRE_THERMAL_APPROACH.md); the interview event remains unbound.
 
 ## Event ownership
 

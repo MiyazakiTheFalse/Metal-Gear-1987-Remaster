@@ -44,7 +44,9 @@ The packages below are design review units, not a new assertion of story order. 
 - Interrupt each write; return/reload; no active hazard at arrival
 - Unfamiliar player predicts safe lane before first damage; compare missed cues, retreat time and agency
 
-**Next implementation action:** Greybox thermal route with independent geometry tests; verify source before binding fight and exit.
+**Implementation update:** The [thermal service approach](FIRE_THERMAL_APPROACH.md) is now a source prototype with two dry routes, local phase and vent rules, signage and HUD, and portable tests. No boss, reserve or mandatory victory is bound.
+
+**Next implementation action:** Verify source adjacency and encounter rules, test native presentation and route clearance, then bind the actor, verified supply and exit consequence.
 
 ## late.impostor — The wrong man — evidence before authority
 
