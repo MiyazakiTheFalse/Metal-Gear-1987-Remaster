@@ -74,10 +74,10 @@ void AMGPrototypeHUD::DrawHUD()
         DrawText(TEXT("METAL GEAR"),HudGreen,Left,Height*.15f,nullptr,3.25f*UiScale,false);
         DrawText(TEXT("OUTER HEAVEN  /  OPERATION INTRUDE N313"),FLinearColor::White,Left,Height*.26f,nullptr,1.f*UiScale,false);
         if(S.At==FrontEnd::Page::Menu){
-            const TCHAR* Labels[]={TEXT("CONTINUE"),TEXT("NEW GAME"),TEXT("RESCUE PRACTICE"),TEXT("MISSION BRIEFING"),TEXT("EXIT GAME")};
-            for(int I=0;I<5;++I){
+            const TCHAR* Labels[]={TEXT("CONTINUE"),TEXT("NEW GAME"),TEXT("RESCUE PRACTICE"),TEXT("MISSION BRIEFING"),TEXT("OPTIONS"),TEXT("EXIT GAME")};
+            for(int I=0;I<6;++I){
                 const auto Item=FrontEnd::Item(I);const bool Selected=S.Selected==Item,Enabled=S.Enabled(Item);
-                const float Y=Height*.34f+I*46.f*UiScale;
+                const float Y=Height*.32f+I*42.f*UiScale;
                 DrawRect(Selected?FLinearColor(.12f,.21f,.17f,1.f):HudPanel,Left,Y,PanelW,40.f*UiScale);
                 if(Selected)DrawRect(HudGreen,Left,Y,4.f*UiScale,40.f*UiScale);
                 DrawText(Labels[I],!Enabled?FLinearColor(.38f,.44f,.41f,1.f):Selected?FLinearColor::White:HudMuted,Left+18.f*UiScale,Y+9.f*UiScale,nullptr,1.f*UiScale,false);
@@ -91,7 +91,32 @@ void AMGPrototypeHUD::DrawHUD()
         }else{
             DrawRect(HudPanel,Left,Height*.35f,PanelW,Height*.39f);
             const float X=Left+18.f*UiScale;
-            if(S.At==FrontEnd::Page::Briefing){
+            if(S.At==FrontEnd::Page::Difficulty){
+                DrawText(TEXT("SELECT DIFFICULTY"),HudGreen,X,Height*.38f,nullptr,1.15f*UiScale,false);
+                const TCHAR* Names[]={TEXT("EASY"),TEXT("NORMAL"),TEXT("HARD")};
+                const TCHAR* Details[]={TEXT("More forgiving patrol perception"),TEXT("Original remake balance"),TEXT("Sharper patrols / radar contacts offline")};
+                for(int I=0;I<3;++I){
+                    const float Y=Height*.45f+I*54.f*UiScale;
+                    const bool Selected=I==int(S.SelectedDifficulty);
+                    if(Selected)DrawRect(FLinearColor(.12f,.21f,.17f,1.f),X-6*UiScale,Y-4*UiScale,PanelW-24*UiScale,46*UiScale);
+                    DrawText(Names[I],Selected?HudGreen:HudMuted,X,Y,nullptr,1.f*UiScale,false);
+                    DrawText(Details[I],FLinearColor::White,X+132*UiScale,Y,nullptr,.86f*UiScale,false);
+                }
+                DrawText(TEXT("UP / DOWN: SELECT   ENTER / A: CONFIRM"),HudGreen,Left,Height*.81f,nullptr,.9f*UiScale,false);
+            }else if(S.At==FrontEnd::Page::Options){
+                const auto& P=Player->GetPreferences();
+                const TCHAR* Sens[]={TEXT("LOW"),TEXT("NORMAL"),TEXT("HIGH")};
+                const TCHAR* Names[]={TEXT("CAMERA SENSITIVITY"),TEXT("INVERT VERTICAL LOOK"),TEXT("INCOMING HINT PROMPTS"),TEXT("RADAR ASSIST")};
+                const TCHAR* Values[]={Sens[P.Sensitivity],P.InvertY?TEXT("ON"):TEXT("OFF"),P.AutomaticHints?TEXT("ON"):TEXT("OFF"),P.RadarAssist?TEXT("ON"):TEXT("OFF")};
+                DrawText(TEXT("OPERATOR PREFERENCES"),HudGreen,X,Height*.38f,nullptr,1.15f*UiScale,false);
+                for(int I=0;I<4;++I){
+                    const float Y=Height*.45f+I*48.f*UiScale;
+                    if(I==S.OptionRow)DrawRect(FLinearColor(.12f,.21f,.17f,1.f),X-6*UiScale,Y-4*UiScale,PanelW-24*UiScale,40*UiScale);
+                    DrawText(Names[I],I==S.OptionRow?HudGreen:HudMuted,X,Y,nullptr,.94f*UiScale,false);
+                    DrawText(Values[I],FLinearColor::White,X+360*UiScale,Y,nullptr,.94f*UiScale,false);
+                }
+                DrawText(TEXT("UP / DOWN: SELECT   ENTER / A: CHANGE"),HudGreen,Left,Height*.81f,nullptr,.9f*UiScale,false);
+            }else if(S.At==FrontEnd::Page::Briefing){
                 DrawText(TEXT("MISSION BRIEFING / INTRUDE N313"),HudGreen,X,Height*.38f,nullptr,1.15f*UiScale,false);
                 DrawText(TEXT("OPERATIVE: SOLID SNAKE"),FLinearColor::White,X,Height*.46f,nullptr,1.f*UiScale,false);
                 DrawText(TEXT("Infiltrate Outer Heaven. Find the missing operative."),FLinearColor::White,X,Height*.53f,nullptr,.95f*UiScale,false);
@@ -221,6 +246,10 @@ void AMGPrototypeHUD::DrawHUD()
         DrawText(TEXT("CHAFF / JAMMED"),HudAmber,RadarX+9*UiScale,RadarY+16*UiScale,nullptr,.85f*UiScale,false);
         DrawText(FString::Printf(TEXT("SIGNAL IN %02d"),FMath::CeilToInt(Player->GetChaffRadarSeconds())),HudMuted,RadarX+9*UiScale,RadarY+55*UiScale,nullptr,.76f*UiScale,false);
         DrawBar(this,RadarX+12*UiScale,RadarY+99*UiScale,RadarSize-24*UiScale,8*UiScale,Player->GetChaffRadarSeconds()/Surveillance::JamTime,HudAmber);
+    }
+    else if(!Difficulty::RadarAvailable(Player->GetCampaignDifficulty(),Player->GetPreferences().RadarAssist)){
+        DrawText(TEXT("RADAR / OFFLINE"),HudMuted,RadarX+8*UiScale,RadarY+14*UiScale,nullptr,.86f*UiScale,false);
+        DrawText(MaxThreat==1?TEXT("? CAUTION"):TEXT("OBSERVE DIRECTLY"),MaxThreat==1?HudAmber:HudMuted,RadarX+8*UiScale,RadarY+55*UiScale,nullptr,.73f*UiScale,false);
     }
     else
     {

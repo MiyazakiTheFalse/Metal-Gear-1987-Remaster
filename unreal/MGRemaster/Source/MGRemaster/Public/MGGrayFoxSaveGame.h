@@ -13,6 +13,10 @@ public:
     UPROPERTY(SaveGame)
     uint32 SchemaVersion = 1;
 
+    // Additive: checkpoints written before this field use the original baseline.
+    UPROPERTY(SaveGame)
+    uint8 CampaignDifficulty=1;
+
     UPROPERTY(SaveGame)
     uint32 ServiceFlags = 0;
 

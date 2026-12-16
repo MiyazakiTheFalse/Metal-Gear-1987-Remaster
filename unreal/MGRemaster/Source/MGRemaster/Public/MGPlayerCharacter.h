@@ -52,6 +52,9 @@ public:
     bool IsTitleScreen()const{return bTitleScreen;}
     const FrontEnd::Flow& GetTitleFlow()const{return TitleFlow;}
     void InitializeTitle();
+    Difficulty::Mode GetCampaignDifficulty()const{return CampaignDifficulty;}
+    void SetCampaignDifficulty(Difficulty::Mode Mode){CampaignDifficulty=Mode;}
+    const Difficulty::Preferences& GetPreferences()const{return Preferences;}
     const Failure::Flow& GetFailureFlow()const{return FailureFlow;}
     void BeginGameOver(Failure::Reason Reason);
     float GetMaxHealth() const {return MaxHealth;}
@@ -182,6 +185,9 @@ private:
     int32 QualityPreset = 0;
     Failure::Flow FailureFlow;
     FrontEnd::Flow TitleFlow;
+    Difficulty::Mode CampaignDifficulty=Difficulty::Mode::Normal;
+    Difficulty::Preferences Preferences;
+    void LoadPreferences();void SavePreferences();
     bool bTitleScreen=false;
     void TitleUp();void TitleDown();void TitleConfirm();void TitleBack();
     void NavigateGameOver();

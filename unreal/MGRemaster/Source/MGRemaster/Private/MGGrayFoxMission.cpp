@@ -309,6 +309,8 @@ void AMGGrayFoxMission::BeginPlay()
     const bool Practice=CheckpointSlots::IsPractice(GetWorld());
     SaveSlot=CheckpointSlots::Name(Practice);
     const bool ForceOpening=!Practice&&GetWorld()->URL.HasOption(TEXT("NewCampaign"));
+    const FString ModeOption=GetWorld()->URL.GetOption(TEXT("Difficulty="),TEXT("1"));
+    CampaignDifficulty=Practice?Difficulty::Mode::Normal:Difficulty::Decode(ModeOption==TEXT("0")?0:ModeOption==TEXT("2")?2:1);
     const bool HasSave=UGameplayStatics::DoesSaveGameExist(SaveSlot,0);
     UMGGrayFoxSaveGame* Existing=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
     if(ForceOpening&&HasSave){
@@ -325,6 +327,7 @@ void AMGGrayFoxMission::BeginPlay()
     }
     if(Existing&&!ForceOpening){
         const UMGGrayFoxSaveGame* Save=Existing;
+        CampaignDifficulty=Practice?Difficulty::Mode::Normal:Difficulty::Decode(Save->CampaignDifficulty);
         // Reject unknown bits and structurally impossible checkpoints.
         const uint32 F = Save->MissionFlags;
         const bool bValid = (F & ~63u) == 0
@@ -501,6 +504,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     AMGPlayerCharacter* Player =
         Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
     if (!Player) return;
+    Player->SetCampaignDifficulty(CampaignDifficulty);
     RestoreRescueRank(Player);
     if(bOpeningActive){InitializeOpening(Player);return;}
     Player->SetActorLocation(bHasLoadedSave ? SavedPosition : CellStart,
@@ -650,6 +654,7 @@ bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedH
     Save->bHeardTape=bHeardTape;
     Save->bCrewLine=bCrewLine;
     Save->SchemaVersion=2;
+    Save->CampaignDifficulty=uint8(CampaignDifficulty);
     Save->ServiceFlags=ServiceFlags;
     Save->MissionFlags = Flags;
     Save->CheckpointLocation = Player ? Player->GetActorLocation() : CellStart;
@@ -1250,6 +1255,8 @@ FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
 
 bool AMGGrayFoxMission::HasIncomingTransceiverPrompt() const
 {
+    // Accessibility preference suppresses unsolicited prompts, not manual radio.
+    if(const auto* P=Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0));P&&!P->GetPreferences().AutomaticHints)return false;
     // Optional prompt, never an automatic/interruption-triggered radio call.
     return bPlayerInitialised && !bUnderAlert && (Flags & MG_FOX_CAPTURED) &&
            !(Flags & MG_FOX_FIRST_WALL_BREACHED) && GetHintLevel() >= 1;

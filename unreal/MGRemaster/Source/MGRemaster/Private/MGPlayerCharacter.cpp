@@ -34,6 +34,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "MGCheckpointSlots.h"
+#include "Misc/ConfigCacheIni.h"
 #include "MGGrayFoxSaveGame.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -101,6 +102,7 @@ void AMGPlayerCharacter::SetRescueClass(unsigned Rank,bool RestoreFull){
 void AMGPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
+    LoadPreferences();
     if(auto* Shape=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Greybox/cardboard_085.cardboard_085"))){
         CardboardMesh->SetStaticMesh(Shape);CardboardMesh->SetRelativeScale3D(FVector::OneVector);
     }
@@ -443,16 +445,16 @@ void AMGPlayerCharacter::MoveRight(float Value)
             AddMovementInput(Direction, Value);
     }
 }
-void AMGPlayerCharacter::Turn(float Value) { AddControllerYawInput(Value*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV)); }
-void AMGPlayerCharacter::LookUp(float Value) { AddControllerPitchInput(Value*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV)); }
+void AMGPlayerCharacter::Turn(float Value) { AddControllerYawInput(Value*Preferences.LookScale()*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV)); }
+void AMGPlayerCharacter::LookUp(float Value) { AddControllerPitchInput(Value*Preferences.PitchScale()*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV)); }
 // Unlike raw mouse deltas, gamepad sticks represent velocity and require delta time.
 void AMGPlayerCharacter::TurnRate(float Value)
 {
-    if (GetWorld()) AddControllerYawInput(Value * 100.f * GetWorld()->GetDeltaSeconds()*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV));
+    if (GetWorld()) AddControllerYawInput(Value * 100.f * Preferences.LookScale()*GetWorld()->GetDeltaSeconds()*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV));
 }
 void AMGPlayerCharacter::LookUpRate(float Value)
 {
-    if (GetWorld()) AddControllerPitchInput(Value * 80.f * GetWorld()->GetDeltaSeconds()*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV));
+    if (GetWorld()) AddControllerPitchInput(Value * 80.f * Preferences.PitchScale()*GetWorld()->GetDeltaSeconds()*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV));
 }
 
 void AMGPlayerCharacter::AimStart()
@@ -1291,6 +1293,24 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
 }
 
 
+void AMGPlayerCharacter::LoadPreferences(){
+    if(!GConfig)return;
+    const TCHAR* Section=TEXT("MGRemaster.PlayerPreferences");
+    GConfig->GetInt(Section,TEXT("Sensitivity"),Preferences.Sensitivity,GGameUserSettingsIni);
+    GConfig->GetBool(Section,TEXT("InvertY"),Preferences.InvertY,GGameUserSettingsIni);
+    GConfig->GetBool(Section,TEXT("AutomaticHints"),Preferences.AutomaticHints,GGameUserSettingsIni);
+    GConfig->GetBool(Section,TEXT("RadarAssist"),Preferences.RadarAssist,GGameUserSettingsIni);
+    Preferences.Normalize();
+}
+void AMGPlayerCharacter::SavePreferences(){
+    if(!GConfig)return;
+    const TCHAR* Section=TEXT("MGRemaster.PlayerPreferences");
+    GConfig->SetInt(Section,TEXT("Sensitivity"),Preferences.Sensitivity,GGameUserSettingsIni);
+    GConfig->SetBool(Section,TEXT("InvertY"),Preferences.InvertY,GGameUserSettingsIni);
+    GConfig->SetBool(Section,TEXT("AutomaticHints"),Preferences.AutomaticHints,GGameUserSettingsIni);
+    GConfig->SetBool(Section,TEXT("RadarAssist"),Preferences.RadarAssist,GGameUserSettingsIni);
+    GConfig->Flush(false,GGameUserSettingsIni);
+}
 void AMGPlayerCharacter::InitializeTitle(){
     bTitleScreen=true;
     SetOpeningCinematic(true);
@@ -1306,6 +1326,7 @@ void AMGPlayerCharacter::TitleDown(){if(bTitleScreen)TitleFlow.Move(1);}
 void AMGPlayerCharacter::TitleBack(){if(bTitleScreen)TitleFlow.Back();}
 void AMGPlayerCharacter::TitleConfirm(){
     if(!bTitleScreen||!GetWorld())return;
+    if(TitleFlow.At==FrontEnd::Page::Options){Preferences.Change(TitleFlow.OptionRow);SavePreferences();return;}
     const auto Action=TitleFlow.Confirm();
     if(Action==FrontEnd::Action::None)return;
     if(Action==FrontEnd::Action::Quit){
@@ -1313,8 +1334,8 @@ void AMGPlayerCharacter::TitleConfirm(){
         else TitleFlow.Committed=false;
         return;
     }
-    const TCHAR* Options=Action==FrontEnd::Action::Resume?TEXT("CampaignContinue"):
-        Action==FrontEnd::Action::StartNew?TEXT("NewCampaign"):TEXT("RescuePractice");
+    const FString Options=Action==FrontEnd::Action::Resume?FString(TEXT("CampaignContinue")):
+        Action==FrontEnd::Action::StartNew?FString::Printf(TEXT("NewCampaign?Difficulty=%d"),int(TitleFlow.SelectedDifficulty)):FString(TEXT("RescuePractice"));
     UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,Options);
 }
 void AMGPlayerCharacter::BeginGameOver(Failure::Reason Reason){
@@ -1340,8 +1361,8 @@ void AMGPlayerCharacter::ConfirmGameOver(){
     const bool Practice=CheckpointSlots::IsPractice(GetWorld());
     UGameplayStatics::SetGamePaused(this,false);
     UGameplayStatics::SetGlobalTimeDilation(this,1.f);
-    const TCHAR* Options=FailureFlow.Selected==Failure::Choice::Exit?TEXT("Title"):
-        Practice?TEXT("RescuePractice"):TEXT("CampaignRetry");
+    const FString Options=FailureFlow.Selected==Failure::Choice::Exit?FString(TEXT("Title")):
+        Practice?FString(TEXT("RescuePractice")):FString::Printf(TEXT("CampaignRetry?Difficulty=%d"),int(CampaignDifficulty));
     UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,Options);
 }
 bool AMGPlayerCharacter::IsCombatAlertActive() const

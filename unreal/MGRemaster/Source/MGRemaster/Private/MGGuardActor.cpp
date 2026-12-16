@@ -399,7 +399,8 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     Frame.guard_pos = {GetActorLocation().X / 100.f, GetActorLocation().Y / 100.f};
     Frame.guard_forward = {Forward.X, Forward.Y};
     Frame.player_pos = {Player->GetActorLocation().X / 100.f, Player->GetActorLocation().Y / 100.f};
-    Frame.vision_range_m = 12.f;
+    const auto Profile=Difficulty::Rules(Player->GetCampaignDifficulty());
+    Frame.vision_range_m = 12.f*Profile.Vision;
     Frame.vision_half_angle_deg = 55.f;
     // A separate trace ignores the sound source; ordinary footsteps cannot
     // magically pass a solid prison wall. Loud sound can reach the near face.
@@ -427,7 +428,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
         }
     }
     if(WakeDelay>0.f)return;
-    Frame.hearing_range_m = GuardPerception::HearingRange(bAcousticBlocked,Noise);
+    Frame.hearing_range_m = GuardPerception::HearingRange(bAcousticBlocked,Noise)*Profile.Hearing;
     Frame.visibility = Player->GetDisguiseVisibility(Player->GetVisibilityFactor(),AwarenessState==0&&!bCombatMemory,Distance);
     if(bSocialSentry){
         const auto At=Player->GetActorLocation();
