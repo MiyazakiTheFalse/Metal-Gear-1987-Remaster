@@ -69,6 +69,8 @@ public:
     void RestoreAnnexEquipment(int32 Ammo,int32 Rations,bool Card,bool Charge,int32 Chaff=2);
     void SyncAnnexItems(bool Card,bool Charge);
     bool ResupplyAnnex();
+    // Snapshot all inventory and selection state for multi-entry checkpoint transactions.
+    InventoryRules::AwardResult MutateDurably(TFunctionRef<bool()> Mutate,TFunctionRef<bool()> Save);
     int32 GetRationCount() const;
     int32 GetChaffCount() const;
     bool ConsumeChaff();

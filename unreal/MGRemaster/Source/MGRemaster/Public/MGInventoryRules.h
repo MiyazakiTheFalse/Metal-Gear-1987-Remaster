@@ -9,6 +9,13 @@ AwardResult DurableAward(Stock& stock,Award award,Save save){
     if(!save()){stock=before;return AwardResult::SaveFailed;}
     return AwardResult::Committed;
 }
+// Multi-field mutation: the caller owns a complete snapshot and rollback.
+template<class Mutate,class Save,class Rollback>
+AwardResult DurableMutation(Mutate mutate,Save save,Rollback rollback){
+    if(!mutate()){rollback();return AwardResult::Rejected;}
+    if(!save()){rollback();return AwardResult::SaveFailed;}
+    return AwardResult::Committed;
+}
 constexpr bool ValidCard(int n){return n>=1&&n<=8;}
 // Avoid integer overflow on corrupt or oversized pickup quantities.
 constexpr int AddClamped(int current,int amount,int cap){

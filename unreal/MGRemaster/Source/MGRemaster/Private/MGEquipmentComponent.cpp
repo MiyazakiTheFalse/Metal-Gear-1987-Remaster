@@ -194,6 +194,23 @@ void UMGEquipmentComponent::RestoreAnnexEquipment(int32 Ammo,int32 Rations,bool 
     for(auto& E:Items)if(E.Id==FName(TEXT("CHAFF"))){E.bOwned=true;E.Quantity=FMath::Clamp(Chaff,0,2);}
     SyncAnnexItems(Card,Charge);
 }
+InventoryRules::AwardResult UMGEquipmentComponent::MutateDurably(TFunctionRef<bool()> Mutate,TFunctionRef<bool()> Save)
+{
+    const auto OldWeapons=Weapons, OldItems=Items;
+    const int32 OldWeaponSelection=WeaponSelection, OldItemSelection=ItemSelection;
+    const int32 OldEquippedWeapon=EquippedWeapon, OldEquippedItem=EquippedItem;
+    const bool OldWeaponWindow=bWeaponWindowOpen, OldItemWindow=bItemWindowOpen, OldConfiscated=bConfiscated;
+    const auto OldFeedback=Feedback;
+    const float OldFeedbackSeconds=FeedbackSeconds;
+    const unsigned OldClass=RescueClass;
+    return InventoryRules::DurableMutation(Mutate,Save,[&]{
+        Weapons=OldWeapons; Items=OldItems;
+        WeaponSelection=OldWeaponSelection; ItemSelection=OldItemSelection;
+        EquippedWeapon=OldEquippedWeapon; EquippedItem=OldEquippedItem;
+        bWeaponWindowOpen=OldWeaponWindow; bItemWindowOpen=OldItemWindow; bConfiscated=OldConfiscated;
+        Feedback=OldFeedback; FeedbackSeconds=OldFeedbackSeconds; RescueClass=OldClass;
+    });
+}
 bool UMGEquipmentComponent::ResupplyAnnex()
 {
     if(bConfiscated || GetHandgunRounds()>=GetAmmoCapacity()-3)return false;

@@ -158,24 +158,38 @@ bool AMGGrayFoxMission::CommitAnnex(uint32 Bit,AMGPlayerCharacter* Player){
         Player->GetEquipment()->SyncAnnexItems(true,false);
         RefreshAnnex();return true;
     }
-    if(Bit==Uniform&&!Player->AcquireEnemyUniform())return false;
-    AnnexProgress=NextFlags;
     auto* E=Player->GetEquipment();
     if(Bit==Gear){
-        E->RestoreAnnexEquipment(bOpeningCampaign?OpeningAmmo:8,bOpeningCampaign?OpeningRations:1,false,false);
-        E->SetPersonalKit(bOpeningCampaign);
-        if(bOpeningCampaign){
-            E->SetOpeningCards(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2));
-            E->SetWadersOwned(bWadersOwned);
-            E->SetBinocularsOwned(bBinocularsOwned);
-            E->SetSilencerOwned(bSilencerOwned);
-            E->SetCardboardOwned(bCardboardOwned);
-            E->SetGasMaskOwned(Opening::Has(OpeningProgress,Opening::GasMask));
-            bUnwantedTransmitter=true;
-            E->SetTransmitterOwned(true);
+        // The durable checkpoint must contain the restored stock and the gear bit.
+        // A failed write must not unlock the arena, introduce the transmitter,
+        // or leave Snake with confiscated equipment accessible.
+        const bool OldTransmitter=bUnwantedTransmitter;
+        const auto Result=E->MutateDurably([&]{
+            E->RestoreAnnexEquipment(bOpeningCampaign?OpeningAmmo:8,bOpeningCampaign?OpeningRations:1,false,false);
+            E->SetPersonalKit(bOpeningCampaign);
+            if(bOpeningCampaign){
+                E->SetOpeningCards(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2));
+                E->SetWadersOwned(bWadersOwned);
+                E->SetBinocularsOwned(bBinocularsOwned);
+                E->SetSilencerOwned(bSilencerOwned);
+                E->SetCardboardOwned(bCardboardOwned);
+                E->SetGasMaskOwned(Opening::Has(OpeningProgress,Opening::GasMask));
+                bUnwantedTransmitter=true;
+                E->SetTransmitterOwned(true);
+            }
+            return true;
+        },[&]{return Keycards::Commit(AnnexProgress,NextFlags,[&]{return SaveProgress(Player);});});
+        if(Result!=InventoryRules::AwardResult::Committed){
+            bUnwantedTransmitter=OldTransmitter;
+            Player->NotifyFeedback(TEXT("RECOVERY CHECKPOINT FAILED / RETRY"),TEXT("denied"));
+            return false;
         }
+        RefreshAnnex();
+        return true;
     }
-    else E->SyncAnnexItems(Has(AnnexProgress,Card),Has(AnnexProgress,Charge)&&!Has(AnnexProgress,Breach));
+    if(Bit==Uniform&&!Player->AcquireEnemyUniform())return false;
+    AnnexProgress=NextFlags;
+    E->SyncAnnexItems(Has(AnnexProgress,Card),Has(AnnexProgress,Charge)&&!Has(AnnexProgress,Breach));
     RefreshAnnex();
     SaveProgress(Player);
     return true;
