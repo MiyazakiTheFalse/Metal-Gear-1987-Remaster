@@ -196,6 +196,10 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* ScientistContact=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* EllenContact=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* EllenProxy=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* WestServiceLink=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* EastServiceLink=nullptr;
+    void CreateServiceLink(bool East);
+    bool TravelServiceLink(AMGPlayerCharacter* Player,bool East);
     void CreateLateScientist();
     void CreateLateEllen();
     LateContact::Action FocusedLateContact(const AMGPlayerCharacter* Player) const;

@@ -380,7 +380,7 @@
       "basis": "MSX radio + MGS codec presentation",
       "acceptance": "Contacts at appropriate milestones; repeatable intel, no premature spoiler",
       "status": "partial",
-      "evidence": "The two established channels have 21 paired manual contexts, including five for the works and roof plus four for the basement and return. See data/codec_expansion.csv, MGCodecExpansion.h and docs/BIG_BOSS_AUTHORITY_DESIGN.md. The four personnel captions and lane sightline cue use separate events. The cinematic map links draft and source lines. Late scenes and native presentation remain open. Design proposal: late.impostor, late.madnar, late.desert, late.final in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Provisional optional contact chain: interview observation, 2F scientist request, protected B1 contact release and return report, separate additive checkpoint flags, repeatable factual journal and radio, existing two-way route. No canonical story reward, rank, sabotage or underground link bound. Native/source playback pending.",
+      "evidence": "The two established channels have 21 paired manual contexts, including five for the works and roof plus four for the basement and return. See data/codec_expansion.csv, MGCodecExpansion.h and docs/BIG_BOSS_AUTHORITY_DESIGN.md. The four personnel captions and lane sightline cue use separate events. The cinematic map links draft and source lines. Late scenes and native presentation remain open. Design proposal: late.impostor, late.madnar, late.desert, late.final in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Provisional optional contact chain: interview observation, 2F scientist request, protected B1 contact release and return report, separate additive checkpoint flags, repeatable factual journal and radio, existing two-way route. No canonical story reward, rank, sabotage or underground link bound. Native/source playback pending. Provisional earned service-link transfer: release station on B1 after contact, two-way access to B2 2F, atomic roof/floor checkpoint and safe restore anchor; optional route, no canonical tunnel/flashlight/armour award. Centralized paired Codec records.",
       "verification": "source_checked",
       "creative_design": [
         "late.impostor",
@@ -514,7 +514,7 @@
       "basis": "MSX family rescue + MGS story delivery",
       "acceptance": "Correct causal order; meaningful return shortcut; no stranded intel",
       "status": "partial",
-      "evidence": "Design proposal: late.impostor, late.madnar, late.ellen, late.tx55 in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Provisional optional contact chain: interview observation, 2F scientist request, protected B1 contact release and return report, separate additive checkpoint flags, repeatable factual journal and radio, existing two-way route. No canonical story reward, rank, sabotage or underground link bound. Native/source playback pending.",
+      "evidence": "Design proposal: late.impostor, late.madnar, late.ellen, late.tx55 in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Provisional optional contact chain: interview observation, 2F scientist request, protected B1 contact release and return report, separate additive checkpoint flags, repeatable factual journal and radio, existing two-way route. No canonical story reward, rank, sabotage or underground link bound. Native/source playback pending. Provisional earned service-link transfer: release station on B1 after contact, two-way access to B2 2F, atomic roof/floor checkpoint and safe restore anchor; optional route, no canonical tunnel/flashlight/armour award. Centralized paired Codec records.",
       "verification": "unverified",
       "creative_design": [
         "late.impostor",
@@ -552,8 +552,8 @@
       ],
       "basis": "MSX return route + MGS exploration",
       "acceptance": "Light/collision readability, persistent rescue, reusable shortcut",
-      "status": "planned",
-      "evidence": "Design proposal: late.ellen in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Provisional optional contact chain: interview observation, 2F scientist request, protected B1 contact release and return report, separate additive checkpoint flags, repeatable factual journal and radio, existing two-way route. No canonical story reward, rank, sabotage or underground link bound. Native/source playback pending.",
+      "status": "partial",
+      "evidence": "Design proposal: late.ellen in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Provisional optional contact chain: interview observation, 2F scientist request, protected B1 contact release and return report, separate additive checkpoint flags, repeatable factual journal and radio, existing two-way route. No canonical story reward, rank, sabotage or underground link bound. Native/source playback pending. Provisional earned service-link transfer: release station on B1 after contact, two-way access to B2 2F, atomic roof/floor checkpoint and safe restore anchor; optional route, no canonical tunnel/flashlight/armour award. Centralized paired Codec records.",
       "verification": "unverified",
       "creative_design": [
         "late.ellen"

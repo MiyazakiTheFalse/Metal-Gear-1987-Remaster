@@ -241,7 +241,7 @@ static void layout(){
             if(p.X<=SecondStart||p.X>=SecondEnd||std::abs(p.Y)>=1000)return false;
             auto hit=[&](Rect r){return std::abs(p.X-r.X)<=r.W/2+35&&std::abs(p.Y-r.Y)<=r.D/2+35;};
             for(auto w:SecondWalls)if(hit(w))return false;
-            if(hit(Console(SecondReturn))||hit(Console(FireSector::Vent))||hit(Console(FireTrooper::Console))||hit(Console(FireTrooper::Reserve))||hit(Console(LateContact::Scientist))||hit({FireTrooper::Actor.X,FireTrooper::Actor.Y,86,86}))return false;
+            if(hit(Console(SecondReturn))||hit(Console(FireSector::Vent))||hit(Console(FireTrooper::Console))||hit(Console(FireTrooper::Reserve))||hit(Console(LateContact::Scientist))||hit(Console(LateContact::EastLink))||hit({FireTrooper::Actor.X,FireTrooper::Actor.Y,86,86}))return false;
             // Both edge routes must remain valid even if both sectors are excluded.
             if(hit(FireSector::North)||hit(FireSector::South))return false;
             if(((p.X>43100&&p.X<44300)||(p.X>=46200&&p.X<=47400))&&(north?p.Y<0:p.Y>0))return false;
@@ -261,6 +261,9 @@ static void layout(){
         // All points on a common 20cm grid; return interaction pad is clear.
         assert(reach({42500,0},{45300,0}));
         assert(reach({42500,0},{45400,540}));
+        assert(reach(LateContact::EastArrival,{42800,540}));
+        assert(reach(LateContact::EastArrival,{42500,-460}));
+        assert(reach(LateContact::EastArrival,{45400,540}));
         assert(reach({45300,0},{42500,-460}));
         assert(reach({42500,0},FireSector::EastRefuge));
         assert(reach(FireSector::EastRefuge,{42500,-460}));

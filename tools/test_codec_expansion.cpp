@@ -3,6 +3,12 @@
 #include <cstring>
 int main(){
     using namespace CodecExpansion;
+    Evidence late;late.lateLocal=true;late.lateRequest=true;
+    assert(Select(late)==Context::LateRequest);
+    late.lateReleased=true;assert(Select(late)==Context::LateReleased);
+    late.lateLink=true;assert(Select(late)==Context::LateLink);
+    late.lateReported=true;assert(Select(late)==Context::LateReported);
+    late.lateLocal=false;assert(Select(late)==Context::None);
     for(unsigned n=0;n<16384;++n){
         Evidence e{bool(n&1),bool(n&2),bool(n&4),bool(n&8),bool(n&16),bool(n&32),bool(n&64),bool(n&128),bool(n&256),bool(n&512),bool(n&1024),bool(n&2048),bool(n&4096),bool(n&8192)};
         auto c=Select(e);

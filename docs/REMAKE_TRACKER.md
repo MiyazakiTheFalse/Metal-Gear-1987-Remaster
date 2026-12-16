@@ -38,9 +38,9 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 | DOZER | P3 | Bulldozer and Building 2 drainage/roof | partial | TANK, CHARGES |
 | B2 | P3 | B2 floors, antenna, Card 6, impostor trap | partial | DOZER, CARDS, CODEC |
 | FIRE | P3 | Fire Trooper | partial | B2 |
-| MADNAR | P3 | Madnar, Ellen, resistance and return journey | planned | FIRE, RANK, CODEC |
+| MADNAR | P3 | Madnar, Ellen, resistance and return journey | partial | FIRE, RANK, CODEC |
 | BRAD | P3 | Bloody Brad pair, rocket supply and Card 7 | partial | MADNAR, WEAPONS |
-| TUNNELS | P3 | Dark tunnels, flashlight, body armour and Ellen return | planned | MADNAR, CARDS |
+| TUNNELS | P3 | Dark tunnels, flashlight, body armour and Ellen return | partial | MADNAR, CARDS |
 | DESERT2 | P3 | Second desert, compass, poison, antidote and B3 visit | planned | BRAD, TUNNELS |
 | WATER | P3 | Oxygen, underwater routes and air refuge | planned | DESERT2 |
 | DUCK | P3 | Coward Duck and hostages, Card 8 | partial | WATER, RANK |

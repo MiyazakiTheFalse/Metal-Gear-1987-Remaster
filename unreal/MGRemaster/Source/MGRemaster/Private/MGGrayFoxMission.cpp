@@ -413,6 +413,12 @@ void AMGGrayFoxMission::BeginPlay()
                 const auto LandingPoint=OnSecond?B2Drain::SecondArrival:InBasement?B2Drain::BasementArrival:B2Drain::Landing(OnWorksRoof);
                 SavedPosition=FVector(LandingPoint.X,LandingPoint.Y,(OnSecond?B2Drain::SecondZ:InBasement?-B2Drain::Rise:OnWorksRoof?B2Drain::Rise:0)-11);
             }
+            // Only exact, earned service-link landings can override the ordinary anchor.
+            if(LateContact::Has(LateContacts,LateContact::LinkOpen)){
+                const bool East=RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt);
+                const auto P=Save->CheckpointLocation;
+                if(East==B2Drain::Has(WorksProgress,B2Drain::OnSecond)&&LateContact::AtAnchor(P.X,P.Y,P.Z,East))SavedPosition=P;
+            }
             // Only explicit optional-mode return overrides the canonical milestone anchor.
             // Ordinary death/reload still uses the validated progression checkpoint.
             bReturningFromTransfer=!RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&GetWorld()->URL.HasOption(TEXT("ReturnFrom047")) &&
@@ -1100,12 +1106,13 @@ FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
     CodecExpansion::Evidence E;
     E.opening=bOpeningActive;E.atCourt=RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt);
     const auto P=CurrentLocation;
-    // Retain the basement static rule; optional facts are read only on manual calls.
-    if(!bOpeningActive&&LateContact::Has(LateContacts,LateContact::Request)&&
-       ((E.atCourt&&LateContact::LabContact(P.X,P.Y,P.Z))||(!E.atCourt&&LateContact::B1Contact(P.X,P.Y,P.Z)))){
-        if(Channel==0)return FString(TEXT("SCHNEIDER: "))+LateContactSummary();
-        return TEXT("BIG BOSS: Continue the investigation, Snake.");
-    }
+    // Local optional contact calls use the same checked-in paired transcript register.
+    E.lateLocal=(E.atCourt&&(LateContact::LabContact(P.X,P.Y,P.Z)||LateContact::EastLinkLocal(P.X,P.Y,P.Z)))||
+        (!E.atCourt&&(LateContact::B1Contact(P.X,P.Y,P.Z)||LateContact::WestLinkLocal(P.X,P.Y,P.Z)));
+    E.lateRequest=LateContact::Has(LateContacts,LateContact::Request);
+    E.lateReleased=LateContact::Has(LateContacts,LateContact::Released);
+    E.lateReported=LateContact::Has(LateContacts,LateContact::Reported);
+    E.lateLink=LateContact::Has(LateContacts,LateContact::LinkOpen);
     E.works=bB2Admitted&&B2Drain::District(P.X,P.Y,P.Z);
     E.basement=B2Drain::Basement(P.X,P.Y,P.Z);
     E.antenna=B2Drain::Has(WorksProgress,B2Drain::Antenna);

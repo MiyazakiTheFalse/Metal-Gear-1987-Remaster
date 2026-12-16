@@ -1,10 +1,11 @@
 #pragma once
 #include <cstddef>
 namespace CodecExpansion {
-enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby,Static,RecordsRoom,ReturnLift,Six };
-struct Evidence {bool opening=false,atCourt=false,tank=false,tankWon=false,desert=false,card4=false,roofReady=false,detectorRoom=false,detector=false,lookout=false,hindWon=false,deck=false,b2=false,b2Inside=false,works=false,worksRoof=false,hold=false,card5=false,basement=false,antenna=false,card6=false;};
+enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby,Static,RecordsRoom,ReturnLift,Six,LateRequest,LateReleased,LateLink,LateReported };
+struct Evidence {bool opening=false,atCourt=false,tank=false,tankWon=false,desert=false,card4=false,roofReady=false,detectorRoom=false,detector=false,lookout=false,hindWon=false,deck=false,b2=false,b2Inside=false,works=false,worksRoof=false,hold=false,card5=false,basement=false,antenna=false,card6=false,lateLocal=false,lateRequest=false,lateReleased=false,lateReported=false,lateLink=false;};
 constexpr Context Select(Evidence e){
     if(e.opening)return Context::None;
+    if(e.lateLocal&&e.lateRequest)return e.lateReported?Context::LateReported:e.lateReleased?(e.lateLink?Context::LateLink:Context::LateReleased):Context::LateRequest;
     if(e.atCourt){
         if(e.works){
             if(e.basement)return !e.antenna?Context::Static:e.card6?Context::ReturnLift:Context::RecordsRoom;
@@ -48,6 +49,10 @@ inline constexpr Record Records[]={
     {"b2.records","SCHNEIDER: Records is west of the pumps.\nSCHNEIDER: Look for the white stripe.","BIG BOSS: Find out who signed for the transfer."},
     {"b2.return","SCHNEIDER: North lift. East of the pumps.","BIG BOSS: Keep the card. Check the other floors."},
     {"b2.six","SCHNEIDER: You can still get back through receiving.","BIG BOSS: Keep looking for the scientist."},
+    {"late.contact.request","SCHNEIDER: Madnar asks for Ellen.\nSCHNEIDER: Return via the courtyard stair to the B1 upper store.","BIG BOSS: Continue the investigation, Snake."},
+    {"late.contact.released","SCHNEIDER: Ellen is safe. Check the service link beside her station.\nSCHNEIDER: The original return route stays open.","BIG BOSS: Continue the investigation, Snake."},
+    {"late.contact.link","SCHNEIDER: Both service link stations are open.\nSCHNEIDER: Return to the scientist on Building Two's second floor.","BIG BOSS: Continue the investigation, Snake."},
+    {"late.contact.reported","SCHNEIDER: Madnar acknowledged the release. No technical instructions recorded.","BIG BOSS: Continue the investigation, Snake."},
 };
 constexpr const Record& Read(Context c){return Records[static_cast<unsigned>(c)];}
 }
