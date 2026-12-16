@@ -37,3 +37,5 @@ Portable tests classify explicit failure and latch selection/confirmation. Nativ
 ## Title integration
 
 Game Over Exit now returns to the actual title world, without writing any checkpoint. Continue reloads the current campaign or isolated rescue practice slot; no automatic New Game or deletion. Title provides an explicitly confirmed Quit. See [title and briefing design](TITLE_AND_BRIEFING_DESIGN.md). Previous description of Exit quitting directly is superseded.
+
+Game Over now includes the current attempt's mission-record snapshot. Continue restores the last durable snapshot instead of counting discarded actions a second time. The display is not a mission-clear debrief and makes no change to checkpoint bytes. See [mission record design](MISSION_RECORD_AND_DEBRIEF.md).

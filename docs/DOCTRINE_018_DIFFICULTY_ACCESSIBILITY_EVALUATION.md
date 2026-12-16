@@ -23,3 +23,7 @@ New Game selects Easy/Normal/Hard before deployment. Normal is default; both ope
 Acceptance: portable selection, invalid value fallback, mode ordering, radar override and options state; source wiring for both save writers, guard perception, camera controls and prompt preference. Native test new/continue/legacy/retry, save/transfer consistency, hard without radar (including detector cues), alert/jam precedence, actual guard response, all routes and resources, options persistence and usable controls. Wider tuning, text scale, remapping, hold/toggle, sound controls, reduced motion, actual user testing and packaged acceptance remain open. Correct native target is UE5.9 per BUILD_AND_PLAY.md; older 5.7 wording above is historical.
 
 Hard's disabled radar does not remove the existing mine detector's in-world hazard markers or notification; the instrument is distinct from radar mapping. Native readability and route safety still need verification.
+
+## Mission record implementation
+
+[Mission record and debrief](MISSION_RECORD_AND_DEBRIEF.md) separates source-based prisoner class from observed performance. The present record is a scoped checkpoint snapshot, not a full clear rating or lifetime attempt history. Exploration and Codec use are not penalised. No S rank, codename or medal threshold is active; full event coverage, source finale, retry history and formative evaluation remain open.

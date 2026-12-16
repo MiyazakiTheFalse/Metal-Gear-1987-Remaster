@@ -24,7 +24,7 @@ VALIDATORS = (
 TESTS = ("test_platform_policy.py", "test_campaign_presentation.py",
          "test_validate_area_contracts.py", "test_validate_beat_contracts.py",
          "test_validate_event_ledger.py", "test_transceiver_contract.py",
-         "test_wall_interaction_contract.py", "test_summarize_native_build.py", "test_trace_source_fidelity.py", "test_front_end_contract.py")
+         "test_wall_interaction_contract.py", "test_summarize_native_build.py", "test_trace_source_fidelity.py", "test_front_end_contract.py", "test_mission_record_contract.py")
 
 
 def main():

@@ -24,3 +24,5 @@ The existing mission log now reconstructs each earned prisoner clue from the dur
 
 ### Later rank expansion gate
 Source contact candidates 4/26 (Gray Fox), 9/27 (scientist), 4/29 (Ellen), 3/37 and 9/31 (introductions), 14/28 (three hostage dialogue candidates), 15/26 (identity reveal) and 10/29 (false meeting) are documented in J2ME_ROOM_AUDIT.md. They are **not** a list of count-eligible prisoners. Keep story contacts separate, and reserve additional rank IDs only when the source room, eligibility, escape route and corresponding UE sector are established. Class 3/4 portable policy remains in place; do not insert ten invented prisoners in the existing sectors merely to reach it.
+
+The rescue class remains governed by durable prisoner outcomes. [Mission record and debrief](MISSION_RECORD_AND_DEBRIEF.md) reports separate observed events and optional kit discoveries; the record never promotes class, changes life or stock caps, or expands the verified prisoner roster.
