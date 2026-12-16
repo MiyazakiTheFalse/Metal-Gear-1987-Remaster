@@ -220,7 +220,7 @@ float AMGGuardActor::TakeDamage(float DamageAmount, const FDamageEvent& DamageEv
     if (DamageAmount > 0.f && !bIncapacitated)
     {
         WakeFromRest();bReserve=false;
-        RadioReport.Step(.01f,false,true);
+        RadioReport.Step(.01f,false,true,true);
         Health = FMath::Max(0.f, Health - DamageAmount);
         StaggerSeconds = 0.22f;
         // A victim can react and report contact; damage never silently vanishes.
@@ -253,13 +253,18 @@ void AMGGuardActor::ConfigureMercenary(int32 Index){
     if(Index==3)ConfigureOpeningSecurity(true);
 }
 
+int AMGGuardActor::RadioResponseRank(const FVector& Evidence)const{
+    return SecurityResponse::ResponseRank(SecurityResponse::SameFloor(Evidence.Z-GetActorLocation().Z),
+        IsMercenary()&&!bSocialSentry,bIncapacitated,bCombatMemory,AwarenessState,
+        InvestigationEvidence,bReserve,DistractionPhase==EDistractionPhase::Return);
+}
 void AMGGuardActor::ReceiveMercenaryCall(const FVector& Evidence){
-    if(bSocialSentry||!IsMercenary()||!SecurityResponse::CanDistract(SecurityResponse::SameFloor(Evidence.Z-GetActorLocation().Z),bIncapacitated,bCombatMemory,AwarenessState)||DistractionPhase!=EDistractionPhase::None)return;
+    if(!RadioResponseRank(Evidence))return;
+    if(DistractionPhase==EDistractionPhase::None)ReturnToPatrol=GetActorLocation();
     bHasKnockSource=false;ConsecutiveKnocks=0;
     InvestigationEvidence=SecurityResponse::Evidence::Radio;
     WakeFromRest();bReserve=false;
     DistractionLocation=FVector(MercenaryStore::X(Evidence.X),MercenaryStore::Y(Evidence.Y),GetActorLocation().Z);
-    ReturnToPatrol=PatrolOrigin;
     DistractionPhase=EDistractionPhase::React;
     DistractionTimer=.65f;
     InvestigationTravel.Reset();
@@ -436,18 +441,28 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     // turning a corner; genuine lost contact leads to evasion, then caution.
     AwarenessState=GuardPerception::AdvanceAlert(Result,DeltaSeconds,
         bCombatMemory,LostSightSeconds,RecoveryRemaining);
-    // Reports have a readable wind-up and require uninterrupted actual sight.
-    // No shared hidden transform, no instant alert and no new enemy spawning.
+    // Reports require uninterrupted actual sight; one completed dispatch per
+    // alert/evasion episode. Existing responders are selected, never spawned.
     if(IsMercenary()){
         const bool Confirmed=Result.sees_player&&AwarenessState==3;
         if(Confirmed)bReserve=false;
-        const auto Radio=RadioReport.Step(DeltaSeconds,Confirmed,StaggerSeconds>0.f);
+        const auto Radio=RadioReport.Step(DeltaSeconds,Confirmed,StaggerSeconds>0.f,bCombatMemory);
         if(Radio==SecurityResponse::Event::Start)PlaySecurityCue(TEXT("radio_prepare"),.7f);
         if(Radio==SecurityResponse::Event::Sent){
             const FVector Evidence(FMath::GridSnap(LastKnownPlayerPosition.X,200.),FMath::GridSnap(LastKnownPlayerPosition.Y,200.),GetActorLocation().Z);
-            for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It)
-                if(*It!=this&&It->IsMercenary()&&SecurityResponse::SameFloor(It->GetActorLocation().Z-GetActorLocation().Z)&&FVector::Dist2D(GetActorLocation(),It->GetActorLocation())<1400.)
-                    It->ReceiveMercenaryCall(Evidence);
+            AMGGuardActor* Responder=nullptr;
+            int BestRank=0,BestIndex=MAX_int32;double BestDistance=1400.;
+            for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It){
+                auto* Candidate=*It;
+                if(Candidate==this||!SecurityResponse::SameFloor(Candidate->GetActorLocation().Z-GetActorLocation().Z))continue;
+                const double Distance=FVector::Dist2D(GetActorLocation(),Candidate->GetActorLocation());
+                if(Distance>=1400.)continue;
+                const int Rank=Candidate->RadioResponseRank(Evidence);
+                if(SecurityResponse::BetterResponder(Rank,Distance,Candidate->MercenaryIndex,BestRank,BestDistance,BestIndex)){
+                    Responder=Candidate;BestRank=Rank;BestDistance=Distance;BestIndex=Candidate->MercenaryIndex;
+                }
+            }
+            if(Responder)Responder->ReceiveMercenaryCall(Evidence);
             PlaySecurityCue(TEXT("mercenary_signal"),.7f);
         }
     }

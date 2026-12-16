@@ -46,16 +46,32 @@ constexpr bool BodyVisible(bool down,bool sameLevel,bool clear,double distance,d
 constexpr bool Wake(bool credibleSound,bool contact,bool message){
     return credibleSound||contact||message;
 }
+// Dispatch only one authored mobile team member per completed report.
+// The reserve is a real existing actor, not a new reinforcement spawn.
+// A body inspection or earlier radio response cannot be overwritten.
+constexpr int ResponseRank(bool local,bool mobile,bool down,bool combat,unsigned awareness,
+                           Evidence active,bool reserve,bool returning){
+    if(!CanDistract(local,down,combat,awareness)||!mobile||returning||
+       active==Evidence::Body||active==Evidence::Radio)return 0;
+    if(reserve&&active==Evidence::None)return 3;
+    return active==Evidence::None?2:1;
+}
+constexpr bool BetterResponder(int rank,double distance,int index,int bestRank,double bestDistance,int bestIndex){
+    return rank>0&&(rank>bestRank||(rank==bestRank&&
+        (distance<bestDistance||(distance==bestDistance&&index<bestIndex))));
+}
 enum class Event{None,Start,Cancel,Sent};
 struct Report {
     float Left=0.f,Cooldown=0.f;
     bool SentForContact=false;
-    Event Step(float dt,bool confirmed,bool interrupted){
+    Event Step(float dt,bool confirmed,bool interrupted,bool contactActive){
         if(!std::isfinite(dt)||dt<=0.f)return Event::None;
-        if(Cooldown>0.f)Cooldown-=dt;
-        if(!confirmed||interrupted){
+        if(Cooldown>0.f)Cooldown=std::max(0.f,Cooldown-dt);
+        // Reacquisition during the same alert/evasion episode must not
+        // duplicate a completed dispatch. Only full recovery rearms it.
+        if(!contactActive)SentForContact=false;
+        if(!confirmed||interrupted||!contactActive){
             const bool was=Left>0.f;Left=0.f;
-            if(!confirmed)SentForContact=false;
             if(was)Cooldown=1.f;
             return was?Event::Cancel:Event::None;
         }

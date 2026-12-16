@@ -395,7 +395,7 @@ void AMGPrototypeHUD::DrawHUD()
             if(!PC->ProjectWorldLocationToScreen(Head,Screen) ||
                 Screen.X<Margin||Screen.X>Width-Margin||Screen.Y<Margin||Screen.Y>Height-Margin)continue;
             const bool Danger=State>=3||Guard->IsWindingUpAttack();
-            DrawText(Guard->IsReporting()?TEXT("CALL"):Guard->IsResting()?TEXT("Zz"):Danger?TEXT("!"):State?TEXT("?"):TEXT("CHECK"),Danger?HudRed:HudAmber,
+            DrawText(Guard->IsReporting()?TEXT("CALL"):Guard->IsResting()?TEXT("Zz"):Danger?TEXT("!"):Guard->IsRespondingToCall()?TEXT("CHECK"):State?TEXT("?"):TEXT("CHECK"),Danger?HudRed:HudAmber,
                 Screen.X-7.f*UiScale,Screen.Y-22.f*UiScale,nullptr,1.5f*UiScale,false);
         }
     }

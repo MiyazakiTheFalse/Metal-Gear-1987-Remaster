@@ -28,6 +28,7 @@ public:
     bool CanInspectUniform() const{return bSocialSentry&&!bIncapacitated&&!bCombatMemory&&AwarenessState<=1&&StaggerSeconds<=0.f;}
     bool IsResting() const{return bResting;}
     bool IsReporting() const{return RadioReport.Left>0.f;}
+    bool IsRespondingToCall() const{return InvestigationEvidence==SecurityResponse::Evidence::Radio&&DistractionPhase!=EDistractionPhase::None;}
     bool IsMercenary() const {return MercenaryIndex!=INDEX_NONE;}
     bool IsIncapacitated() const { return bIncapacitated; }
     uint32 GetAwarenessState() const { return AwarenessState; }
@@ -73,6 +74,7 @@ private:
     void WakeFromRest();
     void PlaySecurityCue(const TCHAR* Cue,float Volume);
     void DiscoverBody();
+    int RadioResponseRank(const FVector& Evidence)const;
     void ReceiveMercenaryCall(const FVector& Evidence);
     int32 NextStop=0;
     float PauseLeft=0.f;

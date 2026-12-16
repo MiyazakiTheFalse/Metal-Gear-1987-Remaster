@@ -51,3 +51,7 @@ Existing tagged collision surfaces now influence movement noise and the correspo
 ### Worked implementation: ordinary duties and evidence priority
 
 Taking a guard out is no longer simply a way to remove a patrol from the route: a visible colleague can interrupt a nearby mobile guard's ordinary sound investigation. The player may evade or choose a different route rather than force combat; a knock cannot erase observed evidence. Search is bounded, and recovery uses existing authored patrols. No new state is checkpointed and no canonical consequence is inferred. See security response design and its native acceptance requirements.
+
+### Worked implementation: cooperative security
+
+A report now changes a particular teammate's duty rather than drawing every enemy towards the same point. Keeping out of sight, interrupting an unfinished report or allowing a completed response and choosing a different route are distinct outcomes. The reserve is reused; stronger observed evidence and existing duties constrain dispatch. No new wave, weapon or gate. The original mercenary encounter and bypass still own progression; native route and fairness tests remain necessary.

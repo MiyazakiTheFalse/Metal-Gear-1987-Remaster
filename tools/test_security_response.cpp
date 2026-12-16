@@ -46,16 +46,41 @@ int main(){
         for(int i=0;i<hz*8;++i)assert(std::abs(SearchYaw(175.f,i*dt)-175.f)<=32.01f);
     }
     for(unsigned n=0;n<8;++n)assert(Wake(n&1,n&2,n&4)==(n!=0));
+    for(auto e:{Evidence::None,Evidence::Sound,Evidence::Radio,Evidence::Body}){
+        int rank=ResponseRank(true,true,false,false,1,e,false,false);
+        assert(rank==(e==Evidence::None?2:e==Evidence::Sound?1:0));
+        assert(!ResponseRank(false,true,false,false,1,e,false,false));
+        assert(!ResponseRank(true,false,false,false,1,e,false,false));
+        assert(!ResponseRank(true,true,true,false,1,e,false,false));
+        assert(!ResponseRank(true,true,false,true,1,e,false,false));
+        assert(!ResponseRank(true,true,false,false,2,e,false,false));
+        assert(!ResponseRank(true,true,false,false,1,e,false,true));
+    }
+    static_assert(ResponseRank(true,true,false,false,0,Evidence::None,true,false)==3);
+    static_assert(BetterResponder(3,1200.,2,2,300.,1));
+    static_assert(!BetterResponder(0,20.,0,0,100.,1));
+    static_assert(BetterResponder(2,300.,2,2,400.,1));
+    static_assert(BetterResponder(2,300.,1,2,300.,2));
+    static_assert(!BetterResponder(2,300.,2,2,300.,1));
     for(int rate:{30,60,120}){
         Report r;float dt=1.f/rate;
-        assert(r.Step(dt,true,false)==Event::Start);
-        for(int i=0;i<rate/2;++i)assert(r.Step(dt,true,false)==Event::None);
-        assert(r.Step(dt,false,false)==Event::Cancel);
-        for(int i=0;i<rate*2;++i)r.Step(dt,false,false);
-        assert(r.Step(dt,true,false)==Event::Start);
-        int sent=0;for(int i=0;i<rate*10;++i)if(r.Step(dt,true,false)==Event::Sent)++sent;
+        assert(r.Step(dt,true,false,true)==Event::Start);
+        for(int i=0;i<rate/2;++i)assert(r.Step(dt,true,false,true)==Event::None);
+        assert(r.Step(dt,false,false,true)==Event::Cancel);
+        for(int i=0;i<rate*2;++i)r.Step(dt,false,false,true);
+        assert(r.Step(dt,true,false,true)==Event::Start);
+        int sent=0;for(int i=0;i<rate*10;++i)if(r.Step(dt,true,false,true)==Event::Sent)++sent;
         assert(sent==1);
-        r.Step(dt,false,false);assert(r.Step(dt,true,false)==Event::Start);
-        assert(r.Step(dt,true,true)==Event::Cancel);
+        // Sight loss and repeated reacquisition in the same episode never dispatch again.
+        for(int i=0;i<rate*20;++i)assert(r.Step(dt,i%2==0,false,true)==Event::None);
+        assert(r.SentForContact&&r.Left==0.f);
+        assert(r.Step(dt,false,false,false)==Event::None&&!r.SentForContact);
+        assert(r.Step(dt,true,false,true)==Event::Start);
+        assert(r.Step(dt,true,true,true)==Event::Cancel);
+        for(int i=0;i<rate*2;++i)r.Step(dt,true,true,true);
+        assert(r.Step(dt,true,false,true)==Event::Start);
+        assert(r.Step(dt,false,false,false)==Event::Cancel);
+        // A dead, recovered or otherwise inactive caller cannot report.
+        assert(r.Step(dt,true,false,false)==Event::None);
     }
 }
