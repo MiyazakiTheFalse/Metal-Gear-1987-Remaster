@@ -33,7 +33,7 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 | CODEC | P2 | Contacts, frequencies, evolving hints and transcript | partial | RANK |
 | ROOF | P3 | Rooftop wind, bridges, blast suit, parachute descent | partial | KID, FLOORS |
 | HIND | P3 | Hind D rooftop encounter, detector and Card 4 | partial | ROOF, CHARGES |
-| DESERT1 | P3 | First desert, mine detector, mines and B2 approach | planned | HIND, CHARGES, DISGUISE |
+| DESERT1 | P3 | First desert, mine detector, mines and B2 approach | partial | HIND, CHARGES, DISGUISE |
 | TANK | P3 | Tank | partial | DESERT1 |
 | DOZER | P3 | Bulldozer and Building 2 drainage/roof | partial | TANK, CHARGES |
 | B2 | P3 | B2 floors, antenna, Card 6, impostor trap | planned | DOZER, CARDS, CODEC |

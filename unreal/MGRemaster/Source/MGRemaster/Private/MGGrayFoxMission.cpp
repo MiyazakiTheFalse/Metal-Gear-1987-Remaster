@@ -240,6 +240,7 @@ FString AMGGrayFoxMission::InteractionPrompt(const AMGPlayerCharacter* Player) c
     if(bOpeningActive&&IsOpeningIntro())return OpeningPrompt(Player);
     if(FocusedRescue(Player))return TEXT("E / X   Rescue prisoner / optional intelligence");
     if(bOpeningActive)return OpeningPrompt(Player);
+    if(FocusedDesert(Player))return TEXT("E / X   Check lorry ammunition");
     const int32 JourneyAction=FocusedRoofJourney(Player);
     if(JourneyAction!=INDEX_NONE)return RoofJourneyPrompt(JourneyAction);
     const int32 UpperAction=FocusedUpper(Player);
@@ -642,6 +643,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
     if(bOpeningActive&&IsOpeningIntro())return InteractOpening(Player);
     if(auto* Prisoner=FocusedRescue(Player))return ResolvePrisoner(Prisoner,Player,false);
     if(bOpeningActive)return InteractOpening(Player);
+    if(FocusedDesert(Player))return InteractDesert(Player);
     const int32 JourneyAction=FocusedRoofJourney(Player);
     if(JourneyAction!=INDEX_NONE)return InteractRoofJourney(Player,JourneyAction);
     const int32 UpperAction=FocusedUpper(Player);
@@ -797,6 +799,7 @@ FString AMGGrayFoxMission::GetPhaseText() const
         return TEXT("B1 / CLEAN-AIR VESTIBULE");
     }
     if(bOpeningActive)return CurrentLocation.X<-7200?TEXT("OUTER HEAVEN / PERIMETER"):CurrentLocation.X<-5200?TEXT("SECURITY WING"):TEXT("TRANSFER CORRIDOR");
+    if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&Desert::InSector(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("DESERT I / SUPPLY ROAD");
     if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt))return TEXT("B1 / COURTYARD");
     if(RoofJourney::InDetector(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("ROOF / SURVEY STORE");
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>11420)return CurrentLocation.X>=Roof::BridgeEnd?TEXT("ROOF LOOKOUT"):CurrentLocation.X>=Roof::DeckStart?TEXT("ROOF SERVICE DECK"):CurrentLocation.X>=16700?TEXT("ROOF EQUIPMENT STORE"):CurrentLocation.X>=14400?TEXT("MACHINEGUN KID / BARRACKS"):TEXT("UTILITY AND SECURITY WING");
@@ -876,6 +879,7 @@ FString AMGGrayFoxMission::GetObjectiveText() const
     if(!Has(AnnexProgress,Charge))return TEXT("Search the security store for a breach charge.");
     if(!Has(AnnexProgress,Breach))return TEXT("Find the repaired panel in the east wall.");
     if(!Has(AnnexProgress,Uniform))return TEXT("Inspect the concealed equipment room.");
+    if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&Desert::InSector(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Survey the supply road. East checkpoint ahead.");
     if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt))return RoofJourney::Has(RoofJourneyState,RoofJourney::Card4)?TEXT("Card 4 secured. Survey the courtyard or return."):TEXT("Search the service rooms for Card 4.");
     if(CurrentLocation.X>11420)return UpperObjective();
     return CurrentLocation.X>10020?TEXT("Continue east to the utility wing; reserve available."):
@@ -888,6 +892,7 @@ FString AMGGrayFoxMission::GetPacingHint() const
     if(bOpeningActive&&CurrentLocation.X<-9600)return bWadersOwned?TEXT("Equip waders for the shallow route; the dry road remains open."):TEXT("Lorry 01 holds optional waders. Observe the road patrol before crossing.");
     if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y))return Opening::Has(OpeningProgress,Opening::VentOff)?TEXT("Ventilation isolated. Both exits lead back to security."):TEXT("Gas mask equipped protects you. Both airlocks remain open.");
     if(bOpeningActive)return IsOpeningIntro()?TEXT("E / X   Skip briefing"):TEXT("Observe patrols. Use cover and check supply consoles.");
+    if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&Desert::InSector(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Survey with detector; lorry on south road. Return west freely.");
     if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt))return TEXT("East service passage. West maintenance return.");
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>11420){
         if(CurrentLocation.X<14400)return TEXT("Power switch or side walkway. Equipment in both stores.");
@@ -962,6 +967,7 @@ FString AMGGrayFoxMission::GetRecentDialogue() const
 
 FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
 {
+    if(!bOpeningActive&&RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&Desert::InSector(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return Channel==0?TEXT("SCHNEIDER: The supply road follows the old perimeter. The survey kit will show local hazards."):TEXT("BIG BOSS: Continue towards the next building.");
     if(!bOpeningActive&&RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt))return Channel==0?TEXT("SCHNEIDER: Check the east service rooms. There may be an access card."):TEXT("BIG BOSS: Find the scientist. Stay alert.");
     if(!bOpeningActive&&CurrentLocation.X>11420){
         if(UpperWing::Has(UpperProgress,UpperWing::KidDefeated)){
@@ -1075,6 +1081,7 @@ void AMGGrayFoxMission::Tick(float Dt)
     {
         CurrentLocation=Player->GetActorLocation();
         TickUpperWing(Dt,Player);
+        TickDesert(Player);
         if(IsValid(AnnexBoss)&&AnnexBoss->IsDefeated()&&!Annex3::Has(AnnexProgress,Annex3::Defeated))CommitAnnex(Annex3::Defeated,Player);
         if ((Flags & MG_FOX_EXIT_WALL_BREACHED) && !(Flags & MG_FOX_LEFT_PRISON))
             CommitService(Gallery::Enter(ServiceFlags,CurrentLocation.X,CurrentLocation.Y),Player);

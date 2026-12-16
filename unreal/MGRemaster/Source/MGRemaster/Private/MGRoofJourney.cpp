@@ -47,7 +47,9 @@ void AMGGrayFoxMission::CreateRoofJourney(){
     for(int Y:{-200,200})Wall(24700,Y,600,40);
     for(int Y:{-500,500})Wall(25000,Y,40,600);
     for(int Y:{-800,800})Wall(25400,Y,800,40);
-    Wall(25800,0,40,1600);
+    // Open the existing eastern service wall at its central mouth.
+    for(int Y:{-500,500})Wall(25800,Y,40,600);
+    CreateDesert();
     // Ground service dressing, outside the central arrival and onward corridor.
     SpawnBlock(TEXT("Annex3Structure"),FVector(23800,-650,0),FVector(2.4,2.2,2),true);
     SpawnBlock(TEXT("Annex3Structure"),FVector(23800,650,0),FVector(2.4,2.2,2),true);

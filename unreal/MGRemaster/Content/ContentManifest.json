@@ -391,6 +391,12 @@
       "type": "SoundWave",
       "extension": ".uasset",
       "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/desert_survey",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
     }
   ],
   "optional": {

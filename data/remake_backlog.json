@@ -409,9 +409,9 @@
       ],
       "basis": "MSX traversal + MGSV observation",
       "acceptance": "Reveal hazards, safe verge, B1 return and correct uniform gate",
-      "status": "planned",
-      "evidence": "",
-      "verification": "unverified"
+      "status": "partial",
+      "evidence": "Connected courtyard-to-desert source prototype, active local detector echoes in world and radar, fictional swept contact with one hit per tile per attempt, safe perimeter alternatives, supply lorry durable capped ammunition, reversible B1 route and closed east staging. Exact source route, vehicle encounter, uniform gate, finished art and UE testing pending. See docs/DESERT_I_DESIGN.md.",
+      "verification": "source_checked"
     },
     {
       "id": "TANK",

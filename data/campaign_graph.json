@@ -178,9 +178,9 @@
         "boss_tank",
         "b2_access"
       ],
-      "layout": "Mine detector; Tank; uniform opens only the appropriate gate",
+      "layout": "Short surveyed central field, safe perimeter supply road, lorry reserve, reversible courtyard access; east checkpoint closed pending tank.",
       "recovery": "Truck resupply; return to B1",
-      "status": "Design only",
+      "status": "Desert I source prototype; tank and B2 identity gate pending.",
       "source_room": null,
       "verification": "Unverified"
     },

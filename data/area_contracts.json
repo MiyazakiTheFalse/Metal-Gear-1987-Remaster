@@ -3219,7 +3219,8 @@
       },
       "topology": {
         "adjacency": [
-          "court.card_corridor"
+          "court.card_corridor",
+          "desert.supply_road"
         ],
         "gates": [
           "Landed"
@@ -3278,6 +3279,91 @@
       ],
       "test_evidence": [
         "tools/test_roof_journey.cpp"
+      ]
+    },
+    {
+      "id": "desert.supply_road",
+      "stage": "Desert I / supply approach",
+      "beat_ids": [
+        "desert.reconnaissance"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Fictional 38 x 20m sector; no new mandatory equipment, card or boss gate",
+      "arrival": {
+        "entry": "East service room opening",
+        "safe_observation": "Sheltered threshold before field",
+        "first_goal": "Choose survey line or perimeter road; observe east checkpoint",
+        "landmark": "Supply lorry and security wall"
+      },
+      "topology": {
+        "adjacency": [
+          "court.card_store"
+        ],
+        "gates": [
+          "Existing courtyard access; eastern boundary closed pending tank implementation"
+        ],
+        "choices": [
+          "Detector-led central survey",
+          "South supply road",
+          "North perimeter verge",
+          "Return west"
+        ],
+        "camera_clearance": "UE pending"
+      },
+      "visual": {
+        "forewarning": "Road surface, survey sign, visible checkpoint",
+        "reveal": "Local detector echoes only with selected item",
+        "spatial_readability": "Safe verge, broken central field and lorry silhouette"
+      },
+      "audio": {
+        "sources": [
+          "Original survey cue, existing injury feedback"
+        ],
+        "occlusion": "UE positional mix pending",
+        "non_audio_equivalent": "World and radar markers, caption"
+      },
+      "risk": {
+        "safe_points": [
+          "Perimeter roads",
+          "Lorry approach"
+        ],
+        "exposure_windows": [
+          "Local fictional hazard contact only"
+        ],
+        "pressure": "Detector reveals local hazards, does not remove them; no required damage"
+      },
+      "timing": {
+        "trigger": "Actual sector entry and selected detector",
+        "hint_policy": "Local signs and optional Schneider guidance",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Detector return caption and position markers",
+        "control_plan": "Existing item window and movement"
+      },
+      "failure": {
+        "interrupts": [
+          "Damage",
+          "Unequip",
+          "Reload",
+          "Retreat",
+          "Failed reserve save"
+        ],
+        "recovery": "Reversible courtyard path; hazard state resets on reload, no stock farming"
+      },
+      "tests": [
+        "Long-frame contact and same-floor filtering",
+        "No repeated damage from spent tile",
+        "Both safe verge centerlines",
+        "Detector equipped versus owned",
+        "Lorry capped durable award",
+        "Return and later tank staging"
+      ],
+      "test_evidence": [
+        "tools/test_desert_rules.cpp"
       ]
     }
   ]

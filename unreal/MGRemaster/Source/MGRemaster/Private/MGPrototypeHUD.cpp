@@ -15,6 +15,7 @@
 #include "MGUpperWingRules.h"
 #include "MGRoofRules.h"
 #include "MGRoofJourneyRules.h"
+#include "MGDesertRules.h"
 #include "MGMachinegunKid.h"
 #include "MGHindD.h"
 #include "MGPlayerCharacter.h"
@@ -172,12 +173,14 @@ void AMGPrototypeHUD::DrawHUD()
         const bool Loft=OpeningZone&&BellHouse::Upstairs(Player->GetActorLocation().Z);
         const bool UpperZone=!OpeningZone&&Player->GetActorLocation().X>11420.;
         const bool CourtZone=Mission&&RoofJourney::Has(Mission->GetRoofJourney(),RoofJourney::AtCourt);
+        const FVector SurveyAt=Player->GetActorLocation();
+        const bool DesertZone=CourtZone&&Desert::InSector(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
         const bool RoofZone=UpperZone&&!CourtZone&&Player->GetActorLocation().X>=17750.;
         const bool Security=!OpeningZone&&!UpperZone&&Player->GetActorLocation().X>=5600.;
         const bool Annex=!UpperZone&&!OpeningZone&&Player->GetActorLocation().X>1400.&&!Security;
-        const float Left=CourtZone?23000.f:Loft?-8300.f:RoofZone?17750.f:UpperZone?float(UpperWing::MinX):OpeningZone?float(Exterior::MinX):Security?5600.f:Annex?1400.f:-1250.f;
+        const float Left=DesertZone?float(Desert::Start):CourtZone?23000.f:Loft?-8300.f:RoofZone?17750.f:UpperZone?float(UpperWing::MinX):OpeningZone?float(Exterior::MinX):Security?5600.f:Annex?1400.f:-1250.f;
         const bool Landing=Player->GetActorLocation().X>10020.f||(Mission&&Annex3::LandingOpen(Mission->GetAnnexProgress()));
-        const float Span=CourtZone?2800.f:Loft?4550.f:RoofZone?float(Roof::End-17750):UpperZone?float(UpperWing::MaxX-UpperWing::MinX):OpeningZone?float(Opening::MaxX-Exterior::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
+        const float Span=DesertZone?float(Desert::End-Desert::Start):CourtZone?2800.f:Loft?4550.f:RoofZone?float(Roof::End-17750):UpperZone?float(UpperWing::MaxX-UpperWing::MinX):OpeningZone?float(Opening::MaxX-Exterior::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
         const float Half=RoofZone?1400.f:Loft?1420.f:UpperZone?1000.f:OpeningZone?float(Opening::Half):Security?1000.f:Annex?1600.f:500.f;
         const float CentreY=RoofZone?400.f:Loft?2300.f:OpeningZone?float(Opening::CentreY):Annex?-360.f:0.f;
         auto Plot=[&](float X,float Y,float W,float D,FLinearColor Color)
@@ -189,7 +192,14 @@ void AMGPrototypeHUD::DrawHUD()
         };
         const uint32 State=Mission ? Mission->GetServiceFlags() : 0;
         const uint32 Progress=Mission?Mission->GetAnnexProgress():0;
-        if(CourtZone){
+        if(DesertZone){
+            Plot(Desert::Floor.X,0,Desert::Floor.W,Desert::Floor.D,FLinearColor(.18f,.19f,.13f,1.f));
+            Plot(27700,-740,3600,440,HudMuted);Plot(27700,740,3600,440,HudMuted);
+            Plot(Desert::Lorry.X,-615,90,90,HudGreen);
+            if(Equip&&Equip->IsItemEquipped(TEXT("MINE_DETECTOR")))for(unsigned I=0;I<4;++I)
+                if(Desert::Visible(I,Mission->GetDesertSpent(),true,SurveyAt.X,SurveyAt.Y,SurveyAt.Z))
+                    Plot(Desert::Tiles[I].X,Desert::Tiles[I].Y,130,130,HudAmber);
+        }else if(CourtZone){
             for(auto R:RoofJourney::CourtFloors)Plot(R.X,R.Y,R.W,R.D,FLinearColor(.15f,.25f,.28f,1.f));
             Plot(RoofJourney::ReturnPost.X,RoofJourney::ReturnPost.Y,70,70,HudMuted);
             if(!RoofJourney::Has(Mission->GetRoofJourney(),RoofJourney::Card4))Plot(RoofJourney::CardBox.X,RoofJourney::CardBox.Y,70,70,HudGreen);

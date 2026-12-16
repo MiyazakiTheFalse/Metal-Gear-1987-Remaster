@@ -27,7 +27,8 @@
     "upper.detector_store",
     "court.landing",
     "court.card_corridor",
-    "court.card_store"
+    "court.card_store",
+    "desert.supply_road"
   ],
   "edges": [
     {
@@ -725,6 +726,34 @@
       ],
       "kind": "physical",
       "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.desert.supply_road.out",
+      "from": "court.card_store",
+      "to": "desert.supply_road",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Remake-authored reversible ground approach; no new card/gear gate"
+    },
+    {
+      "id": "portal.desert.supply_road.back",
+      "from": "desert.supply_road",
+      "to": "court.card_store",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Remake-authored reversible ground approach; no new card/gear gate"
     }
   ],
   "mode_transitions": [

@@ -1863,6 +1863,54 @@
       "test_evidence": [
         "tools/test_roof_journey.cpp"
       ]
+    },
+    {
+      "id": "desert.reconnaissance",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Turn the original detector into an MGS-style observation decision rather than an arbitrary key.",
+      "trigger": "Enter desert from courtyard service room",
+      "action": "Read supply road, equip detector for local survey or follow safe perimeter; visit lorry if useful",
+      "visual": {
+        "foreshadow": "Logistics surface and survey sign before hazard",
+        "impact": "Local world and radar echoes",
+        "aftermath": "Spent hazard vanishes for current attempt; route remains open"
+      },
+      "audio": {
+        "origin": "Detector cue in existing feedback path",
+        "response": "New local return only; injury feedback on contact",
+        "non_audio_equivalent": "Spatial marker and caption"
+      },
+      "timing": {
+        "start_event": "Detector selected near tile",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Local segment-contact rule; supply award and checkpoint transaction",
+        "persistence": "No new save schema; spent tiles reset on reload; courtyard anchor unchanged",
+        "ai_knowledge": "No omniscient route reveal or fictional guard report"
+      },
+      "interruptions": [
+        "Unequip",
+        "Retreat",
+        "Hitch",
+        "Death/reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Safe routes",
+        "Detector radius and floor",
+        "Contact and repeat prevention",
+        "Native clearance, pacing and readability"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_desert_rules.cpp"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

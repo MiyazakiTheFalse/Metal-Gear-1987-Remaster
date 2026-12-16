@@ -7,6 +7,7 @@
 #include "MGUtilityRules.h"
 #include "MGRoofRules.h"
 #include "MGRoofJourneyRules.h"
+#include "MGDesertRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -63,6 +64,7 @@ public:
     FString GetOpeningIntroText() const;
     uint32 GetUpperProgress() const {return UpperProgress;}
     uint32 GetRoofJourney() const {return RoofJourneyState;}
+    uint32 GetDesertSpent()const{return DesertSpent;}
     const AMGMachinegunKid* GetMachinegunKid() const;
     const AMGHindD* GetHind() const;
     uint32 GetAnnexProgress() const { return AnnexProgress; }
@@ -149,6 +151,16 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* DeparturePost=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* CourtyardReturn=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* CourtyardCard=nullptr;
+    uint32 DesertSpent=0;
+    bool bDesertPrevious=false;
+    FVector DesertPrevious=FVector::ZeroVector;
+    uint32 DesertShown=0;
+    UPROPERTY(Transient) TArray<AStaticMeshActor*> DesertMarkers;
+    UPROPERTY(Transient) AStaticMeshActor* DesertReserve=nullptr;
+    void CreateDesert();
+    void TickDesert(AMGPlayerCharacter* Player);
+    bool FocusedDesert(const AMGPlayerCharacter* Player)const;
+    bool InteractDesert(AMGPlayerCharacter* Player);
     void CreateRoofJourney();
     void RefreshRoofJourney();
     bool InteractRoofJourney(AMGPlayerCharacter* Player,int32 Action);
