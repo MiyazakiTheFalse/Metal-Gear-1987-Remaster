@@ -23,6 +23,13 @@ struct Evade {
     }
     void Cancel(){Active=0.f;}
 };
+// Abstract proximity checks for game actors: reject other floors and invalid contacts.
+constexpr bool MeleeContact(double distance,double height,double facing){
+    return distance>=20.&&distance<165.&&height>-110.&&height<110.&&facing>=.58;
+}
+constexpr bool CanMelee(bool alive,bool grounded,bool cinematic,bool evading,bool codec,bool menu){
+    return alive&&grounded&&!cinematic&&!evading&&!codec&&!menu;
+}
 constexpr bool Engaged(bool before,double x,double y){
     return y>-960. && y<960. && x>(before?6750.:6870.) && x<8480.;
 }

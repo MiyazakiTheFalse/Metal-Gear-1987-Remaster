@@ -362,7 +362,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     }
     if(WakeDelay>0.f)return;
     Frame.hearing_range_m = GuardPerception::HearingRange(bAcousticBlocked,Noise);
-    Frame.visibility = Player->GetDisguiseVisibility(Player->GetVisibilityFactor(),AwarenessState==0,Distance);
+    Frame.visibility = Player->GetDisguiseVisibility(Player->GetVisibilityFactor(),AwarenessState==0&&!bCombatMemory,Distance);
     if(bSocialSentry){
         const auto At=Player->GetActorLocation();
         const bool Local=SocialStealth::InPost(At.X,At.Y,At.Z);

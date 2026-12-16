@@ -144,8 +144,7 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
         else BinocularCamera->SetRelativeLocation(FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-8.f));
     }
     if(bBoxRequested&&!IsBoxActive())ExitBox();
-    BoxSettled=Cardboard::Settle(BoxSettled,DeltaSeconds,IsBoxActive()&&GetVelocity().Size2D()<8.f&&
-        FMath::Abs(MoveForwardIntent)<.05f&&FMath::Abs(MoveRightIntent)<.05f);
+    BoxSettled=Cardboard::Settle(BoxSettled,DeltaSeconds,IsBoxActive()&&Cardboard::Still(GetVelocity().Size2D(),MoveForwardIntent,MoveRightIntent));
     const auto WaterAt=GetActorLocation();
     const bool OnBridge=Roof::Exposed(WaterAt.X,WaterAt.Y,WaterAt.Z);
     const float NewRoofLimit=OnBridge && GetWorld()
@@ -539,7 +538,7 @@ void AMGPlayerCharacter::RestoreUniform(bool Owned,uint8 Worn,bool EnemyOwned)
 }
 float AMGPlayerCharacter::GetDisguiseVisibility(float Base,bool Calm,double Distance) const
 {
-    if(IsBoxActive())return Cardboard::Visibility(Base,IsBoxConcealed(Calm,Distance));
+    if(IsBoxActive())return Cardboard::BoxVisibility(Base,IsBoxConcealed(Calm,Distance));
     const auto Here=GetActorLocation();
     const bool Ordinary=!bAiming && !bIsProne && !bIsCrouched && !bInCover &&
         !IsSprinting() && CombatNoiseTimer<=0.f && QuietShotTimer<=0.f && GetVelocity().Size2D()>45.f;
@@ -643,6 +642,12 @@ bool AMGPlayerCharacter::IsPerformanceSeized() const {return !Equipment||Equipme
 FString AMGPlayerCharacter::GetPostureText() const
 {
     if(IsBinocularActive())return TEXT("OBSERVING");
+    if(IsBoxActive()){
+        const auto At=GetActorLocation();
+        if(IsCombatAlertActive())return TEXT("BOX / ALERT");
+        if(!Cardboard::Zone(At.X,At.Y,At.Z))return TEXT("BOX / EXPOSED");
+        return Cardboard::Settled(BoxSettled,Cardboard::Still(GetVelocity().Size2D(),MoveForwardIntent,MoveRightIntent))?TEXT("BOX / STILL"):TEXT("BOX / SETTLING");
+    }
     if (Evasion.Running()) return TEXT("EVADING");
     if (bIsProne) return TEXT("PRONE");
     if (bInCover) return TEXT("WALL COVER");
@@ -1163,11 +1168,10 @@ void AMGPlayerCharacter::UseItem()
 }
 void AMGPlayerCharacter::MeleeAttack()
 {
+    if(!GetWorld()||!Controller||!Combat::CanMelee(Health>0.f,GetCharacterMovement()->IsMovingOnGround(),
+        bOpeningCinematic,Evasion.Running(),bCodecOpen,Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen())))return;
     if(bBinocularActive)ExitBinoculars();
     if(bBoxRequested)ExitBox();
-    if(bOpeningCinematic)return;
-    if(Evasion.Running())return;
-    if (!GetWorld() || !Controller) return;
     if (bInCover) { KnockOnWall(); return; }
     if (bIsProne)
     {
@@ -1191,9 +1195,7 @@ void AMGPlayerCharacter::MeleeAttack()
         if (!IsValid(Guard) || Guard->IsIncapacitated()) continue;
         const FVector Diff = Guard->GetActorLocation() - Origin;
         const float Distance = Diff.Size2D();
-        if (Distance >= Best || Distance < 20.f) continue;
-        if (FVector::DotProduct(Forward.GetSafeNormal2D(), Diff.GetSafeNormal2D()) < 0.58f)
-            continue;
+        if(Distance>=Best||!Combat::MeleeContact(Distance,Diff.Z,FVector::DotProduct(Forward.GetSafeNormal2D(),Diff.GetSafeNormal2D())))continue;
         FHitResult Hit;
         FCollisionQueryParams Query(SCENE_QUERY_STAT(MGUnarmedLOS), false, this);
         const bool bBlocked = GetWorld()->LineTraceSingleByChannel(Hit,
@@ -1235,6 +1237,7 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
     const float Accepted = Super::TakeDamage(Amount, Event, Instigator, Causer);
     if (Amount <= 0.f || Health <= 0.f) return Accepted;
     if(bBinocularActive)ExitBinoculars();
+    if(bBoxRequested)ExitBox();
     Uniforms.Cancel();
     if(Evasion.Running()){
         Evasion.Cancel();
@@ -1338,11 +1341,11 @@ bool AMGPlayerCharacter::IsBoxActive() const{
 }
 bool AMGPlayerCharacter::IsBoxConcealed(bool Calm,double Distance) const{
     const auto At=GetActorLocation();
-    return Cardboard::Concealed(IsBoxActive(),Cardboard::Zone(At.X,At.Y,At.Z),BoxSettled>=.8f,Calm,Distance);
+    return Cardboard::Concealed(IsBoxActive(),Cardboard::Zone(At.X,At.Y,At.Z),Cardboard::Settled(BoxSettled,Cardboard::Still(GetVelocity().Size2D(),MoveForwardIntent,MoveRightIntent)),Calm,Distance);
 }
 bool AMGPlayerCharacter::IsBoxCameraConcealed(bool Calm,bool Tracked,double Distance) const{
     const auto At=GetActorLocation();
-    return Cardboard::CameraConcealed(IsBoxActive(),Cardboard::Zone(At.X,At.Y,At.Z),BoxSettled>=.8f,Calm,Tracked,Distance);
+    return Cardboard::CameraConcealed(IsBoxActive(),Cardboard::Zone(At.X,At.Y,At.Z),Cardboard::Settled(BoxSettled,Cardboard::Still(GetVelocity().Size2D(),MoveForwardIntent,MoveRightIntent)),Calm,Tracked,Distance);
 }
 void AMGPlayerCharacter::ExitBox(){
     bBoxRequested=false;BoxSettled=0.f;UpdateMovementState();

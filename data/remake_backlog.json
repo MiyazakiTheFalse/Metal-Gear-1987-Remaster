@@ -107,7 +107,7 @@
       "basis": "MSX items; MGS1 and MGSV reconnaissance and concealment",
       "acceptance": "Acquisition, equip, context, cost and meaningful counterplay",
       "status": "partial",
-      "evidence": "Cardboard box: optional 2F packing cache, persistent capture/recovery ownership, crouched slow movement, contextual guard/CCTV concealment and transmitter limitation; original OBJ and rustle cue. Binoculars: first-lorry optional pickup, persistence/recovery, stationary eye-level view, no hidden markers or radar, interruption on movement and danger. Cigarettes: initial campaign personal effects restored after capture; optional safe inspection, no damage, stat, timer, reward or progression change; original cue and native catalogue entry. Endgame callback remains source-gated; engine tests pending. Corrected the southern storage bay to match the marked footprint at (9185, -525). Both edges and adjacent outside positions covered by test_cardboard.cpp. Binoculars now support bounded zoom using existing selection inputs in optical mode, matching look sensitivity and a HUD FOV readout; no new controls, tracking or hidden markers. Portable tests added. Native camera and controller validation pending.",
+      "evidence": "Cardboard box: optional 2F packing cache, persistent capture/recovery ownership, crouched slow movement, contextual guard/CCTV concealment and transmitter limitation; original OBJ and rustle cue. Binoculars: first-lorry optional pickup, persistence/recovery, stationary eye-level view, no hidden markers or radar, interruption on movement and danger. Cigarettes: initial campaign personal effects restored after capture; optional safe inspection, no damage, stat, timer, reward or progression change; original cue and native catalogue entry. Endgame callback remains source-gated; engine tests pending. Corrected the southern storage bay to match the marked footprint at (9185, -525). Both edges and adjacent outside positions covered by test_cardboard.cpp. Binoculars now support bounded zoom using existing selection inputs in optical mode, matching look sensitivity and a HUD FOV readout; no new controls, tracking or hidden markers. Portable tests added. Native camera and controller validation pending. Box posture now signals local concealment readiness, exposed storage and alert; movement intent immediately invalidates concealment, damage stows it, and remembered combat prevents recognition reset. Bounded settle clock and portable tests added. Native balance pending.",
       "verification": "source_checked"
     },
     {
@@ -350,7 +350,7 @@
       "basis": "MGS4 roll + MGSV dive",
       "acceptance": "Collision-safe, input responsive, no invulnerability, optional prone finish; controller review",
       "status": "partial",
-      "evidence": "Evade and melee source",
+      "evidence": "Evade and melee source Grounded alive/menu/codec/evade action gate and ordinary guard same-floor melee contact added; portable matrix and distance/height/facing tests added. Existing wall knock and authored boss contact retained. Native movement, CQC animation and controller checks pending.",
       "verification": "unverified"
     },
     {

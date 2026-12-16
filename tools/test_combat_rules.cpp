@@ -20,6 +20,10 @@ int main(){
  }
  static_assert(Combat::ShotDamage(false,true)==100.f&&Combat::ShotDamage(true,true)==60.f);
  static_assert(Combat::ShotDamage(false,false)==100.f&&Combat::ShotDamage(true,false)==100.f);
+ static_assert(Combat::MeleeContact(100,0,.8));
+ static_assert(!Combat::MeleeContact(100,110,.8)&&!Combat::MeleeContact(100,-110,.8));
+ static_assert(!Combat::MeleeContact(19,0,1)&&!Combat::MeleeContact(165,0,1)&&!Combat::MeleeContact(100,0,.57));
+ for(unsigned i=0;i<64;++i)assert(Combat::CanMelee(i&1,i&2,i&4,i&8,i&16,i&32)==(i==3));
  assert(!Combat::Engaged(false,6800,0));assert(Combat::Engaged(true,6800,0));
  assert(!Combat::Engaged(true,6740,0));assert(!Combat::Engaged(true,8000,960));
  assert(Combat::MuzzleBlocked(true,true,false));assert(!Combat::MuzzleBlocked(true,true,true));
