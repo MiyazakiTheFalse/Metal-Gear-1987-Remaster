@@ -27,26 +27,28 @@ void AMGGrayFoxMission::CreateTX55Survey(){
         return A;
     };
     TX55Chart=Station(TX55::Chart);
-    // Sculptural silhouette kept entirely within the existing solid centre island.
-    // Geometry only; no functional military or engineering detail.
-    auto Part=[this](double X,double Y,double H,double W,double D,double Height){
-        return SpawnBlock(TEXT("TX55Prototype"),FVector(X,Y,B2Drain::SecondZ+H),FVector(W*.01,D*.01,Height*.01),false);
-    };
-    TX55Core=Part(71000,0,420,900,660,320);
-    Part(70800,-250,175,1100,200,470);Part(70800,250,175,1100,200,470);
-    Part(71150,0,650,670,520,180);Part(71300,0,770,420,350,100);
-    Part(70400,-250,385,180,180,190);Part(70400,250,385,180,180,190);
-    Sign(FVector(68760,0,Z+175),TEXT("TX-55 / OBSERVATION ONLY"));
+    // Single art owner, fixed within the existing island; no new blockers.
+    // A failed visual build leaves the survey interactions independent of art.
+    TX55Core=SpawnBlock(TEXT("TX55Reveal"),FVector(TX55::Island.X,TX55::Island.Y,Z),FVector(1,1,1),false);
+    Sign(FVector(68760,0,Z+175),TEXT("RESTRICTED DEVELOPMENT / OBSERVATION GALLERY"));
     Sign(FVector(69000,-840,Z+135),TEXT("SURVEY CHART / READ FIRST"),90);
-    Sign(FVector(70000,0,Z+240),TEXT("TX-55 / STATIONARY PROTOTYPE"));
+    Sign(FVector(70000,0,Z+240),TEXT("TX-55 / DEVELOPMENT ARTICLE"));
     Sign(FVector(72700,0,Z+180),TEXT("OPTIONAL ESCAPE REHEARSAL / EAST"));
     for(unsigned I=0;I<3;++I){
         const auto P=TX55::Stations[I];TX55Stations.Add(Station(P));
         TX55Labels.Add(Sign(FVector(P.X,P.Y,Z+145),TEXT("DISPLAY / STANDBY"),I==0?-90.f:I==1?90.f:180.f));
     }
+    Sign(FVector(69600,650,Z+135),TEXT("NORTH OBSERVATION WALK"),-90);
+    Sign(FVector(69600,-650,Z+135),TEXT("SOUTH OBSERVATION WALK"),90);
+    Sign(FVector(72500,0,Z+155),TEXT("OBSERVATION GALLERY / WEST RETURN"),0);
     for(int X:{69000,70000,71000,72000}){
-        auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(X,0,Z+650));L->SetIntensity(10500.f);
-        L->SetAttenuationRadius(2000.f);L->SetCastShadows(false);L->SetLightColor(FLinearColor(.78f,.86f,1.f));
+        // Retain four fixtures: warmer chart/return, cool central silhouette.
+        const bool Central=X==70000||X==71000;
+        auto* L=NewObject<UPointLightComponent>(this);
+        L->SetWorldLocation(FVector(X,X==70000?-420:X==71000?420:0,Z+(Central?900:330)));
+        L->SetIntensity(Central?12000.f:9000.f);
+        L->SetAttenuationRadius(Central?2000.f:1400.f);L->SetCastShadows(false);
+        L->SetLightColor(Central?FLinearColor(.72f,.84f,1.f):FLinearColor(1.f,.91f,.76f));
         AddInstanceComponent(L);L->RegisterComponent();
     }
     RefreshTX55();

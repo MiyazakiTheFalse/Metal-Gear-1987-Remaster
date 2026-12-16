@@ -1,5 +1,6 @@
 #include "MGFoundry.h"
 #include "MGFloodedRules.h"
+#include "MGTX55SurveyRules.h"
 #include "BellHouseArt.h"
 #include "B2DrainageArt.h"
 #include "ExteriorArt.h"
@@ -321,6 +322,16 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         // Narrow seam bands suggest submerged service-deck panels, not a route.
         for(int X=-W/2+100;X<W/2;X+=200)
             Batch(Foundry::Navy,X,0,2.1,3,D-12,.2);
+        Batch.Build();
+    }else if(Tag==TEXT("TX55Reveal")){
+        // Grouped original art, using the established Foundry palette and
+        // non-colliding instances. Island and stations own all gameplay traces.
+        for(const auto P:TX55::RevealParts){
+            const auto F=P.Surface==TX55::Finish::Dark?Foundry::Black:
+                P.Surface==TX55::Finish::Steel?Foundry::Iron:
+                P.Surface==TX55::Finish::Panel?Foundry::Zinc:Foundry::Amber;
+            Batch(F,P.X,P.Y,P.Z,P.W,P.D,P.H);
+        }
         Batch.Build();
     }else if(Tag==TEXT("B2PumpIsland")){
         B2WorksArt::Pumps(Batch);

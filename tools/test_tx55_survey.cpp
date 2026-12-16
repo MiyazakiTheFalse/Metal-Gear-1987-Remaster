@@ -36,5 +36,23 @@ int main(){
         c.Step(std::numeric_limits<double>::quiet_NaN(),true);assert(c.Phase==1);
         c.Step(1.,false);assert(c.Phase==0&&c.Left==3.);
     }
+    // Sculpture is constrained to the existing blocked island, not the walkways,
+    // chart, approach or east observation station.
+    bool islandExists=false;
+    for(auto r:B2Drain::SecondWalls)
+        if(r.X==Island.X&&r.Y==Island.Y&&r.W==Island.W&&r.D==Island.D)islandExists=true;
+    assert(islandExists&&ValidReveal());
+    int top=0;
+    for(auto p:RevealParts){
+        assert(InsideIsland(p));
+        top=std::max(top,p.Z+p.H/2);
+        for(auto s:Stations){
+            const int x=Island.X+p.X,y=Island.Y+p.Y;
+            assert(s.X+35<x-p.W/2||s.X-35>x+p.W/2||
+                   s.Y+35<y-p.D/2||s.Y-35>y+p.D/2);
+        }
+    }
+    assert(top>=800&&top<=850);
+    static_assert(!InsideIsland({0,380,300,100,100,100,Finish::Dark}));
     static_assert(Local(69000,0,289)&&!Local(69000,0,-11)&&!Local(68599,0,289));
 }
