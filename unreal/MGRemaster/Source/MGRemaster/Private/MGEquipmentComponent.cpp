@@ -211,11 +211,11 @@ InventoryRules::AwardResult UMGEquipmentComponent::MutateDurably(TFunctionRef<bo
         Feedback=OldFeedback; FeedbackSeconds=OldFeedbackSeconds; RescueClass=OldClass;
     });
 }
-bool UMGEquipmentComponent::ResupplyAnnex()
+InventoryRules::AwardResult UMGEquipmentComponent::ResupplyDurably(TFunctionRef<bool()> Save)
 {
-    if(bConfiscated || GetHandgunRounds()>=GetAmmoCapacity()-3)return false;
-    for(auto& E:Weapons)if(E.Id==FName(TEXT("HANDGUN"))&&E.bOwned){E.Quantity=GetAmmoCapacity();return true;}
-    return false;
+    for(auto& E:Weapons)if(E.Id==FName(TEXT("HANDGUN")))
+        return InventoryRules::RefillReserve(E.Quantity,GetAmmoCapacity(),E.bOwned,bConfiscated,Save);
+    return InventoryRules::AwardResult::Rejected;
 }
 int32 UMGEquipmentComponent::GetRationCount() const
 {

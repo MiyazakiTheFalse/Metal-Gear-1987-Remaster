@@ -137,7 +137,8 @@ bool AMGGrayFoxMission::CommitUpper(uint32 Bit,AMGPlayerCharacter* Player){
     const auto NextFlags=Next(UpperProgress,static_cast<UpperWing::Bit>(Bit));
     if(!Player||!Player->GetEquipment()||!Annex3::LandingOpen(AnnexProgress)||NextFlags==UpperProgress)return false;
     if(!Keycards::Commit(UpperProgress,NextFlags,[&]{return SaveProgress(Player);})){
-        Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / PROGRESS RETAINED FOR RETRY"),TEXT("denied"));return false;
+        if(Bit!=KidDefeated)Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / PROGRESS RETAINED FOR RETRY"),TEXT("denied"));
+        return false;
     }
     Player->GetEquipment()->SyncUpperItems(Has(UpperProgress,Blast),Has(UpperProgress,Infrared),Has(UpperProgress,Parachute));
     RefreshUpperWing();return true;
@@ -150,15 +151,12 @@ bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
     case RoofSupply:
         if(!RoofReady(UpperProgress)||Player->GetActorLocation().X<=Roof::BridgeEnd||!CanReach(Player,RoofReserve,185))return false;
         if(bUnderAlert){Player->NotifyFeedback(TEXT("ROOF RESERVE / CLEAR ALERT FIRST"),TEXT("denied"));return true;}
-        if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){SaveProgress(Player);Player->NotifyFeedback(TEXT("ROOF RESERVE / AMMUNITION REFILLED"),TEXT("select"));}
-        else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));return true;
+        return UseReserve(Player,TEXT("ROOF RESERVE"));
     case SocialCheck:return InteractSocialPost(Player);
     case SocialSupply:
         if(!SocialInspection.Open||Player->GetActorLocation().Y<=1500||!CanReach(Player,SocialReserve,185))return false;
         if(bUnderAlert||!Player->IsSociallyCompliant()){Player->NotifyFeedback(TEXT("SERVICE RESERVE / CLEARANCE REQUIRED"),TEXT("denied"));return true;}
-        if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){SaveProgress(Player);Player->NotifyFeedback(TEXT("SERVICE RESERVE / AMMUNITION REFILLED"),TEXT("select"));}
-        else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
-        return true;
+        return UseReserve(Player,TEXT("SERVICE RESERVE"));
     case SmgPickup:
         if(auto* P=Cast<AMGEquipmentPickup>(UpperSmg)){
             const auto NextFlags=Next(UpperProgress,Smg);
@@ -184,10 +182,7 @@ bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
         return true;
     case ReserveCheck:
         if(UpperBeamAlert>0.f){Player->NotifyFeedback(TEXT("LOCAL SECURITY HOLD / WAIT FOR RESET"),TEXT("denied"));return true;}
-        if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){
-            SaveProgress(Player);Player->NotifyFeedback(FString::Printf(TEXT("RESERVE / %d HANDGUN ROUNDS"),Player->GetEquipment()->GetAmmoCapacity()),TEXT("select"));
-        }else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
-        return true;
+        return UseReserve(Player,TEXT("UTILITY RESERVE"));
     case ChutePickup:
         if(CommitUpper(Parachute,Player))Player->NotifyFeedback(TEXT("PARACHUTE RECOVERED / ROOF SERVICE DECK AHEAD"),TEXT("rescue"));
         return true;
@@ -197,8 +192,6 @@ bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
 void AMGGrayFoxMission::TickUpperWing(float Dt,AMGPlayerCharacter* Player){
     using namespace UpperWing;
     if(!Player||Player->GetHealth()<=0||!Annex3::LandingOpen(AnnexProgress))return;
-    if(IsValid(UpperBoss)&&UpperBoss->IsDefeated()&&!Has(UpperProgress,KidDefeated))
-        CommitUpper(KidDefeated,Player);
     TickSocialPost(Dt,Player);
     const auto At=Player->GetActorLocation();
     const bool Powered=!Has(UpperProgress,PowerOff);

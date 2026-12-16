@@ -2,6 +2,7 @@
 #include "MGAnnexRules.h"
 #include "MGBasementRules.h"
 #include "MGOpeningRules.h"
+#include "MGUpperWingRules.h"
 #include "MGMachinegunKid.h"
 #include "MGShotmaker.h"
 #include "MGSecurityCamera.h"
@@ -141,7 +142,7 @@ FString AMGGrayFoxMission::AnnexPrompt(int32 A) const {
     case CardGateDenied:return TEXT("CARD 03 REQUIRED / CHECK SECURITY STORE");
     case TakeCard:return CameraHoldsAccess(0)?TEXT("SECURITY LOCKDOWN / BREAK CONTACT"):TEXT("E / X   Recover security card 3");
     case TakeCharge:return CameraHoldsAccess(1)?TEXT("SECURITY LOCKDOWN / BREAK CONTACT"):TEXT("E / X   Take the breach charge");
-    case OpenPanel:return Annex3::Has(AnnexProgress,Annex3::Charge)?
+    case OpenPanel:return Annex3::CarriesCharge(AnnexProgress)?
         TEXT("E / X   Use charge on the repaired panel"):TEXT("Repaired panel / breach charge required");
     case TakeUniform:return TEXT("E / X   Recover the enemy uniform");
     default:return FString();
@@ -151,14 +152,8 @@ bool AMGGrayFoxMission::CommitAnnex(uint32 Bit,AMGPlayerCharacter* Player){
     using namespace Annex3;
     const auto NextFlags=Next(AnnexProgress,static_cast<Annex3::Bit>(Bit));
     if(!Player||!(Flags&MG_FOX_LEFT_PRISON)||NextFlags==AnnexProgress||!Player->GetEquipment())return false;
-    if(Bit==Card){
-        if(!Keycards::Commit(AnnexProgress,NextFlags,[&]{return SaveProgress(Player);})){
-            Player->NotifyFeedback(TEXT("CARD CHECKPOINT FAILED / CACHE RETAINED"),TEXT("denied"));return false;
-        }
-        Player->GetEquipment()->SyncAnnexItems(true,false);
-        RefreshAnnex();return true;
-    }
     auto* E=Player->GetEquipment();
+    auto Save=[&]{return Keycards::Commit(AnnexProgress,NextFlags,[&]{return SaveProgress(Player);});};
     if(Bit==Gear){
         // The durable checkpoint must contain the restored stock and the gear bit.
         // A failed write must not unlock the arena, introduce the transmitter,
@@ -178,21 +173,49 @@ bool AMGGrayFoxMission::CommitAnnex(uint32 Bit,AMGPlayerCharacter* Player){
                 E->SetTransmitterOwned(true);
             }
             return true;
-        },[&]{return Keycards::Commit(AnnexProgress,NextFlags,[&]{return SaveProgress(Player);});});
+        },Save);
         if(Result!=InventoryRules::AwardResult::Committed){
             bUnwantedTransmitter=OldTransmitter;
             Player->NotifyFeedback(TEXT("RECOVERY CHECKPOINT FAILED / RETRY"),TEXT("denied"));
             return false;
         }
-        RefreshAnnex();
-        return true;
+    }else if(Bit==Defeated){
+        if(!Save())return false;
+    }else if(Bit==Uniform){
+        if(!Player->AcquireUniformDurably(Wardrobe::Enemy,Save)){
+            Player->NotifyFeedback(TEXT("UNIFORM NOT SAVED / RETRY AT CACHE"),TEXT("denied"));
+            return false;
+        }
+    }else{
+        // Stage the proposed stock before serialising the equipped ID. This
+        // clears a selected, spent item and restores it on a failed write.
+        const auto Result=E->MutateDurably([&]{
+            E->SyncAnnexItems(Has(NextFlags,Card),CarriesCharge(NextFlags));
+            return E->HasKeycard(3)&&(E->HasItem(TEXT("CHARGE"))==CarriesCharge(NextFlags));
+        },Save);
+        if(Result!=InventoryRules::AwardResult::Committed){
+            Player->NotifyFeedback(Bit==Breach?TEXT("PANEL NOT SAVED / CHARGE KEPT / RETRY"):
+                TEXT("PICKUP NOT SAVED / RETRY AT CACHE"),TEXT("denied"));
+            return false;
+        }
     }
-    if(Bit==Uniform&&!Player->AcquireEnemyUniform())return false;
-    AnnexProgress=NextFlags;
-    E->SyncAnnexItems(Has(AnnexProgress,Card),Has(AnnexProgress,Charge)&&!Has(AnnexProgress,Breach));
     RefreshAnnex();
-    SaveProgress(Player);
     return true;
+}
+void AMGGrayFoxMission::TickVictoryCheckpoint(float Dt,AMGPlayerCharacter* Player){
+    if(!Player||Player->GetHealth()<=0.f||bCheckpointReadOnly)return;
+    const bool AnnexWon=IsValid(AnnexBoss)&&AnnexBoss->IsDefeated()&&!Annex3::Has(AnnexProgress,Annex3::Defeated);
+    const bool UpperWon=IsValid(UpperBoss)&&UpperBoss->IsDefeated()&&!UpperWing::Has(UpperProgress,UpperWing::KidDefeated);
+    if(!AnnexWon&&!UpperWon)return;
+    // The barracks cannot be reached until the annex victory is durable.
+    const bool WasPending=VictorySave.Pending();
+    VictorySave.Tick(Dt,[&]{
+        return AnnexWon?CommitAnnex(Annex3::Defeated,Player):CommitUpper(UpperWing::KidDefeated,Player);
+    });
+    if(!WasPending&&VictorySave.Pending())
+        Player->NotifyFeedback(TEXT("EXIT LOCKED / RETRYING CHECKPOINT"),TEXT("denied"));
+    else if(WasPending&&!VictorySave.Pending())
+        Player->NotifyFeedback(TEXT("CHECKPOINT SAVED / EXIT OPEN"),TEXT("select"));
 }
 bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
     using namespace Annex3;
@@ -207,11 +230,7 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
         DialogueTimeRemaining=8.f;return true;
     case LandingReserveAction:
         if(!LandingOpen(AnnexProgress))return false;
-        if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){
-            SaveProgress(Player);
-            Player->NotifyFeedback(FString::Printf(TEXT("RESERVE / %d HANDGUN ROUNDS"),Player->GetEquipment()->GetAmmoCapacity()),TEXT("select"));
-        }else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
-        return true;
+        return UseReserve(Player,TEXT("LANDING RESERVE"));
     case LandingBriefAction:
         if(!LandingOpen(AnnexProgress))return false;
         Dialogue=TEXT("Utility wing east. Recover roof equipment and inspect the power controls before the barracks.");
@@ -222,13 +241,9 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
             Player->NotifyFeedback(TEXT("EQUIPMENT RECOVERED / CHECK AMMO RESERVE, RB WEAPONS"),TEXT("rescue"));
         return true;
     case Resupply:
-        RefreshAnnex();
-        if(Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){
-            SaveProgress(Player);
-            Player->NotifyFeedback(FString::Printf(TEXT("EMERGENCY AMMO REFILLED / %d"),Player->GetEquipment()->GetAmmoCapacity()),TEXT("select"));
-        }
-        else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT"),TEXT("denied"));
-        return true;
+        // Retain the existing recovery path for an actor that failed to spawn.
+        if(!IsValid(AnnexBoss))RefreshAnnex();
+        return UseReserve(Player,TEXT("EMERGENCY RESERVE"));
     case CardGateDenied:Player->NotifyFeedback(TEXT("CARD 03 REQUIRED / CHECK SECURITY STORE"),TEXT("denied"));return true;
     case TakeCard:
         if(!CanReach(Player,AnnexCard,185))return false;
@@ -240,8 +255,12 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
         if(CommitAnnex(Charge,Player))Player->NotifyFeedback(TEXT("BREACH CHARGE / LOOK FOR ALTERED CONCRETE"),TEXT("select"));
         return true;
     case OpenPanel:
-        if(!CommitAnnex(Breach,Player))Player->NotifyFeedback(TEXT("BREACH CHARGE REQUIRED"),TEXT("denied"));
-        else{Player->LeaveCover();Player->NotifyFeedback(TEXT("CONCEALED EQUIPMENT ROOM OPEN"),TEXT("breach"));}
+        if(!CarriesCharge(AnnexProgress)||!Player->GetEquipment()||!Player->GetEquipment()->HasItem(TEXT("CHARGE")))
+            Player->NotifyFeedback(TEXT("BREACH CHARGE REQUIRED"),TEXT("denied"));
+        else if(CommitAnnex(Breach,Player)){
+            Player->LeaveCover();
+            Player->NotifyFeedback(TEXT("CONCEALED EQUIPMENT ROOM OPEN"),TEXT("breach"));
+        }
         return true;
     case TakeUniform:
         if(CommitAnnex(Uniform,Player))Player->NotifyFeedback(TEXT("ENEMY UNIFORM / SERVICE RETURN HATCHES OPEN"),TEXT("rescue"));

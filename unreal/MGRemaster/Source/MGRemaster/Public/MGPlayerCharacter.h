@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "Templates/Function.h"
 #include "MGWardrobeRules.h"
 #include "MGCombatRules.h"
 #include "MGSnakePerformance.h"
@@ -100,8 +101,7 @@ public:
     bool HasMaintenanceUniform() const { return Uniforms.Owned; }
     uint8 GetWornUniform() const { return static_cast<uint8>(Uniforms.Worn); }
     float GetUniformChangeRemaining() const { return Uniforms.Remaining; }
-    bool AcquireMaintenanceUniform();
-    bool AcquireEnemyUniform();
+    bool AcquireUniformDurably(Wardrobe::Uniform Kind,TFunctionRef<bool()> Save);
     bool HasEnemyUniform() const { return Uniforms.EnemyOwned; }
     void RestoreUniform(bool Owned,uint8 Worn,bool EnemyOwned=false);
 

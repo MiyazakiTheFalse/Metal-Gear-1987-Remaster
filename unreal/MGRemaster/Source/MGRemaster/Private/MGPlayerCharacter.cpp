@@ -189,11 +189,14 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
         EnterProneAfterCrouch();
 
     if(Equipment){Equipment->SetMaintenanceOwned(Uniforms.Owned);Equipment->SetEnemyOwned(Uniforms.EnemyOwned);}
-    const int UniformResult=Uniforms.Tick(DeltaSeconds,Uniforms.Remaining<=0.f || CanChangeUniform());
-    if(UniformResult<0) NotifyFeedback(TEXT("UNIFORM CHANGE INTERRUPTED"),TEXT("denied"));
+    const int UniformResult=Uniforms.TickDurably(DeltaSeconds,Uniforms.Remaining<=0.f || CanChangeUniform(),[this]{
+        auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass()));
+        return !Mission||Mission->PersistUniform(this);
+    });
+    if(UniformResult==Wardrobe::ChangeSaveFailed)
+        NotifyFeedback(TEXT("CHECKPOINT FAILED / PREVIOUS UNIFORM KEPT"),TEXT("denied"));
+    else if(UniformResult<0) NotifyFeedback(TEXT("UNIFORM CHANGE INTERRUPTED"),TEXT("denied"));
     else if(UniformResult>0){
-        if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
-            Mission->PersistUniform(this);
         NotifyFeedback(Uniforms.Worn==Wardrobe::Enemy?TEXT("ENEMY UNIFORM EQUIPPED"):Uniforms.Worn==Wardrobe::Maintenance?TEXT("MAINTENANCE COVERALLS EQUIPPED"):TEXT("FIELD FATIGUES EQUIPPED"),TEXT("select"));
     }
     VisualTime+=DeltaSeconds;
@@ -520,16 +523,13 @@ float AMGPlayerCharacter::GetVisibilityFactor() const
     return bIsCrouched ? 0.36f : 1.f;
 }
 
-bool AMGPlayerCharacter::AcquireMaintenanceUniform()
+bool AMGPlayerCharacter::AcquireUniformDurably(Wardrobe::Uniform Kind,TFunctionRef<bool()> Save)
 {
-    if(!Uniforms.Acquire())return false;
-    if(Equipment)Equipment->SetMaintenanceOwned(true);
-    return true;
-}
-bool AMGPlayerCharacter::AcquireEnemyUniform()
-{
-    if(!Uniforms.AcquireEnemy())return false;
-    if(Equipment)Equipment->SetEnemyOwned(true);
+    // The checkpoint reads the wardrobe and mission flags. Publish ownership
+    // to the equipment window only once those fields are durable.
+    if(!Equipment||!Uniforms.AcquireDurably(Kind,Save))return false;
+    Equipment->SetMaintenanceOwned(Uniforms.Owned);
+    Equipment->SetEnemyOwned(Uniforms.EnemyOwned);
     return true;
 }
 void AMGPlayerCharacter::RestoreUniform(bool Owned,uint8 Worn,bool EnemyOwned)
@@ -1112,8 +1112,11 @@ void AMGPlayerCharacter::UseItem()
             if(Id==FName(TEXT("UNIFORM_MAINT"))){RequestUniform(Wardrobe::Maintenance);return;}
             if(Id==FName(TEXT("UNIFORM_ENEMY"))){RequestUniform(Wardrobe::Enemy);return;}
             if(Id==FName(TEXT("TRANSMITTER"))){
-                if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
-                    if(Mission->DiscardTransmitter(this)){NotifyFeedback(TEXT("TRANSMITTER DISCARDED / NORMAL CCTV SENSITIVITY"),TEXT("select"));return;}
+                if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass()))){
+                    const auto Result=Mission->DiscardTransmitter(this);
+                    if(Result==InventoryRules::AwardResult::Committed){NotifyFeedback(TEXT("TRANSMITTER DISCARDED / NORMAL CCTV SENSITIVITY"),TEXT("select"));return;}
+                    if(Result==InventoryRules::AwardResult::SaveFailed){NotifyFeedback(TEXT("CHECKPOINT FAILED / TRANSMITTER KEPT"),TEXT("denied"));return;}
+                }
                 NotifyFeedback(TEXT("TRANSMITTER UNAVAILABLE"),TEXT("denied"));return;
             }
             if(Id==FName(TEXT("WADERS"))){NotifyFeedback(Equipment->IsWadersEquipped()?TEXT("WADERS / REDUCED SPLASH WHILE EQUIPPED"):TEXT("WADERS UNAVAILABLE"),TEXT("select"));return;}

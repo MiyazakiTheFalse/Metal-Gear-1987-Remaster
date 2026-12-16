@@ -34,7 +34,7 @@ Areas `opening.coast` · Beats `opening.briefing_and_yard`, `opening.coastal_app
 
 ### [cin.02.prisoner](CUTSCENE_BIBLE.md#cin-02-prisoner) · A missing operative
 
-**Presentation prototype** · s02 · in world · 6 s target · 1/1 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L323)
+**Presentation prototype** · s02 · in world · 6 s target · 1/1 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L321)
 
 **Location** Security wing (−6100, 650). The earlier workbook groups this line with s03. The C++ station is before capture.
 
@@ -42,7 +42,7 @@ Areas `opening.coast` · Beats `opening.briefing_and_yard`, `opening.coastal_app
 
 Fixed interaction within 210 cm. The Intel bit and six-second line belong to this station. The five rank sites use a different resolver.
 
-[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L241) · [MGGrayFoxMission.cpp · GetMissionLogText](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L1025)
+[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L241) · [MGGrayFoxMission.cpp · GetMissionLogText](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L1051)
 
 Areas `opening.security` · Beats `opening.security_wing`
 
@@ -50,7 +50,7 @@ Areas `opening.security` · Beats `opening.security_wing`
 
 ### [cin.04.fox](CUTSCENE_BIBLE.md#cin-04-fox) · Gray Fox
 
-**Presentation prototype** · s04 · in world · 8 s target · 1/3 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L639)
+**Presentation prototype** · s04 · in world · 8 s target · 1/3 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L643)
 
 **Location** Adjacent cell proxy (130, 0, −11).
 
@@ -60,7 +60,7 @@ After the breach, E/X within 210 cm commits the rescue flag. Only line 01 plays 
 
 **[Static candidate](J2ME_ROOM_AUDIT.md#contact-candidates)** Room 4/26 · object 88 · index 0 · possible message 115
 
-[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L692) · [MGGrayFoxMission.cpp · ApplyAction](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L604) · [MGGrayFoxMission.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L1144)
+[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L711) · [MGGrayFoxMission.cpp · ApplyAction](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L608) · [MGGrayFoxMission.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L1171)
 
 Areas `prison.gray_fox_cell` · Beats `gray_fox.fox_revelation`
 
@@ -76,7 +76,7 @@ Areas `prison.gray_fox_cell` · Beats `gray_fox.fox_revelation`
 
 Re-read checkpoint before optional travel. ManifestShot starts in the yard. Real camera insert with cuts at 4 and 6.5 s. Four timed captions. Practice cannot file a campaign result.
 
-[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L692) · [FreightMode.cpp · AFreightMode::Tick](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L257) · [FreightMode.cpp · BeginManifest](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L978) · [FreightMode.cpp · FrameManifest](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L993) · [FreightMode.cpp · FileOutcome](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L244)
+[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L711) · [FreightMode.cpp · AFreightMode::Tick](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L257) · [FreightMode.cpp · BeginManifest](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L978) · [FreightMode.cpp · FrameManifest](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L993) · [FreightMode.cpp · FileOutcome](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L244)
 
 Areas `tideworks.quay`, `freight.sorting`, `freight.yard` · Beats `freight.sorting`, `freight.yard`
 
@@ -142,7 +142,7 @@ Areas `b2.drainage`, `b2.weighbridge` · Beats `b2.works`
 
 Snapshot before OpenLevel, then 0.8 s arrival fade with FromOpeningCapture. The proposed 13-second performance and both lines are absent.
 
-[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L241) · [MGOpeningCampaign.cpp · SaveOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L215) · [MGGrayFoxMission.cpp · InitializePlayerIfReady](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L457)
+[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L241) · [MGOpeningCampaign.cpp · SaveOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L215) · [MGGrayFoxMission.cpp · InitializePlayerIfReady](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L459)
 
 Areas `opening.transfer`, `prison.snake_cell` · Beats `opening.capture`, `gray_fox.capture_and_control`
 
@@ -158,7 +158,7 @@ Areas `opening.transfer`, `prison.snake_cell` · Beats `opening.capture`, `gray_
 
 MG_FOX_ESCAPE commits before the annex refresh. The current checkpoint caption differs from the proposed line. A second interaction is a separate choice.
 
-[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L692) · [MGGrayFoxMission.cpp · ApplyAction](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L604)
+[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L711) · [MGGrayFoxMission.cpp · ApplyAction](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L608)
 
 Areas `tideworks.quay` · Beats `tideworks.quay`, `gray_fox.escape_and_recovery`
 
@@ -174,11 +174,11 @@ Areas `tideworks.quay` · Beats `tideworks.quay`, `gray_fox.escape_and_recovery`
 
 The observed encounter exists. The recognition line and authored introduction are absent. Current source places gear recovery first.
 
-[MGShotmaker.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGShotmaker.cpp#L85)
+[MGShotmaker.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGShotmaker.cpp#L85) · [MGAnnexCampaign.cpp · TickVictoryCheckpoint](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L205)
 
 Areas `annex3.shoot_gunner` · Beats `annex3.shoot_gunner`
 
-**Check** Approach from cover, retreat and re-enter. Keep real warnings independent of any future line. · Work GUNNER
+**Check** Approach from cover, retreat and re-enter. Keep real warnings independent of any future line. Fail the victory checkpoint twice. The exit must stay closed until the write succeeds and the defeat must play only once. · Work GUNNER
 
 ### [cin.06.armoury](CUTSCENE_BIBLE.md#cin-06-armoury) · The recovered equipment
 
@@ -188,13 +188,13 @@ Areas `annex3.shoot_gunner` · Beats `annex3.shoot_gunner`
 
 **Trigger** Existing recovery transaction succeeds.
 
-CommitAnnex restores equipment and gives feedback. Gear still refreshes before its unchecked save. Hold the proposed line until failure rollback is verified.
+CommitAnnex now saves the restored stock, recovery flag and transmitter before refreshing the arena. InteractAnnex confirms the pickup only on success. The scripted line is still pending.
 
-[MGAnnexCampaign.cpp · CommitAnnex](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L150)
+[MGAnnexCampaign.cpp · CommitAnnex](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L151) · [MGAnnexCampaign.cpp · InteractAnnex](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L220)
 
 Areas `annex3.armoury` · Beats `annex3.recovery`
 
-**Check** Force the gear write to fail and compare captured stock before approving this cue. · Work INV, GUNNER
+**Check** Fail recovery once, then retry and reload. Compare captured quantities, transmitter and gate state. Confirm no line on failure or repeat visits. · Work INV, GUNNER
 
 ### [cin.07.uniform](CUTSCENE_BIBLE.md#cin-07-uniform) · The uniform
 
@@ -204,13 +204,13 @@ Areas `annex3.armoury` · Beats `annex3.recovery`
 
 **Trigger** First successful private uniform change; not pickup.
 
-The wardrobe timer completes in player Tick. Pickup and change are distinct. No first-change line or durable presentation flag exists.
+The cache saves ownership before opening the landing. The wardrobe timer commits the worn outfit separately. A failed change keeps the old outfit. The first-change line and its presentation flag remain pending.
 
-[MGPlayerCharacter.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGPlayerCharacter.cpp#L138) · [MGGrayFoxMission.cpp · PersistUniform](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L688)
+[MGAnnexCampaign.cpp · CommitAnnex](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L151) · [MGPlayerCharacter.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGPlayerCharacter.cpp#L138) · [MGGrayFoxMission.cpp · PersistUniform](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L694)
 
 Areas `annex3.uniform_room` · Beats `annex3.hidden_uniform`
 
-**Check** Interrupt the change. Check that collecting or equipping a different garment never plays the line. · Work DISGUISE
+**Check** Fail pickup, retry, interrupt a change, then fail the completed change and retry. Only a successful first change into the enemy uniform qualifies for a future line. · Work DISGUISE
 
 ### [cin.08.kid](CUTSCENE_BIBLE.md#cin-08-kid) · Machinegun Kid — a change of pace
 
@@ -222,11 +222,11 @@ Areas `annex3.uniform_room` · Beats `annex3.hidden_uniform`
 
 Engagement and observation drive the existing encounter. No authored line or camera change.
 
-[MGMachinegunKid.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGMachinegunKid.cpp#L42)
+[MGMachinegunKid.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGMachinegunKid.cpp#L42) · [MGAnnexCampaign.cpp · TickVictoryCheckpoint](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L205)
 
 Areas `upper.barracks` · Beats `upper.machinegun_kid`
 
-**Check** Withdraw before observation and approach again. No premature line or delay. · Work KID
+**Check** Withdraw before observation and approach again. No premature line or delay. Fail the victory checkpoint twice. The exit must stay closed until the write succeeds and the defeat must play only once. · Work KID
 
 ### [cin.09.roof](CUTSCENE_BIBLE.md#cin-09-roof) · The horizon
 

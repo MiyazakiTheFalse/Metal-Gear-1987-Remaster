@@ -6,8 +6,10 @@ namespace Annex3 {
 enum Bit : unsigned { Gear=1, Defeated=2, Card=4, Charge=8, Breach=16, Uniform=32 };
 constexpr bool Valid(unsigned s){return s==0||s==1||s==3||s==7||s==15||s==31||s==63;}
 constexpr bool Has(unsigned s,Bit bit){return (s&bit)!=0;}
+constexpr bool CarriesCharge(unsigned s){return Valid(s)&&Has(s,Charge)&&!Has(s,Breach);}
 constexpr unsigned Next(unsigned s,Bit bit){
-    return Valid(s)&&s==unsigned(bit)-1 ? s|unsigned(bit) : s;
+    const unsigned next=s|unsigned(bit);
+    return Valid(s)&&s==unsigned(bit)-1&&Valid(next)?next:s;
 }
 struct Point { int X,Y; };
 constexpr Point Anchor(unsigned s){

@@ -413,7 +413,7 @@
         "timing_status": "targets_pending_playtest"
       },
       "state": {
-        "transaction": "Record intake checkpoint and present the fork",
+        "transaction": "Commit the arrival before presenting the fork. Retry in place after a failed write.",
         "persistence": "Separate route flags and fixed recovery points",
         "ai_knowledge": "No automatic awareness change"
       },
@@ -424,7 +424,8 @@
       "verification": [
         "No input lock",
         "Repeated use is harmless",
-        "Inspect saved and restored route"
+        "Inspect saved and restored route",
+        "Leave the intake during a retry. Confirm no remote credit and re-enter to save."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -457,7 +458,7 @@
         "timing_status": "targets_pending_playtest"
       },
       "state": {
-        "transaction": "Light the used control and remove the linked shutter or explain the missing prerequisite",
+        "transaction": "Save the credential or control before changing its appearance or removing the shutter.",
         "persistence": "Separate route flags and fixed recovery points",
         "ai_knowledge": "No automatic awareness change"
       },
@@ -468,7 +469,8 @@
       "verification": [
         "No input lock",
         "Repeated use is harmless",
-        "Inspect saved and restored route"
+        "Inspect saved and restored route",
+        "Fail either Tag III source, retry from the other and confirm one credential. Fail each control and recheck the shutter."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -501,7 +503,7 @@
         "timing_status": "targets_pending_playtest"
       },
       "state": {
-        "transaction": "Record arrival, preserve the optional log and complete only on lift use",
+        "transaction": "Commit arrival and the optional archive record separately. Complete only on lift use.",
         "persistence": "Separate route flags and fixed recovery points",
         "ai_knowledge": "No automatic awareness change"
       },
@@ -512,7 +514,8 @@
       "verification": [
         "No input lock",
         "Repeated use is harmless",
-        "Inspect saved and restored route"
+        "Inspect saved and restored route",
+        "Fail the archive write and check the previous gallery access remains unchanged."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -633,7 +636,7 @@
         "timing_status": "targets_pending_playtest"
       },
       "state": {
-        "transaction": "Crew back the register and hold the first crossing for three seconds",
+        "transaction": "Commit crew support and any new route flag together before opening the east exit.",
         "persistence": "Crew line and routes restore from the rescue checkpoint",
         "ai_knowledge": "No additional tracker or report. Returning does not reset the encounter."
       },
@@ -644,7 +647,8 @@
       "verification": [
         "Try both approaches",
         "Reload after connecting",
-        "Test the east doorway during a quay round"
+        "Test the east doorway during a quay round",
+        "Test a connection via Tag III and via the record. A failed write must preserve the previous exit state."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -953,7 +957,7 @@
         "timing_status": "targets_pending_playtest"
       },
       "state": {
-        "transaction": "Separate ownership, selection, pending change and committed outfit; no duplicate acquisition",
+        "transaction": "Save locker ownership before removing the garment. A failed outfit change keeps the previously worn garment.",
         "persistence": "Snake rescue checkpoint only; legacy defaults to field; pending change discarded",
         "ai_knowledge": "Existing suspicion not reset; distant calm patrol recognition reduced only for normal walking in industrial annex; close or suspicious behaviour removes benefit"
       },
@@ -971,7 +975,8 @@
         "Compare field and coveralls at near and far distance, sprint, crouch and alert",
         "Cancel and retry change; no partial visual state",
         "Check legacy save, invalid ID, transfer isolation and empty locker",
-        "Check 720p and gamepad interface"
+        "Check 720p and gamepad interface",
+        "Fail pickup and timed change separately. Check the locker, ownership, selection and worn label after reload."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -1043,7 +1048,7 @@
         "timing_status": "provisional_until_playtested"
       },
       "state": {
-        "transaction": "Gear flag once; current prototype fixed kit; source capture snapshot pending",
+        "transaction": "Restore the captured campaign kit or practice stock. Commit equipment, transmitter and recovery together before opening the arena.",
         "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
         "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
       },
@@ -1055,7 +1060,8 @@
       ],
       "verification": [
         "Empty inventory; refill; save; no duplicate; record in-arena recovery fidelity gap",
-        "Both shoulders, controller and muted audio; 30/60/120 Hz"
+        "Both shoulders, controller and muted audio; 30/60/120 Hz",
+        "Fail recovery with empty stock and a full kit. Repeat the reserve interaction at every class cap."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -1085,7 +1091,7 @@
         "timing_status": "provisional_until_playtested"
       },
       "state": {
-        "transaction": "Three recovery-window hits; swept cooldown movement; victory committed once; no extra guards; unchanged gates and rewards.",
+        "transaction": "Three recovery-window hits complete the fight. Save victory before opening the exit. Keep the defeated actor inactive while retrying.",
         "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
         "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
       },
@@ -1099,7 +1105,8 @@
         "Retreat; zero ammo and resupply; missed shot; checkpoint; no through-wall damage",
         "Both shoulders, controller and muted audio; 30/60/120 Hz",
         "Test later cooldown reposition while Snake blocks path, cover from both firing angles, retreat and re-entry, and unchanged save flags.",
-        "Test collision-respecting Space / aim+B step, neutral/held directions, stance transitions, blocked muzzle with no ammo consumption, and full versus micro retreat."
+        "Test collision-respecting Space / aim+B step, neutral/held directions, stance transitions, blocked muzzle with no ammo consumption, and full versus micro retreat.",
+        "Fail two checkpoint writes. Verify one denial cue, a visible objective, a single exit opening and no transfer before success."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -1129,7 +1136,7 @@
         "timing_status": "provisional_until_playtested"
       },
       "state": {
-        "transaction": "CCTV own contact memory; no global immunity; Card 3 one-time; explicit card interaction pending",
+        "transaction": "Commit Card 3 once before refreshing the door. Keep camera contact history independent.",
         "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
         "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
       },
@@ -1141,7 +1148,8 @@
       ],
       "verification": [
         "All 32 phases zero resources; detection then recovery; chaff; old save; no boss overlap",
-        "Both shoulders, controller and muted audio; 30/60/120 Hz"
+        "Both shoulders, controller and muted audio; 30/60/120 Hz",
+        "Fail the write and verify cache, selection and door before retrying."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -1171,7 +1179,7 @@
         "timing_status": "provisional_until_playtested"
       },
       "state": {
-        "transaction": "Charge once; independent camera state; alarm recoverable",
+        "transaction": "Save store ownership and the single item together. Keep camera state independent.",
         "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
         "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
       },
@@ -1183,7 +1191,8 @@
       ],
       "verification": [
         "All 32 phases; no chaff; retreat; no permanent denial",
-        "Both shoulders, controller and muted audio; 30/60/120 Hz"
+        "Both shoulders, controller and muted audio; 30/60/120 Hz",
+        "Fail pickup, retry, reload and verify exactly one item."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -1213,7 +1222,7 @@
         "timing_status": "provisional_until_playtested"
       },
       "state": {
-        "transaction": "Charge consumed once; separate uniform ownership; pending change discarded on reload",
+        "transaction": "Commit panel access and item removal together. Grant the garment in a separate transaction. A failed change keeps the previous outfit.",
         "persistence": "Committed mission/item flags persist; transient combat and camera state reset at legal checkpoint",
         "ai_knowledge": "Only observed evidence; no hidden player transform or gear immunity"
       },
@@ -1224,8 +1233,9 @@
         "Codec or equipment menu"
       ],
       "verification": [
-        "No charge denial; reverse; no duplicate; save/restore; later B2 gate pending",
-        "Both shoulders, controller and muted audio; 30/60/120 Hz"
+        "Missing item denial, reverse traversal, duplicate input, reload and B2 ownership check",
+        "Both shoulders, controller and muted audio; 30/60/120 Hz",
+        "Retry the panel with the item selected. Check that a failed write preserves the item, selection, cover and panel."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -1255,7 +1265,7 @@
         "timing_status": "provisional_until_playtested"
       },
       "state": {
-        "transaction": "No new progression bit; bounded reserve",
+        "transaction": "The landing opens on saved uniform ownership. A failed reserve refill restores the previous quantity.",
         "persistence": "Existing annex checkpoint",
         "ai_knowledge": "No new threats"
       },
@@ -1268,7 +1278,8 @@
         "Gate opens only at 63",
         "Walk both directions",
         "Reserve only when low",
-        "Reload and radar"
+        "Reload and radar",
+        "Compare the current count, saved count and class cap before failure, after retry and on reload."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -1475,7 +1486,7 @@
         "timing_status": "provisional_until_playtested"
       },
       "state": {
-        "transaction": "Requires blast suit and infrared ownership; retreat west to reserve",
+        "transaction": "Require the blast suit and infrared equipment. Keep the west reserve reachable and save the victory before opening the exit.",
         "persistence": "Additive schema 2 checkpoint; no repeated reward",
         "ai_knowledge": "Observed evidence only; no target through cover"
       },
@@ -1489,7 +1500,8 @@
         "All legal states",
         "Forward and reverse route",
         "Keyboard/controller and both shoulders",
-        "Audio muted and save reload"
+        "Audio muted and save reload",
+        "Fail the victory save, wait through two retries and verify that defeat effects play once."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -1614,7 +1626,7 @@
         "timing_status": "provisional_until_playtested"
       },
       "state": {
-        "transaction": "Persist ownership; clear on discard; CCTV only responds to visible player",
+        "transaction": "Discard the selected transmitter and clear its saved flag together. Restore the item and selection on failure.",
         "persistence": "Additive schema 2 fields; no repeated reward",
         "ai_knowledge": "No through-wall knowledge; CCTV existing sight predicate"
       },
@@ -1627,7 +1639,8 @@
         "Source rules and cap checks",
         "UE capture and reload",
         "Visibility and alarm recovery",
-        "Optional path without reward"
+        "Optional path without reward",
+        "Fail discard and reload. Retry, transfer and return without restoring the discarded item."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"

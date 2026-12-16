@@ -279,10 +279,8 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
         return true;
     }
     if(I==ReservePoint){
-        if(Opening::Has(OpeningProgress,Opening::Weapon)&&Player->GetEquipment()&&Player->GetEquipment()->ResupplyAnnex()){
-            Player->NotifyFeedback(FString::Printf(TEXT("RESERVE / %d HANDGUN ROUNDS"),Player->GetEquipment()->GetAmmoCapacity()),TEXT("select"));
-            if(!SaveOpening(Player))Player->NotifyFeedback(TEXT("CHECKPOINT WRITE FAILED"),TEXT("denied"));
-        }else Player->NotifyFeedback(TEXT("WEAPON REQUIRED OR AMMUNITION SUFFICIENT"),TEXT("denied"));
+        if(Opening::Has(OpeningProgress,Opening::Weapon))return UseReserve(Player,TEXT("YARD RESERVE"));
+        Player->NotifyFeedback(TEXT("WEAPON REQUIRED"),TEXT("denied"));
         return true;
     }
     const auto Next=Opening::Acquire(OpeningProgress,Bits[I]);

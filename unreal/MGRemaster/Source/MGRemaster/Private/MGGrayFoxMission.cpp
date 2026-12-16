@@ -253,8 +253,10 @@ FString AMGGrayFoxMission::InteractionPrompt(const AMGPlayerCharacter* Player) c
     if(UpperAction!=INDEX_NONE)return UpperPrompt(UpperAction);
     const int32 AnnexAction=FocusedAnnex(Player);
     if(AnnexAction!=INDEX_NONE)return AnnexPrompt(AnnexAction);
-    if ((Flags & MG_FOX_LEFT_PRISON) && FocusedStation(Player)==int32(UE_ARRAY_COUNT(Tideworks::Controls))-1)
+    if ((Flags & MG_FOX_LEFT_PRISON) && FocusedStation(Player)==int32(UE_ARRAY_COUNT(Tideworks::Controls))-1){
+        if(VictorySave.Pending())return TEXT("Transfer 047 awaits the victory checkpoint.");
         return TransferOutcome?TEXT("E / X   Replay Transfer 047 as Vale"):TEXT("E / X   Investigate Transfer 047 as Vale (optional)");
+    }
     const auto Item=FocusedItem(Player);
     if(Item==EOptionalItem::Line)return (ServiceFlags&Tideworks::Record)?TEXT("E / X   Ask the crew to hold the cab"):TEXT("E / X   Connect the crew line and open the passage");
     if(Item==EOptionalItem::WestDoor)return TEXT("Maintenance gallery   /   Tag III or quay record required");
@@ -278,13 +280,13 @@ FString AMGGrayFoxMission::InteractionPrompt(const AMGPlayerCharacter* Player) c
     return FString(TEXT("E / X   ")) + UTF8_TO_TCHAR(Station.Label);
 }
 
-void AMGGrayFoxMission::CommitService(uint32 Next,AMGPlayerCharacter* Player)
+bool AMGGrayFoxMission::CommitService(uint32 Next,AMGPlayerCharacter* Player,bool bConnect)
 {
-    if (Next==ServiceFlags || !Tideworks::Valid(Next)) return;
-    ServiceFlags=Next;
+    if(!Player||!Gallery::CommitProgress(ServiceFlags,bCrewLine,Next,bConnect,[&]{return SaveProgress(Player);}))
+        return false;
     ElapsedSinceBeat=SecondsSinceExploration=0.f;
     RefreshService();
-    SaveProgress(Player);
+    return true;
 }
 
 void AMGGrayFoxMission::SpawnPerimeterGuards()
@@ -472,7 +474,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     if(Annex3::Has(AnnexProgress,Annex3::Gear)&&Player->GetEquipment())
         Player->GetEquipment()->RestoreAnnexEquipment(SavedAnnexAmmo,SavedAnnexRations,
             Annex3::Has(AnnexProgress,Annex3::Card),
-            Annex3::Has(AnnexProgress,Annex3::Charge)&&!Annex3::Has(AnnexProgress,Annex3::Breach),SavedChaff);
+            Annex3::CarriesCharge(AnnexProgress),SavedChaff);
     if(Player->GetEquipment()){
         Player->GetEquipment()->SetPersonalKit(bOpeningCampaign&&Annex3::Has(AnnexProgress,Annex3::Gear));
         Player->GetEquipment()->SetTransmitterOwned(bUnwantedTransmitter);
@@ -527,7 +529,9 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
 
 bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedHealth)
 {
-    if(bCheckpointReadOnly)return false;
+    // Never replace the last checkpoint with spent stock and a live boss
+    // while its victory is still waiting for the next write attempt.
+    if(bCheckpointReadOnly||VictorySave.Pending())return false;
     if(bOpeningActive)return SaveOpening(Player);
     UMGGrayFoxSaveGame* Save = Cast<UMGGrayFoxSaveGame>(
         UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
@@ -678,16 +682,31 @@ bool AMGGrayFoxMission::CanReach(
     return !bBlocked || Hit.GetActor() == Target;
 }
 
-bool AMGGrayFoxMission::DiscardTransmitter(AMGPlayerCharacter* Player){
-    if(bCheckpointReadOnly||!bUnwantedTransmitter||!Player||!Player->GetEquipment()||
-       !Player->GetEquipment()->HasTransmitter())return false;
-    bUnwantedTransmitter=false;Player->GetEquipment()->SetTransmitterOwned(false);
-    SaveProgress(Player);
-    return true;
+InventoryRules::AwardResult AMGGrayFoxMission::DiscardTransmitter(AMGPlayerCharacter* Player){
+    auto* E=Player?Player->GetEquipment():nullptr;
+    if(!bUnwantedTransmitter||!E||!E->IsItemEquipped(TEXT("TRANSMITTER")))
+        return InventoryRules::AwardResult::Rejected;
+    return E->MutateDurably([&]{
+        E->SetTransmitterOwned(false);
+        return !E->HasTransmitter();
+    },[&]{return Keycards::Commit(bUnwantedTransmitter,false,[&]{return SaveProgress(Player);});});
 }
-void AMGGrayFoxMission::PersistUniform(AMGPlayerCharacter* Player)
+bool AMGGrayFoxMission::PersistUniform(AMGPlayerCharacter* Player)
 {
-    if(bPlayerInitialised && Player)SaveProgress(Player);
+    return bPlayerInitialised&&Player&&SaveProgress(Player);
+}
+bool AMGGrayFoxMission::UseReserve(AMGPlayerCharacter* Player,const TCHAR* Label)
+{
+    auto* E=Player?Player->GetEquipment():nullptr;
+    if(!E||Player->GetHealth()<=0.f)return false;
+    // SaveProgress dispatches to the opening or post-capture checkpoint.
+    const auto Result=E->ResupplyDurably([&]{return SaveProgress(Player);});
+    if(Result==InventoryRules::AwardResult::Committed)
+        Player->NotifyFeedback(FString::Printf(TEXT("%s / %d HANDGUN ROUNDS"),Label,E->GetHandgunRounds()),TEXT("select"));
+    else if(Result==InventoryRules::AwardResult::SaveFailed)
+        Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / RESERVE UNCHANGED / RETRY"),TEXT("denied"));
+    else Player->NotifyFeedback(TEXT("AMMUNITION SUFFICIENT OR UNAVAILABLE"),TEXT("denied"));
+    return true;
 }
 bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
 {
@@ -712,30 +731,31 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
         return true;
     }
     if(Item==EOptionalItem::Line){
-        bCrewLine=true;
-        ServiceFlags=Gallery::Connect(ServiceFlags);
-        RefreshService();
-        SaveProgress(Player);
+        if(!CommitService(Gallery::Connect(ServiceFlags),Player,true)){
+            Player->NotifyFeedback(TEXT("CREW LINE NOT SAVED / RETRY AT SWITCHBOARD"),TEXT("denied"));return true;
+        }
         Player->NotifyFeedback(TEXT("Crew   /   047 was empty. Both doors open. We'll hold the cab for three seconds."),TEXT("select"));
         return true;
     }
     if(Item==EOptionalItem::Uniform){
-        if(Player->AcquireMaintenanceUniform()){
+        if(Player->AcquireUniformDurably(Wardrobe::Maintenance,[&]{return SaveProgress(Player);})){
             bSavedMaintenance=true;
             if(IsValid(UniformKit)){UniformKit->Destroy();UniformKit=nullptr;}
-            SaveProgress(Player);
             Player->NotifyFeedback(TEXT("MAINT. COVERALLS / LB ITEMS, SELECT, Y TO CHANGE"),TEXT("select"));
-        }
+        }else Player->NotifyFeedback(TEXT("COVERALLS NOT SAVED / RETRY AT LOCKER"),TEXT("denied"));
         return true;
     }
     if(Item==EOptionalItem::Seal){
-        bCopiedSeal=true;
-        SaveProgress(Player);
+        if(!Keycards::Commit(bCopiedSeal,true,[&]{return SaveProgress(Player);})){
+            Player->NotifyFeedback(TEXT("COPY NOT SAVED / RETRY AT DESK"),TEXT("denied"));return true;
+        }
         Player->NotifyFeedback(TEXT("047   /   22:50   SEALED EMPTY   /   Signed L.   Copy retained"),TEXT("select"));
         return true;
     }
     if(Item==EOptionalItem::Tag){
-        CommitService(ServiceFlags|Tideworks::Tag,Player);
+        if(!CommitService(ServiceFlags|Tideworks::Tag,Player)){
+            Player->NotifyFeedback(TEXT("TAG NOT SAVED / RETRY AT LOCKER"),TEXT("denied"));return true;
+        }
         Player->NotifyFeedback(TEXT("Tag III   /   North gallery, centre override and one shift call"),TEXT("select"));
         return true;
     }
@@ -766,6 +786,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
             }
             // A second interaction explicitly opts into the playable cutaway.
             // Upgrade a legacy checkpoint here, before leaving the mission world.
+            if(VictorySave.Pending()){Player->NotifyFeedback(TEXT("CHECKPOINT PENDING / WAIT TO TRANSFER"),TEXT("denied"));return true;}
             if(!SaveProgress(Player)){Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));return true;}
             const auto* Saved=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
             if (!Saved || !Freight::CompletedRescue(Saved->SchemaVersion,Saved->MissionFlags,Saved->ServiceFlags)
@@ -778,7 +799,9 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
                 TEXT("game=/Script/MGRemaster.FreightMode?YardOnly?FromRescue"));
             return true;
         }
-        CommitService(ServiceFlags|C.Bit,Player);
+        if(!CommitService(ServiceFlags|C.Bit,Player)){
+            Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / RETRY AT STATION"),TEXT("denied"));return true;
+        }
         if(C.Bit==Tideworks::Record)
             Player->NotifyFeedback(bCopiedSeal?TEXT("047   /   North gallery open. Both copies ready for Len."):
                 TEXT("047 amended at 23:40. North gallery open."),TEXT("select"));
@@ -906,6 +929,8 @@ FString AMGGrayFoxMission::GetCommandOrderText() const
 FString AMGGrayFoxMission::GetObjectiveText() const
 {
     if(bCheckpointReadOnly)return TEXT("Checkpoint backup failed. Back up the save manually before restarting.");
+    if(VictorySave.Pending())return TEXT("Victory not saved. Retrying before the exit opens.");
+    if(ArrivalSave.Pending())return TEXT("Arrival not saved. Stay here to retry the checkpoint.");
     if(bOpeningActive)return OpeningObjective();
     if (!(Flags & MG_FOX_FIRST_WALL_BREACHED))
         return TEXT("Search your cell for a way out.");
@@ -967,6 +992,7 @@ FString AMGGrayFoxMission::GetObjectiveText() const
 
 FString AMGGrayFoxMission::GetPacingHint() const
 {
+    if(VictorySave.Pending()||ArrivalSave.Pending())return FString();
     if(bOpeningActive&&CurrentLocation.Y>=1000)return BellHint();
     if(bOpeningActive&&CurrentLocation.X<-9600)return bWadersOwned?TEXT("Equip waders for the shallow route; the dry road remains open."):TEXT("Lorry 01 holds optional waders. Observe the road patrol before crossing.");
     if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y))return Opening::Has(OpeningProgress,Opening::VentOff)?TEXT("Ventilation isolated. Both exits lead back to security."):TEXT("Gas mask equipped protects you. Both airlocks remain open.");
@@ -1056,6 +1082,7 @@ FString AMGGrayFoxMission::GetRecentDialogue() const
 
 FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
 {
+    if(VictorySave.Pending()||ArrivalSave.Pending())return GetObjectiveText();
     CodecExpansion::Evidence E;
     E.opening=bOpeningActive;E.atCourt=RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt);
     const auto P=CurrentLocation;
@@ -1193,9 +1220,17 @@ void AMGGrayFoxMission::Tick(float Dt)
         TickTank(Dt,Player);
         TickB2Entry(Dt,Player);
         TickDrainage(Dt,Player);
-        if(IsValid(AnnexBoss)&&AnnexBoss->IsDefeated()&&!Annex3::Has(AnnexProgress,Annex3::Defeated))CommitAnnex(Annex3::Defeated,Player);
-        if ((Flags & MG_FOX_EXIT_WALL_BREACHED) && !(Flags & MG_FOX_LEFT_PRISON))
-            CommitService(Gallery::Enter(ServiceFlags,CurrentLocation.X,CurrentLocation.Y),Player);
+        TickVictoryCheckpoint(Dt,Player);
+        if((Flags&MG_FOX_EXIT_WALL_BREACHED)&&!(Flags&MG_FOX_LEFT_PRISON)&&!bCheckpointReadOnly&&Player->GetHealth()>0.f){
+            const uint32 Next=Gallery::Enter(ServiceFlags,CurrentLocation.X,CurrentLocation.Y);
+            if(Next==ServiceFlags)ArrivalSave={};
+            else{
+                const bool WasPending=ArrivalSave.Pending();
+                ArrivalSave.Tick(Dt,[&]{return CommitService(Next,Player);});
+                if(!WasPending&&ArrivalSave.Pending())Player->NotifyFeedback(TEXT("ARRIVAL NOT SAVED / RETRYING"),TEXT("denied"));
+                else if(WasPending&&!ArrivalSave.Pending())Player->NotifyFeedback(TEXT("CHECKPOINT SAVED"),TEXT("select"));
+            }
+        }
     }
 }
 

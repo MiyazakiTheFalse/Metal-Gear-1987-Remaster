@@ -251,12 +251,17 @@
     "location": "Annex boss at (8000, 0), beyond the armoury.",
     "evidence": "event_only",
     "implementation": "The observed encounter exists. The recognition line and authored introduction are absent. Current source places gear recovery first.",
-    "check": "Approach from cover, retreat and re-enter. Keep real warnings independent of any future line.",
+    "check": "Approach from cover, retreat and re-enter. Keep real warnings independent of any future line. Fail the victory checkpoint twice. The exit must stay closed until the write succeeds and the defeat must play only once.",
     "hooks": [
       {
         "file": "MGShotmaker.cpp",
         "symbol": "Tick",
         "marker": "Combat::Engaged"
+      },
+      {
+        "file": "MGAnnexCampaign.cpp",
+        "symbol": "TickVictoryCheckpoint",
+        "marker": "CommitAnnex(Annex3::Defeated"
       }
     ],
     "line_sources": {}
@@ -274,13 +279,18 @@
     ],
     "location": "Recovery console (6100, −560), currently before the encounter.",
     "evidence": "event_only",
-    "implementation": "CommitAnnex restores equipment and gives feedback. Gear still refreshes before its unchecked save. Hold the proposed line until failure rollback is verified.",
-    "check": "Force the gear write to fail and compare captured stock before approving this cue.",
+    "implementation": "CommitAnnex now saves the restored stock, recovery flag and transmitter before refreshing the arena. InteractAnnex confirms the pickup only on success. The scripted line is still pending.",
+    "check": "Fail recovery once, then retry and reload. Compare captured quantities, transmitter and gate state. Confirm no line on failure or repeat visits.",
     "hooks": [
       {
         "file": "MGAnnexCampaign.cpp",
         "symbol": "CommitAnnex",
         "marker": "RestoreAnnexEquipment"
+      },
+      {
+        "file": "MGAnnexCampaign.cpp",
+        "symbol": "InteractAnnex",
+        "marker": "CommitAnnex(Gear,Player)"
       }
     ],
     "line_sources": {}
@@ -297,9 +307,14 @@
     ],
     "location": "Pickup at (9750, −560). Change can finish anywhere private.",
     "evidence": "event_only",
-    "implementation": "The wardrobe timer completes in player Tick. Pickup and change are distinct. No first-change line or durable presentation flag exists.",
-    "check": "Interrupt the change. Check that collecting or equipping a different garment never plays the line.",
+    "implementation": "The cache saves ownership before opening the landing. The wardrobe timer commits the worn outfit separately. A failed change keeps the old outfit. The first-change line and its presentation flag remain pending.",
+    "check": "Fail pickup, retry, interrupt a change, then fail the completed change and retry. Only a successful first change into the enemy uniform qualifies for a future line.",
     "hooks": [
+      {
+        "file": "MGAnnexCampaign.cpp",
+        "symbol": "CommitAnnex",
+        "marker": "AcquireUniformDurably(Wardrobe::Enemy"
+      },
       {
         "file": "MGPlayerCharacter.cpp",
         "symbol": "Tick",
@@ -326,12 +341,17 @@
     "location": "Barracks X 14400–16700, encounter origin (15900, 0).",
     "evidence": "event_only",
     "implementation": "Engagement and observation drive the existing encounter. No authored line or camera change.",
-    "check": "Withdraw before observation and approach again. No premature line or delay.",
+    "check": "Withdraw before observation and approach again. No premature line or delay. Fail the victory checkpoint twice. The exit must stay closed until the write succeeds and the defeat must play only once.",
     "hooks": [
       {
         "file": "MGMachinegunKid.cpp",
         "symbol": "Tick",
         "marker": "UpperWing::Engaged"
+      },
+      {
+        "file": "MGAnnexCampaign.cpp",
+        "symbol": "TickVictoryCheckpoint",
+        "marker": "CommitUpper(UpperWing::KidDefeated"
       }
     ],
     "line_sources": {}

@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "MGInventoryRules.h"
 #include "MGRescueRankRules.h"
 #include "MGBellHouseRules.h"
 #include "MGSocialStealthRules.h"
@@ -39,7 +40,7 @@ public:
     virtual void Tick(float DeltaSeconds) override;
 
     bool TryInteract(AMGPlayerCharacter* Player);
-    void PersistUniform(AMGPlayerCharacter* Player);
+    bool PersistUniform(AMGPlayerCharacter* Player);
     bool HasEquipmentConfiscated() const;
     uint32 GetMissionFlags() const { return Flags; }
     bool HasCrewLine() const { return bCrewLine; }
@@ -57,7 +58,7 @@ public:
     void RestartMission();
     void StartNewCampaign();
     bool ResolvePrisoner(AMGRescuePrisoner* Prisoner,AMGPlayerCharacter* Player,bool Harm);
-    bool DiscardTransmitter(AMGPlayerCharacter* Player);
+    InventoryRules::AwardResult DiscardTransmitter(AMGPlayerCharacter* Player);
     bool TrySpecialistContact(AMGPlayerCharacter* Player,AActor* Contact,bool bClear);
     unsigned GetRescueClass() const {return Rescue.Class();}
     unsigned GetRescueCount() const {return RescueRank::Count(Rescue.Rescued);}
@@ -289,6 +290,7 @@ private:
     bool CommitUpper(uint32 Bit,AMGPlayerCharacter* Player);
     FString UpperObjective() const;
     uint32 AnnexProgress=0;
+    InventoryRules::CheckpointRetry VictorySave;
     int32 SavedAnnexAmmo=8, SavedAnnexRations=1, SavedChaff=2;
     UPROPERTY(Transient) TArray<AMGSecurityCamera*> AnnexCameras;
     bool CameraHoldsAccess(int32 Index) const;
@@ -319,6 +321,8 @@ private:
     int32 FocusedAnnex(const AMGPlayerCharacter* Player) const;
     bool InteractAnnex(AMGPlayerCharacter* Player,int32 Action);
     bool CommitAnnex(uint32 Bit,AMGPlayerCharacter* Player);
+    void TickVictoryCheckpoint(float Dt,AMGPlayerCharacter* Player);
+    bool UseReserve(AMGPlayerCharacter* Player,const TCHAR* Label);
     FString AnnexPrompt(int32 Action) const;
     UPROPERTY(Transient)
     UStaticMesh* BlockMesh = nullptr;
@@ -336,7 +340,8 @@ private:
     FVector CurrentLocation = FVector::ZeroVector;
     void RefreshService();
     int32 FocusedStation(const AMGPlayerCharacter* Player) const;
-    void CommitService(uint32 Next, AMGPlayerCharacter* Player);
+    InventoryRules::CheckpointRetry ArrivalSave;
+    bool CommitService(uint32 Next,AMGPlayerCharacter* Player,bool bConnect=false);
 
     UPROPERTY(Transient)
     AStaticMeshActor* DocketDesk=nullptr;

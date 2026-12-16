@@ -9,6 +9,30 @@ AwardResult DurableAward(Stock& stock,Award award,Save save){
     if(!save()){stock=before;return AwardResult::SaveFailed;}
     return AwardResult::Committed;
 }
+// Renewable reserves top up existing stock only. Keep the established
+// minimum shortfall of four and never consume a write on a refused refill.
+template<class Save>
+AwardResult RefillReserve(int& quantity,int cap,bool owned,bool confiscated,Save save){
+    if(!owned||confiscated||quantity<0||cap<4||quantity>cap-4)return AwardResult::Rejected;
+    return DurableAward(quantity,[&]{quantity=cap;return true;},save);
+}
+
+// Automatic arrivals and victories have no interaction button to retry.
+// Limit synchronous writes without replaying arrival or defeat effects.
+struct CheckpointRetry {
+    static constexpr float RetrySeconds=3.f;
+    float Remaining=0.f;
+    bool Pending() const {return Remaining>0.f;}
+    template<class Save> void Tick(float dt,Save save){
+        if(Pending()){
+            if(!(dt>0.f))return;
+            if(dt<Remaining){Remaining-=dt;return;}
+        }
+        // The caller can distinguish a pending cooldown from a new attempt.
+        Remaining=0.f;
+        if(!save())Remaining=RetrySeconds;
+    }
+};
 // Multi-field mutation: the caller owns a complete snapshot and rollback.
 template<class Mutate,class Save,class Rollback>
 AwardResult DurableMutation(Mutate mutate,Save save,Rollback rollback){
