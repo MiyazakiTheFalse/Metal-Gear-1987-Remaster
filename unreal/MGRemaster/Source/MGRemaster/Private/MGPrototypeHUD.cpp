@@ -824,9 +824,8 @@ void AMGPrototypeHUD::DrawHUD()
         // Non-pausing 1995 transceiver: readable at 720p, no camera seizure,
         // player can keep walking; real VO/spectrum treatment is still missing.
         const int32 Channel = Player->GetTransceiverChannel();
-        const FString Transcript = Mission ?
-            Mission->GetTransceiverDialogue(Channel) :
-            TEXT("NO SIGNAL — LOCAL CONTACTS UNAVAILABLE");
+        // One received call, not a live objective feed. Retune/reopen to receive fresh advice.
+        const FString& Transcript = Player->GetCodecTranscript();
         TArray<FString> Lines;
         Transcript.ParseIntoArrayLines(Lines, true);
         const float PanelWidth = FMath::Min(580.f * UiScale, Width - 2.f * Margin);
@@ -839,11 +838,16 @@ void AMGPrototypeHUD::DrawHUD()
                               : TEXT("TRANSCEIVER / 120.85 / BIG BOSS"),
                  HudGreen, PanelX + 12.f * UiScale, PanelY + 8.f * UiScale,
                  nullptr, 0.82f * UiScale, false);
-        for (int32 Index = 0; Index < VisibleLines; ++Index)
+        for (int32 Index = 0; Index < VisibleLines; ++Index){
+            float W=0.f,H=0.f,Scale=.74f*UiScale;
+            GetTextSize(Lines[Index],W,H,nullptr,Scale);
+            const float Available=PanelWidth-24.f*UiScale;
+            if(W>Available&&Available>0.f)Scale*=Available/W;
             DrawText(Lines[Index], FLinearColor::White,
                      PanelX + 12.f * UiScale,
                      PanelY + (34.f + 23.f * Index) * UiScale,
-                     nullptr, 0.74f * UiScale, false);
+                     nullptr, Scale, false);
+        }
         DrawText(TEXT("Q / RS: TUNE     C / START: CLOSE     MOVE: CONTINUE"),
                  HudMuted, PanelX + 12.f * UiScale,
                  PanelY + (49.f + 23.f * VisibleLines) * UiScale,

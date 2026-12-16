@@ -37,6 +37,15 @@ class OptionalTransceiverContract(unittest.TestCase):
         self.assertIn("MOVE: CONTINUE", HUD)
         self.assertIn("HasIncomingTransceiverPrompt()", HUD)
 
+    def test_call_is_snapshotted_and_late_scope_is_local(self):
+        self.assertIn("ReceiveCodecTranscript();", PLAYER)
+        self.assertIn("CodecTranscript.Empty();", PLAYER)
+        self.assertIn("Player->GetCodecTranscript()", HUD)
+        self.assertNotIn("Mission->GetTransceiverDialogue(Channel)", HUD)
+        for field, namespace in (("flooded","Flooded"),("duck","Duck"),("tx","TX55"),("escape","EscapeRehearsal")):
+            self.assertIn("E."+field+"=LateFloor&&"+namespace+"::Local(P.X,P.Y,P.Z)", MISSION)
+        self.assertIn("E.duckReleased=Duck::Has(DuckProgress,Duck::RescueA)&&Duck::Has(DuckProgress,Duck::RescueB)", MISSION)
+
     def test_early_objective_does_not_spoil_puzzle(self):
         self.assertIn("Search your cell for a way out.", MISSION)
         self.assertNotIn("Find a weakness in the cell wall.", MISSION)

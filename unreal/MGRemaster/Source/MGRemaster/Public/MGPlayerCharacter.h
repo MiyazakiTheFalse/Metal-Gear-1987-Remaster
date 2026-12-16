@@ -45,6 +45,7 @@ public:
     unsigned GetMissionLogPage() const { return MissionLogPage; }
     bool IsCodecOpen() const { return bCodecOpen; }
     FString GetCodecStatus() const { return CodecStatus; }
+    const FString& GetCodecTranscript() const { return CodecTranscript; }
     int32 GetTransceiverChannel() const { return TransceiverChannel; }
     float GetEquipmentTimeScale() const { return EquipmentTimeScale; }
     float GetNoiseFactor() const;
@@ -180,6 +181,8 @@ private:
     float CoverIntent = 0.f;
     float PreferredShoulderSign = 1.f;
     FString CodecStatus;
+    FString CodecTranscript;
+    void ReceiveCodecTranscript();
     int32 TransceiverChannel = 0; // 0: Kyle Schneider 120.79, 1: Big Boss 120.85
     bool bShowMissionLog = false;
     unsigned MissionLogPage=0;

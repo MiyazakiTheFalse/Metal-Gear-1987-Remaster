@@ -1213,6 +1213,18 @@ FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
     E.detectorRoom=RoofJourney::InDetector(P.X,P.Y,P.Z);E.detector=RoofJourney::Has(RoofJourneyState,RoofJourney::Detector);
     E.lookout=P.X>=Roof::BridgeEnd&&P.X<Roof::End&&Roof::Level(P.Z);
     E.hindWon=bHindDefeated;E.deck=P.X>=Roof::DeckStart&&P.X<Roof::BridgeEnd&&Roof::Level(P.Z);
+    const bool LateFloor=E.atCourt&&bB2Admitted&&B2Drain::Has(WorksProgress,B2Drain::OnSecond);
+    E.flooded=LateFloor&&Flooded::Local(P.X,P.Y,P.Z);
+    E.floodGear=Flooded::Has(FloodedProgress,Flooded::Gear);
+    E.floodExit=Flooded::Has(FloodedProgress,Flooded::Exit);
+    E.duck=LateFloor&&Duck::Local(P.X,P.Y,P.Z);
+    E.duckWon=Duck::Has(DuckProgress,Duck::Victory);
+    E.duckReleased=Duck::Has(DuckProgress,Duck::RescueA)&&Duck::Has(DuckProgress,Duck::RescueB);
+    E.tx=LateFloor&&TX55::Local(P.X,P.Y,P.Z);
+    E.txChart=TX55::Has(TX55Progress,TX55::Brief);
+    E.txComplete=TX55::Complete(TX55Progress);
+    E.escape=LateFloor&&EscapeRehearsal::Local(P.X,P.Y,P.Z);
+    E.escapeComplete=EscapeRehearsal::Has(EscapeRehearsalProgress,EscapeRehearsal::Completed);
     const auto Context=CodecExpansion::Select(E);
     if(Context!=CodecExpansion::Context::None){
         const auto& Record=CodecExpansion::Read(Context);

@@ -506,6 +506,7 @@ void AMGPlayerCharacter::ShoulderSwap()
     if (bCodecOpen)
     {
         TransceiverChannel = (TransceiverChannel + 1) % 2;
+        ReceiveCodecTranscript();
         NotifyFeedback(TransceiverChannel == 0 ?
             TEXT("RADIO TUNED — SCHNEIDER / 120.79") :
             TEXT("RADIO TUNED — BIG BOSS / 120.85"), TEXT("select"));
@@ -1356,7 +1357,7 @@ void AMGPlayerCharacter::BeginGameOver(Failure::Reason Reason){
     if(bBinocularActive)ExitBinoculars();
     if(bBoxRequested)ExitBox();
     Uniforms.Cancel();Evasion.Cancel();FireInputState.Release();
-    CloseEquipmentWindows();bCodecOpen=false;bShowMissionLog=false;MissionLogPage=0;
+    CloseEquipmentWindows();bCodecOpen=false;CodecTranscript.Empty();bShowMissionLog=false;MissionLogPage=0;
     bAiming=false;bSprinting=false;MoveForwardIntent=MoveRightIntent=0.f;
     GetCharacterMovement()->StopMovementImmediately();ConsumeMovementInputVector();
     SetOpeningCinematic(true);
@@ -1421,6 +1422,7 @@ void AMGPlayerCharacter::ToggleCodec()
     {
         bCodecOpen = false;
         CodecStatus.Empty();
+        CodecTranscript.Empty();
         ApplyMenuTimeState();
         NotifyFeedback(TEXT("TRANSCEIVER CLOSED"), TEXT("select"));
         return;
@@ -1432,9 +1434,16 @@ void AMGPlayerCharacter::ToggleCodec()
     CloseEquipmentWindows();
     ApplyMenuTimeState();
     bCodecOpen = true;
-    TransceiverChannel = 0; // Kyle Schneider; Q changes to Big Boss.
+    // Retain the last tuned contact for this deployment, but resolve a fresh call.
+    ReceiveCodecTranscript();
     CodecStatus = TEXT("TRANSCEIVER ACTIVE — CHANGE CHANNEL Q / RS; CLOSE C / START");
-    NotifyFeedback(TEXT("TRANSCEIVER OPEN — SCHNEIDER / 120.79"), TEXT("select"));
+    NotifyFeedback(TransceiverChannel==0?TEXT("TRANSCEIVER OPEN — SCHNEIDER / 120.79"):TEXT("TRANSCEIVER OPEN — BIG BOSS / 120.85"), TEXT("select"));
+}
+
+void AMGPlayerCharacter::ReceiveCodecTranscript()
+{
+    const auto* Mission=GetWorld()?Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())):nullptr;
+    CodecTranscript=Mission?Mission->GetTransceiverDialogue(TransceiverChannel):TEXT("NO SIGNAL — LOCAL CONTACTS UNAVAILABLE");
 }
 
 void AMGPlayerCharacter::CycleGraphicsQuality()

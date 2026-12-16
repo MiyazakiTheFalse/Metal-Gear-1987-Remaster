@@ -14,6 +14,26 @@ int main(){
     survey.surveySeen=true;assert(Select(survey)==Context::SurveyRead);
     survey.surveyArrival=true;assert(Select(survey)==Context::SurveyArrival);
     survey.opening=true;assert(Select(survey)==Context::None);
+    for(unsigned n=0;n<2048;++n){
+        Evidence e;
+        e.atCourt=true;e.works=true;
+        e.flooded=bool(n&1);e.floodGear=bool(n&2);e.floodExit=bool(n&4);
+        e.duck=bool(n&8);e.duckWon=bool(n&16);e.duckReleased=bool(n&32);
+        e.tx=bool(n&64);e.txChart=bool(n&128);e.txComplete=bool(n&256);
+        e.escape=bool(n&512);e.escapeComplete=bool(n&1024);
+        const auto c=Select(e);
+        if(e.flooded)assert(c==(e.floodExit?Context::FloodedExit:e.floodGear?Context::FloodedGear:Context::FloodedSearch));
+        else if(e.duck)assert(c==(!e.duckWon?Context::DuckObserve:e.duckReleased?Context::DuckClear:Context::DuckRelease));
+        else if(e.tx)assert(c==(!e.txChart?Context::TxChart:e.txComplete?Context::TxComplete:Context::TxRecord));
+        else if(e.escape)assert(c==(e.escapeComplete?Context::EscapeComplete:Context::EscapeObserve));
+        else assert(c==Context::Works);
+        e.atCourt=false;assert(Select(e)==Context::None);
+        e.atCourt=true;e.opening=true;assert(Select(e)==Context::None);
+    }
+    for(unsigned n=unsigned(Context::FloodedSearch);n<unsigned(Context::Count);++n){
+        const auto& r=Read(Context(n));
+        assert(*r.Id&&std::strncmp(r.Resistance,"SCHNEIDER:",10)==0&&std::strncmp(r.Command,"BIG BOSS:",9)==0);
+    }
     for(unsigned n=0;n<16384;++n){
         Evidence e{bool(n&1),bool(n&2),bool(n&4),bool(n&8),bool(n&16),bool(n&32),bool(n&64),bool(n&128),bool(n&256),bool(n&512),bool(n&1024),bool(n&2048),bool(n&4096),bool(n&8192)};
         auto c=Select(e);
