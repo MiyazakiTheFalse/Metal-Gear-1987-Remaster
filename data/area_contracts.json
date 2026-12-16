@@ -4898,7 +4898,8 @@
       },
       "topology": {
         "adjacency": [
-          "desert2.survey"
+          "desert2.survey",
+          "b3.detention_trial"
         ],
         "gates": [
           "Existing Card 6 access only"
@@ -4907,7 +4908,8 @@
           "Short crossing with ordinary air",
           "Equip air kit for long crossing",
           "Either continuous dry outer edge",
-          "Return and refill at any dry spot"
+          "Return and refill at any dry spot",
+          "Continue east into optional dry detention trial or return west"
         ],
         "camera_clearance": "Native water/camera test pending"
       },
@@ -4966,6 +4968,93 @@
         "tools/test_flooded.cpp",
         "tools/test_b2_drainage.cpp",
         "docs/FLOODED_SECTOR.md"
+      ]
+    },
+    {
+      "id": "b3.detention_trial",
+      "stage": "B3 dry detention approach",
+      "beat_ids": [
+        "b3.duck_trial",
+        "b3.duck_release"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "constraints": "Optional two-contact authored rehearsal, not verified original roster or encounter; no canonical rank, card or escape intel.",
+      "arrival": {
+        "entry": "Dry passage east of flooded service at X 64800",
+        "safe_observation": "West start station and reserve",
+        "first_goal": "Identify protected contacts and wait for exposure",
+        "landmark": "Two labelled contacts and mirrored side positions"
+      },
+      "topology": {
+        "adjacency": [
+          "b3.flooded_service"
+        ],
+        "gates": [
+          "Existing Card 6 access only"
+        ],
+        "choices": [
+          "North/south observation or central approach",
+          "Wait for clear exposed contact",
+          "Ignore, retreat or retry",
+          "Release each contact independently"
+        ],
+        "camera_clearance": "Native both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Protected-contact labels",
+        "reveal": "Alternating side exposure and live progress text",
+        "spatial_readability": "Central cover island and distinct lateral approaches"
+      },
+      "audio": {
+        "sources": [
+          "Existing selection, impact, denial and rescue cues"
+        ],
+        "occlusion": "Native mix pending",
+        "non_audio_equivalent": "HUD and labels"
+      },
+      "risk": {
+        "safe_points": [
+          "West observation pocket",
+          "Both side approaches",
+          "Dry return"
+        ],
+        "exposure_windows": [
+          "Clear exposed opponent contact only"
+        ],
+        "pressure": "Optional restraint; protected hit fails current attempt only"
+      },
+      "timing": {
+        "trigger": "Manual start",
+        "hint_policy": "Visible labels and status",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Contact and phase text",
+        "control_plan": "Existing aim, fire and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Protected contact hit",
+          "Retreat",
+          "Failed save",
+          "Reload"
+        ],
+        "recovery": "Retry at west station; no permanent harm; durable clean result"
+      },
+      "tests": [
+        "Both dry approach lanes, reserve, contact stations and retreat remain reachable",
+        "Covered and exposed phases; actual muzzle contact determines target; wrong floor and blocked contact reject",
+        "Protected-contact hit fails only optional attempt; retry and retreat reset transient state",
+        "Clean victory and independent release checkpoint writes roll back on failure; no canonical reward",
+        "Native traces, both shoulders and controller pending"
+      ],
+      "test_evidence": [
+        "tools/test_coward_duck.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/COWARD_DUCK_TRIAL.md"
       ]
     }
   ]

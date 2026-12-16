@@ -285,9 +285,9 @@
         "escape_intel",
         "boss_duck"
       ],
-      "layout": "Oxygen route, power control, hostage rescue; precision Provisional B3 extension with two marked crossings, dry edge routes and dry exit vestibule.",
-      "recovery": "Resupply before and after; recovery from failed rescue Dry refuge checkpoints; no underwater spawn or mandatory kit.",
-      "status": "Source prototype of optional flooded crossings, equippable air kit, dry refuges and checkpoints. Canonical oxygen and submerged route, hostage encounter and rewards remain unbound.",
+      "layout": "Oxygen route, power control, hostage rescue; precision Provisional B3 extension with two marked crossings, dry edge routes and dry exit vestibule. Dry detention extension with separate optional restraint trial, reserve and two release interactions.",
+      "recovery": "Resupply before and after; recovery from failed rescue Dry refuge checkpoints; no underwater spawn or mandatory kit. Clean trial checkpoint and independent releases.",
+      "status": "Source prototypes of flooded crossings and optional Coward Duck restraint trial. Canonical underwater route, hostage roster, Card 8 and escape intel unbound.",
       "source_room": null,
       "verification": "Unverified",
       "creative_design": [

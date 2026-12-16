@@ -325,7 +325,19 @@
         "Ignore optional equipment; minimum stock recovery",
         "First-time player can identify hostage-safe opportunity before committing"
       ],
-      "next": "Verify hostage count, card and dialogue; prototype line-of-sight cases before actor."
+      "next": "Verify hostage count, card and dialogue; prototype line-of-sight cases before actor.",
+      "implementation": {
+        "status": "partial_source_prototype",
+        "scope": "Optional dry trial; two provisional protected contacts, actual muzzle contact, separate durable victory/release; no opponent attacks or canonical reward",
+        "paths": [
+          "unreal/MGRemaster/Source/MGRemaster/Public/MGCowardDuckRules.h",
+          "unreal/MGRemaster/Source/MGRemaster/Private/MGCowardDuck.cpp",
+          "tools/test_coward_duck.cpp",
+          "tools/test_b2_drainage.cpp",
+          "docs/COWARD_DUCK_TRIAL.md"
+        ],
+        "next": "Verify original roster, weapon and Card 8/escape intel; native test sightlines, animation and opponent pressure."
+      }
     },
     {
       "id": "late.tx55",

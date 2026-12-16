@@ -5,7 +5,7 @@ The [delivery backlog](../data/remake_backlog.json) owns status and acceptance c
 Follow Doctrine 000 for acceptance tests, evidence and compatible saves and controls. Reserve done for a packaged playtest with all dependencies complete.
 
 | ID | Priority | Work | Status | Dependencies |
-|---|---|---|---|---|---|
+|---|---|---|---|---|
 | BUILD | P0 | Compile current UE5.9 and fix actual errors | blocked | — |
 | SOURCE | P0 | Decode and compare supplied mobile edition | partial | — |
 | INV | P1 | Generalise inventory, stable item IDs, capacity and capture snapshot | partial | — |

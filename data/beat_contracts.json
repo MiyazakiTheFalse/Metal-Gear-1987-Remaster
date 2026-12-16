@@ -2794,6 +2794,106 @@
         "tools/test_b2_drainage.cpp",
         "docs/FLOODED_SECTOR.md"
       ]
+    },
+    {
+      "id": "b3.duck_trial",
+      "kind": "encounter",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Test restraint and patience",
+      "trigger": "Manual west start",
+      "action": "Three valid exposed contacts without protected-contact hit",
+      "visual": {
+        "foreshadow": "Distinct contact labels",
+        "impact": "Actual contact classification and state HUD",
+        "aftermath": "Clean victory or separate release"
+      },
+      "audio": {
+        "origin": "Existing cues",
+        "response": "Selection, impact, denial and rescue",
+        "non_audio_equivalent": "Text"
+      },
+      "timing": {
+        "start_event": "Manual interaction or valid contact",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Separate durable Ready, Victory and release bits; checkpoint precedes success feedback",
+        "persistence": "Transient attempt resets; earned results persist; safe west anchor",
+        "ai_knowledge": "Scripted phase changes only"
+      },
+      "interruptions": [
+        "Retreat",
+        "Protected hit",
+        "Wrong floor",
+        "Failed save"
+      ],
+      "verification": [
+        "Both dry approach lanes, reserve, contact stations and retreat remain reachable",
+        "Covered and exposed phases; actual muzzle contact determines target; wrong floor and blocked contact reject",
+        "Protected-contact hit fails only optional attempt; retry and retreat reset transient state",
+        "Clean victory and independent release checkpoint writes roll back on failure; no canonical reward",
+        "Native traces, both shoulders and controller pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_coward_duck.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/COWARD_DUCK_TRIAL.md"
+      ]
+    },
+    {
+      "id": "b3.duck_release",
+      "kind": "encounter",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Separate winning from helping",
+      "trigger": "Clean durable victory",
+      "action": "Release either contact independently",
+      "visual": {
+        "foreshadow": "Distinct contact labels",
+        "impact": "Actual contact classification and state HUD",
+        "aftermath": "Clean victory or separate release"
+      },
+      "audio": {
+        "origin": "Existing cues",
+        "response": "Selection, impact, denial and rescue",
+        "non_audio_equivalent": "Text"
+      },
+      "timing": {
+        "start_event": "Manual interaction or valid contact",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Separate durable Ready, Victory and release bits; checkpoint precedes success feedback",
+        "persistence": "Transient attempt resets; earned results persist; safe west anchor",
+        "ai_knowledge": "Scripted phase changes only"
+      },
+      "interruptions": [
+        "Retreat",
+        "Protected hit",
+        "Wrong floor",
+        "Failed save"
+      ],
+      "verification": [
+        "Both dry approach lanes, reserve, contact stations and retreat remain reachable",
+        "Covered and exposed phases; actual muzzle contact determines target; wrong floor and blocked contact reject",
+        "Protected-contact hit fails only optional attempt; retry and retreat reset transient state",
+        "Clean victory and independent release checkpoint writes roll back on failure; no canonical reward",
+        "Native traces, both shoulders and controller pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_coward_duck.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/COWARD_DUCK_TRIAL.md"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

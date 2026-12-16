@@ -47,7 +47,8 @@
     "b2.thermal_approach",
     "b2.paired_security",
     "desert2.survey",
-    "b3.flooded_service"
+    "b3.flooded_service",
+    "b3.detention_trial"
   ],
   "edges": [
     {
@@ -1431,6 +1432,36 @@
       ],
       "kind": "physical",
       "evidence": "Both continuous dry edges; air kit and optional notes do not gate access."
+    },
+    {
+      "id": "portal.b3.flooded_service.b3.detention_trial.physical",
+      "from": "b3.flooded_service",
+      "to": "b3.detention_trial",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 7
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional dry prototype; no oxygen, trial or release gate."
+    },
+    {
+      "id": "portal.b3.detention_trial.b3.flooded_service.physical",
+      "from": "b3.detention_trial",
+      "to": "b3.flooded_service",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 7
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional dry prototype; no oxygen, trial or release gate."
     }
   ],
   "mode_transitions": [

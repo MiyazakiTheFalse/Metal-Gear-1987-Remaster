@@ -270,7 +270,9 @@ The packages below are design review units, not a new assertion of story order. 
 - Ignore optional equipment; minimum stock recovery
 - First-time player can identify hostage-safe opportunity before committing
 
-**Next implementation action:** Verify hostage count, card and dialogue; prototype line-of-sight cases before actor.
+**Implementation update:** [Coward Duck detention trial](COWARD_DUCK_TRIAL.md) adds an optional proxy encounter with actual aim contact, alternating exposure, clean victory and independent release. Canonical roster, attacks and reward remain unbound.
+
+**Next implementation action:** Verify hostage count, card and dialogue; native test actual sightlines and author opponent pressure.
 
 ## late.tx55 — TX-55 — knowledge becomes action
 
