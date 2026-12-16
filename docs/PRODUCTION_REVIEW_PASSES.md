@@ -48,3 +48,5 @@ The [field guide](METAL_GEAR_DESIGN_FIELD_GUIDE.md) defines reusable comparative
 All ten passes apply [Doctrine 024 — Interaction depth](DOCTRINE_024_INTERACTION_DEPTH.md). Compare existing-system interactions before requesting new features. Each review must identify the resulting player decision and a counterexample; if there is no meaningful decision, justify the purely expressive or accessibility purpose rather than manufacture busywork.
 
 The [series conventions worksheet](../data/series_conventions.csv) is a cross-disciplinary checklist. Review each convention against its linked fixes, including Game Over, actual title/Continue, distinct warnings, character performances and original radio/music. Do not infer acceptance from a source prototype.
+
+Difficulty and accessibility review: use Doctrine 018 and FIX-042, compare real route viability and cue comprehension across profiles, radar modes and independent settings. No numerical tuning claim from source-only tests.

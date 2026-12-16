@@ -14,3 +14,7 @@ The front end should establish 1995, FOXHOUND, Outer Heaven and the objective, n
 ## Acceptance
 
 Portable state tests cover title/field route option combinations, selection, disabled Continue, confirmation/cancellation, briefing, deployment, practice and duplicate confirmation. Source integration tests check backup and route wiring, not actual save I/O. Native test clean launch, all menu pages, keyboard/controller input exclusivity, missing/legacy/corrupt and invalid checkpoint, backup I/O failure and readback equality, successful New Game, practice/Transfer 047 return and byte-preservation of campaign, Game Over both choices and no accidental save writes. Confirm actual title load and no mission actors. Capture 720p/1080p and repeat packaged. Difficulty and settings remain unimplemented; final title art/music/animation and mouse navigation are future review work. No claim of native verification.
+
+## Difficulty and Options
+
+New Game now leads through difficulty selection before briefing deployment; Continue restores the saved profile rather than allowing a silent change. Options offers camera sensitivity, invert vertical look, incoming hint prompts and radar assist, saved independently in local user configuration. Up/down and Enter/A navigate/change; Escape/B returns. See Doctrine 018 for exact provisional profile and limitations. Earlier statement that difficulty/settings are entirely unimplemented is superseded.

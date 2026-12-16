@@ -33,7 +33,22 @@ class FrontEndContract(unittest.TestCase):
         self.assertIn("SaveGameToSlot(Save,SaveSlot,0)",read("MGOpeningCampaign.cpp"))
     def test_game_over_routes(self):
         confirm=read("MGPlayerCharacter.cpp").split("void AMGPlayerCharacter::ConfirmGameOver()",1)[1].split("bool AMGPlayerCharacter::IsCombatAlertActive",1)[0]
-        self.assertIn('Failure::Choice::Exit?TEXT("Title")',confirm)
-        self.assertIn('TEXT("CampaignRetry")',confirm)
+        self.assertIn('Failure::Choice::Exit?FString(TEXT("Title"))',confirm)
+        self.assertIn('TEXT("CampaignRetry?Difficulty=%d")',confirm)
         self.assertNotIn("DeleteGameInSlot",confirm)
+    def test_difficulty_persists_and_preferences_are_independent(self):
+        player=read("MGPlayerCharacter.cpp")
+        mission=read("MGGrayFoxMission.cpp")
+        opening=read("MGOpeningCampaign.cpp")
+        self.assertIn("NewCampaign?Difficulty=%d",player)
+        self.assertIn("Decode(Save->CampaignDifficulty)",mission)
+        self.assertIn("SetCampaignDifficulty(CampaignDifficulty)",mission)
+        for source in (mission,opening):
+            self.assertIn("Save->CampaignDifficulty=uint8(CampaignDifficulty)",source)
+        self.assertIn("Preferences.PitchScale()",player)
+        self.assertIn("GGameUserSettingsIni",player)
+        self.assertIn("Profile.Vision",read("MGGuardActor.cpp"))
+        self.assertIn("Profile.Hearing",read("MGGuardActor.cpp"))
+        self.assertIn("Difficulty::RadarAvailable",read("MGPrototypeHUD.cpp"))
+        self.assertIn("GetPreferences().AutomaticHints",mission)
 if __name__=="__main__":unittest.main()
