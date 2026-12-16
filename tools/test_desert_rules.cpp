@@ -17,5 +17,8 @@ int main(){
     }
     for(int y:{-740,740})for(int x=25850;x<29550;x+=5)
         assert(ContactMask(0,x,y,-11,x+5,y,-11)==0);
+    assert(ContactMask(0,25850,0,-11,29550,0,-11)!=0);
+    // An observed local sidestep gives a non-damaging central alternative.
+    assert(!ContactMask(0,27750,-300,-11,28050,-300,-11));
     assert(!ContactMask(0,26750,-180,440,27050,-180,440));
 }

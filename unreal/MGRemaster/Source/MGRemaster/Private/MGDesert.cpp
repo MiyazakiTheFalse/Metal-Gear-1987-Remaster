@@ -18,7 +18,11 @@ void AMGGrayFoxMission::CreateDesert(){
     // The logistics road is legible as a continuous surface, not a painted
     // solution arrow. The broken central surface gives a separate survey choice.
     SpawnBlock(TEXT("Station"),FVector(27700,-740,-96),FVector(36,4.4,.04),false);
-    SpawnBlock(TEXT("Station"),FVector(27700,740,-96),FVector(36,4.4,.04),false);
+    // Northern verge is unpaved; the road and lorry belong to the same logistics system.
+    SpawnBlock(TEXT("Annex3Floor"),FVector(27700,740,-96),FVector(36,4.4,.04),false);
+    // Two worn wheel tracks on the road, plus a visible survey boundary at the field entrance.
+    for(int Y:{-830,-650})SpawnBlock(TEXT("Annex3Structure"),FVector(27700,Y,-93),FVector(36,.16,.025),false);
+    for(int Y:{-435,435})SpawnBlock(TEXT("Station"),FVector(26450,Y,-58),FVector(.14,.14,.84),true);
     for(int X:{26350,28150,29050})SpawnBlock(TEXT("Annex3Structure"),FVector(X,420,-35),FVector(1.8,1.3,1.3),true);
     // Lorry silhouette, cargo deck and accessible supply console. Primitive
     // stand-ins only; no collision in the central lane or either return verge.
@@ -31,7 +35,7 @@ void AMGGrayFoxMission::CreateDesert(){
         T->SetHorizontalAlignment(EHTA_Center);T->SetVerticalAlignment(EVRTA_TextCenter);T->SetWorldSize(18.f);
         T->SetText(FText::FromString(Label));T->SetCollisionEnabled(ECollisionEnabled::NoCollision);AddInstanceComponent(T);T->RegisterComponent();
     };
-    Sign(FVector(26120,0,175),180,TEXT("GROUND SURVEY / KEEP TO SUPPLY ROAD"));
+    Sign(FVector(26120,0,175),180,TEXT("PERIMETER / SURVEY AREA"));
     Sign(FVector(27200,-610,125),90,TEXT("SUPPLY LORRY"));
     Sign(FVector(29560,0,210),180,TEXT("EAST SECURITY CHECKPOINT / CLOSED"));
     // Detector echoes are non-colliding visual affordances only.

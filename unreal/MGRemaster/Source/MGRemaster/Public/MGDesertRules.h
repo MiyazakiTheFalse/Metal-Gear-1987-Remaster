@@ -7,7 +7,7 @@ struct Rect{int X,Y,W,D;};
 inline constexpr int Start=25800,End=29600,Half=1000;
 inline constexpr Rect Floor{27700,0,3800,2000};
 inline constexpr Point Lorry{27200,-760};
-inline constexpr Point Tiles[]={{26900,-180},{27400,220},{27900,-120},{28500,220}};
+inline constexpr Point Tiles[]={{26900,-180},{27400,220},{27900,0},{28500,220}};
 inline constexpr unsigned All=(1u<<4)-1;
 inline constexpr double Contact=95.,Survey=750.;
 constexpr bool InSector(double x,double y,double z){return x>Start&&x<End&&y>-Half&&y<Half&&z>-110&&z<110;}
