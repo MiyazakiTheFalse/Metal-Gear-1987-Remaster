@@ -36,7 +36,7 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 | DESERT1 | P3 | First desert, mine detector, mines and B2 approach | partial | HIND, CHARGES, DISGUISE |
 | TANK | P3 | Tank | partial | DESERT1 |
 | DOZER | P3 | Bulldozer and Building 2 drainage/roof | partial | TANK, CHARGES |
-| B2 | P3 | B2 floors, antenna, Card 6, impostor trap | planned | DOZER, CARDS, CODEC |
+| B2 | P3 | B2 floors, antenna, Card 6, impostor trap | partial | DOZER, CARDS, CODEC |
 | FIRE | P3 | Fire Trooper | partial | B2 |
 | MADNAR | P3 | Madnar, Ellen, resistance and return journey | planned | FIRE, RANK, CODEC |
 | BRAD | P3 | Bloody Brad pair, rocket supply and Card 7 | partial | MADNAR, WEAPONS |

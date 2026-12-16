@@ -1957,6 +1957,54 @@
       "test_evidence": [
         "tools/test_tank_game.cpp"
       ]
+    },
+    {
+      "id": "b2.identity",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Translate the original uniform gate into a readable social-stealth moment, not a scripted cutscene.",
+      "trigger": "Reach personnel approach after desert",
+      "action": "Observe booth, change behind screen, report in correct uniform with weapon holstered and wait briefly.",
+      "visual": {
+        "foreshadow": "Duty booth, privacy screen and inspection mark",
+        "impact": "Physical shutter opens after completed check",
+        "aftermath": "Receiving hall and reversible return"
+      },
+      "audio": {
+        "origin": "Existing social check cue and original dialogue captions",
+        "response": "Confirmation after saved clearance",
+        "non_audio_equivalent": "Officer subtitles and shutter movement"
+      },
+      "timing": {
+        "start_event": "Manual interaction",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "First successful inspection commits validated milestone before shutter opens; subsequent checks transient",
+        "persistence": "Additive admission boolean, no new respawn anchor; canonical courtyard reload",
+        "ai_knowledge": "Actual observation ray within approach; no hidden tracking"
+      },
+      "interruptions": [
+        "Move",
+        "Alert",
+        "Unequip",
+        "Save failure",
+        "Retreat"
+      ],
+      "verification": [
+        "All eligibility/provenance cases",
+        "Cancelled and failed checks",
+        "No save reward on reinspection",
+        "Native geometry and visibility"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_entry.cpp"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

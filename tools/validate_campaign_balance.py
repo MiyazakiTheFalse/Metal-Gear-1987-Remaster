@@ -6,12 +6,12 @@ def load(name):
     return json.loads((ROOT/"data"/name).read_text(encoding="utf-8"))
 def valid_service(s):
     return (not s&~1 or s&2) and (not s&16 or s&8) and (not s&32 or s&1) and (not s&128 or s&52) and (not s&64 or s&128)
-def allows(rule,m,s,a,crew,u=0,roof=0):
-    return all((v & rule.get(k,0))==rule.get(k,0) for k,v in (("mission",m),("service",s),("annex",a),("upper",u),("roof",roof))) and (not rule.get("crew") or crew)
-def reach(p,start,m,s,a,crew,u=0,roof=0):
+def allows(rule,m,s,a,crew,u=0,roof=0,b2=0):
+    return all((v & rule.get(k,0))==rule.get(k,0) for k,v in (("mission",m),("service",s),("annex",a),("upper",u),("roof",roof),("b2",b2))) and (not rule.get("crew") or crew)
+def reach(p,start,m,s,a,crew,u=0,roof=0,b2=0):
     seen={start}
     while True:
-        expanded=seen|{e["to"] for e in p["edges"] if e["from"] in seen and any(allows(r,m,s,a,crew,u,roof) for r in e["any"])}
+        expanded=seen|{e["to"] for e in p["edges"] if e["from"] in seen and any(allows(r,m,s,a,crew,u,roof,b2) for r in e["any"])}
         if expanded==seen:return seen
         seen=expanded
 def validate():
@@ -68,8 +68,13 @@ def validate():
         for roof in range(16):
             if roof&14 and (not roof&2 or not u&16):continue
             reached=reach(p,"upper.roof_lookout",63,255,63,False,u,roof)
-            for room in ("court.landing","court.card_corridor","court.card_store","desert.supply_road","desert.vehicle_post"):
+            for room in ("court.landing","court.card_corridor","court.card_store","desert.supply_road","desert.vehicle_post","b2.personnel_approach"):
                 assert (room in reached)==bool(u&24==24 and roof&2)
+            assert "b2.receiving" not in reached
+            if u&24==24 and roof&2:
+                admitted=reach(p,"upper.roof_lookout",63,255,63,False,u,roof,1)
+                assert "b2.receiving" in admitted
+                assert "upper.roof_lookout" in reach(p,"b2.receiving",63,255,63,False,u,roof,1)
             if "court.landing" in reached:assert "upper.roof_lookout" in reach(p,"court.landing",63,255,63,False,u,roof)
     return count
 if __name__=="__main__":

@@ -29,7 +29,9 @@
     "court.card_corridor",
     "court.card_store",
     "desert.supply_road",
-    "desert.vehicle_post"
+    "desert.vehicle_post",
+    "b2.personnel_approach",
+    "b2.receiving"
   ],
   "edges": [
     {
@@ -783,6 +785,64 @@
       ],
       "kind": "physical",
       "evidence": "Reversible prototype vehicle post; B2 boundary closed"
+    },
+    {
+      "id": "portal.b2.personnel_approach.out",
+      "from": "desert.vehicle_post",
+      "to": "b2.personnel_approach",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Abstract access after valid admission; actual inward passage rechecks uniform, outward release unconditional"
+    },
+    {
+      "id": "portal.b2.personnel_approach.back",
+      "from": "b2.personnel_approach",
+      "to": "desert.vehicle_post",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Abstract access after valid admission; actual inward passage rechecks uniform, outward release unconditional"
+    },
+    {
+      "id": "portal.b2.receiving.out",
+      "from": "b2.personnel_approach",
+      "to": "b2.receiving",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Abstract access after valid admission; actual inward passage rechecks uniform, outward release unconditional"
+    },
+    {
+      "id": "portal.b2.receiving.back",
+      "from": "b2.receiving",
+      "to": "b2.personnel_approach",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Abstract access after valid admission; actual inward passage rechecks uniform, outward release unconditional"
     }
   ],
   "mode_transitions": [

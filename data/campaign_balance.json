@@ -196,19 +196,17 @@
       "pressure": "3/5",
       "narrative": "Infiltrate deeper into fortress",
       "entry_requirements": [
-        "mine_detector",
-        "enemy_uniform",
-        "mine"
+        "enemy_uniform"
       ],
       "earned": [
         "boss_tank",
         "b2_access"
       ],
       "optional": [],
-      "challenge": "Minefield then vehicle encounter then identity gate",
+      "challenge": "Optional terrain survey, vehicle encounter and provisional mandatory identity check",
       "learning": "Hazard observation before named fight; uniform only at appropriate checkpoint",
       "metagame": "Disguise grants access, does not bypass combat or camera",
-      "recovery": "Guaranteed game-mine reserve before encounter; refill and retreat; exact original J2ME supplier room pending.",
+      "recovery": "Local capped game-mine reserve; private changing screen; repeatable check; safe egress; canonical courtyard reload",
       "verification": "Unverified"
     },
     {

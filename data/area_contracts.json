@@ -3376,7 +3376,7 @@
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "unverified",
       "implementation_status": "source_prototype",
-      "constraints": "Closed B2 boundary pending social gate; no canonical room coordinates asserted",
+      "constraints": "Vehicle post and personnel approach; no canonical room coordinates asserted.",
       "arrival": {
         "entry": "East supply road",
         "safe_observation": "West threshold before engagement",
@@ -3385,10 +3385,11 @@
       },
       "topology": {
         "adjacency": [
-          "desert.supply_road"
+          "desert.supply_road",
+          "b2.personnel_approach"
         ],
         "gates": [
-          "Courtyard access; B2 still closed"
+          "Courtyard access; eastern personnel approach open; inspection controls actual B2 entry"
         ],
         "choices": [
           "Observe",
@@ -3445,6 +3446,174 @@
       ],
       "test_evidence": [
         "tools/test_tank_game.cpp"
+      ]
+    },
+    {
+      "id": "b2.personnel_approach",
+      "stage": "B2 personnel approach",
+      "beat_ids": [
+        "b2.identity"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional 3D adaptation of original uniform entrance; exact source placement and UE clearance pending.",
+      "arrival": {
+        "entry": "East vehicle yard",
+        "safe_observation": "Protected approach or receiving-side egress",
+        "first_goal": "Prepare appropriate disguise in privacy",
+        "landmark": "Duty booth and changing screen"
+      },
+      "topology": {
+        "adjacency": [
+          "desert.vehicle_post",
+          "b2.receiving"
+        ],
+        "gates": [
+          "Courtyard access"
+        ],
+        "choices": [
+          "Observe",
+          "Change behind screen",
+          "Return west",
+          "Request inspection"
+        ],
+        "camera_clearance": "UE both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Personnel signage, booth, inspection mark",
+        "reveal": "Operator proxy and shutter",
+        "spatial_readability": "Screen, inspection mark and open return route"
+      },
+      "audio": {
+        "sources": [
+          "Existing check and confirmation cues"
+        ],
+        "occlusion": "Native mix pending",
+        "non_audio_equivalent": "Officer subtitles and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "South privacy screen",
+          "Receiving hall"
+        ],
+        "exposure_windows": [
+          "1.2s check"
+        ],
+        "pressure": "Wrong attire or suspicious behaviour refuses entry; no invented combat attack."
+      },
+      "timing": {
+        "trigger": "East vehicle yard",
+        "hint_policy": "Optional contextual Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Officer dialogue and status",
+        "control_plan": "Existing uniform, holster and interact"
+      },
+      "failure": {
+        "interrupts": [
+          "Movement",
+          "Alert",
+          "Wrong attire",
+          "Failed save"
+        ],
+        "recovery": "Retreat, clear alert, recheck; safe interior egress"
+      },
+      "tests": [
+        "All eligibility combinations",
+        "No clearance without completed check",
+        "Save failure and retry",
+        "Same-floor and line of sight",
+        "No closure on capsule",
+        "Both directions"
+      ],
+      "test_evidence": [
+        "tools/test_b2_entry.cpp"
+      ]
+    },
+    {
+      "id": "b2.receiving",
+      "stage": "B2 receiving hall",
+      "beat_ids": [
+        "b2.identity"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional 3D adaptation of original uniform entrance; exact source placement and UE clearance pending.",
+      "arrival": {
+        "entry": "Successful personnel inspection",
+        "safe_observation": "Protected approach or receiving-side egress",
+        "first_goal": "Enter receiving hall, eastern boundary closed",
+        "landmark": "Receiving sign and return shutter"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.personnel_approach"
+        ],
+        "gates": [
+          "Tank victory and owned worn enemy uniform; calm, holstered, stationary, clear local inspection"
+        ],
+        "choices": [
+          "Enter",
+          "Exit without inspection",
+          "Recheck on reentry"
+        ],
+        "camera_clearance": "UE both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Personnel signage, booth, inspection mark",
+        "reveal": "Operator proxy and shutter",
+        "spatial_readability": "Screen, inspection mark and open return route"
+      },
+      "audio": {
+        "sources": [
+          "Existing check and confirmation cues"
+        ],
+        "occlusion": "Native mix pending",
+        "non_audio_equivalent": "Officer subtitles and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "South privacy screen",
+          "Receiving hall"
+        ],
+        "exposure_windows": [
+          "1.2s check"
+        ],
+        "pressure": "No universal immunity; future interior patrols independent."
+      },
+      "timing": {
+        "trigger": "Successful personnel inspection",
+        "hint_policy": "Optional contextual Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Officer dialogue and status",
+        "control_plan": "Existing uniform, holster and interact"
+      },
+      "failure": {
+        "interrupts": [
+          "Movement",
+          "Alert",
+          "Wrong attire",
+          "Failed save"
+        ],
+        "recovery": "Retreat, clear alert, recheck; safe interior egress"
+      },
+      "tests": [
+        "All eligibility combinations",
+        "No clearance without completed check",
+        "Save failure and retry",
+        "Same-floor and line of sight",
+        "No closure on capsule",
+        "Both directions"
+      ],
+      "test_evidence": [
+        "tools/test_b2_entry.cpp"
       ]
     }
   ]

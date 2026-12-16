@@ -17,7 +17,7 @@ void AMGGrayFoxMission::CreateB2Entry(){
     auto* Door=GetWorld()->SpawnActor<AMGSecurityDoor>(FVector(Gate,0,90),FRotator::ZeroRotator);
     if(Door){Door->GetStaticMeshComponent()->SetWorldScale3D(FVector(.48,4,3.8));MGFoundry::DressBlock(Door->GetStaticMeshComponent(),TEXT("ServiceShutter"));Door->ApplyUnlockedState(false);B2Gate=Door;}
     // A private changing screen faces the approach, not the inspection line.
-    SpawnBlock(TEXT("Annex3Structure"),FVector(33050,-640,45),FVector(.35,5.8,2.9),true);
+    SpawnBlock(TEXT("Annex3Structure"),FVector(32980,-360,45),FVector(3.6,.35,2.9),true);
     SpawnBlock(TEXT("Station"),FVector(32920,-790,-38),FVector(.85,.7,1.24),true);
     // Static booth operator proxy: no killable mandatory NPC and no fabricated
     // combat AI. A physically occludable observation ray drives the check.

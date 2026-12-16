@@ -197,7 +197,7 @@ void AMGPrototypeHUD::DrawHUD()
         const uint32 Progress=Mission?Mission->GetAnnexProgress():0;
         if(B2Zone){
             Plot((B2Entry::Start+B2Entry::End)*.5f,0,B2Entry::End-B2Entry::Start,2000,FLinearColor(.15f,.25f,.28f,1.f));
-            Plot(33050,-640,35,580,HudMuted);
+            Plot(32980,-360,360,35,HudMuted);
             Plot(B2Entry::Gate,-600,48,800,HudMuted);Plot(B2Entry::Gate,600,48,800,HudMuted);
             if(!Mission->IsB2GateOpen())Plot(B2Entry::Gate,0,48,400,HudAmber);
         }else if(TankZone){
