@@ -61,3 +61,6 @@ Every critical sound clue needs a non-audio route (surface wear, subtitles/capti
 ## Review question
 
 **At this exact instant, does what the player sees, hears, can do, and understands all agree with what the game is actually doing — and are the pauses and transitions earned?** If not, the beat is not ready.
+## Interaction depth gate
+
+Apply [Doctrine 024](DOCTRINE_024_INTERACTION_DEPTH.md) to each beat: identify the player decision, interacting existing systems, discoverable evidence, genuine alternatives, consequence and recovery. Reject redundant input or content whose only benefit is quantity. Record a counterexample and test it alongside the intended solution.

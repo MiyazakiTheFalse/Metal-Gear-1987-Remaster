@@ -260,3 +260,7 @@ A signature moment must express the theme and use a rule the player can learn: a
 - **R24** [Inside the Artwork: Yoji Shinkawa](https://blog.playstation.com/2019/02/11/inside-the-artwork-an-interview-with-yoji-shinkawa/) — Official artist interview. Scope: Artist process; different project, comparative only.
 
 Further study: original-edition playthrough with private evidence, comparative room walkthroughs on legitimately accessible editions, director commentary and authorised audio/visual production materials. Research is not permission to copy copyrighted game assets, dialogue or recordings. No fixed timing, kill quota or quality score is claimed empirically optimal.
+
+## Approved governing principle
+
+**Depth through interaction, rather than complexity through accumulation.** [Doctrine 024](DOCTRINE_024_INTERACTION_DEPTH.md) makes this a binding decision gate, not just a research recommendation. Apply it before adding mechanics or content, and during every production review.

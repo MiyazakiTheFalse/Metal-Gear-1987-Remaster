@@ -1,0 +1,41 @@
+# Doctrine 024 — Interaction depth
+
+**Binding across the entire game; subordinate to Doctrine 000. Approved 16 December 2026.**
+
+> Depth through interaction, rather than complexity through accumulation.
+
+A small number of legible rules can create many meaningful situations. The player should be able to observe, infer, experiment and exploit legitimate interactions. Do not add a separate mechanic solely to make a level or boss seem new. Narrative, accessibility and expressive art are valid purposes in their own right; not every prop needs a mechanic.
+
+## Required design gate
+
+For any feature or significant revision, answer:
+1. What interesting decision does the player make? What information do they reasonably have?
+2. Which existing systems interact, and how do their state changes agree?
+3. What genuine alternative or recovery exists? If mandatory, why does verified source or narrative require it?
+4. What benefit and limitation are experienced, rather than just stated? What happens on repeated use or unexpected input?
+5. Can an existing interaction be reused or combined instead? Does new complexity justify its cost?
+
+Record design ID, affected areas/beat IDs, research principles, intended choice, counterexample, resource and state implications, and the relevant native test. Keep the single authoritative state; do not multiply progression flags for decorative variants. A standalone scripted trial may be a prototype but is not evidence of integrated depth.
+
+## Game-wide application
+
+| Discipline | Test of depth |
+|---|---|
+| Nuance | Different viable approaches and trade-offs using the same systems; each boss asks a different question. |
+| UX | Clear causal signals and optional help; no menu or interaction burden merely for complexity. |
+| Level | Space, sightlines, patrols, cover, information, supplies and return routes form decisions, not a shooting gallery. |
+| Cinematics | A scene changes meaning or stakes and preserves coherent agency, not redundant exposition. |
+| Pacing | Learning, discovery, pressure and relief emerge from decisions; no filler waves or mandatory idle timers. |
+| Set dressing | Functional objects and environmental clues reinforce established affordances; avoid false interactions. |
+| UI | One consistent language for world evidence, risk, ownership and feedback; avoid duplicated meters or prompts. |
+| Art | Form, animation and materials express existing rules and setting; no unnecessary asset proliferation. |
+| Sound | Distinct spatial evidence interacts with perception and player decisions; no repeated cue spam. |
+| Lighting | Reveal meaningful affordances and danger, support atmosphere; no unexplained perception changes. |
+
+## Worked implementation: local stealth evidence
+
+A wall knock changes the guard's attention, opening an opportunity to move, hide or observe. Repeated identical knocks cannot freeze the guard in reaction. A genuinely different source may redirect investigation within a finite budget. Combat memory beats a mere sound. Local floor identity prevents impossible cross-floor awareness and melee. Resting, investigation, patrol, cover, box concealment and radio reporting retain their existing roles. No new player control, enemy, item, mandatory gate or save flag.
+
+The portable tests cover decision rules; actual geometry, animations, sound, camera, input and perceived fairness require native testing. See [security response design](SECURITY_RESPONSE_DESIGN.md). Source fidelity remains independent; never infer a canonical event or requirement from a later game's interaction.
+
+Design for possibilities, not prescribed solutions. Reward ingenuity, not obedience. Create memorable experiences, not merely completed objectives.

@@ -1,6 +1,20 @@
 #pragma once
 #include <cmath>
 namespace SecurityResponse {
+// Layer separation is a conservative prototype rule for stacked ordinary rooms.
+constexpr bool SameFloor(double dz){return dz>-110.&&dz<110.;}
+constexpr bool CanDistract(bool sameFloor,bool down,bool combatMemory,unsigned awareness){
+    return sameFloor&&!down&&!combatMemory&&awareness<2;
+}
+enum class KnockAction{Ignore,Begin,Redirect,Renew};
+constexpr KnockAction ChooseKnock(bool eligible,bool active,bool sameSource,bool searching,bool returning,unsigned renewals){
+    if(!eligible)return KnockAction::Ignore;
+    if(!active)return KnockAction::Begin;
+    if(returning||renewals>=3)return KnockAction::Ignore;
+    if(sameSource)return searching?KnockAction::Renew:KnockAction::Ignore;
+    return KnockAction::Redirect;
+}
+constexpr float RenewSearch(float left){return left+.75f<4.5f?left+.75f:4.5f;}
 constexpr bool BodyVisible(bool down,bool sameLevel,bool clear,double distance,double facing){
     return down&&sameLevel&&clear&&distance<=650.&&(distance<100.||facing>=.57);
 }

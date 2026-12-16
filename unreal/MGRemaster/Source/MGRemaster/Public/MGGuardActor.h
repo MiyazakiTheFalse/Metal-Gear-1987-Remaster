@@ -46,6 +46,8 @@ private:
     float DistractionTimer = 0.f;
     float InvestigationStuckTimer = 0.f;
     int32 ConsecutiveKnocks = 0;
+    FVector LastKnockSource = FVector::ZeroVector;
+    bool bHasKnockSource = false;
     bool AdvanceNoiseInvestigation(float DeltaSeconds);
     void MoveToward(const FVector& Destination, float Speed, float DeltaSeconds);
 

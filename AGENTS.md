@@ -7,3 +7,5 @@ Read [Doctrine 000](docs/DOCTRINE_000_HOW_WE_BUILD.md) before modifying gameplay
 - Do not confuse original J2ME source, MSX comparison, later-series inspiration or a remake hypothesis. Never promote optional rehearsal outcomes into canonical flags without verified prerequisites.
 - Use existing save, input, AI, interaction, UI and production contracts. Update design register, source map, fix log and affected review IDs. Keep original assets and dialogue off the repository unless rights and provenance are established.
 - Run the public source gate; native Unreal build, packaged run and user research are separate. Never claim an unrun test passed. Target desktop/console, not mobile. 
+
+**Central creative rule: Depth through interaction, rather than complexity through accumulation.** Read [Doctrine 024](docs/DOCTRINE_024_INTERACTION_DEPTH.md). Prefer combinations of existing systems over isolated new features; explicitly justify exceptions. Record the intended player decision, interaction, discoverable cue, genuine alternative and counterexample in the implementation/design evidence.

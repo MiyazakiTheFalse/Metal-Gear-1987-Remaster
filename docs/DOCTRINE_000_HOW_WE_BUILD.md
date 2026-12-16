@@ -88,3 +88,7 @@ The ten [production review passes](PRODUCTION_REVIEW_PASSES.md) are binding acce
 ## Series research standard
 
 [Metal Gear design field guide](METAL_GEAR_DESIGN_FIELD_GUIDE.md) and [research register](../data/series_design_research.json) translate comparative evidence into actionable principles and tests. Apply the relevant P IDs during implementation, not only at review. Do not import later-game mechanics without a purpose or substitute research for exact-edition playback. Repository [agent instructions](../AGENTS.md) require this process.
+
+## Binding central creative principle
+
+**Depth through interaction, rather than complexity through accumulation.** User-approved 2026-12-16; applies game-wide to every discipline, mechanic, area, encounter, narrative beat and review pass. [Doctrine 024 — Interaction depth](DOCTRINE_024_INTERACTION_DEPTH.md) defines the required design test. Prefer a compact vocabulary of reusable, causally connected systems. Design for possibilities, not prescribed solutions; reward ingenuity, not obedience. Fidelity, accessibility, safety and actual evidence remain binding. Never mistake more features, rooms, enemies, assets or scripted phases for depth.

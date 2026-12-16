@@ -112,7 +112,7 @@ void AMGPrototypeHUD::DrawHUD()
     bool bAttackWarning=false;
     for (TActorIterator<AMGGuardActor> Guard(GetWorld()); Guard; ++Guard)
     {
-        if (Guard->IsIncapacitated()) continue;
+        if (Guard->IsIncapacitated()||!SecurityResponse::SameFloor(Guard->GetActorLocation().Z-Player->GetActorLocation().Z)) continue;
         const int32 LocalThreat=static_cast<int32>(Guard->GetAwarenessState());
         if(LocalThreat>MaxThreat){MaxThreat=LocalThreat;Recovery=0.f;MaxSuspicion=0.f;}
         if(LocalThreat==MaxThreat){
@@ -369,6 +369,7 @@ void AMGPrototypeHUD::DrawHUD()
         for (TActorIterator<AMGGuardActor> Guard(GetWorld()); Guard; ++Guard)
             if (!Guard->IsIncapacitated())
             {
+                if(!SecurityResponse::SameFloor(Guard->GetActorLocation().Z-Player->GetActorLocation().Z))continue;
                 if(OpeningZone&&BellHouse::Upstairs(Guard->GetActorLocation().Z)!=Loft)continue;
                 const auto StateHere=Guard->GetAwarenessState();
                 const FLinearColor Colour=StateHere>=2?HudRed:(StateHere==1?HudAmber:FLinearColor::White);
@@ -381,6 +382,7 @@ void AMGPrototypeHUD::DrawHUD()
     if(APlayerController* PC=GetOwningPlayerController()){
         FVector View; FRotator Rotation; PC->GetPlayerViewPoint(View,Rotation);
         for(TActorIterator<AMGGuardActor> Guard(GetWorld());Guard;++Guard){
+            if(!SecurityResponse::SameFloor(Guard->GetActorLocation().Z-Player->GetActorLocation().Z))continue;
             const auto State=Guard->GetAwarenessState();
             if((!State&&!Guard->IsResting()&&!Guard->IsReporting()&&!Guard->IsSocialSentry())||Guard->IsIncapacitated()||FVector::Dist2D(Guard->GetActorLocation(),Player->GetActorLocation())>1500.f)continue;
             const FVector Head=Guard->GetActorLocation()+FVector(0,0,100);
