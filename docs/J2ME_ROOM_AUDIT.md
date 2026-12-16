@@ -78,3 +78,19 @@ The room lookup for 13/0 points to English message 243 and the one for 8/30 to 2
 Room 8/28 holds the antenna (51, variant 0) and radio row 209. Room 10/28 holds Card 6 (56, variant 5). Check the south basement arrival at 10/31, the routes from 10/6 to 10/5 and the north lift at 10/2. The room graph alone does not establish access requirements. The private tests check both items against the English labels.
 
 The [later scene entries](CUTSCENE_IMPLEMENTATION.md#unbound-proposals) distinguish radio references, text identifiers, room actors, event bindings and actual implemented events. In particular, the apparent final directive at 15/0 is earlier on the static route than the 15/5 → 15/6 checkpoint. Retain provisional stage IDs until a playthrough establishes when each call is available. The east-room encounter at 14/28 and the paired actors at 9/4 have edition-specific names. Confirm identity and sequence before binding them.
+
+## Contact candidates
+
+The 25 object records of types 87–90 have distinct fourth-byte indices 0 through 23 and 25. Adding 115 gives a plausible dialogue identifier. The language table independently supplies the speaker or topic in the rows below. This is a correlation. It does not establish the interpreter’s branch conditions. The private test checks each entry against the original bytes without exporting dialogue.
+
+| Room | Type and index | Candidate message | Check in playback |
+|---|---|---|---|
+| 4/26 | 88 · 0 | 115 | Gray Fox interaction |
+| 9/27 | 90 · 1 | 116 | Scientist’s request on the second floor |
+| 4/29 | 89 · 2 | 117 | Ellen’s rescue |
+| 3/37 and 9/31 | 87 · 6 and 18 | 121 and 133 | Independent contact introductions |
+| 14/28 | 87 · 20, 21 and 22 | 135–137 | Identify which rescue gives the exit clue |
+| 15/26 | 87 · 23 | 138 | Identity revelation |
+| 10/29 | 90 · 25 | 140 | False meeting beside the Card 6 room |
+
+Index 24 is absent, so message 139 may be a conditional reply. Test the same scientist after the rescue. The two type 90 records are especially important. Only 10/29 has script 14, mode 1, guard 76. Its two links go to 10/5 and 10/28. The [reserved room](B2_DRAINAGE.md#basement-and-antenna) keeps both routes. The exact player action and consequence still need verification.

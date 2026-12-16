@@ -144,7 +144,17 @@
     ],
     "line_sources": {
       "cin.04.fox.l01": "MGGrayFoxMission.cpp"
-    }
+    },
+    "contact_candidates": [
+      {
+        "room": [
+          4,
+          26
+        ],
+        "type": 88,
+        "index": 0
+      }
+    ]
   },
   "cin.05.quay": {
     "work": [
@@ -494,12 +504,28 @@
     ],
     "areas": [],
     "beats": [],
-    "location": "B2 false lead. Check the basement rooms off 10/5 and 10/6 first. The exact contact slot is unknown.",
+    "location": "B2 basement 10/29, linked to 10/5 and Card 6 room 10/28. The UE blockout reserves (36000, −660) on the floor at Z −700.",
     "evidence": "unbound",
-    "implementation": "Message 140 distinguishes the false meeting from the second-floor lead. Identify the interaction and its consequence before connecting the camera. A generic conversation or a card pickup must never start it.",
+    "implementation": "Script 14, mode 1, guard 76 is bound to this room. It has no explicit room transfer in the decoded subset. Verify the initiating interaction, warning and consequence in playback. The two openings and desk are scenery only. Entering, speaking or taking a card must never substitute for the missing event.",
     "check": "Enter without evidence. Do not reveal the deception.",
     "hooks": [],
-    "line_sources": {}
+    "line_sources": {},
+    "contact_candidates": [
+      {
+        "room": [
+          10,
+          29
+        ],
+        "type": 90,
+        "index": 25
+      }
+    ],
+    "staging_area": "b2.contact_room",
+    "staging_hook": {
+      "file": "MGB2Drainage.cpp",
+      "symbol": "CreateDrainage",
+      "marker": "D::ContactDesk"
+    }
   },
   "cin.12.fire": {
     "work": [
@@ -520,12 +546,22 @@
     ],
     "areas": [],
     "beats": [],
-    "location": "B2 second floor. The current candidates are the adjoining cells off the group 9 corridors.",
+    "location": "B2 second floor, candidate 9/27 off 9/2. Compare the separate basement contact at 10/29.",
     "evidence": "unbound",
-    "implementation": "Messages 140 and 116 indicate the floor and the family request. They do not identify a cell. On the actual conversation, save the request and the log before allowing a skip.",
+    "implementation": "Messages 140 and 116 agree with the second-floor lead and family request. On confirmation, save the request and the log before allowing a skip. The basement contact cannot grant it.",
     "check": "Skip and re-read the request. No early cooperation.",
     "hooks": [],
-    "line_sources": {}
+    "line_sources": {},
+    "contact_candidates": [
+      {
+        "room": [
+          9,
+          27
+        ],
+        "type": 90,
+        "index": 1
+      }
+    ]
   },
   "cin.12.brad": {
     "work": [
@@ -547,12 +583,30 @@
     ],
     "areas": [],
     "beats": [],
-    "location": "Individual Codec contacts. Compare 5/5 and 9/7–9/8 before locking the order of introductions.",
+    "location": "Two candidate introductions, 3/37 for Diane and 9/31 for Jennifer. Test them separately against radio rows 258 and 265–266.",
     "evidence": "unbound",
     "implementation": "Rows 258 and 265–266 are distinct contacts. A room lookup alone cannot prove when each is earned. Preserve any earlier unlock, commit each introduction independently and play its line on a manual call.",
     "check": "Earn only one contact and check the other stays absent.",
     "hooks": [],
-    "line_sources": {}
+    "line_sources": {},
+    "contact_candidates": [
+      {
+        "room": [
+          3,
+          37
+        ],
+        "type": 87,
+        "index": 6
+      },
+      {
+        "room": [
+          9,
+          31
+        ],
+        "type": 87,
+        "index": 18
+      }
+    ]
   },
   "cin.13.ellen": {
     "work": [
@@ -561,12 +615,22 @@
     ],
     "areas": [],
     "beats": [],
-    "location": "Building 1 return. Inspect the passage at 10/9 ↔ 4/2 and the cells that Card 6 opens.",
+    "location": "Building 1 return, candidate 4/29. Gallery checkpoints 34–35 connect 10/9 and 4/2.",
     "evidence": "unbound",
-    "implementation": "Gallery checkpoints 34–35 identify a crossing. Message 117 identifies the speaker. Neither identifies her cell. On the verified rescue, commit the result before playing the scene.",
+    "implementation": "Check the actual route from the gallery and the Card 6 access condition. On verified rescue, save the result before playing the scene. Preserve the interaction after failed writes.",
     "check": "Failed writes must leave the rescue available.",
     "hooks": [],
-    "line_sources": {}
+    "line_sources": {},
+    "contact_candidates": [
+      {
+        "room": [
+          4,
+          29
+        ],
+        "type": 89,
+        "index": 2
+      }
+    ]
   },
   "cin.13.madnar_return": {
     "work": [
@@ -574,9 +638,9 @@
     ],
     "areas": [],
     "beats": [],
-    "location": "The same verified meeting point as cin.12.madnar, reached again after the rescue.",
+    "location": "Return to 9/27 if playback confirms the same contact as cin.12.madnar.",
     "evidence": "unbound",
-    "implementation": "Message 139 is a separate conversation. Check the rescue flag at the original contact, record the information and make it repeatable. A failed write must preserve the conversation.",
+    "implementation": "Message 139 is the only entry in the 115–140 sequence without a matching placed contact index. Test a conditional response after the rescue. Do not invent a second scientist location.",
     "check": "Try returning before and after rescue. Verify skip parity.",
     "hooks": [],
     "line_sources": {}
@@ -617,10 +681,20 @@
     "beats": [],
     "location": "The relevant captive interaction at the east room. Test 14/28 separately from the approach.",
     "evidence": "unbound",
-    "implementation": "Match the relative identified by radio row 270 to message 135 in playback. Commit the escape clue with the correct rescue. Listening is optional.",
+    "implementation": "Three captives share 14/28. Index 20 is the candidate for the direction clue. Compare message 135 with radio row 270. Save this clue only for the relevant rescue and keep it readable if skipped.",
     "check": "Reload without listening and read the same clue.",
     "hooks": [],
-    "line_sources": {}
+    "line_sources": {},
+    "contact_candidates": [
+      {
+        "room": [
+          14,
+          28
+        ],
+        "type": 87,
+        "index": 20
+      }
+    ]
   },
   "cin.16.tx55": {
     "work": [
@@ -642,12 +716,22 @@
     ],
     "areas": [],
     "beats": [],
-    "location": "B3. Test the cells around 15/4 and the approach to 15/5. Exact speaker position unresolved.",
+    "location": "B3, candidate 15/26 off 15/4. Inspect both before and after the directive at 15/0.",
     "evidence": "unbound",
     "implementation": "Message 138 contains the identity revelation. Distinguish it from the interrupted radio lead at 14/27. Only the verified conversation can persist the fact for later calls.",
     "check": "Try early calls and older saves. No disclosure.",
     "hooks": [],
-    "line_sources": {}
+    "line_sources": {},
+    "contact_candidates": [
+      {
+        "room": [
+          15,
+          26
+        ],
+        "type": 87,
+        "index": 23
+      }
+    ]
   },
   "cin.17.final_order": {
     "work": [

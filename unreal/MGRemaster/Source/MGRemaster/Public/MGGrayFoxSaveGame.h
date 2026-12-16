@@ -67,7 +67,8 @@ public:
     uint32 TankProgress=0;
     UPROPERTY(SaveGame)
     bool bB2Admitted=false;
-    // Additive schema 2. Prior saves have no works milestones or lift journey.
+    // Additive schema 2. Old low bits remain valid. Absence of a new bit
+    // means no antenna, no basement trip and no Card 6. See B2Drain::Bit.
     UPROPERTY(SaveGame)
     uint32 B2Works=0;
     UPROPERTY(SaveGame)

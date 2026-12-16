@@ -3637,7 +3637,8 @@
         "adjacency": [
           "b2.receiving",
           "b2.weighbridge",
-          "b2.north_lift"
+          "b2.north_lift",
+          "b2.radio_recess"
         ],
         "gates": [
           "Open mouth after personnel admission"
@@ -4108,25 +4109,26 @@
       "arrival": {
         "entry": "Door 05 at X 38600",
         "safe_observation": "Numbered signs on both sides",
-        "first_goal": "Confirm access and keep west return",
+        "first_goal": "Look south for the basement lift",
         "landmark": "Numbered signs on both sides"
       },
       "topology": {
         "adjacency": [
-          "b2.north_lift"
+          "b2.north_lift",
+          "b2.pump_hall"
         ],
         "gates": [
           "Admission and the exact card recovered at the roof locker"
         ],
         "choices": [
-          "Enter and return after collecting Card 5",
+          "Go down or turn back for the optional antenna",
           "Return via b2.north_lift"
         ],
         "camera_clearance": "Both shoulders and native collision pending"
       },
       "visual": {
         "forewarning": "Numbered signs on both sides",
-        "reveal": "Closed wall at X 39600",
+        "reveal": "South lift to the basement beyond Door 05",
         "spatial_readability": "Enter and return after collecting Card 5"
       },
       "audio": {
@@ -4143,7 +4145,7 @@
         "exposure_windows": [
           "No timed input required"
         ],
-        "pressure": "Next sector unavailable"
+        "pressure": "Decide whether to go below or check the radio recess first"
       },
       "timing": {
         "trigger": "Door 05 at X 38600",
@@ -4166,6 +4168,322 @@
         "Enter and return after collecting Card 5",
         "Return from both directions",
         "Reload after success and failed writes"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.radio_recess",
+      "stage": "B2 drain radio recess",
+      "beat_ids": [
+        "b2.radio_recess"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "1F (35380, -810)",
+        "safe_observation": "Radio spares sign",
+        "first_goal": "E/X at the antenna box",
+        "landmark": "Radio spares sign"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.drainage"
+        ],
+        "gates": [
+          "1F admission"
+        ],
+        "choices": [
+          "Take the detour or pass it completely",
+          "Leave via the drain with or without the aerial"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Radio spares sign",
+        "reveal": "Schneider can be heard in the basement",
+        "spatial_readability": "Take the detour or pass it completely"
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Radio spares sign"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Manual choice, no forced delay"
+      },
+      "timing": {
+        "trigger": "1F (35380, -810)",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Leave via the drain with or without the aerial"
+      },
+      "tests": [
+        "Take the detour or pass it completely",
+        "Leave via the drain with or without the aerial",
+        "Interrupt the write, retry and reload"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.pump_hall",
+      "stage": "B2 basement pump hall",
+      "beat_ids": [
+        "b2.pump_hall"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "1F (39100, -620) to basement (39100, -300)",
+        "safe_observation": "White stripe around pump island",
+        "first_goal": "E/X at the local departure control",
+        "landmark": "White stripe around pump island"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.records",
+          "b2.north_lift",
+          "b2.contact_room"
+        ],
+        "gates": [
+          "Card 5 at Door 05"
+        ],
+        "choices": [
+          "Try the two paths and leave without collecting anything",
+          "North lift (38400, 680) to 1F"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "White stripe around pump island",
+        "reveal": "Reach the basement, then return by the north lift",
+        "spatial_readability": "Try the two paths and leave without collecting anything"
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "White stripe around pump island"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Manual choice, no forced delay"
+      },
+      "timing": {
+        "trigger": "1F (39100, -620) to basement (39100, -300)",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "North lift (38400, 680) to 1F"
+      },
+      "tests": [
+        "Try the two paths and leave without collecting anything",
+        "North lift (38400, 680) to 1F",
+        "Interrupt the write, retry and reload"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.records",
+      "stage": "B2 basement records room",
+      "beat_ids": [
+        "b2.records"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "Basement (36000, 440)",
+        "safe_observation": "Records sign at X 36500",
+        "first_goal": "E/X at the west locker",
+        "landmark": "Records sign at X 36500"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.pump_hall",
+          "b2.contact_room"
+        ],
+        "gates": [
+          "Reached basement"
+        ],
+        "choices": [
+          "Pick up the card with and without the radio antenna",
+          "Rejoin either path and return via the north lift"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Records sign at X 36500",
+        "reveal": "Secure Card 6 without revealing the impostor",
+        "spatial_readability": "Pick up the card with and without the radio antenna"
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Records sign at X 36500"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Manual choice, no forced delay"
+      },
+      "timing": {
+        "trigger": "Basement (36000, 440)",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Rejoin either path and return via the north lift"
+      },
+      "tests": [
+        "Pick up the card with and without the radio antenna",
+        "Rejoin either path and return via the north lift",
+        "Interrupt the write, retry and reload"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.contact_room",
+      "stage": "B2 basement interview room",
+      "beat_ids": [
+        "b2.pump_hall"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Reserved staging for cin.12.impostor only. No conversation, reveal or trap is bound.",
+      "arrival": {
+        "entry": "East from pump hall or north via records",
+        "safe_observation": "Label on east door",
+        "first_goal": "Read the adjoining rooms",
+        "landmark": "Interview desk"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.pump_hall",
+          "b2.records"
+        ],
+        "gates": [
+          "None after descending"
+        ],
+        "choices": [
+          "Return to the pump hall",
+          "Exit into records"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Interview sign",
+        "reveal": "Two doorways and an empty desk",
+        "spatial_readability": "Cross to the records door or leave to the east"
+      },
+      "audio": {
+        "sources": [
+          "No performance"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Both doorways"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Manual choice, no forced delay"
+      },
+      "timing": {
+        "trigger": "None. Space only.",
+        "hint_policy": "No false lead before verification",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Leave either way without story changes"
+      },
+      "tests": [
+        "Leave via the records doorway",
+        "Leave via the east opening",
+        "Check no encounter or radio fact fires"
       ],
       "test_evidence": [
         "tools/test_b2_drainage.cpp",

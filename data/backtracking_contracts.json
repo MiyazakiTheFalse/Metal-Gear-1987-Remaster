@@ -440,6 +440,32 @@
         "resources_spent": null,
         "wrong_turns": null
       }
+    },
+    {
+      "id": "bt.b2.records",
+      "type": "progression",
+      "from": "b2.lower_lobby",
+      "to": "b2.records",
+      "trigger": "South lift beyond Door 05",
+      "reward": "Physical Card 6",
+      "change": "Antenna restores the basement support channel independently of both cards.",
+      "signpost": "White stripes and records sign",
+      "return_path": "North lift by the pumps to the 1F junction, then west",
+      "status": "Source prototype, UE pending",
+      "tests": [
+        "Leave empty-handed",
+        "Both branches without antenna",
+        "Recover radio at the drain and return",
+        "Interrupt descent, ascent and pickup writes"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
     }
   ]
 }

@@ -309,7 +309,13 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
 {
     FBatch Batch(Mesh);
     if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return;
-    if(Tag==TEXT("B2DrainDeck")||Tag==TEXT("B2RoofDeck")){
+    if(Tag==TEXT("B2PumpIsland")){
+        B2WorksArt::Pumps(Batch);
+        Batch.Build();
+    }else if(Tag==TEXT("B2BasementDeck")){
+        B2WorksArt::LowerDeck(Batch);
+        Batch.Build(-Mesh->GetComponentLocation());
+    }else if(Tag==TEXT("B2DrainDeck")||Tag==TEXT("B2RoofDeck")){
         B2WorksArt::Deck(Batch,Tag==TEXT("B2RoofDeck"));
         Batch.Build(-Mesh->GetComponentLocation());
     }else if(Tag==TEXT("B2Machine")){

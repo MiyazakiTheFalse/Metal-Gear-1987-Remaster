@@ -79,7 +79,7 @@
       "basis": "MSX doors + MGS1 contextual interaction",
       "acceptance": "Wrong card cannot open; earlier cards remain valid; reverse routes",
       "status": "partial",
-      "evidence": "Cards 1–5 have physical pickup sites in source. Doors use Cards 1, 2, 3 and 5. Card 4 has a courtyard pickup. The supplied edition places them at 1/27, 3/35, 4/30, 1/34 and 13/27. Return from the court remains independent of collecting Card 4. Card 5 persists across the return circuit and opens Door 05. Cards 6–8 remain unowned catalogue entries. See docs/J2ME_ROOM_AUDIT.md, docs/ROOF_JOURNEY_DESIGN.md and docs/B2_DRAINAGE.md. Native checks remain open.",
+      "evidence": "Cards 1–6 have physical pickup sites in source. Doors use Cards 1, 2, 3 and 5. Card 4 has a courtyard pickup. The supplied edition places them at 1/27, 3/35, 4/30, 1/34, 13/27 and 10/28. Return from the court remains independent of collecting Card 4. Card 5 persists across the return circuit and opens Door 05. Card 6 is in basement records. Its later doors are pending. Cards 7–8 remain unowned catalogue entries. See docs/J2ME_ROOM_AUDIT.md, docs/ROOF_JOURNEY_DESIGN.md and docs/B2_DRAINAGE.md. Native checks remain open.",
       "verification": "source_checked"
     },
     {
@@ -364,7 +364,7 @@
       "basis": "MSX radio + MGS codec presentation",
       "acceptance": "Contacts at appropriate milestones; repeatable intel, no premature spoiler",
       "status": "partial",
-      "evidence": "The two established channels have 17 paired manual contexts, including five for the works and roof. See data/codec_expansion.csv, MGCodecExpansion.h and docs/BIG_BOSS_AUTHORITY_DESIGN.md. The four personnel captions and lane sightline cue use separate events. The cinematic map links draft and source lines. Late scenes and native presentation remain open.",
+      "evidence": "The two established channels have 21 paired manual contexts, including five for the works and roof plus four for the basement and return. See data/codec_expansion.csv, MGCodecExpansion.h and docs/BIG_BOSS_AUTHORITY_DESIGN.md. The four personnel captions and lane sightline cue use separate events. The cinematic map links draft and source lines. Late scenes and native presentation remain open.",
       "verification": "source_checked"
     },
     {
@@ -455,7 +455,7 @@
       "basis": "MSX labyrinth + MGS2 industrial interiors",
       "acceptance": "Door and trap cues, lift return route, communication recovery",
       "status": "partial",
-      "evidence": "Receiving connects through drainage and the north lift to the separate roof store. Use the south lift to return. The lower lobby after Door 05 is the current boundary. Next map B2 interior, antenna, Card 6 and the false lead before opening the next floor.",
+      "evidence": "Source connects the 1F antenna recess, Door 05, south descent, two routes to the separate Card 6 locker and north return. HQ and signs remain available if the antenna was missed. Two exits and a desk reserve 10/29. Verify script 14 and the outcome in playback before binding cin.12.impostor. Second floor and native validation pending.",
       "verification": "source_checked"
     },
     {

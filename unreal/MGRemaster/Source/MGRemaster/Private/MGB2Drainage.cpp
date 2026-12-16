@@ -31,7 +31,8 @@ void AMGGrayFoxMission::CreateDrainage(){
         SpawnBlock(Tag,FVector(P.X,P.Y,Z-150),FVector(P.W*.01,P.D*.01,1),true);
     };
     auto Wall=[this](D::Rect R,int Z){
-        SpawnBlock(TEXT("Annex3Structure"),FVector(R.X,R.Y,Z+90),FVector(R.W*.01,R.D*.01,3.8),true);
+        const bool Pump=Z==-D::Rise&&R.X==D::PumpIsland.X&&R.Y==D::PumpIsland.Y;
+        SpawnBlock(Pump?TEXT("B2PumpIsland"):TEXT("Annex3Structure"),FVector(R.X,R.Y,Z+90),FVector(R.W*.01,R.D*.01,3.8),true);
     };
     auto Sign=[this](int X,int Y,int Z,int Yaw,const TCHAR* Label){
         auto* T=NewObject<UTextRenderComponent>(this);
@@ -47,12 +48,14 @@ void AMGGrayFoxMission::CreateDrainage(){
     };
     Deck(TEXT("B2DrainDeck"),D::GroundFloor,0);
     Deck(TEXT("B2RoofDeck"),D::RoofFloor,D::Rise);
+    Deck(TEXT("B2BasementDeck"),D::BasementFloor,-D::Rise);
+    for(auto R:D::BasementWalls)Wall(R,-D::Rise);
     for(auto R:D::GroundWalls)Wall(R,0);
     for(auto R:D::RoofWalls)Wall(R,D::Rise);
-    for(int Z:{0,D::Rise}){
-        for(int X=Z?38100:34500;X<(Z?D::RoofEnd:D::End);X+=900){
+    for(int Z:{-D::Rise,0,D::Rise}){
+        for(int X=Z>0?38100:Z<0?36000:34500;X<(Z>0?D::RoofEnd:D::End);X+=900){
             auto* Light=NewObject<UPointLightComponent>(this);
-            Light->SetWorldLocation(FVector(X,0,Z+275));Light->SetIntensity(5600.f);
+            Light->SetWorldLocation(FVector(X,Z<0?((X/900)%2?600:-600):0,Z+275));Light->SetIntensity(5600.f);
             Light->SetAttenuationRadius(1150.f);Light->SetCastShadows(false);
             Light->SetLightColor(Z?FLinearColor(.74f,.86f,1.f):FLinearColor(1.f,.79f,.52f));
             AddInstanceComponent(Light);Light->RegisterComponent();
@@ -61,17 +64,24 @@ void AMGGrayFoxMission::CreateDrainage(){
     ScaleDesk=Station(D::Desk,0,1);
     LiftDownstairs=Station(D::Departure(false),0,2);
     LiftUpstairs=Station(D::Departure(true),D::Rise,2);
+    BasementDown=Station(D::ToBasement,0,2);
+    BasementUp=Station(D::ToFirst,-D::Rise,2);
+    // The space is present, but neither exit substitutes for a verified event.
+    Station(D::ContactDesk,-D::Rise,1);
     WorksDoor=CreateNumberedDoor(FVector(D::Gate,0,90),FVector(.48,4,3.8),5);
-    if(!D::Has(WorksProgress,D::Card)){
-        auto* Box=GetWorld()->SpawnActor<AMGEquipmentPickup>(
-            FVector(D::Locker.X,D::Locker.Y,D::Rise-38),FRotator::ZeroRotator);
+    auto Supply=[this](D::Point P,int Z,FName Id,D::Bit Bit)->AMGEquipmentPickup*{
+        if(D::Has(WorksProgress,Bit))return nullptr;
+        auto* Box=GetWorld()->SpawnActor<AMGEquipmentPickup>(FVector(P.X,P.Y,Z-38),FRotator::ZeroRotator);
         if(Box){
-            Box->EquipmentId=TEXT("CARD5");Box->Quantity=1;
+            Box->EquipmentId=Id;Box->Quantity=1;
             Box->GetStaticMeshComponent()->SetWorldScale3D(FVector(.7,.7,1.24));
-            MGFoundry::DressConsole(Box->GetStaticMeshComponent(),3,false);
-            RoofCardBox=Box;
+            MGFoundry::DressConsole(Box->GetStaticMeshComponent(),Bit==D::Antenna?1:3,false);
         }
-    }
+        return Box;
+    };
+    RoofCardBox=Supply(D::Locker,D::Rise,TEXT("CARD5"),D::Card);
+    WorksAntenna=Supply(D::RadioBox,0,TEXT("ANTENNA"),D::Antenna);
+    LowerCardBox=Supply(D::CardSixBox,-D::Rise,TEXT("CARD6"),D::Six);
     Sign(34168,0,222,180,TEXT("NORTH LIFT / WORKS"));
     Sign(34666,-646,110,180,TEXT("DRAIN WALK"));
     Sign(34666,535,110,180,TEXT("PASSING BAYS"));
@@ -81,13 +91,20 @@ void AMGGrayFoxMission::CreateDrainage(){
     Sign(37532,-595,148,0,TEXT("DRAIN / RECEIVING"));
     Sign(38130,620,136,-90,TEXT("NORTH LIFT / ROOF"));
     Sign(38130,620,D::Rise+136,-90,TEXT("NORTH LIFT / ARRIVALS"));
-    Sign(38130,-640,136,90,TEXT("SOUTH LIFT / ARRIVALS"));
+    Sign(38130,-640,136,90,TEXT("1F / ARRIVALS"));
     Sign(40320,-915,D::Rise+136,90,TEXT("SOUTH LIFT / 1F"));
     Sign(40574,-530,D::Rise+108,180,TEXT("SOUTH LIFT"));
     Sign(38985,0,D::Rise+128,180,TEXT("ISSUE STORE / BOTH SIDES"));
     Sign(40577,0,D::Rise+186,180,TEXT("ISSUE STORE"));
     Sign(41100,590,D::Rise+110,-90,TEXT("SECURITY / 05"));
-    Sign(39565,0,122,180,TEXT("LOWER LOBBY / CLOSED"));
+    Sign(35380,-940,103,90,TEXT("RADIO / SPARES"));
+    Sign(39100,-765,116,90,TEXT("SOUTH LIFT / BASEMENT"));
+    Sign(39565,0,122,180,TEXT("SOUTH LIFT / RADIO SPARES IN DRAIN"));
+    Sign(38400,875,-D::Rise+122,-90,TEXT("NORTH LIFT / 1F"));
+    Sign(38190,0,-D::Rise+120,0,TEXT("ISSUE / WEST"));
+    Sign(36524,0,-D::Rise+203,0,TEXT("RECORDS"));
+    Sign(36000,586,-D::Rise+112,-90,TEXT("SECURITY / 06"));
+    Sign(36524,-680,-D::Rise+203,0,TEXT("INTERVIEW"));
     if(D::Has(WorksProgress,D::Parked))WorksCycle.Park();
     WorksMachine=SpawnBlock(TEXT("B2Machine"),FVector(WorksCycle.X,0,20),FVector(4,3.4,2.4),true);
     // The hull owns the whole swept shape. The blade moves inside its footprint.
@@ -102,6 +119,8 @@ void AMGGrayFoxMission::CreateDrainage(){
 void AMGGrayFoxMission::RefreshDrainage(){
     const bool Card=B2Drain::Has(WorksProgress,B2Drain::Card);
     if(auto* Door=Cast<AMGSecurityDoor>(WorksDoor))Door->ApplyCardState(Card?Keycards::Bit(5):0u,bB2Admitted);
+    if(B2Drain::Has(WorksProgress,B2Drain::Antenna)&&IsValid(WorksAntenna)){WorksAntenna->Destroy();WorksAntenna=nullptr;}
+    if(B2Drain::Has(WorksProgress,B2Drain::Six)&&IsValid(LowerCardBox)){LowerCardBox->Destroy();LowerCardBox=nullptr;}
     if(Card&&IsValid(RoofCardBox)){RoofCardBox->Destroy();RoofCardBox=nullptr;}
 }
 
@@ -164,11 +183,19 @@ B2Drain::Use AMGGrayFoxMission::FocusedDrainage(const AMGPlayerCharacter* Player
     if(!Player||!bB2Admitted||!RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt))return D::Use::None;
     const FVector P=Player->GetActorLocation();
     const bool Up=D::Upstairs(P.X,P.Y,P.Z);
-    if(!D::District(P.X,P.Y,P.Z)||Up!=D::Has(WorksProgress,D::OnRoof))return D::Use::None;
+    const bool Below=D::Basement(P.X,P.Y,P.Z);
+    if(!D::District(P.X,P.Y,P.Z)||Up!=D::Has(WorksProgress,D::OnRoof)||Below!=D::Has(WorksProgress,D::Below))return D::Use::None;
+    if(Below){
+        if(CanReach(Player,BasementUp,175.f))return D::Use::Ascend;
+        if(!D::Has(WorksProgress,D::Six)&&CanReach(Player,LowerCardBox,175.f))return D::Use::TakeSix;
+        return D::Use::None;
+    }
     if(CanReach(Player,Up?LiftUpstairs:LiftDownstairs,175.f))return Up?D::Use::Down:D::Use::Up;
     if(Up){
         if(!D::Has(WorksProgress,D::Card)&&CanReach(Player,RoofCardBox,175.f))return D::Use::TakeCard;
     }else{
+        if(D::Has(WorksProgress,D::Card)&&P.X>D::Gate&&CanReach(Player,BasementDown,175.f))return D::Use::Descend;
+        if(!D::Has(WorksProgress,D::Antenna)&&CanReach(Player,WorksAntenna,175.f))return D::Use::TakeAntenna;
         if(HasWorksMachine()&&!D::Has(WorksProgress,D::Parked)&&CanReach(Player,ScaleDesk,175.f))return D::Use::Hold;
         if(!D::Has(WorksProgress,D::Card)&&CanReach(Player,WorksDoor,185.f))return D::Use::Locked;
     }
@@ -182,6 +209,10 @@ FString AMGGrayFoxMission::DrainagePrompt(B2Drain::Use Action)const{
     case Use::Up:return TEXT("E / X   North lift to roof");
     case Use::Down:return B2Drain::Has(WorksProgress,B2Drain::Card)?TEXT("E / X   South lift to first floor"):TEXT("E / X   Return to 1F without Card 5");
     case Use::TakeCard:return TEXT("E / X   Take security card 5");
+    case Use::TakeAntenna:return TEXT("E / X   Take radio antenna");
+    case Use::Descend:return TEXT("E / X   South lift to basement");
+    case Use::Ascend:return TEXT("E / X   North lift to first floor");
+    case Use::TakeSix:return TEXT("E / X   Take security card 6");
     case Use::Locked:return TEXT("CARD 05 / ISSUE STORE ON ROOF");
     default:return FString();
     }
@@ -192,10 +223,11 @@ bool AMGGrayFoxMission::InteractDrainage(AMGPlayerCharacter* Player,B2Drain::Use
     if(!Player||!Player->GetEquipment()||Player->GetHealth()<=0.f||bCheckpointReadOnly
        ||Action==D::Use::None||Action!=FocusedDrainage(Player))return false;
     const FVector P=Player->GetActorLocation();
-    const unsigned Next=D::Next(Action,WorksProgress,bB2Admitted,true,D::Upstairs(P.X,P.Y,P.Z),WorksCycle.OnScale());
+    const unsigned Next=D::Next(Action,WorksProgress,bB2Admitted,true,D::Upstairs(P.X,P.Y,P.Z),WorksCycle.OnScale(),D::Basement(P.X,P.Y,P.Z));
     if(Next==WorksProgress){Player->NotifyFeedback(DrainagePrompt(Action),TEXT("denied"));return true;}
     auto Save=[&]{return Keycards::Commit(WorksProgress,Next,[&]{return SaveProgress(Player);});};
-    if(Action==D::Use::Up||Action==D::Use::Down)return TravelWorksLift(Player,Next);
+    if(Action==D::Use::Up||Action==D::Use::Down||Action==D::Use::Descend||Action==D::Use::Ascend)
+        return TravelWorksLift(Player,Next);
     if(Action==D::Use::Hold){
         if(!Save()){Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / SCALE RELEASED"),TEXT("denied"));return true;}
         WorksCycle.Park();
@@ -203,25 +235,31 @@ bool AMGGrayFoxMission::InteractDrainage(AMGPlayerCharacter* Player,B2Drain::Use
         Player->NotifyFeedback(TEXT("SCALE HELD / PASS THROUGH BAY 01"),TEXT("select"));
         return true;
     }
-    auto* Box=Cast<AMGEquipmentPickup>(RoofCardBox);
+    auto* Box=Cast<AMGEquipmentPickup>(Action==D::Use::TakeSix?LowerCardBox:
+        Action==D::Use::TakeAntenna?WorksAntenna:RoofCardBox);
     if(!Box)return false;
     const auto Result=Box->TryAwardDurably(Player->GetEquipment(),Save);
     if(Result==InventoryRules::AwardResult::Committed){
         RefreshDrainage();
-        Player->NotifyFeedback(TEXT("CARD 5 / 1F LOWER LOBBY OPEN"),TEXT("select"));
-    }else Player->NotifyFeedback(TEXT("CARD 5 RETAINED AT STORE / RETRY"),TEXT("denied"));
+        Player->NotifyFeedback(Action==D::Use::TakeSix?TEXT("CARD 6 / RETURN BY NORTH LIFT"):
+            Action==D::Use::TakeAntenna?TEXT("ANTENNA / BASEMENT CONTACT RESTORED"):
+            TEXT("CARD 5 / 1F LOWER LOBBY OPEN"),TEXT("select"));
+    }else Player->NotifyFeedback(TEXT("PICKUP RETAINED / RETRY"),TEXT("denied"));
     return true;
 }
 
 bool AMGGrayFoxMission::TravelWorksLift(AMGPlayerCharacter* Player,unsigned Next){
     namespace D=B2Drain;
     const bool Up=D::Has(Next,D::OnRoof);
-    if(!Player->CanUseRoofTransfer()||!IsValid(Up?LiftUpstairs:LiftDownstairs)){
+    const bool Below=D::Has(Next,D::Below);
+    // Do not travel into a dead end if its only return console failed to spawn.
+    if(!Player->CanUseRoofTransfer()||!IsValid(Below?BasementUp:Up?LiftUpstairs:LiftDownstairs)){
         Player->NotifyFeedback(TEXT("LIFT / STAND CLEAR AND CLOSE EQUIPMENT"),TEXT("denied"));return true;
     }
     const auto* Cap=Player->GetCapsuleComponent();
-    const auto To=D::Landing(Up);
-    const FVector Target(To.X,To.Y,(Up?D::Rise:0)-11);
+    const auto To=Below?D::BasementArrival:D::Landing(Up);
+    const FVector Target(To.X,To.Y,(Below?-D::Rise:Up?D::Rise:0)-11);
+    const float Facing=Below?180.f:0.f;
     const FVector Previous=Player->GetActorLocation();
     const FRotator Rotation=Player->GetActorRotation();
     FCollisionQueryParams Q(SCENE_QUERY_STAT(B2WorksLift),false,Player);
@@ -230,7 +268,7 @@ bool AMGGrayFoxMission::TravelWorksLift(AMGPlayerCharacter* Player,unsigned Next
         if(!Cap||GetWorld()->OverlapBlockingTestByChannel(Target,FQuat::Identity,ECC_Pawn,
             FCollisionShape::MakeCapsule(Cap->GetScaledCapsuleRadius(),Cap->GetScaledCapsuleHalfHeight()),Q)
             ||!GetWorld()->LineTraceTestByChannel(Target,Target-FVector(0,0,120),ECC_Visibility,Q))return false;
-        if(!Player->TeleportTo(Target,FRotator(0,0,0),false,false))return false;
+        if(!Player->TeleportTo(Target,FRotator(0,Facing,0),false,false))return false;
         if(!Player->GetActorLocation().Equals(Target,2.)){Undo();return false;}
         return true;
     };
@@ -239,9 +277,9 @@ bool AMGGrayFoxMission::TravelWorksLift(AMGPlayerCharacter* Player,unsigned Next
     }
     Player->FinishRoofTransfer();CurrentLocation=Player->GetActorLocation();bUpperPrevious=false;
     if(auto* PC=Cast<APlayerController>(Player->GetController())){
-        PC->SetControlRotation(FRotator(-8,0,0));
+        PC->SetControlRotation(FRotator(-8,Facing,0));
         if(PC->PlayerCameraManager)PC->PlayerCameraManager->StartCameraFade(1.f,0.f,.35f,FLinearColor::Black,false,false);
     }
-    Player->NotifyFeedback(Up?TEXT("NORTH LIFT / ROOF"):TEXT("SOUTH LIFT / 1F"),TEXT("select"));
+    Player->NotifyFeedback(Below?TEXT("SOUTH LIFT / BASEMENT"):Up?TEXT("NORTH LIFT / ROOF"):TEXT("1F / LIFT JUNCTION"),TEXT("select"));
     return true;
 }

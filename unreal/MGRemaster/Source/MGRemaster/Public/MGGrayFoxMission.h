@@ -191,6 +191,10 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* LiftUpstairs=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* RoofCardBox=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* WorksDoor=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* WorksAntenna=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* LowerCardBox=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* BasementDown=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* BasementUp=nullptr;
     void CreateDrainage();
     void RefreshDrainage();
     void TickDrainage(float Dt,AMGPlayerCharacter* Player);

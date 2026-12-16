@@ -2146,6 +2146,147 @@
         "tools/test_j2me_rooms.py",
         "docs/B2_DRAINAGE.md"
       ]
+    },
+    {
+      "id": "b2.radio_recess",
+      "kind": "pickup",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Schneider can be heard in the basement",
+      "trigger": "1F (35380, -810)",
+      "action": "E/X at the antenna box",
+      "visual": {
+        "foreshadow": "Radio spares sign",
+        "impact": "E/X at the antenna box",
+        "aftermath": "Schneider can be heard in the basement"
+      },
+      "audio": {
+        "origin": "Pickup feedback",
+        "response": "Local action and phase changes",
+        "non_audio_equivalent": "World marks, caption and interaction prompt"
+      },
+      "timing": {
+        "start_event": "1F (35380, -810)",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Award only on successful save. Restore the pickup on failure.",
+        "persistence": "Restore floor and owned items before the saved selection. Keep each reward independent.",
+        "ai_knowledge": "No encounter activation."
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Take the detour or pass it completely",
+        "Leave via the drain with or without the aerial",
+        "Test on both control schemes in UE"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.pump_hall",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Reach the basement, then return by the north lift",
+      "trigger": "1F (39100, -620) to basement (39100, -300)",
+      "action": "E/X at the local departure control",
+      "visual": {
+        "foreshadow": "White stripe around pump island",
+        "impact": "E/X at the local departure control",
+        "aftermath": "Reach the basement, then return by the north lift"
+      },
+      "audio": {
+        "origin": "Lift feedback",
+        "response": "Local action and phase changes",
+        "non_audio_equivalent": "World marks, caption and interaction prompt"
+      },
+      "timing": {
+        "start_event": "1F (39100, -620) to basement (39100, -300)",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Check floor and clearance, teleport, save, then fade. Undo if save fails.",
+        "persistence": "Restore floor and owned items before the saved selection. Keep each reward independent.",
+        "ai_knowledge": "No encounter activation."
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Try the two paths and leave without collecting anything",
+        "North lift (38400, 680) to 1F",
+        "Test on both control schemes in UE"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.records",
+      "kind": "pickup",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Secure Card 6 without revealing the impostor",
+      "trigger": "Basement (36000, 440)",
+      "action": "E/X at the west locker",
+      "visual": {
+        "foreshadow": "Records sign at X 36500",
+        "impact": "E/X at the west locker",
+        "aftermath": "Secure Card 6 without revealing the impostor"
+      },
+      "audio": {
+        "origin": "Pickup feedback",
+        "response": "Local action and phase changes",
+        "non_audio_equivalent": "World marks, caption and interaction prompt"
+      },
+      "timing": {
+        "start_event": "Basement (36000, 440)",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Rollback inventory and mission flag together on failure.",
+        "persistence": "Restore floor and owned items before the saved selection. Keep each reward independent.",
+        "ai_knowledge": "No encounter activation."
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Pick up the card with and without the radio antenna",
+        "Rejoin either path and return via the north lift",
+        "Test on both control schemes in UE"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

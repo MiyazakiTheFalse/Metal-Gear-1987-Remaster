@@ -10,7 +10,7 @@
 
 Each scene ID opens its [shot script](CUTSCENE_BIBLE.md). Source links open member definitions, grouped by scene. The line links point to text matches. Coordinates use Unreal centimetres. Timings are design targets unless the entry confirms a runtime duration. No scene has engine sign-off.
 
-[Stage 11 floor plan](B2_DRAINAGE.md) · [Dialogue CSV](../data/cutscene_dialogue.csv) · [Delivery tracker](REMAKE_TRACKER.md) · [Binding data](../data/cutscene_bindings.json)
+[Building 2 floor plans](B2_DRAINAGE.md) · [Dialogue CSV](../data/cutscene_dialogue.csv) · [Delivery tracker](REMAKE_TRACKER.md) · [Binding data](../data/cutscene_bindings.json)
 
 The campaign builds its spaces in C++. The stage numbers describe design coverage. They do not dispatch scenes. For example, equipment recovery currently comes before the annex encounter. Transfer 047 is optional.
 
@@ -42,7 +42,7 @@ Areas `opening.coast` · Beats `opening.briefing_and_yard`, `opening.coastal_app
 
 Fixed interaction within 210 cm. The Intel bit and six-second line belong to this station. The five rank sites use a different resolver.
 
-[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L241) · [MGGrayFoxMission.cpp · GetMissionLogText](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L1012)
+[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L241) · [MGGrayFoxMission.cpp · GetMissionLogText](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L1025)
 
 Areas `opening.security` · Beats `opening.security_wing`
 
@@ -50,7 +50,7 @@ Areas `opening.security` · Beats `opening.security_wing`
 
 ### [cin.04.fox](CUTSCENE_BIBLE.md#cin-04-fox) · Gray Fox
 
-**Presentation prototype** · s04 · in world · 8 s target · 1/3 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L635)
+**Presentation prototype** · s04 · in world · 8 s target · 1/3 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L639)
 
 **Location** Adjacent cell proxy (130, 0, −11).
 
@@ -58,7 +58,9 @@ Areas `opening.security` · Beats `opening.security_wing`
 
 After the breach, E/X within 210 cm commits the rescue flag. Only line 01 plays for seven seconds. The proxy has a 1.35 s posture change. The two follow-up lines remain drafts.
 
-[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L688) · [MGGrayFoxMission.cpp · ApplyAction](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L600) · [MGGrayFoxMission.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L1128)
+**[Static candidate](J2ME_ROOM_AUDIT.md#contact-candidates)** Room 4/26 · object 88 · index 0 · possible message 115
+
+[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L692) · [MGGrayFoxMission.cpp · ApplyAction](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L604) · [MGGrayFoxMission.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L1144)
 
 Areas `prison.gray_fox_cell` · Beats `gray_fox.fox_revelation`
 
@@ -74,7 +76,7 @@ Areas `prison.gray_fox_cell` · Beats `gray_fox.fox_revelation`
 
 Re-read checkpoint before optional travel. ManifestShot starts in the yard. Real camera insert with cuts at 4 and 6.5 s. Four timed captions. Practice cannot file a campaign result.
 
-[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L688) · [FreightMode.cpp · AFreightMode::Tick](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L257) · [FreightMode.cpp · BeginManifest](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L978) · [FreightMode.cpp · FrameManifest](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L993) · [FreightMode.cpp · FileOutcome](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L244)
+[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L692) · [FreightMode.cpp · AFreightMode::Tick](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L257) · [FreightMode.cpp · BeginManifest](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L978) · [FreightMode.cpp · FrameManifest](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L993) · [FreightMode.cpp · FileOutcome](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L244)
 
 Areas `tideworks.quay`, `freight.sorting`, `freight.yard` · Beats `freight.sorting`, `freight.yard`
 
@@ -114,7 +116,7 @@ Areas `b2.personnel_approach`, `b2.receiving` · Beats `b2.identity`
 
 ### [cin.11.dozer](CUTSCENE_BIBLE.md#cin-11-dozer) · Bulldozer — industrial pressure
 
-**Presentation prototype** · s11 · in world · 5 s target · 1/1 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L141)
+**Presentation prototype** · s11 · in world · 5 s target · 1/1 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L160)
 
 **Location** 1F lane entrance, 34200 ≤ X < 34800 and −190 < Y < 190. Desk (35200, 660).
 
@@ -122,7 +124,7 @@ Areas `b2.personnel_approach`, `b2.receiving` · Beats `b2.identity`
 
 View direction, an unobstructed camera ray and no alert allow one three-second caption per loaded world. Machine phases own native cues. The two-second follow-through is player time. The desk and roof locker commit separately.
 
-[MGB2Drainage.cpp · TickDrainage](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L124) · [MGB2Drainage.cpp · InteractDrainage](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L190) · [MGB2Drainage.cpp · TravelWorksLift](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L216)
+[MGB2Drainage.cpp · TickDrainage](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L143) · [MGB2Drainage.cpp · InteractDrainage](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L221) · [MGB2Drainage.cpp · TravelWorksLift](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L251)
 
 Areas `b2.drainage`, `b2.weighbridge` · Beats `b2.works`
 
@@ -140,7 +142,7 @@ Areas `b2.drainage`, `b2.weighbridge` · Beats `b2.works`
 
 Snapshot before OpenLevel, then 0.8 s arrival fade with FromOpeningCapture. The proposed 13-second performance and both lines are absent.
 
-[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L241) · [MGOpeningCampaign.cpp · SaveOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L215) · [MGGrayFoxMission.cpp · InitializePlayerIfReady](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L456)
+[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L241) · [MGOpeningCampaign.cpp · SaveOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L215) · [MGGrayFoxMission.cpp · InitializePlayerIfReady](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L457)
 
 Areas `opening.transfer`, `prison.snake_cell` · Beats `opening.capture`, `gray_fox.capture_and_control`
 
@@ -156,7 +158,7 @@ Areas `opening.transfer`, `prison.snake_cell` · Beats `opening.capture`, `gray_
 
 MG_FOX_ESCAPE commits before the annex refresh. The current checkpoint caption differs from the proposed line. A second interaction is a separate choice.
 
-[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L688) · [MGGrayFoxMission.cpp · ApplyAction](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L600)
+[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L692) · [MGGrayFoxMission.cpp · ApplyAction](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L604)
 
 Areas `tideworks.quay` · Beats `tideworks.quay`, `gray_fox.escape_and_recovery`
 
@@ -204,7 +206,7 @@ Areas `annex3.armoury` · Beats `annex3.recovery`
 
 The wardrobe timer completes in player Tick. Pickup and change are distinct. No first-change line or durable presentation flag exists.
 
-[MGPlayerCharacter.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGPlayerCharacter.cpp#L138) · [MGGrayFoxMission.cpp · PersistUniform](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L684)
+[MGPlayerCharacter.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGPlayerCharacter.cpp#L138) · [MGGrayFoxMission.cpp · PersistUniform](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L688)
 
 Areas `annex3.uniform_room` · Beats `annex3.hidden_uniform`
 
@@ -276,17 +278,21 @@ Areas `desert.vehicle_post` · Beats `desert.tank`
 
 ## Unbound proposals
 
-Room numbers in this section refer to the [supplied edition](J2ME_ROOM_AUDIT.md). They are investigation points for playback. No UE coordinates or callable scene exist for these entries. Text and room records can suggest a location without establishing the trigger or its order.
+Room numbers in this section refer to the [supplied edition](J2ME_ROOM_AUDIT.md). They are investigation points for playback. Any UE marks identify reserved space only. There is no callable scene. Text and room records can suggest a location without establishing the trigger or its order.
 
 ### [cin.12.impostor](CUTSCENE_BIBLE.md#cin-12-impostor) · The wrong man
 
 **No runtime binding** · s12 · full · 11 s target · 0/3 in source
 
-**Location** B2 false lead. Check the basement rooms off 10/5 and 10/6 first. The exact contact slot is unknown.
+**Location** B2 basement 10/29, linked to 10/5 and Card 6 room 10/28. The UE blockout reserves (36000, −660) on the floor at Z −700.
 
 **Trigger** Source-mapped impostor event, actual trap and prior evidence eligible.
 
-Message 140 distinguishes the false meeting from the second-floor lead. Identify the interaction and its consequence before connecting the camera. A generic conversation or a card pickup must never start it.
+Script 14, mode 1, guard 76 is bound to this room. It has no explicit room transfer in the decoded subset. Verify the initiating interaction, warning and consequence in playback. The two openings and desk are scenery only. Entering, speaking or taking a card must never substitute for the missing event.
+
+**[Static candidate](J2ME_ROOM_AUDIT.md#contact-candidates)** Room 10/29 · object 90 · index 25 · possible message 140
+
+**Reserved space only** b2.contact_room · [MGB2Drainage.cpp · CreateDrainage](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L28)
 
 **Check** Enter without evidence. Do not reveal the deception. · Work B2
 
@@ -306,11 +312,13 @@ Actor 81 and script 20 occupy 10/2. The association with this encounter needs pl
 
 **No runtime binding** · s12 · full · 15 s target · 0/4 in source
 
-**Location** B2 second floor. The current candidates are the adjoining cells off the group 9 corridors.
+**Location** B2 second floor, candidate 9/27 off 9/2. Compare the separate basement contact at 10/29.
 
 **Trigger** Reach verified Madnar interaction; no Ellen rescue yet.
 
-Messages 140 and 116 indicate the floor and the family request. They do not identify a cell. On the actual conversation, save the request and the log before allowing a skip.
+Messages 140 and 116 agree with the second-floor lead and family request. On confirmation, save the request and the log before allowing a skip. The basement contact cannot grant it.
+
+**[Static candidate](J2ME_ROOM_AUDIT.md#contact-candidates)** Room 9/27 · object 90 · index 1 · possible message 116
 
 **Check** Skip and re-read the request. No early cooperation. · Work MADNAR
 
@@ -330,11 +338,15 @@ A pair of actor 75 records, scripts 24 and 79 and radio row 260 coincide here. T
 
 **No runtime binding** · s12 · codec · 8 s target · 0/2 in source
 
-**Location** Individual Codec contacts. Compare 5/5 and 9/7–9/8 before locking the order of introductions.
+**Location** Two candidate introductions, 3/37 for Diane and 9/31 for Jennifer. Test them separately against radio rows 258 and 265–266.
 
 **Trigger** Verified prisoner/intelligence event unlocks appropriate contact.
 
 Rows 258 and 265–266 are distinct contacts. A room lookup alone cannot prove when each is earned. Preserve any earlier unlock, commit each introduction independently and play its line on a manual call.
+
+**[Static candidate](J2ME_ROOM_AUDIT.md#contact-candidates)** Room 3/37 · object 87 · index 6 · possible message 121
+
+**[Static candidate](J2ME_ROOM_AUDIT.md#contact-candidates)** Room 9/31 · object 87 · index 18 · possible message 133
 
 **Check** Earn only one contact and check the other stays absent. · Work MADNAR, CODEC
 
@@ -342,11 +354,13 @@ Rows 258 and 265–266 are distinct contacts. A room lookup alone cannot prove w
 
 **No runtime binding** · s13 · full · 12 s target · 0/3 in source
 
-**Location** Building 1 return. Inspect the passage at 10/9 ↔ 4/2 and the cells that Card 6 opens.
+**Location** Building 1 return, candidate 4/29. Gallery checkpoints 34–35 connect 10/9 and 4/2.
 
 **Trigger** Actual rescue interaction succeeds.
 
-Gallery checkpoints 34–35 identify a crossing. Message 117 identifies the speaker. Neither identifies her cell. On the verified rescue, commit the result before playing the scene.
+Check the actual route from the gallery and the Card 6 access condition. On verified rescue, save the result before playing the scene. Preserve the interaction after failed writes.
+
+**[Static candidate](J2ME_ROOM_AUDIT.md#contact-candidates)** Room 4/29 · object 89 · index 2 · possible message 117
 
 **Check** Failed writes must leave the rescue available. · Work MADNAR, TUNNELS
 
@@ -354,11 +368,11 @@ Gallery checkpoints 34–35 identify a crossing. Message 117 identifies the spea
 
 **No runtime binding** · s13 · full · 14 s target · 0/3 in source
 
-**Location** The same verified meeting point as cin.12.madnar, reached again after the rescue.
+**Location** Return to 9/27 if playback confirms the same contact as cin.12.madnar.
 
 **Trigger** Return to actual Madnar interaction after validated Ellen rescue.
 
-Message 139 is a separate conversation. Check the rescue flag at the original contact, record the information and make it repeatable. A failed write must preserve the conversation.
+Message 139 is the only entry in the 115–140 sequence without a matching placed contact index. Test a conditional response after the rescue. Do not invent a second scientist location.
 
 **Check** Try returning before and after rescue. Verify skip parity. · Work MADNAR
 
@@ -394,7 +408,9 @@ Radio row 270 names the encounter and the captive connection. Actor 82 and scrip
 
 **Trigger** Verified prisoner rescue with escape clue.
 
-Match the relative identified by radio row 270 to message 135 in playback. Commit the escape clue with the correct rescue. Listening is optional.
+Three captives share 14/28. Index 20 is the candidate for the direction clue. Compare message 135 with radio row 270. Save this clue only for the relevant rescue and keep it readable if skipped.
+
+**[Static candidate](J2ME_ROOM_AUDIT.md#contact-candidates)** Room 14/28 · object 87 · index 20 · possible message 135
 
 **Check** Reload without listening and read the same clue. · Work DUCK, CODEC
 
@@ -414,11 +430,13 @@ Check the threshold against script 41 on entry and script 22 in 15/6. Establish 
 
 **No runtime binding** · s16 · full · 12 s target · 0/2 in source
 
-**Location** B3. Test the cells around 15/4 and the approach to 15/5. Exact speaker position unresolved.
+**Location** B3, candidate 15/26 off 15/4. Inspect both before and after the directive at 15/0.
 
 **Trigger** Source-confirmed identity revelation and actual prerequisite event.
 
 Message 138 contains the identity revelation. Distinguish it from the interrupted radio lead at 14/27. Only the verified conversation can persist the fact for later calls.
+
+**[Static candidate](J2ME_ROOM_AUDIT.md#contact-candidates)** Room 15/26 · object 87 · index 23 · possible message 138
 
 **Check** Try early calls and older saves. No disclosure. · Work TX55, FINAL
 

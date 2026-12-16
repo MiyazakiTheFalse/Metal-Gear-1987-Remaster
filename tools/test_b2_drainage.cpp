@@ -11,42 +11,74 @@
 using namespace B2Drain;
 
 static void states(){
-    for(unsigned f=0;f<32;++f)for(unsigned bits=0;bits<32;++bits){
-        bool admitted=bits&1, court=bits&2, local=bits&4, up=bits&8, stopped=bits&16;
+    // Independent expected matrix. Include corrupted flags, absent admission,
+    // each actual floor, both lift directions and all optional branches.
+    for(unsigned f=0;f<128;++f)for(unsigned bits=0;bits<64;++bits){
+        bool admitted=bits&1, court=bits&2, local=bits&4, up=bits&8, stopped=bits&16, below=bits&32;
         unsigned s=Restore(f,admitted,court);
-        assert(s==(admitted&&f<8?(court?f:f&3u):0));
-        assert(Restore(s,admitted,court)==s);
-        for(auto a:{Use::None,Use::Up,Use::Down,Use::Hold,Use::TakeCard,Use::Locked}){
-            unsigned next=Next(a,f,admitted,local,up,stopped);
-            bool allowed=admitted&&local&&f<8&&up==bool(f&4);
+        unsigned clean=admitted&&f<64?f:0;
+        if(!(clean&2))clean&=15;
+        if(!court||(clean&20)==20)clean&=~20u;
+        assert(s==clean&&Restore(s,admitted,court)==s);
+        for(auto a:{Use::None,Use::Up,Use::Down,Use::Hold,Use::TakeCard,Use::Locked,
+                    Use::TakeAntenna,Use::Descend,Use::Ascend,Use::TakeSix}){
+            unsigned next=Next(a,f,admitted&&court,local,up,stopped,below);
+            bool allowed=admitted&&court&&local&&f==clean&&up==bool(f&4)&&below==bool(f&16);
             unsigned expected=f;
-            if(allowed){
-                if(a==Use::Up&&!up)expected=f|4;
-                if(a==Use::Down&&up)expected=f&~4u;
-                if(a==Use::Hold&&!up&&stopped)expected=f|1;
-                if(a==Use::TakeCard&&up)expected=f|2;
+            if(allowed&&below){
+                if(a==Use::Ascend)expected=f&~16u;
+                if(a==Use::TakeSix)expected=f|32;
+            }else if(allowed&&up){
+                if(a==Use::Down)expected=f&~4u;
+                if(a==Use::TakeCard)expected=f|2;
+            }else if(allowed){
+                if(a==Use::Up)expected=f|4;
+                if(a==Use::Hold&&stopped)expected=f|1;
+                if(a==Use::TakeAntenna)expected=f|8;
+                if(a==Use::Descend&&(f&2))expected=f|16;
             }
             assert(next==expected);
         }
         CodecExpansion::Evidence e;
         e.atCourt=court;e.works=local;e.worksRoof=up;e.card5=Has(s,Card);e.hold=Has(s,Parked);
+        e.basement=below;e.antenna=Has(s,Antenna);e.card6=Has(s,Six);
         using C=CodecExpansion::Context;
         auto c=CodecExpansion::Select(e);
         if(local&&court){
-            assert(c==(up?(e.card5?C::Carry:C::Store):e.card5?C::Lobby:e.hold?C::Held:C::Works));
+            assert(c==(below?(!e.antenna?C::Static:e.card6?C::ReturnLift:C::RecordsRoom):
+                up?(e.card5?C::Carry:C::Store):e.card6?C::Six:e.card5?C::Lobby:e.hold?C::Held:C::Works));
             const auto& r=CodecExpansion::Read(c);assert(*r.Id&&*r.Resistance&&*r.Command);
         }else assert(c<C::Works);
     }
     for(unsigned i=0;i<32;++i)
         assert(Reveal(i&1,i&2,i&4,i&8,i&16)==(i==28));
-    for(unsigned start=0;start<8;++start)for(bool move:{true,false})for(bool save:{true,false}){
+    for(unsigned start=0;start<64;++start)for(unsigned diff:{4u,16u,20u,32u})
+    for(bool move:{true,false})for(bool save:{true,false}){
+        const unsigned next=start^diff;
+        const bool legal=(diff==4||diff==16)&&Restore(start,true,true)==start&&Restore(next,true,true)==next;
         unsigned live=start,disk=start;int undo=0,writes=0;
         bool moved=false;
-        const bool ok=Travel(live,start^4u,[&]{moved=move;return move;},
-            [&]{++writes;assert(moved&&live==(start^4u));if(save)disk=live;return save;},
+        const bool ok=Travel(live,next,[&]{moved=move;return move;},
+            [&]{++writes;assert(moved&&live==next);if(save)disk=live;return save;},
             [&]{++undo;moved=false;});
-        assert(ok==(move&&save)&&ok==moved&&writes==int(move)&&undo==int(move&&!save));
-        assert(live==disk&&live==(ok?(start^4u):start));
+        assert(ok==(legal&&move&&save)&&ok==moved&&writes==int(legal&&move)&&undo==int(legal&&move&&!save));
+        assert(live==disk&&live==(ok?next:start));
+    }
+    for(unsigned start:{0u,18u,26u}){
+        unsigned f=start;
+        const auto action=start?Use::TakeSix:Use::TakeAntenna;
+        const auto next=Next(action,start,true,true,false,false,start!=0);
+        assert(next==(start?start|32u:8u));
+        bool owned=false;
+        auto take=[&](bool saved){
+            return InventoryRules::DurableAward(owned,[&]{if(owned)return false;owned=true;return true;},
+                [&]{return Keycards::Commit(f,next,[&]{return saved;});});
+        };
+        using R=InventoryRules::AwardResult;
+        assert(take(false)==R::SaveFailed&&!owned&&f==start);
+        assert(take(true)==R::Committed&&owned&&Restore(f,true,true)==next);
+        assert(take(true)==R::Rejected&&f==next);
+        if(start)assert(Next(Use::Ascend,f,true,true,false,false,true)==(next&~16u));
     }
     for(bool parked:{true,false}){
         unsigned progress=parked?Parked|OnRoof:unsigned(OnRoof);
@@ -100,13 +132,22 @@ static void motion(){
 
 // 20 cm grid with conservative rectangular expansion for a 35 cm capsule.
 // Filters isolate each branch, so a passing test cannot silently use the other path.
-enum class Route { Direct, Drain, Any, NorthRoof, SouthRoof };
-static bool path(Point from,Point to,Route route,bool card,int machine){
+enum class Route { Direct, Drain, Any, NorthRoof, SouthRoof, NorthBasement, SouthBasement };
+static bool path(Point from,Point to,Route route,bool card,int machine,int closedExit=0){
     const bool roof=route==Route::NorthRoof||route==Route::SouthRoof;
-    auto floor=roof?RoofFloor:GroundFloor;
+    const bool below=route==Route::NorthBasement||route==Route::SouthBasement;
+    auto floor=below?BasementFloor:roof?RoofFloor:GroundFloor;
     auto valid=[&](Point p){
         if(std::abs(p.X-floor.X)>floor.W/2||std::abs(p.Y)>floor.D/2)return false;
         auto hit=[&](Rect r){return std::abs(p.X-r.X)<=r.W/2+35&&std::abs(p.Y-r.Y)<=r.D/2+35;};
+        if(below){
+            for(auto w:BasementWalls)if(hit(w))return false;
+            if(hit(Console(ToFirst))||hit(Console(CardSixBox))||hit(Console(ContactDesk)))return false;
+            if(closedExit==1&&hit({36000,-300,320,40}))return false;
+            if(closedExit==2&&hit({36500,-680,40,360}))return false;
+            if(p.X>=36900&&p.X<=38220&&(route==Route::NorthBasement?p.Y<0:p.Y>0))return false;
+            return true;
+        }
         if(hit(Console(Departure(roof))))return false;
         if(roof){
             for(auto w:RoofWalls)if(hit(w))return false;
@@ -114,6 +155,7 @@ static bool path(Point from,Point to,Route route,bool card,int machine){
             if(p.X>=38960&&p.X<=40040&&(route==Route::NorthRoof?p.Y<0:p.Y>0))return false;
         }else{
             for(auto w:GroundWalls)if(hit(w))return false;
+            if(hit(Console(RadioBox))||hit(Console(ToBasement)))return false;
             if(hit(Console(Desk))||(!card&&hit(Shutter))||hit({machine,0,400,340}))return false;
             if(route==Route::Direct&&p.X<37500&&p.Y<-200)return false;
             if(route==Route::Drain&&p.X>34700&&p.X<37500&&p.Y>-260)return false;
@@ -141,12 +183,23 @@ static void layout(){
     static_assert(Landing(true).Y>0&&Landing(false).Y<0);
     static_assert(Departure(true).X==DownPad.X&&DownPad.Y-Departure(true).Y==120);
     static_assert(Departure(false).X==UpPad.X&&Departure(false).Y-UpPad.Y==120);
+    constexpr Point AerialPad{35380,-680},BasementPad{39100,-500},RecordsPad{36000,320},ExitPad{38400,560};
+    static_assert(Basement(39100,-300,-611)&&!Ground(39100,-300,-611)&&!Upstairs(39100,-300,-611));
+    static_assert(!Basement(39100,-300,-11)&&!Basement(39100,-300,589));
+    for(auto r:{Route::NorthBasement,Route::SouthBasement}){
+        assert(path(BasementArrival,RecordsPad,r,true,0));
+        // Isolate each local exit in the 10/29 blockout. No one-way trap.
+        assert(path(ContactMark,{36640,-680},r,true,0,1));
+        assert(path(ContactMark,RecordsPad,r,true,0,2));
+        assert(path(RecordsPad,ExitPad,r,true,0)&&path(BasementArrival,ExitPad,r,true,0));
+    }
     for(auto r:{Route::NorthRoof,Route::SouthRoof}){
         assert(path(Landing(true),Store,r,false,0)&&path(Store,DownPad,r,true,0));
         assert(path(Landing(true),DownPad,r,false,0)); // Leaving without Card 5 is legal.
     }
     for(int x=West;x<=East;x+=100){
         assert(path(MouthPoint,UpPad,Route::Drain,false,x));
+        assert(path(MouthPoint,AerialPad,Route::Drain,false,x)&&path(AerialPad,UpPad,Route::Drain,false,x));
         assert(path(Landing(false),MouthPoint,Route::Drain,false,x));
         assert(path(Landing(false),UpPad,Route::Any,false,x)); // Retry without a card.
     }
@@ -155,6 +208,8 @@ static void layout(){
         assert(path(Scale,UpPad,Route::Direct,false,x));
         assert(path(Landing(false),MouthPoint,Route::Direct,true,x));
         assert(!path(Landing(false),Lobby,Route::Any,false,x));
+        assert(!path(Landing(false),BasementPad,Route::Any,false,x));
+        assert(path(Landing(false),BasementPad,Route::Any,true,x));
         assert(path(Landing(false),Lobby,Route::Any,true,x)&&path(Lobby,UpPad,Route::Any,true,x));
     }
     assert(!path(MouthPoint,UpPad,Route::Direct,false,35700));
@@ -166,10 +221,10 @@ static void layout(){
         assert(f<Foundry::Count&&w>0&&d>0&&h>0);++parts;
     };
     B2WorksArt::Machine(draw);B2WorksArt::Blade(draw);
-    B2WorksArt::Deck(draw,false);B2WorksArt::Deck(draw,true);
+    B2WorksArt::Deck(draw,false);B2WorksArt::Deck(draw,true);B2WorksArt::LowerDeck(draw);B2WorksArt::Pumps(draw);
     assert(parts>300);
 }
 int main(){
     states();motion();layout();
-    std::puts("B2 drainage: checkpoint, lift, card, sightline, motion, art and branch clearance checks passed.");
+    std::puts("B2 drainage and basement: three floors, both lift circuits, antenna, Cards 5/6 and clearance checks passed.");
 }

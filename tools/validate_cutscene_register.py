@@ -121,6 +121,17 @@ def validate():
                  f"**{LABELS[state]}** · {s['stage']} · {s['mode'].replace('_',' ')} · {seconds:g} s target · {coverage}", "",
                  f"**Location** {h['location'].replace('|', '∣')}", "", f"**Trigger** {s['trigger']}.", "",
                  h["implementation"], ""]
+        for contact in h.get("contact_candidates", []):
+            group, slot = contact["room"]
+            index = contact["index"]
+            check(87 <= contact["type"] <= 90 and 0 <= index <= 25, key)
+            lines.extend([f"**[Static candidate](J2ME_ROOM_AUDIT.md#contact-candidates)** "
+                          f"Room {group}/{slot} · object {contact['type']} · index {index} "
+                          f"· possible message {115 + index}", ""])
+        if "staging_area" in h:
+            check(state == "unbound" and h["staging_area"] in areas, key)
+            lines.extend(["**Reserved space only** " + h["staging_area"] + " · " +
+                          hook_link(h["staging_hook"]), ""])
         if code:
             lines.extend([" · ".join(code), "",
                           "Areas " + ", ".join(f"`{v}`" for v in h["areas"]) +
@@ -135,13 +146,13 @@ def validate():
              f"| Gameplay event only | {counts['event_only']} | An interaction or encounter exists. The proposed scene is pending. |",
              f"| No runtime binding | {counts['unbound']} | Proposed location only. No placed event or active scene. |", "",
              "Each scene ID opens its [shot script](CUTSCENE_BIBLE.md). Source links open member definitions, grouped by scene. The line links point to text matches. Coordinates use Unreal centimetres. Timings are design targets unless the entry confirms a runtime duration. No scene has engine sign-off.", "",
-             "[Stage 11 floor plan](B2_DRAINAGE.md) · [Dialogue CSV](../data/cutscene_dialogue.csv) · [Delivery tracker](REMAKE_TRACKER.md) · [Binding data](../data/cutscene_bindings.json)", "",
+             "[Building 2 floor plans](B2_DRAINAGE.md) · [Dialogue CSV](../data/cutscene_dialogue.csv) · [Delivery tracker](REMAKE_TRACKER.md) · [Binding data](../data/cutscene_bindings.json)", "",
              "The campaign builds its spaces in C++. The stage numbers describe design coverage. They do not dispatch scenes. For example, equipment recovery currently comes before the annex encounter. Transfer 047 is optional.", ""]
     for state, title in zip(LABELS, ("Presentation prototypes", "Events awaiting presentation", "Unbound proposals")):
         intro.extend(["## " + title, ""])
         if state == "unbound":
             intro.extend(["Room numbers in this section refer to the [supplied edition](J2ME_ROOM_AUDIT.md). "
-                          "They are investigation points for playback. No UE coordinates or callable scene exist for these entries. "
+                          "They are investigation points for playback. Any UE marks identify reserved space only. There is no callable scene. "
                           "Text and room records can suggest a location without establishing the trigger or its order.", ""])
         intro.extend(section for kind, section in sections if kind == state)
     intro.extend(["## Maintenance", "",

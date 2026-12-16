@@ -15,12 +15,25 @@ inline constexpr Point SouthCall{40320,-820}, SouthArrival{38200,-300};
 constexpr Point Departure(bool onRoof){return onRoof?SouthCall:Call;}
 constexpr Point Landing(bool onRoof){return onRoof?Arrival:SouthArrival;}
 inline constexpr Rect GroundFloor{36900,0,5400,2000}, RoofFloor{39600,0,4000,2000};
+// The short equipment recess branches from the drain before the lift junction.
+inline constexpr Point RadioBox{35380,-810}, ToBasement{39100,-620};
+inline constexpr Point BasementArrival{39100,-300}, ToFirst{38400,680}, CardSixBox{36000,440};
+// 10/29 is a two-exit space. Its contact mark is reserved, never a trigger.
+inline constexpr Point ContactMark{36000,-660}, ContactDesk{35740,-680};
+inline constexpr Rect PumpIsland{37600,0,1140,740};
+inline constexpr Rect BasementFloor{37600,0,4000,2000};
+inline constexpr Rect BasementWalls[]={
+    {35600,0,40,2000},{39600,0,40,2000},{37600,-980,4000,40},{37600,980,4000,40},
+    PumpIsland,{36500,-910,40,100},{36500,-350,40,300},{36500,580,40,760},
+    {35720,-300,240,40},{36330,-300,340,40},
+    {38700,220,40,880},{36940,790,40,340},{38000,-750,40,420}
+};
 inline constexpr Rect GroundWalls[]={
     {Start,-600,40,800},{Start,600,40,800},
     {36900,-980,5400,40},{36900,980,5400,40},{End,0,40,2000},
     // Three passing bays above the lane, continuous drain walk below.
     {34740,590,120,740},{35700,590,200,740},{36500,590,200,740},{37400,590,200,740},
-    {36100,-240,2800,40},{35100,-780,140,360},{36100,-450,140,380},{37100,-780,140,360},
+    {36100,-240,2800,40},{35100,-780,140,360},{35600,-780,40,360},{36100,-450,140,380},{37100,-780,140,360},
     {Gate,-600,48,800},{Gate,600,48,800}
 };
 inline constexpr Rect RoofWalls[]={
@@ -36,23 +49,33 @@ constexpr bool Ground(double x,double y,double z){
 constexpr bool Upstairs(double x,double y,double z){
     return B2Entry::Level(z-Rise)&&x>RoofStart&&x<RoofEnd&&y>-1000&&y<1000;
 }
-constexpr bool District(double x,double y,double z){return Ground(x,y,z)||Upstairs(x,y,z);}
+constexpr bool Basement(double x,double y,double z){
+    return B2Entry::Level(z+Rise)&&x>35600&&x<End&&y>-1000&&y<1000;
+}
+constexpr bool District(double x,double y,double z){return Ground(x,y,z)||Upstairs(x,y,z)||Basement(x,y,z);}
 constexpr bool Mouth(double x,double y,double z){
     return Ground(x,y,z)&&x>=Start&&x<34800&&y>-190&&y<190;
 }
 constexpr bool Reveal(bool seen,bool parked,bool safe,bool facing,bool visible){
     return !seen&&!parked&&safe&&facing&&visible;
 }
-enum Bit : unsigned { Parked=1, Card=2, OnRoof=4 };
+enum Bit : unsigned { Parked=1, Card=2, OnRoof=4, Antenna=8, Below=16, Six=32 };
 constexpr bool Has(unsigned flags,Bit b){return (flags&b)!=0;}
 constexpr unsigned Restore(unsigned saved,bool admitted,bool atCourt){
-    if(!admitted||(saved&~7u))return 0;
-    return atCourt?saved:saved&~unsigned(OnRoof);
+    if(!admitted||(saved&~63u))return 0;
+    // Invalid floor combinations cannot move a checkpoint or confer a later card.
+    if(!Has(saved,Card))saved&=~unsigned(Below|Six);
+    if(!atCourt||(Has(saved,Below)&&Has(saved,OnRoof)))saved&=~unsigned(OnRoof|Below);
+    return saved;
 }
-enum class Use { None, Hold, Up, Down, TakeCard, Locked };
-constexpr bool Allowed(Use action,unsigned flags,bool admitted,bool local,bool up,bool atStop){
+enum class Use { None, Hold, Up, Down, TakeCard, Locked, TakeAntenna, Descend, Ascend, TakeSix };
+constexpr bool Allowed(Use action,unsigned flags,bool admitted,bool local,bool up,bool atStop,bool below=false){
     if(!admitted||!local||Restore(flags,true,true)!=flags||up!=Has(flags,OnRoof))return false;
+    if(below!=Has(flags,Below))return false;
+    if(below)return action==Use::Ascend||(action==Use::TakeSix&&!Has(flags,Six));
     switch(action){
+    case Use::TakeAntenna:return !up&&!Has(flags,Antenna);
+    case Use::Descend:return !up&&Has(flags,Card);
     case Use::Hold:return !up&&!Has(flags,Parked)&&atStop;
     case Use::Up:return !up;
     case Use::Down:return up;
@@ -60,8 +83,11 @@ constexpr bool Allowed(Use action,unsigned flags,bool admitted,bool local,bool u
     default:return false;
     }
 }
-constexpr unsigned Next(Use action,unsigned flags,bool admitted,bool local,bool up,bool atStop){
-    if(!Allowed(action,flags,admitted,local,up,atStop))return flags;
+constexpr unsigned Next(Use action,unsigned flags,bool admitted,bool local,bool up,bool atStop,bool below=false){
+    if(!Allowed(action,flags,admitted,local,up,atStop,below))return flags;
+    if(action==Use::TakeAntenna)return flags|Antenna;
+    if(action==Use::TakeSix)return flags|Six;
+    if(action==Use::Descend||action==Use::Ascend)return flags^Below;
     if(action==Use::Hold)return flags|Parked;
     if(action==Use::TakeCard)return flags|Card;
     return flags^OnRoof;
@@ -70,7 +96,8 @@ constexpr unsigned Next(Use action,unsigned flags,bool admitted,bool local,bool 
 // A failed write restores both the actor and the old flags.
 template<class Move,class Save,class Undo>
 bool Travel(unsigned& flags,unsigned next,Move move,Save save,Undo undo){
-    if((flags^next)!=OnRoof||next!=Restore(next,true,true)||!move())return false;
+    const unsigned diff=flags^next;
+    if((diff!=OnRoof&&diff!=Below)||flags!=Restore(flags,true,true)||next!=Restore(next,true,true)||!move())return false;
     const unsigned old=flags;
     flags=next;
     if(save())return true;

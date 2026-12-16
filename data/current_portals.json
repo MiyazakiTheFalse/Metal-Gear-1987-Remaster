@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "scope": "Post-capture Snake world, coarse physical portal abstraction; opening is a separate authored mode transition (opening_route.json), optional Vale separate. Not full J2ME topology. B2 mask bit 0 represents valid passage and bit 1 represents Card 5. Lift edges model a successful voluntary journey. The physical check repeats on re-entry. B2 has one upward journey at the north console and one downward journey at the south console. Both share the 1F junction.",
+  "scope": "Post-capture Snake world, coarse physical portal abstraction; opening is a separate authored mode transition (opening_route.json), optional Vale separate. Not full J2ME topology. B2 mask bit 0 represents valid passage and bit 1 represents Card 5. Lift edges model a successful voluntary journey. The physical check repeats on re-entry. B2 has one upward journey at the north console and one downward journey at the south console. Both share the 1F junction. The lower circuit runs from the south control behind Door 05 to the basement and returns via the north lift. Radio and Card 6 are not travel predicates.",
   "rooms": [
     "prison.snake_cell",
     "prison.gray_fox_cell",
@@ -38,7 +38,11 @@
     "b2.roof_loop",
     "b2.south_lift",
     "b2.card5_store",
-    "b2.lower_lobby"
+    "b2.lower_lobby",
+    "b2.radio_recess",
+    "b2.pump_hall",
+    "b2.records",
+    "b2.contact_room"
   ],
   "edges": [
     {
@@ -1090,6 +1094,156 @@
       ],
       "kind": "physical",
       "evidence": "Walk from the roof path to the south control, outside the issue store."
+    },
+    {
+      "id": "portal.b2.drainage.b2.radio_recess.physical",
+      "from": "b2.drainage",
+      "to": "b2.radio_recess",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Radio spares in the drain before the junction"
+    },
+    {
+      "id": "portal.b2.radio_recess.b2.drainage.physical",
+      "from": "b2.radio_recess",
+      "to": "b2.drainage",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Radio spares in the drain before the junction"
+    },
+    {
+      "id": "portal.b2.pump_hall.b2.records.physical",
+      "from": "b2.pump_hall",
+      "to": "b2.records",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Two footpaths converge at the west records door"
+    },
+    {
+      "id": "portal.b2.records.b2.pump_hall.physical",
+      "from": "b2.records",
+      "to": "b2.pump_hall",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Two footpaths converge at the west records door"
+    },
+    {
+      "id": "portal.b2.lower_lobby.b2.pump_hall.lift",
+      "from": "b2.lower_lobby",
+      "to": "b2.pump_hall",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "lift",
+      "evidence": "The 1F south console is beyond Door 05. Save after arrival."
+    },
+    {
+      "id": "portal.b2.pump_hall.b2.north_lift.lift",
+      "from": "b2.pump_hall",
+      "to": "b2.north_lift",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "lift",
+      "evidence": "The north lift returns to the 1F junction without the antenna or Card 6."
+    },
+    {
+      "id": "portal.b2.contact_room.b2.pump_hall.physical",
+      "from": "b2.contact_room",
+      "to": "b2.pump_hall",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Static connection to 10/29. No cinematic or trap event."
+    },
+    {
+      "id": "portal.b2.pump_hall.b2.contact_room.physical",
+      "from": "b2.pump_hall",
+      "to": "b2.contact_room",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Static connection to 10/29. No cinematic or trap event."
+    },
+    {
+      "id": "portal.b2.contact_room.b2.records.physical",
+      "from": "b2.contact_room",
+      "to": "b2.records",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Static connection to 10/29. No cinematic or trap event."
+    },
+    {
+      "id": "portal.b2.records.b2.contact_room.physical",
+      "from": "b2.records",
+      "to": "b2.contact_room",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Static connection to 10/29. No cinematic or trap event."
     }
   ],
   "mode_transitions": [

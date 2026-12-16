@@ -1,6 +1,7 @@
 """Synthetic checks run everywhere. Set MG_J2ME_ARCHIVE for exact-edition checks."""
 import io
 import os
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -148,6 +149,23 @@ class ReferenceEdition(unittest.TestCase):
             self.assertEqual(int.from_bytes(group[start:start+2], "big"), size+2)
             return group[start+4:start+4+size].decode("utf-8")
 
+        # Cross-check every annotated room in the scene map against the same
+        # privately supplied edition. Text matches alone cannot identify a trigger.
+        markers = {115: "GRAY FOX", 116: "ELLEN", 117: "DAUGHTER", 121: "DIANE",
+                   133: "JENNIFER", 135: "LADDER", 138: "FOXHOUND", 140: "TRAP"}
+        contacts = [(c["index"], c["type"], k) for k, r in self.rooms.items()
+                    for c in r["contact_candidates"]]
+        self.assertEqual(sorted(i for i, _, _ in contacts), list(range(24)) + [25])
+        file = Path(__file__).resolve().parents[1] / "data/cutscene_bindings.json"
+        seen = set()
+        for scene, entry in json.loads(file.read_text(encoding="utf-8")).items():
+            for c in entry.get("contact_candidates", []):
+                k = tuple(c["room"])
+                self.assertIn((c["index"], c["type"], k), contacts, scene)
+                message = 115 + c["index"]
+                self.assertIn(markers[message], label(message))
+                seen.add(message)
+        self.assertEqual(seen, set(markers))
         for message, words in [(116, "ELLEN"), (117, "DAUGHTER"), (135, "LADDER"),
                                (138, "FOXHOUND"), (139, "100 FLOORS"), (140, "SECOND FLOOR"),
                                (243, "NORTH"), (244, "SOUTH"), (48, "STRONG WINDS"), (207, "WIND"), (228, "WINDS"),
@@ -223,6 +241,7 @@ class ReferenceEdition(unittest.TestCase):
             [(8,2),(12,2),(12,3),(13,0),(13,5),(13,3),(13,2),(13,27)],
             [(13,27),(13,2),(13,6),(13,28),(12,1),(12,0),(8,30),(8,6),(8,3)],
             [(8,4),(8,28),(8,4)],
+            [(10,5),(10,29),(10,28),(10,29),(10,5)],
             [(12,0),(10,31),(10,6),(10,7),(10,4),(10,5),(10,28),(10,5),(10,2),(12,2)],
             [(15,4),(15,0),(15,1),(15,2),(15,3),(15,5),(15,6),(15,7),(17,0),(17,1),(17,2),(99,3)],
             [(13,27),(13,2),(13,4),(13,5),(13,1),(12,3),(12,2),(8,2)],
@@ -230,6 +249,8 @@ class ReferenceEdition(unittest.TestCase):
             for a,b in zip(route,route[1:]):
                 self.assertIn(b,[(e["group"],e["slot"]) for e in self.rooms[a]["exits"]],a)
         self.assertEqual(self.rooms[8,1]["actor_types"],[79])
+        self.assertIn({"script":14,"mode":1,"guard_flag":76}, self.rooms[10,29]["events"])
+        self.assertEqual(self.report["scripts"]["14"]["transfers"], [])
         self.assertEqual(self.rooms[13,27]["pickups"],[{"type":56,"variant":4,"x":72,"y":40}])
         self.assertEqual(len(self.rooms[13,27]["exits"]),1)
         pos=0

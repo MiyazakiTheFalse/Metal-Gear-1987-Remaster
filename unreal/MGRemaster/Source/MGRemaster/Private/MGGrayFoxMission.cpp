@@ -399,10 +399,11 @@ void AMGGrayFoxMission::BeginPlay()
                 SavedPosition=FVector(P.X,P.Y,-11);
             }
             if(bB2Admitted&&RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&
-               (B2Drain::Has(WorksProgress,B2Drain::OnRoof)||(Save->bB2LiftCheckpoint&&Save->B2Works==WorksProgress))){
+               (B2Drain::Has(WorksProgress,B2Drain::OnRoof)||B2Drain::Has(WorksProgress,B2Drain::Below)||(Save->bB2LiftCheckpoint&&Save->B2Works==WorksProgress))){
                 const bool OnWorksRoof=B2Drain::Has(WorksProgress,B2Drain::OnRoof);
-                const auto LandingPoint=B2Drain::Landing(OnWorksRoof);
-                SavedPosition=FVector(LandingPoint.X,LandingPoint.Y,(OnWorksRoof?B2Drain::Rise:0)-11);
+                const bool InBasement=B2Drain::Has(WorksProgress,B2Drain::Below);
+                const auto LandingPoint=InBasement?B2Drain::BasementArrival:B2Drain::Landing(OnWorksRoof);
+                SavedPosition=FVector(LandingPoint.X,LandingPoint.Y,(InBasement?-B2Drain::Rise:OnWorksRoof?B2Drain::Rise:0)-11);
             }
             // Only explicit optional-mode return overrides the canonical milestone anchor.
             // Ordinary death/reload still uses the validated progression checkpoint.
@@ -464,7 +465,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     Player->SetActorLocation(bHasLoadedSave ? SavedPosition : CellStart,
                              false, nullptr, ETeleportType::TeleportPhysics);
     if (APlayerController* PC = Cast<APlayerController>(Player->GetController()))
-        PC->SetControlRotation(FRotator(-8.f, 0.f, 0.f));
+        PC->SetControlRotation(FRotator(-8.f, B2Drain::Has(WorksProgress,B2Drain::Below)?180.f:0.f, 0.f));
     bPlayerInitialised = true;
     if(bReturningFromTransfer)Player->RestoreTransferHealth(TransferReturnHealth);
     Player->RestoreUniform(bSavedMaintenance,SavedUniform,Annex3::Has(AnnexProgress,Annex3::Uniform));
@@ -493,6 +494,8 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
         if(RoofJourney::Has(RoofJourneyState,RoofJourney::Detector))Player->GetEquipment()->AwardItem(TEXT("MINE_DETECTOR"),1);
         if(RoofJourney::Has(RoofJourneyState,RoofJourney::Card4))Player->GetEquipment()->AwardItem(TEXT("CARD4"),1);
         if(B2Drain::Has(WorksProgress,B2Drain::Card))Player->GetEquipment()->AwardItem(TEXT("CARD5"),1);
+        if(B2Drain::Has(WorksProgress,B2Drain::Antenna))Player->GetEquipment()->AwardItem(TEXT("ANTENNA"),1);
+        if(B2Drain::Has(WorksProgress,B2Drain::Six))Player->GetEquipment()->AwardItem(TEXT("CARD6"),1);
         Player->GetEquipment()->RestoreEquippedIds(SavedWeaponId,SavedItemId);
     }
     if(bSavedMaintenance && IsValid(UniformKit)){UniformKit->Destroy();UniformKit=nullptr;}
@@ -513,8 +516,9 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
             Dialogue=TEXT("Equipment confiscated. Find a way out.");
         else if(bReturningFromTransfer)Dialogue=TEXT("TRANSFER 047 / Returned to the quay.");
         else if(bB2Admitted&&B2Drain::District(SavedPosition.X,SavedPosition.Y,SavedPosition.Z))
-            Dialogue=B2Drain::Has(WorksProgress,B2Drain::OnRoof)?
-                TEXT("North lift / Roof checkpoint restored."):TEXT("South lift / First floor checkpoint restored.");
+            Dialogue=B2Drain::Has(WorksProgress,B2Drain::Below)?TEXT("Basement checkpoint restored."):
+                B2Drain::Has(WorksProgress,B2Drain::OnRoof)?
+                TEXT("North lift / Roof checkpoint restored."):TEXT("Lift junction / First floor checkpoint restored.");
         else if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt))Dialogue=TEXT("Courtyard checkpoint restored.");
         else Dialogue=AnnexProgress?TEXT("Security annex checkpoint restored."):TEXT("Prison checkpoint restored.");
         DialogueTimeRemaining = 3.f;
@@ -851,6 +855,8 @@ FString AMGGrayFoxMission::GetPhaseText() const
         return TEXT("B1 / CLEAN-AIR VESTIBULE");
     }
     if(bOpeningActive)return CurrentLocation.X<-7200?TEXT("OUTER HEAVEN / PERIMETER"):CurrentLocation.X<-5200?TEXT("SECURITY WING"):TEXT("TRANSFER CORRIDOR");
+    if(bB2Admitted&&B2Drain::Basement(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))
+        return CurrentLocation.X<36500?TEXT("B2 BASEMENT / RECORDS"):TEXT("B2 BASEMENT / PUMP HALL");
     if(bB2Admitted&&B2Drain::Upstairs(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))
         return CurrentLocation.X>40600?TEXT("B2 ROOF / ISSUE STORE"):
             CurrentLocation.X>40000&&CurrentLocation.Y<-360?TEXT("B2 ROOF / SOUTH LIFT"):TEXT("B2 ROOF / PLANT");
@@ -939,10 +945,14 @@ FString AMGGrayFoxMission::GetObjectiveText() const
     if(!Has(AnnexProgress,Charge))return TEXT("Search the security store for a breach charge.");
     if(!Has(AnnexProgress,Breach))return TEXT("Find the repaired panel in the east wall.");
     if(!Has(AnnexProgress,Uniform))return TEXT("Inspect the concealed equipment room.");
+    if(bB2Admitted&&B2Drain::Basement(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))
+        return B2Drain::Has(WorksProgress,B2Drain::Six)?TEXT("Card 6 secured. Return to 1F by the north lift."):
+            TEXT("Search the records room west of the pumps.");
     if(bB2Admitted&&B2Drain::Upstairs(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))
         return B2Drain::Has(WorksProgress,B2Drain::Card)?TEXT("Card 5 secured. Take the south lift beside the store."):TEXT("Find the issue store beyond the roof plant.");
     if(bB2Admitted&&B2Drain::Ground(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z)){
-        if(CurrentLocation.X>B2Drain::Gate)return TEXT("Lower lobby reached. Further access closed. Return west.");
+        if(B2Drain::Has(WorksProgress,B2Drain::Six))return TEXT("Card 6 secured. Further floors closed. Return west.");
+        if(CurrentLocation.X>B2Drain::Gate)return TEXT("Take the south lift to the basement. Radio spares in the drain.");
         if(B2Drain::Has(WorksProgress,B2Drain::Card))return TEXT("Card 5 opens the lower lobby east of the lift.");
         return CurrentLocation.X<37500?TEXT("Reach the north lift via the lane or drain walk."):TEXT("Take the north lift to the roof issue store.");
     }
@@ -961,6 +971,9 @@ FString AMGGrayFoxMission::GetPacingHint() const
     if(bOpeningActive&&CurrentLocation.X<-9600)return bWadersOwned?TEXT("Equip waders for the shallow route; the dry road remains open."):TEXT("Lorry 01 holds optional waders. Observe the road patrol before crossing.");
     if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y))return Opening::Has(OpeningProgress,Opening::VentOff)?TEXT("Ventilation isolated. Both exits lead back to security."):TEXT("Gas mask equipped protects you. Both airlocks remain open.");
     if(bOpeningActive)return IsOpeningIntro()?TEXT("E / X   Skip briefing"):TEXT("Observe patrols. Use cover and check supply consoles.");
+    if(bB2Admitted&&B2Drain::Basement(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))
+        return B2Drain::Has(WorksProgress,B2Drain::Antenna)?TEXT("Call Schneider or follow the floor stripes."):
+            TEXT("Radio spares in the 1F drain. The north lift works without them.");
     if(bB2Admitted&&B2Drain::Upstairs(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))
         return TEXT("Both paths reach the store. The south lift is outside its door.");
     if(bB2Admitted&&B2Drain::Ground(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))
@@ -1047,6 +1060,9 @@ FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
     E.opening=bOpeningActive;E.atCourt=RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt);
     const auto P=CurrentLocation;
     E.works=bB2Admitted&&B2Drain::District(P.X,P.Y,P.Z);
+    E.basement=B2Drain::Basement(P.X,P.Y,P.Z);
+    E.antenna=B2Drain::Has(WorksProgress,B2Drain::Antenna);
+    E.card6=B2Drain::Has(WorksProgress,B2Drain::Six);
     E.worksRoof=B2Drain::Upstairs(P.X,P.Y,P.Z);
     E.hold=B2Drain::Has(WorksProgress,B2Drain::Parked);E.card5=B2Drain::Has(WorksProgress,B2Drain::Card);
     E.b2=B2Entry::InArea(P.X,P.Y,P.Z);E.b2Inside=B2Entry::Inside(P.X,P.Y,P.Z);

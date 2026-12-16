@@ -177,7 +177,8 @@ void AMGPrototypeHUD::DrawHUD()
         const FVector SurveyAt=Player->GetActorLocation();
         const bool WorksZone=CourtZone&&B2Drain::District(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
         const bool WorksRoof=WorksZone&&B2Drain::Upstairs(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
-        const auto WorksFloor=WorksRoof?B2Drain::RoofFloor:B2Drain::GroundFloor;
+        const bool WorksBelow=WorksZone&&B2Drain::Basement(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
+        const auto WorksFloor=WorksBelow?B2Drain::BasementFloor:WorksRoof?B2Drain::RoofFloor:B2Drain::GroundFloor;
         const bool B2Zone=CourtZone&&B2Entry::InArea(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
         const bool TankZone=CourtZone&&TankGame::InArena(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
         const bool DesertZone=CourtZone&&Desert::InSector(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
@@ -202,19 +203,26 @@ void AMGPrototypeHUD::DrawHUD()
             const unsigned Flags=Mission->GetWorksProgress();
             Plot(WorksFloor.X,0,WorksFloor.W,WorksFloor.D,FLinearColor(.15f,.25f,.28f,1.f));
             auto WorksRect=[&](B2Drain::Rect R){Plot(R.X,R.Y,R.W,R.D,HudMuted);};
-            if(WorksRoof){
+            if(WorksBelow){
+                for(auto R:B2Drain::BasementWalls)WorksRect(R);
+                if(!B2Drain::Has(Flags,B2Drain::Six)&&SurveyAt.X<36500)
+                    Plot(B2Drain::CardSixBox.X,B2Drain::CardSixBox.Y,90,90,HudGreen);
+            }else if(WorksRoof){
                 for(auto R:B2Drain::RoofWalls)WorksRect(R);
                 if(!B2Drain::Has(Flags,B2Drain::Card)&&SurveyAt.X>40600)
                     Plot(B2Drain::Locker.X,B2Drain::Locker.Y,90,90,HudGreen);
             }else{
                 for(auto R:B2Drain::GroundWalls)WorksRect(R);
+                if(!B2Drain::Has(Flags,B2Drain::Antenna)&&SurveyAt.Y<-260)
+                    Plot(B2Drain::RadioBox.X,B2Drain::RadioBox.Y,90,90,HudGreen);
+                if(B2Drain::Has(Flags,B2Drain::Card))Plot(B2Drain::ToBasement.X,B2Drain::ToBasement.Y,110,110,HudGreen);
                 if(!B2Drain::Has(Flags,B2Drain::Card))WorksRect(B2Drain::Shutter);
                 if(Mission->HasWorksMachine()){
                     Plot(float(Mission->GetWorksCycle().X),0,400,340,HudAmber);
                     Plot(B2Drain::Desk.X,B2Drain::Desk.Y,90,90,HudGreen);
                 }
             }
-            const auto LiftControl=B2Drain::Departure(WorksRoof);
+            const auto LiftControl=WorksBelow?B2Drain::ToFirst:B2Drain::Departure(WorksRoof);
             Plot(LiftControl.X,LiftControl.Y,110,110,HudGreen);
         }else if(B2Zone){
             Plot((B2Entry::Start+B2Entry::End)*.5f,0,B2Entry::End-B2Entry::Start,2000,FLinearColor(.15f,.25f,.28f,1.f));

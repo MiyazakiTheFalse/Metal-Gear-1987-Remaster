@@ -1,13 +1,15 @@
 #pragma once
 #include <cstddef>
 namespace CodecExpansion {
-enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby };
-struct Evidence {bool opening=false,atCourt=false,tank=false,tankWon=false,desert=false,card4=false,roofReady=false,detectorRoom=false,detector=false,lookout=false,hindWon=false,deck=false,b2=false,b2Inside=false,works=false,worksRoof=false,hold=false,card5=false;};
+enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby,Static,RecordsRoom,ReturnLift,Six };
+struct Evidence {bool opening=false,atCourt=false,tank=false,tankWon=false,desert=false,card4=false,roofReady=false,detectorRoom=false,detector=false,lookout=false,hindWon=false,deck=false,b2=false,b2Inside=false,works=false,worksRoof=false,hold=false,card5=false,basement=false,antenna=false,card6=false;};
 constexpr Context Select(Evidence e){
     if(e.opening)return Context::None;
     if(e.atCourt){
         if(e.works){
+            if(e.basement)return !e.antenna?Context::Static:e.card6?Context::ReturnLift:Context::RecordsRoom;
             if(e.worksRoof)return e.card5?Context::Carry:Context::Store;
+            if(e.card6)return Context::Six;
             if(e.card5)return Context::Lobby;
             return e.hold?Context::Held:Context::Works;
         }
@@ -42,6 +44,10 @@ inline constexpr Record Records[]={
     {"b2.store","SCHNEIDER: They issue cards across the roof.\nSCHNEIDER: The south lift takes you back down.","BIG BOSS: Check the stores. Then take the south lift."},
     {"b2.carry","SCHNEIDER: Take the south lift beside the store.","BIG BOSS: Keep the card with you, Snake."},
     {"b2.lobby","SCHNEIDER: Door Five is east of the lift.","BIG BOSS: Check the lower lobby. Keep your cover."},
+    {"b2.static","[Static. No reply from Schneider.]","BIG BOSS: I can hear you, Snake. Keep looking."},
+    {"b2.records","SCHNEIDER: Records is west of the pumps.\nSCHNEIDER: Look for the white stripe.","BIG BOSS: Find out who signed for the transfer."},
+    {"b2.return","SCHNEIDER: North lift. East of the pumps.","BIG BOSS: Keep the card. Check the other floors."},
+    {"b2.six","SCHNEIDER: You can still get back through receiving.","BIG BOSS: Keep looking for the scientist."},
 };
 constexpr const Record& Read(Context c){return Records[static_cast<unsigned>(c)];}
 }

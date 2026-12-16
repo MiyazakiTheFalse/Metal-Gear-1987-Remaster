@@ -32,6 +32,8 @@ template<class Batch> void Deck(Batch& b,bool roof){
         b(Petrol,40660,0,z+2,680,44,2);
         return;
     }
+    b(Amber,ToBasement.X,ToBasement.Y+154,z+3,288,18,2);
+    b(Chalk,RadioBox.X,RadioBox.Y+178,z+4,248,16,2);
     // Drain grilles, paired tread marks, a striped weigh plate and numbered bays.
     for(int x=34500;x<37700;x+=50)b(Zinc,x,-590,z+2,21,530,2);
     for(int s:{-1,1}){
@@ -43,6 +45,41 @@ template<class Batch> void Deck(Batch& b,bool roof){
         int x=West+i*900;
         b(Petrol,x,530,z+2,580,620,3);
         for(int j=0;j<=i;++j)b(Chalk,x+(j*2-i)*48,350,z+4,25,132,2);
+    }
+}
+template<class Batch> void LowerDeck(Batch& b){
+    using namespace Foundry;
+    using namespace B2Drain;
+    const auto f=BasementFloor;
+    constexpr int z=-Rise-100;
+    b(Iron,f.X,0,z-50,f.W,f.D,100);
+    for(int x=35700;x<39600;x+=200)b(Black,x,0,z+1,5,1920,1);
+    // A continuous broken stripe leads round either side of the pump island.
+    for(int side:{-1,1}){
+        for(int x=36700;x<=38500;x+=100){
+            b(Chalk,x,side*460,z+2,62,18,2);
+            b(Zinc,x,side*875,z+1,94,82,1);
+        }
+        b(Chalk,36700,side*230,z+2,18,460,2);
+        b(Chalk,38500,side*230,z+2,18,460,2);
+    }
+    b(Chalk,36350,0,z+2,700,18,2);
+    b(Amber,ToFirst.X,ToFirst.Y-140,z+2,300,24,2);
+}
+// Local coordinates relative to the pump island's single collision block.
+template<class Batch> void Pumps(Batch& b){
+    using namespace Foundry;
+    b(Black,0,0,0,1120,700,380);
+    for(int sign:{-1,1}){
+        for(int x:{-360,0,360}){
+            b(Petrol,x,sign*355,0,292,10,246);
+            b(Zinc,x,sign*362,-70,250,4,12);
+            for(int i=-3;i<=3;++i)b(Black,x+30*i,sign*364,8,14,6,86);
+            b(Lamp,x-96,sign*364,85,22,6,12);
+        }
+        for(int height:{-146,146})b(Rust,0,sign*358,height,1118,16,18);
+        b(Iron,sign*562,0,0,14,650,344);
+        for(int i=-2;i<=2;++i)b(Zinc,sign*568,i*132,0,4,12,310);
     }
 }
 template<class Batch> void Machine(Batch& b){

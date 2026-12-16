@@ -84,6 +84,10 @@ def decode_slot(data):
                     for k, x, y, v in rows(pickups, 4)],
         "fixture_count": len(rows(fixtures, 10)),
         "object_types": [a[0] for a in rows(objects, 8)],
+        # The fourth byte correlates with a dialogue index across contact
+        # objects. Store the observation without inferring a dispatch event.
+        "contact_candidates": [{"type": a[0], "index": a[3]}
+                               for a in rows(objects, 8) if 87 <= a[0] <= 90],
         "radio": [],
         "events": [],
     }
