@@ -75,6 +75,9 @@ public:
     // means no antenna, no basement trip and no Card 6. See B2Drain::Bit.
     UPROPERTY(SaveGame)
     uint32 B2Works=0;
+    // Optional authored contact notes; never confer canonical rescue or intel.
+    UPROPERTY(SaveGame)
+    uint32 LateContacts=0;
     UPROPERTY(SaveGame)
     bool bB2LiftCheckpoint=false;
     UPROPERTY(SaveGame)

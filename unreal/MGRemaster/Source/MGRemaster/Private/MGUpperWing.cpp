@@ -52,6 +52,7 @@ void AMGGrayFoxMission::CreateUpperWing(){
     if(IsValid(UpperBeam))UpperBeam->SetActorHiddenInGame(true);
     CreateSpecialistStore();
     CreateRoof();
+    CreateLateEllen();
     // Utility wing: wall-mounted conduit and cabinet faces, outside the route clearance envelope.
     for(int Y:{-960,960}){
         SpawnBlock(TEXT("Annex3Structure"),FVector(13000,Y,176),FVector(26,.12,.12),false);

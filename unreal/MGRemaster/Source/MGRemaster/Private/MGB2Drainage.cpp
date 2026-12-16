@@ -83,7 +83,8 @@ void AMGGrayFoxMission::CreateDrainage(){
     Sign(45400,0,D::SecondZ+180,180,TEXT("THERMAL SERVICE WING / SAFE EDGES"));
     CreateThermalApproach();
     // The space is present, but neither exit substitutes for a verified event.
-    Station(D::ContactDesk,-D::Rise,1);
+    InterviewNote=Station(D::ContactDesk,-D::Rise,1);
+    CreateLateScientist();
     WorksDoor=CreateNumberedDoor(FVector(D::Gate,0,90),FVector(.48,4,3.8),5);
     auto Supply=[this](D::Point P,int Z,FName Id,D::Bit Bit)->AMGEquipmentPickup*{
         if(D::Has(WorksProgress,Bit))return nullptr;

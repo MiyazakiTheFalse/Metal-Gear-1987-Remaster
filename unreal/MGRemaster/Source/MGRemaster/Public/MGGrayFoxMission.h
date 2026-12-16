@@ -13,6 +13,7 @@
 #include "MGB2EntryRules.h"
 #include "MGB2DrainageRules.h"
 #include "MGFireSectorRules.h"
+#include "MGLateContactRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -189,6 +190,17 @@ private:
     UPROPERTY(Transient) TArray<AStaticMeshActor*> TankTiles;
     UPROPERTY(Transient) AStaticMeshActor* TankSupply=nullptr;
     unsigned WorksProgress=0;
+    unsigned LateContacts=0;
+    UPROPERTY(Transient) AStaticMeshActor* InterviewNote=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* ScientistContact=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* EllenContact=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* EllenProxy=nullptr;
+    void CreateLateScientist();
+    void CreateLateEllen();
+    LateContact::Action FocusedLateContact(const AMGPlayerCharacter* Player) const;
+    FString LateContactPrompt(LateContact::Action Action) const;
+    bool InteractLateContact(AMGPlayerCharacter* Player,LateContact::Action Action);
+    FString LateContactSummary() const;
     B2Drain::Cycle WorksCycle;
     bool bSawWorksMachine=false;
     UPROPERTY(Transient) AStaticMeshActor* WorksMachine=nullptr;
