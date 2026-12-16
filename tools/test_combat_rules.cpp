@@ -1,8 +1,18 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGCombatRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGFailureRules.h"
 #include <cassert>
 #include <cstdio>
 #include <initializer_list>
 int main(){
+ for(unsigned mask=0;mask<8;++mask){
+  auto cause=Failure::Classify(mask&1,mask&2,mask&4);
+  assert((cause==Failure::Reason::None)==(mask==0));
+  Failure::Flow f;assert(!f.Confirm());assert(f.Start(cause)==(mask!=0));
+  if(mask){assert(!f.Start(Failure::Reason::Life));assert(f.Selected==Failure::Choice::Continue);
+   f.Navigate();assert(f.Selected==Failure::Choice::Exit);f.Navigate();
+   assert(f.Confirm()&&!f.Confirm());f.Navigate();assert(f.Selected==Failure::Choice::Continue);}
+ }
+
  for(float hz:{30.f,60.f,120.f}){
   Combat::Evade e;float dt=1/hz,t=0,travel=0,v=0;
   assert(!e.Start(false));assert(e.Start(true));assert(!e.Start(true));

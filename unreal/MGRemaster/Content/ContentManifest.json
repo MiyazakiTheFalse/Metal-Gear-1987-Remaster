@@ -463,6 +463,12 @@
       "type": "SoundWave",
       "extension": ".uasset",
       "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/game_over",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "ui_audio"
     }
   ],
   "optional": {

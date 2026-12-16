@@ -561,7 +561,7 @@ bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedH
 {
     // Never replace the last checkpoint with spent stock and a live boss
     // while its victory is still waiting for the next write attempt.
-    if(bCheckpointReadOnly||VictorySave.Pending())return false;
+    if(bCheckpointReadOnly||VictorySave.Pending()||(Player&&Player->IsGameOver()))return false;
     if(bOpeningActive)return SaveOpening(Player);
     UMGGrayFoxSaveGame* Save = Cast<UMGGrayFoxSaveGame>(
         UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
@@ -1250,6 +1250,7 @@ void AMGGrayFoxMission::Tick(float Dt)
     Super::Tick(Dt);
     InitializePlayerIfReady();
     if (!bPlayerInitialised) return;
+    if(const auto* P=Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0));P&&P->IsGameOver())return;
     if(bOpeningActive){
         DialogueTimeRemaining=FMath::Max(0.f,DialogueTimeRemaining-Dt);
         TickOpening(Dt,Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0)));

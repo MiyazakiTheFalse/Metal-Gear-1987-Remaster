@@ -782,7 +782,8 @@
         "DUCK",
         "TX55",
         "FINAL",
-        "QA"
+        "QA",
+        "FAILURE"
       ],
       "basis": "Doctrine 000; requested post-implementation review sequence",
       "acceptance": "Native working campaign insertion to epilogue with major mechanics and mandatory source-verified progression; temporary presentation permitted; record build, known gaps and representative playthrough before formal passes.",
@@ -933,6 +934,21 @@
       "status": "planned",
       "evidence": "",
       "verification": "unverified"
+    },
+    {
+      "id": "FAILURE",
+      "priority": "P1",
+      "area": "Systems",
+      "title": "Game Over, checkpoint Continue, failure taxonomy and series presentation",
+      "depends": [
+        "BUILD",
+        "MENU"
+      ],
+      "basis": "MGS official manuals; Doctrine 024; GAME_OVER_DESIGN.md",
+      "acceptance": "Life failure modal, safe non-destructive Continue and exit, native keyboard/controller, no save on failure; only verified required-objective failure and real final countdown cause mission failure; original audio/VO and final title handoff.",
+      "status": "partial",
+      "evidence": "Implemented life-zero modal, paused input, non-destructive reload and source-tested state; provisional original synthesized cue. Other failure triggers reserved, not wired; native tests and finished presentation pending.",
+      "verification": "source_checked"
     }
   ]
 }

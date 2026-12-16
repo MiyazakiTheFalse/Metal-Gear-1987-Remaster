@@ -11,6 +11,7 @@
 #include "MGBoxRules.h"
 #include "MGBinocularRules.h"
 #include "MGRoofRules.h"
+#include "MGFailureRules.h"
 #include "MGPlayerCharacter.generated.h"
 
 class USpringArmComponent;
@@ -46,6 +47,9 @@ public:
     float GetNoiseFactor() const;
     StealthFeedback::Surface GetFootstepSurface() const;
     float GetHealth() const { return Health; }
+    bool IsGameOver()const{return FailureFlow.Active();}
+    const Failure::Flow& GetFailureFlow()const{return FailureFlow;}
+    void BeginGameOver(Failure::Reason Reason);
     float GetMaxHealth() const {return MaxHealth;}
     void SetRescueClass(unsigned Rank,bool RestoreFull=false);
     void RestoreTransferHealth(float Value) { Health=FMath::IsFinite(Value)?FMath::Clamp(Value,1.f,MaxHealth):MaxHealth; }
@@ -172,6 +176,9 @@ private:
     bool bSprinting = false;
     float ShoulderSign = 1.f;
     int32 QualityPreset = 0;
+    Failure::Flow FailureFlow;
+    void NavigateGameOver();
+    void ConfirmGameOver();
     float Health = 100.f;
     float MaxHealth = 100.f;
     float MeleeNextTime = 0.f;

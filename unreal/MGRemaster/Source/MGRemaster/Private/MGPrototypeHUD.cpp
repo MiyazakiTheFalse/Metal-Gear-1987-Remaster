@@ -65,6 +65,29 @@ void AMGPrototypeHUD::DrawHUD()
     const float UiScale = FMath::Clamp(Height / 900.f, 0.76f, 1.20f);
     const UMGEquipmentComponent* Equip = Player->GetEquipment();
 
+    if(Player->IsGameOver()){
+        const auto& FailureState=Player->GetFailureFlow();
+        const float PanelW=FMath::Min(Width-2*Margin,660.f*UiScale);
+        const float Left=(Width-PanelW)*.5f;
+        DrawRect(FLinearColor(.012f,.016f,.017f,1.f),0,0,Width,Height);
+        DrawRect(FLinearColor(.17f,.035f,.04f,1.f),Left,Height*.19f,PanelW,3.f*UiScale);
+        DrawText(TEXT("OPERATION INTRUDE N313 / FOXHOUND"),HudMuted,Left,Height*.15f,nullptr,.95f*UiScale,false);
+        DrawText(TEXT("GAME OVER"),HudRed,Left,Height*.24f,nullptr,3.2f*UiScale,false);
+        const TCHAR* Cause=FailureState.Cause==Failure::Reason::Life?TEXT("SNAKE DOWN"):
+            FailureState.Cause==Failure::Reason::RequiredHostage?TEXT("REQUIRED HOSTAGE LOST"):TEXT("ESCAPE WINDOW CLOSED");
+        DrawText(Cause,FLinearColor::White,Left,Height*.38f,nullptr,1.15f*UiScale,false);
+        DrawText(TEXT("TRANSMISSION LOST"),HudMuted,Left,Height*.44f,nullptr,.92f*UiScale,false);
+        for(int I=0;I<2;++I){
+            const bool Selected=(I==0)==(FailureState.Selected==Failure::Choice::Continue);
+            const float Y=Height*.55f+I*52.f*UiScale;
+            DrawRect(Selected?FLinearColor(.12f,.18f,.15f,1.f):HudPanel,Left,Y,PanelW,44.f*UiScale);
+            DrawText(I==0?TEXT("CONTINUE  /  LAST CHECKPOINT"):TEXT("EXIT  /  QUIT GAME"),Selected?FLinearColor::White:HudMuted,Left+24.f*UiScale,Y+10.f*UiScale,nullptr,1.f*UiScale,false);
+            if(Selected)DrawRect(HudGreen,Left,Y,4.f*UiScale,44.f*UiScale);
+        }
+        DrawText(TEXT("UP / DOWN OR D-PAD     ENTER / A: CONFIRM"),HudMuted,Left,Height*.82f,nullptr,.85f*UiScale,false);
+        DrawText(TEXT("Checkpoint data is preserved."),HudMuted,Left,Height*.87f,nullptr,.8f*UiScale,false);
+        return;
+    }
     if(Mission&&Mission->IsOpeningIntro()){
         DrawRect(FLinearColor::Black,0,0,Width,Height*.13f);
         DrawRect(FLinearColor::Black,0,Height*.77f,Width,Height*.23f);

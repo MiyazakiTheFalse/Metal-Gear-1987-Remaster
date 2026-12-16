@@ -54,7 +54,7 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 | MENU | P2 | Main menu, New Game/Continue/practice, difficulty, save UI | partial | BUILD |
 | EGGS | P3 | Optional discoveries and series homages | planned | FLOORS |
 | QA | P0 | Full first-act playtest and regression | blocked | BUILD |
-| PASS_BASELINE | P0 | Playable major implementation baseline for refinement passes | planned | BUILD, SOURCE, INV, RANK, CARDS, WEAPONS, TOOLS, GAS, CHARGES, FLOORS, INSERT, EARLY, MERC, CAPTURE, PRISON, GUNNER, TRACKER, BASEMENT, DOGS, SECURITY, DISGUISE, UTILITY, KID, MOVEMENT, CODEC, ROOF, HIND, DESERT1, TANK, DOZER, B2, FIRE, MADNAR, BRAD, TUNNELS, DESERT2, WATER, DUCK, TX55, FINAL, QA |
+| PASS_BASELINE | P0 | Playable major implementation baseline for refinement passes | planned | BUILD, SOURCE, INV, RANK, CARDS, WEAPONS, TOOLS, GAS, CHARGES, FLOORS, INSERT, EARLY, MERC, CAPTURE, PRISON, GUNNER, TRACKER, BASEMENT, DOGS, SECURITY, DISGUISE, UTILITY, KID, MOVEMENT, CODEC, ROOF, HIND, DESERT1, TANK, DOZER, B2, FIRE, MADNAR, BRAD, TUNNELS, DESERT2, WATER, DUCK, TX55, FINAL, QA, FAILURE |
 | PASS_NUANCE | P1 | Game design nuance pass (whole campaign) | planned | PASS_BASELINE |
 | PASS_UX | P1 | User experience pass (whole campaign) | planned | PASS_BASELINE |
 | PASS_LEVEL | P1 | Level design pass (whole campaign) | planned | PASS_BASELINE |
@@ -65,5 +65,6 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 | PASS_ART | P1 | Art production pass (whole campaign) | planned | PASS_BASELINE, ART |
 | PASS_SOUND | P1 | Sound design pass (whole campaign) | planned | PASS_BASELINE, AUDIO |
 | PASS_LIGHT | P1 | Lighting pass (whole campaign) | planned | PASS_BASELINE |
+| FAILURE | P1 | Game Over, checkpoint Continue, failure taxonomy and series presentation | partial | BUILD, MENU |
 
 For subsequent passes update the JSON and regenerate this view with `python tools/validate_remake_backlog.py --write`. Run the validator without flags to verify the view. Source-only testing is not UE playtesting.

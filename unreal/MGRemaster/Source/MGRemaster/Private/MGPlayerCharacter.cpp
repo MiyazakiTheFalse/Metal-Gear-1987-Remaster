@@ -32,6 +32,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/GameUserSettings.h"
 #include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetSystemLibrary.h"
 #include "UObject/ConstructorHelpers.h"
 
 AMGPlayerCharacter::AMGPlayerCharacter()
@@ -138,6 +139,7 @@ void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void AMGPlayerCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if(IsGameOver())return;
     if(bBinocularActive){
         if(!Binoculars::Continue(true,CanUseBinoculars(),FMath::Abs(MoveForwardIntent)>.1f||FMath::Abs(MoveRightIntent)>.1f,IsCombatAlertActive()))
             ExitBinoculars();
@@ -349,6 +351,8 @@ void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     FInputActionBinding& CodecBinding =
         Input->BindAction("Codec", IE_Pressed, this, &AMGPlayerCharacter::ToggleCodec);
     CodecBinding.bExecuteWhenPaused = true;
+    Input->BindAction("FailureNavigate",IE_Pressed,this,&AMGPlayerCharacter::NavigateGameOver).bExecuteWhenPaused=true;
+    Input->BindAction("FailureConfirm",IE_Pressed,this,&AMGPlayerCharacter::ConfirmGameOver).bExecuteWhenPaused=true;
 }
 bool AMGPlayerCharacter::CanUseRoofTransfer() const
 {
@@ -634,7 +638,7 @@ void AMGPlayerCharacter::ToggleMissionLog()
 
 void AMGPlayerCharacter::RequestNewCampaign()
 {
-    if(!GetWorld())return;
+    if(IsGameOver()||!GetWorld())return;
     const double Now=GetWorld()->GetRealTimeSeconds();
     if(NewCampaignConfirmUntil<=0.||Now>NewCampaignConfirmUntil){
         NewCampaignConfirmUntil=Now+5.;
@@ -646,6 +650,7 @@ void AMGPlayerCharacter::RequestNewCampaign()
 }
 void AMGPlayerCharacter::RestartRescue()
 {
+    if(IsGameOver())return;
     if (AMGGrayFoxMission* Mission = Cast<AMGGrayFoxMission>(
         UGameplayStatics::GetActorOfClass(this, AMGGrayFoxMission::StaticClass())))
     {
@@ -1265,7 +1270,7 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
                                      AController* Instigator, AActor* Causer)
 {
     const float Accepted = Super::TakeDamage(Amount, Event, Instigator, Causer);
-    if (Amount <= 0.f || Health <= 0.f) return Accepted;
+    if (!FMath::IsFinite(Amount)||Amount<=0.f||Health<=0.f||IsGameOver())return Accepted;
     if(bBinocularActive)ExitBinoculars();
     if(bBoxRequested)ExitBox();
     Uniforms.Cancel();
@@ -1277,18 +1282,45 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
     }
     HurtVisualTimer=.32f;
     Health = FMath::Max(0.f, Health - Amount);
-    NotifyFeedback(Health <= 0.f ? TEXT("SNAKE DOWN — RELOADING CHECKPOINT")
-                                  : TEXT("INJURED — TAKE COVER"), TEXT("hurt"));
-    if (Health <= 0.f && GetWorld())
-    {
-        // A full failure flow will add death animation/AI reset; checkpoint
-        // reload retains the versioned mission save.
-        UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")));
-    }
+    if(Health<=0.f)BeginGameOver(Failure::Reason::Life);
+    else NotifyFeedback(TEXT("INJURED — TAKE COVER"),TEXT("hurt"));
     return Accepted;
 }
 
 
+void AMGPlayerCharacter::BeginGameOver(Failure::Reason Reason){
+    if(!GetWorld()||!FailureFlow.Start(Reason))return;
+    if(bBinocularActive)ExitBinoculars();
+    if(bBoxRequested)ExitBox();
+    Uniforms.Cancel();Evasion.Cancel();FireInputState.Release();
+    CloseEquipmentWindows();bCodecOpen=false;bShowMissionLog=false;
+    bAiming=false;bSprinting=false;MoveForwardIntent=MoveRightIntent=0.f;
+    GetCharacterMovement()->StopMovementImmediately();ConsumeMovementInputVector();
+    SetOpeningCinematic(true);
+    ApplyMenuTimeState();
+    // Failure owns the modal screen. Never write or delete a save here.
+    NotifyFeedback(TEXT("MISSION FAILED / TRANSMISSION LOST"),TEXT("game_over"));
+    UGameplayStatics::SetGamePaused(this,true);
+}
+void AMGPlayerCharacter::NavigateGameOver(){
+    if(!IsGameOver()||FailureFlow.Committed)return;
+    FailureFlow.Navigate();NotifyFeedback(TEXT(""),TEXT("menu"));
+}
+void AMGPlayerCharacter::ConfirmGameOver(){
+    if(!GetWorld()||!FailureFlow.Confirm())return;
+    if(FailureFlow.Selected==Failure::Choice::Exit){
+        // No functional title menu exists yet. This explicitly labelled option quits.
+        if(auto* PC=Cast<APlayerController>(Controller)){
+            UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
+        }else FailureFlow.RetryInput();
+        return;
+    }
+    // Unlike the destructive developer F9 path, reload preserves every slot.
+    const bool Practice=GetWorld()->URL.HasOption(TEXT("RescuePractice"));
+    UGameplayStatics::SetGamePaused(this,false);
+    UGameplayStatics::SetGlobalTimeDilation(this,1.f);
+    UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,Practice?TEXT("RescuePractice"):TEXT(""));
+}
 bool AMGPlayerCharacter::IsCombatAlertActive() const
 {
     if (!GetWorld()) return false;
@@ -1323,6 +1355,7 @@ void AMGPlayerCharacter::ApplyMenuTimeState()
 
 void AMGPlayerCharacter::ToggleCodec()
 {
+    if(IsGameOver())return;
     if(bBinocularActive)ExitBinoculars();
     if(bOpeningCinematic)return;
     if(Evasion.Running())return;

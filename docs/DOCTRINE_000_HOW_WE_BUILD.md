@@ -92,3 +92,7 @@ The ten [production review passes](PRODUCTION_REVIEW_PASSES.md) are binding acce
 ## Binding central creative principle
 
 **Depth through interaction, rather than complexity through accumulation.** User-approved 2026-12-16; applies game-wide to every discipline, mechanic, area, encounter, narrative beat and review pass. [Doctrine 024 — Interaction depth](DOCTRINE_024_INTERACTION_DEPTH.md) defines the required design test. Prefer a compact vocabulary of reusable, causally connected systems. Design for possibilities, not prescribed solutions; reward ingenuity, not obedience. Fidelity, accessibility, safety and actual evidence remain binding. Never mistake more features, rooms, enemies, assets or scripted phases for depth.
+
+## Failure is part of game design
+
+[Game Over design](GAME_OVER_DESIGN.md) is binding for campaign failure and recovery. Explicit, source-justified failure only; detection, missed optional rewards and failed practice do not arbitrarily terminate the mission. Never delete or replace a checkpoint during failure or Continue. Review series conventions across UI, UX, sound, cinematics and pacing.
