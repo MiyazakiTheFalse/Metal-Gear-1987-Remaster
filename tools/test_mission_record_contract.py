@@ -29,7 +29,11 @@ class MissionRecordContract(unittest.TestCase):
     def test_failure_and_journal_are_not_completion(self):
         hud=private("MGPrototypeHUD.cpp")
         self.assertIn("TRANSMISSION LOST / ATTEMPT RECORD",hud)
-        self.assertIn("RescueIntel.Append(Mission->GetMissionRecordLines())",hud)
+        self.assertIn("MissionRecord::JournalSlice",hud)
+        self.assertIn("MissionRecord::JournalNext",private("MGPlayerCharacter.cpp"))
+        self.assertIn("Equip->IsItemWindowOpen()||Equip->IsWeaponWindowOpen()",hud)
+        self.assertIn("J / D-PAD UP: CLOSE",hud)
+        self.assertNotIn("RescueIntel.Append(Mission->GetMissionRecordLines())",hud)
         mission=private("MGGrayFoxMission.cpp")
         self.assertIn('TEXT("PARTIAL HISTORY")',mission)
         self.assertIn('TEXT("PRACTICE")',mission)

@@ -647,7 +647,13 @@ void AMGPlayerCharacter::Interact()
 
 void AMGPlayerCharacter::ToggleMissionLog()
 {
-    if (!bCodecOpen) bShowMissionLog = !bShowMissionLog;
+    if(bCodecOpen||IsGameOver()||bTitleScreen||bOpeningCinematic)return;
+    const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass()));
+    if(!Mission){bShowMissionLog=false;MissionLogPage=0;return;}
+    const unsigned IntelCount=unsigned(Mission->GetRescueIntelLines().Num()+Mission->GetLateContactIntelLines().Num()+(!Mission->GetMissionLogText().IsEmpty()?1:0));
+    const unsigned RecordCount=unsigned(Mission->GetMissionRecordLines().Num());
+    MissionLogPage=MissionRecord::JournalNext(bShowMissionLog?MissionLogPage:0u,IntelCount,RecordCount);
+    bShowMissionLog=MissionLogPage!=0;
 }
 
 void AMGPlayerCharacter::RequestNewCampaign()
@@ -1350,7 +1356,7 @@ void AMGPlayerCharacter::BeginGameOver(Failure::Reason Reason){
     if(bBinocularActive)ExitBinoculars();
     if(bBoxRequested)ExitBox();
     Uniforms.Cancel();Evasion.Cancel();FireInputState.Release();
-    CloseEquipmentWindows();bCodecOpen=false;bShowMissionLog=false;
+    CloseEquipmentWindows();bCodecOpen=false;bShowMissionLog=false;MissionLogPage=0;
     bAiming=false;bSprinting=false;MoveForwardIntent=MoveRightIntent=0.f;
     GetCharacterMovement()->StopMovementImmediately();ConsumeMovementInputVector();
     SetOpeningCinematic(true);

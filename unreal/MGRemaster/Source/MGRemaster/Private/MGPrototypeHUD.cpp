@@ -544,21 +544,33 @@ void AMGPrototypeHUD::DrawHUD()
             DrawRect(HudPanel,Margin,Margin+228.f*UiScale,340.f*UiScale,26.f*UiScale);
             DrawText(Routes,HudGreen,Margin+12.f*UiScale,Margin+233.f*UiScale,nullptr,.76f*UiScale,false);
         }
-        const FString Intel = Mission->GetMissionLogText();
-        if (Player->IsMissionLogVisible() && !Player->IsCodecOpen())
+        if (Player->IsMissionLogVisible() && !Player->IsCodecOpen()
+            && !(Equip&&(Equip->IsItemWindowOpen()||Equip->IsWeaponWindowOpen())))
         {
-            auto RescueIntel=Mission->GetRescueIntelLines();
-            RescueIntel.Append(Mission->GetLateContactIntelLines());
-            RescueIntel.Append(Mission->GetMissionRecordLines());
+            TArray<FString> IntelLines;
+            const FString Intel=Mission->GetMissionLogText();
+            if(!Intel.IsEmpty())IntelLines.Add(Intel);
+            IntelLines.Append(Mission->GetRescueIntelLines());
+            IntelLines.Append(Mission->GetLateContactIntelLines());
+            const auto RecordLines=Mission->GetMissionRecordLines();
+            const auto Page=MissionRecord::JournalSlice(Player->GetMissionLogPage(),unsigned(IntelLines.Num()),unsigned(RecordLines.Num()));
+            const auto& Lines=Page.Record?RecordLines:IntelLines;
             const float Row=19.f*UiScale;
-            const float PanelHeight=(RescueIntel.Num()+2)*Row+12.f*UiScale;
+            const float PanelHeight=(float(Page.Count)+3.f)*Row+12.f*UiScale;
             const float Top=Height-126.f*UiScale-PanelHeight;
+            const float TextX=Margin+12.f*UiScale,TextWidth=Width-2.f*Margin-24.f*UiScale;
             DrawRect(HudPanel,Margin,Top,Width-2.f*Margin,PanelHeight);
-            DrawText(Mission->GetRescueStatusText(),HudGreen,Margin+12.f*UiScale,Top+6.f*UiScale,nullptr,.78f*UiScale,false);
-            if(!Intel.IsEmpty())
-                DrawText(Intel,HudMuted,Margin+12.f*UiScale,Top+6.f*UiScale+Row,nullptr,.78f*UiScale,false);
-            for(int32 I=0;I<RescueIntel.Num();++I)
-                DrawText(RescueIntel[I],FLinearColor::White,Margin+12.f*UiScale,Top+6.f*UiScale+(I+2)*Row,nullptr,.78f*UiScale,false);
+            auto JournalLine=[&](const FString& Line,const FLinearColor& Color,float Y){
+                float W=0.f,H=0.f,Scale=.78f*UiScale;
+                GetTextSize(Line,W,H,nullptr,Scale);
+                if(W>TextWidth&&TextWidth>0.f)Scale*=TextWidth/W;
+                DrawText(Line,Color,TextX,Y,nullptr,Scale,false);
+            };
+            JournalLine(FString::Printf(TEXT("FIELD JOURNAL / %s  %u/%u"),Page.Record?TEXT("RECORD"):TEXT("INTEL"),Page.Number,Page.Total),HudGreen,Top+6.f*UiScale);
+            JournalLine(Mission->GetRescueStatusText(),HudMuted,Top+6.f*UiScale+Row);
+            for(unsigned I=0;I<Page.Count;++I)
+                JournalLine(Lines[int32(Page.Start+I)],FLinearColor::White,Top+6.f*UiScale+(float(I)+2.f)*Row);
+            JournalLine(Page.Number==Page.Total?TEXT("J / D-PAD UP: CLOSE"):TEXT("J / D-PAD UP: NEXT PAGE"),HudGreen,Top+6.f*UiScale+(float(Page.Count)+2.f)*Row);
         }
         const FString Cue = Mission->GetRecentDialogue();
         if (!Cue.IsEmpty())

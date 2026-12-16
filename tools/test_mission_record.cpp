@@ -14,6 +14,21 @@ int main(){
         t.Advance(100.,false);t.Advance(-1.,true);t.Advance(std::numeric_limits<double>::quiet_NaN(),true);
         assert(std::abs(t.FieldSeconds-10.)<.000001);
     }
+    // Every line is reachable exactly once, including empty and shrinking sections.
+    for(unsigned intel=0;intel<31;++intel)for(unsigned record=0;record<21;++record){
+        unsigned i=0,r=0,page=0,visited=0;
+        while((page=JournalNext(page,intel,record))!=0){
+            auto slice=JournalSlice(page,intel,record);
+            assert(slice.Count<=JournalRows&&slice.Number==page);
+            if(slice.Record){assert(slice.Start==r);r+=slice.Count;}
+            else{assert(slice.Start==i);i+=slice.Count;}
+            ++visited;
+        }
+        assert(i==intel&&r==record&&visited==JournalTotal(intel,record));
+    }
+    assert(JournalNext(99,1,4)==0);
+    assert(JournalSlice(99,1,4).Record&&JournalSlice(99,1,4).Count==4);
+    assert(JournalSlice(0,3,4).Number==0);
     SightLatch latch;
     assert(!latch.Observe(false,false)&&!latch.Observe(true,false));
     assert(latch.Observe(true,true)&&!latch.Observe(true,true));

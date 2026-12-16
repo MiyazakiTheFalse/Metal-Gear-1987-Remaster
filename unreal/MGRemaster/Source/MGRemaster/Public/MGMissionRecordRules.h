@@ -31,6 +31,23 @@ struct State {
         return s;
     }
 };
+// Bounded journal pages: intelligence first, record second. Zero is closed.
+constexpr unsigned JournalRows=5;
+constexpr unsigned JournalPages(unsigned rows){return rows?1+(rows-1)/JournalRows:1;}
+constexpr unsigned JournalTotal(unsigned intel,unsigned record){return JournalPages(intel)+JournalPages(record);}
+constexpr unsigned JournalNext(unsigned current,unsigned intel,unsigned record){
+    return current>=JournalTotal(intel,record)?0:current+1;
+}
+struct JournalPage{bool Record=false;unsigned Start=0,Count=0,Number=0,Total=0;};
+inline JournalPage JournalSlice(unsigned current,unsigned intel,unsigned record){
+    const unsigned total=JournalTotal(intel,record);
+    if(!current)return {};
+    const unsigned page=std::min(current,total),ip=JournalPages(intel);
+    const bool stats=page>ip;
+    const unsigned start=(stats?page-ip-1:page-1)*JournalRows;
+    const unsigned rows=stats?record:intel;
+    return {stats,start,start<rows?std::min(JournalRows,rows-start):0u,page,total};
+}
 // Per-guard confirmed visual event, once per continuous memory episode.
 // Mere suspicion, noise or being struck is not itself a confirmed sighting.
 struct SightLatch{

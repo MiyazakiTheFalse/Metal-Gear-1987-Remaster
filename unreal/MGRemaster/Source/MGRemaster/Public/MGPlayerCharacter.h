@@ -42,6 +42,7 @@ public:
     FString GetDuckAimHint() const;
     bool IsSprinting() const { return bSprinting && !bIsCrouched && !bAiming; }
     bool IsMissionLogVisible() const { return bShowMissionLog; }
+    unsigned GetMissionLogPage() const { return MissionLogPage; }
     bool IsCodecOpen() const { return bCodecOpen; }
     FString GetCodecStatus() const { return CodecStatus; }
     int32 GetTransceiverChannel() const { return TransceiverChannel; }
@@ -181,6 +182,7 @@ private:
     FString CodecStatus;
     int32 TransceiverChannel = 0; // 0: Kyle Schneider 120.79, 1: Big Boss 120.85
     bool bShowMissionLog = false;
+    unsigned MissionLogPage=0;
     bool bAiming = false;
     bool bSprinting = false;
     float ShoulderSign = 1.f;
