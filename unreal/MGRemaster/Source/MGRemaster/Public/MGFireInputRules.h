@@ -1,17 +1,29 @@
 #pragma once
+#include <algorithm>
+#include <cmath>
+// Fictional gameplay cadence; seconds are prototype tuning, not weapon specifications.
 namespace FireInput {
+constexpr float HandgunInterval=.38f, SmgInterval=.24f;
 struct State {
     bool Held=false;
-    float Remaining=0.f;
-    void Press(bool automatic){Held=automatic;Remaining=.24f;}
+    float Remaining=0.f, ShotRemaining=0.f;
+    bool Ready()const{return ShotRemaining<=.00001f;}
+    void Press(bool automatic){Held=automatic;Remaining=SmgInterval;}
+    // Releasing, re-pressing, holstering and UI transitions cannot erase recovery.
     void Release(){Held=false;}
+    void RecordShot(bool automatic){
+        ShotRemaining=automatic?SmgInterval:HandgunInterval;
+        if(Held)Remaining=SmgInterval;
+    }
     bool Step(float dt,bool allowed){
-        if(!allowed){Release();return false;}
+        if(!allowed)Release();
+        if(!std::isfinite(dt)||dt<=0.f)return false;
+        ShotRemaining=std::max(0.f,ShotRemaining-dt);
         if(!Held)return false;
-        Remaining-=dt>0.f?dt:0.f;
-        if(Remaining>0.f)return false;
+        Remaining=std::max(0.f,Remaining-dt);
+        if(Remaining>.00001f||!Ready())return false;
         // At most one input event per frame; no backlog after stalls.
-        Remaining=.24f;
+        Remaining=SmgInterval;
         return true;
     }
 };

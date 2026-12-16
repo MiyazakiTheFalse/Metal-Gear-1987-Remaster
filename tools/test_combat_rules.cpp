@@ -18,6 +18,8 @@ int main(){
   assert(e.Start(true));e.Cancel();assert(!e.Running()&&!e.Start(true));
   std::printf("%.0f Hz: active %.3fs; conservative idealised travel %.1f cm\n",hz,t,travel);
  }
+ static_assert(Combat::ShotDamage(false,true)==100.f&&Combat::ShotDamage(true,true)==60.f);
+ static_assert(Combat::ShotDamage(false,false)==100.f&&Combat::ShotDamage(true,false)==100.f);
  assert(!Combat::Engaged(false,6800,0));assert(Combat::Engaged(true,6800,0));
  assert(!Combat::Engaged(true,6740,0));assert(!Combat::Engaged(true,8000,960));
  assert(Combat::MuzzleBlocked(true,true,false));assert(!Combat::MuzzleBlocked(true,true,true));

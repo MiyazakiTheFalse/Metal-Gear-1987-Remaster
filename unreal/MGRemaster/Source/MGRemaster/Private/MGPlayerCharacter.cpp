@@ -970,11 +970,13 @@ void AMGPlayerCharacter::FireStun()
     const bool bHit=ResolveAim(MuzzleHit,bBlocked);
     if(bBlocked){NotifyFeedback(TEXT("MUZZLE BLOCKED — REPOSITION"),TEXT("denied"));return;}
     const bool bSmg=Equipment->IsSmgEquipped();
+    if(!FireInputState.Ready())return; // A denied shot spends no stock and emits no cue.
     if (!(bSmg?Equipment->ConsumeSmgRound():Equipment->ConsumeHandgunRound()))
     {
         NotifyFeedback(TEXT("OUT OF AMMUNITION"), TEXT("denied"));
         return;
     }
+    FireInputState.RecordShot(bSmg);
     FireVisualTimer=.16f;
     const bool bQuiet=StealthFeedback::QuietShot(!bSmg,Equipment->IsItemEquipped(TEXT("SILENCER")));
     NotifyFeedback(bSmg?TEXT("SMG FIRED"):bQuiet?TEXT("HANDGUN / QUIET SHOT"):TEXT("HANDGUN FIRED"),
@@ -982,7 +984,7 @@ void AMGPlayerCharacter::FireStun()
     if(bQuiet)QuietShotTimer=.55f;
     else CombatNoiseTimer=FMath::Max(CombatNoiseTimer,bSmg?0.95f:0.55f);
     if(bHit&&MuzzleHit.GetActor())
-        UGameplayStatics::ApplyDamage(MuzzleHit.GetActor(),100.f,Controller,this,UDamageType::StaticClass());
+        UGameplayStatics::ApplyDamage(MuzzleHit.GetActor(),Combat::ShotDamage(bSmg,MuzzleHit.GetActor()->IsA<AMGGuardActor>()),Controller,this,UDamageType::StaticClass());
 }
 
 void AMGPlayerCharacter::NotifyFeedback(const FString& Message, FName CueName)

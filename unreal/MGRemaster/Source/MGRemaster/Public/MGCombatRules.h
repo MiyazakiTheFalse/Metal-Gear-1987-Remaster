@@ -6,6 +6,8 @@
 namespace Combat {
 constexpr float EvadeSeconds=.46f, EvadeCooldown=.85f, EvadeSpeed=700.f, EvadeAcceleration=4800.f;
 constexpr float NormalAcceleration=1800.f, AimClearance=5.f;
+// Keep authored boss credit unchanged; ordinary guards use differentiated stock costs.
+constexpr float ShotDamage(bool smg,bool ordinaryGuard){return smg&&ordinaryGuard?60.f:100.f;}
 struct Evade {
     float Active=0.f, Cooldown=0.f;
     bool Running()const{return Active>0.f;}
