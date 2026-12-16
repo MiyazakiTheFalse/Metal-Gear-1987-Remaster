@@ -290,8 +290,10 @@ static void layout(){
         assert(reach({51500,0},{58400,160}));
         assert(reach({58400,160},{42500,-460}));
         assert(reach({58400,160},{59200,-500}));
-        assert(reach({58400,160},{60400,160}));
-        assert(reach({60400,160},{63400,160}));
+        // The independent south-lane flood cannot end on the north half of the refuge.
+        const Point refuge{60400,north?160:-160};
+        assert(reach({58400,160},refuge));
+        assert(reach(refuge,{63400,160}));
         assert(reach({63400,160},{42500,-460}));
     }
     static_assert(Ground(38200,200,-11)&&!Upstairs(38200,200,-11));
