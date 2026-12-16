@@ -25,6 +25,7 @@
 #include "MGTank.h"
 #include "MGCodecExpansion.h"
 #include "MGGrayFoxSaveGame.h"
+#include "MGLateCampaignIntegration.h"
 #include "MGPlayerCharacter.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SceneComponent.h"
@@ -419,13 +420,12 @@ void AMGGrayFoxMission::BeginPlay()
                 const auto LandingPoint=OnSecond?B2Drain::SecondArrival:InBasement?B2Drain::BasementArrival:B2Drain::Landing(OnWorksRoof);
                 SavedPosition=FVector(LandingPoint.X,LandingPoint.Y,(OnSecond?B2Drain::SecondZ:InBasement?-B2Drain::Rise:OnWorksRoof?B2Drain::Rise:0)-11);
             }
-            // Only earned dry refuge positions may restore this far east; wet saves fall back to the lift.
-            if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&B2Drain::Has(WorksProgress,B2Drain::OnSecond)){
+            // Validated local recovery pads; never restore a raw wet or obstructed position.
+            if(bB2Admitted&&RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&B2Drain::Has(WorksProgress,B2Drain::OnSecond)){
                 const auto P=Save->CheckpointLocation;
-                if(Flooded::SafeRestore(FloodedProgress,P.X,P.Y,P.Z))SavedPosition=P;
-                if(Duck::Has(DuckProgress,Duck::Ready)&&Duck::Local(P.X,P.Y,P.Z))SavedPosition=FVector(Duck::Anchor.X,Duck::Anchor.Y,B2Drain::SecondZ-11);
-                if(TX55::Has(TX55Progress,TX55::Brief)&&TX55::Local(P.X,P.Y,P.Z))SavedPosition=FVector(TX55::Anchor.X,TX55::Anchor.Y,B2Drain::SecondZ-11);
-                if(EscapeRehearsal::Has(EscapeRehearsalProgress,EscapeRehearsal::Ready)&&EscapeRehearsal::Local(P.X,P.Y,P.Z))SavedPosition=FVector(EscapeRehearsal::Anchor.X,EscapeRehearsal::Anchor.Y,B2Drain::SecondZ-11);
+                const auto Pad=LateCampaign::Resume({LateContacts,BradProgress,DesertTwoProgress,FloodedProgress,DuckProgress,TX55Progress,EscapeRehearsalProgress},
+                    bB2Admitted,true,WorksProgress,bLauncherOwned,P.X,P.Y,P.Z);
+                SavedPosition=FVector(Pad.X,Pad.Y,B2Drain::SecondZ-11);
             }
             // Only exact, earned service-link landings can override the ordinary anchor.
             if(LateContact::Has(LateContacts,LateContact::LinkOpen)){
@@ -546,7 +546,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
             Dialogue=TEXT("Equipment confiscated. Find a way out.");
         else if(bReturningFromTransfer)Dialogue=TEXT("TRANSFER 047 / Returned to the quay.");
         else if(bB2Admitted&&B2Drain::District(SavedPosition.X,SavedPosition.Y,SavedPosition.Z))
-            Dialogue=B2Drain::Has(WorksProgress,B2Drain::OnSecond)?TEXT("Second-floor lift checkpoint restored."):B2Drain::Has(WorksProgress,B2Drain::Below)?TEXT("Basement checkpoint restored."):
+            Dialogue=B2Drain::Has(WorksProgress,B2Drain::OnSecond)?TEXT("Second-floor safe checkpoint restored."):B2Drain::Has(WorksProgress,B2Drain::Below)?TEXT("Basement checkpoint restored."):
                 B2Drain::Has(WorksProgress,B2Drain::OnRoof)?
                 TEXT("North lift / Roof checkpoint restored."):TEXT("Lift junction / First floor checkpoint restored.");
         else if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt))Dialogue=TEXT("Courtyard checkpoint restored.");

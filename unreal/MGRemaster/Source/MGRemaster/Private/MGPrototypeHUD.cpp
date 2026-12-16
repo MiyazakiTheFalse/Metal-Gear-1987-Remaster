@@ -21,6 +21,7 @@
 #include "MGHindD.h"
 #include "MGFireTrooper.h"
 #include "MGPlayerCharacter.h"
+#include "MGLateCampaignIntegration.h"
 #include "Engine/Canvas.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -187,13 +188,22 @@ void AMGPrototypeHUD::DrawHUD()
         const bool RoofZone=UpperZone&&!CourtZone&&Player->GetActorLocation().X>=17750.;
         const bool Security=!OpeningZone&&!UpperZone&&Player->GetActorLocation().X>=5600.;
         const bool Annex=!UpperZone&&!OpeningZone&&Player->GetActorLocation().X>1400.&&!Security;
-        const float Left=WorksZone?float(WorksFloor.X-WorksFloor.W/2):B2Zone?float(B2Entry::Start):TankZone?float(TankGame::Start):DesertZone?float(Desert::Start):CourtZone?23000.f:Loft?-8300.f:RoofZone?17750.f:UpperZone?float(UpperWing::MinX):OpeningZone?float(Exterior::MinX):Security?5600.f:Annex?1400.f:-1250.f;
+        const float Left=WorksSecond?float(LateCampaign::RadarLeft(SurveyAt.X)):WorksZone?float(WorksFloor.X-WorksFloor.W/2):B2Zone?float(B2Entry::Start):TankZone?float(TankGame::Start):DesertZone?float(Desert::Start):CourtZone?23000.f:Loft?-8300.f:RoofZone?17750.f:UpperZone?float(UpperWing::MinX):OpeningZone?float(Exterior::MinX):Security?5600.f:Annex?1400.f:-1250.f;
         const bool Landing=Player->GetActorLocation().X>10020.f||(Mission&&Annex3::LandingOpen(Mission->GetAnnexProgress()));
-        const float Span=WorksZone?float(WorksFloor.W):B2Zone?float(B2Entry::End-B2Entry::Start):TankZone?float(TankGame::End-TankGame::Start):DesertZone?float(Desert::End-Desert::Start):CourtZone?2800.f:Loft?4550.f:RoofZone?float(Roof::End-17750):UpperZone?float(UpperWing::MaxX-UpperWing::MinX):OpeningZone?float(Opening::MaxX-Exterior::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
+        const float Span=WorksSecond?float(LateCampaign::RadarSpan):WorksZone?float(WorksFloor.W):B2Zone?float(B2Entry::End-B2Entry::Start):TankZone?float(TankGame::End-TankGame::Start):DesertZone?float(Desert::End-Desert::Start):CourtZone?2800.f:Loft?4550.f:RoofZone?float(Roof::End-17750):UpperZone?float(UpperWing::MaxX-UpperWing::MinX):OpeningZone?float(Opening::MaxX-Exterior::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
         const float Half=RoofZone?1400.f:Loft?1420.f:UpperZone?1000.f:OpeningZone?float(Opening::Half):Security?1000.f:Annex?1600.f:500.f;
         const float CentreY=RoofZone?400.f:Loft?2300.f:OpeningZone?float(Opening::CentreY):Annex?-360.f:0.f;
         auto Plot=[&](float X,float Y,float W,float D,FLinearColor Color)
         {
+            if(WorksSecond){
+                const auto Clip=LateCampaign::Clip({X-W*.5,X+W*.5,Y-D*.5,Y+D*.5},
+                    {Left,Left+Span,CentreY-Half,CentreY+Half});
+                if(!LateCampaign::Visible(Clip))return;
+                const float A=float((Clip.Right-Clip.Left)*RW/Span),B=float((Clip.Top-Clip.Bottom)*RH/(2*Half));
+                const float PX=float(X0+(Clip.Left-Left)*RW/Span),PY=float(Y0+(Clip.Bottom-CentreY+Half)*RH/(2*Half));
+                DrawRect(Color,PX,PY,FMath::Min(FMath::Max(1.f,A),X0+RW-PX),FMath::Min(FMath::Max(1.f,B),Y0+RH-PY));
+                return;
+            }
             if (X<Left || X>Left+Span || FMath::Abs(Y-CentreY)>Half) return;
             const float A=FMath::Max(1.f,W*RW/Span);
             const float B=FMath::Max(1.f,D*RH/(2*Half));
@@ -208,7 +218,8 @@ void AMGPrototypeHUD::DrawHUD()
             if(WorksSecond){
                 for(auto R:B2Drain::SecondWalls)WorksRect(R);
                 for(auto R:{FireSector::North,FireSector::South})Plot(R.X,R.Y,R.W,R.D,HudMuted);
-                if(SurveyAt.X>=FireSector::Start)Plot(FireSector::Vent.X,FireSector::Vent.Y,90,90,HudGreen);
+                if(FireSector::InApproach(SurveyAt.X,SurveyAt.Y,SurveyAt.Z))Plot(FireSector::Vent.X,FireSector::Vent.Y,90,90,HudGreen);
+                for(auto R:Flooded::WetZones)Plot(R.X,R.Y,R.W,R.D,FLinearColor(.18f,.38f,.50f,1.f));
             }
             else if(WorksBelow){
                 for(auto R:B2Drain::BasementWalls)WorksRect(R);

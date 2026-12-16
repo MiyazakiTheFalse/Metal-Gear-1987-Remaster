@@ -8,6 +8,7 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGCowardDuckRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGTX55SurveyRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGEscapeRehearsalRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGLateCampaignIntegration.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGKeycardRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGInventoryRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
@@ -317,6 +318,9 @@ static void layout(){
         assert(reach(EscapeRehearsal::Anchor,routeMarker));
         assert(reach(routeMarker,{78200,160}));
         assert(reach({78200,160},{63400,160}));
+        for(auto pad:{LateCampaign::BradPad,LateCampaign::SurveyPad,LateCampaign::AirKitPad,LateCampaign::RefugePad,LateCampaign::ExitPad}){
+            assert(reach({42500,0},pad)&&reach(pad,{42500,-460}));
+        }
     }
     static_assert(Ground(38200,200,-11)&&!Upstairs(38200,200,-11));
     static_assert(Upstairs(38200,200,589)&&!Ground(38200,200,589));
