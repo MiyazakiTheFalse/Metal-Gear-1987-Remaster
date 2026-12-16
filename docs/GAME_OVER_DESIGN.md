@@ -29,3 +29,7 @@ The project already has doctrines for LIFE/gear, ALERT/EVASION/CAUTION, radio/Co
 ## Verification
 
 Portable tests classify explicit failure and latch selection/confirmation. Native acceptance: life zero from all damage sources, paused HUD and input on keyboard/controller, no repeated damage or checkpoint writes, preserve save bytes before/after failure, Continue from opening/capture/field/practice and transfer, exit confirmation semantics, selected option readability at 720p/1080p, sound cue and no forced delay. Test pause success and no stale menu or movement on reload. Native title menu, voice, finished transition, exact source-dependent failure triggers and packaged acceptance remain pending.
+
+## Track the complete series vocabulary
+
+[Series conventions spreadsheet](../data/series_conventions.csv) tracks 20 expected conventions, their current source or planned state, work/fix IDs and acceptance. It complements, rather than replaces, the 180 production reviews. No row is native-certified. FIX-040 records the interrupted prior restraint work as unfinished; it remains independent of Game Over. Both opening and field save paths reject failed players; failure input is non-consuming when ordinary gameplay shares the same controller keys. Native testing is required for actual paused input arbitration.

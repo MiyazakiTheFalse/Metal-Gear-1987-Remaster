@@ -10,6 +10,7 @@ VALIDATORS = (
     "validate_fix_log.py",
     "validate_production_review.py",
     "validate_series_design_research.py",
+    "validate_series_conventions.py",
     "validate_design_register.py",
     "validate_cutscene_register.py",
     "validate_campaign_balance.py",

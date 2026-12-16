@@ -25,3 +25,5 @@ Use the private archive verified by the room audit. Record witnessed event order
 ## Post-major-implementation review gates
 
 After a working native insertion-to-epilogue baseline and verified mandatory progression, execute the ten [production review passes](PRODUCTION_REVIEW_PASSES.md). The [review worksheet](../data/production_review.csv) contains 170 stage reviews and 10 cross-campaign reviews. Run integrated retests after changes; source validation does not certify any experiential pass.
+
+Failure regression: trigger life depletion from each actual damage category and confirm one paused Game Over, no checkpoint mutation, correct keyboard/controller input and safe Continue or Exit. Detection, scripted capture and optional trial expiration must not enter the global modal. Required-objective triggers remain blocked on source evidence. See GAME_OVER_DESIGN.md.

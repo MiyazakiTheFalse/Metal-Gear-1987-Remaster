@@ -46,3 +46,5 @@ The structural validator checks every stage/pass pair, links to existing issues/
 The [field guide](METAL_GEAR_DESIGN_FIELD_GUIDE.md) defines reusable comparative principles and specific acceptance questions. Each review row now links to the corresponding P IDs; stage focus lives in the [research register](../data/series_design_research.json). Use these alongside its existing task and evidence requirements; research does not mark a pass performed.
 
 All ten passes apply [Doctrine 024 — Interaction depth](DOCTRINE_024_INTERACTION_DEPTH.md). Compare existing-system interactions before requesting new features. Each review must identify the resulting player decision and a counterexample; if there is no meaningful decision, justify the purely expressive or accessibility purpose rather than manufacture busywork.
+
+The [series conventions worksheet](../data/series_conventions.csv) is a cross-disciplinary checklist. Review each convention against its linked fixes, including Game Over, actual title/Continue, distinct warnings, character performances and original radio/music. Do not infer acceptance from a source prototype.

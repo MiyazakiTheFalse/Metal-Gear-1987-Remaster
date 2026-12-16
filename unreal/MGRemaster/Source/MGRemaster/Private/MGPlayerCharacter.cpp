@@ -351,8 +351,11 @@ void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     FInputActionBinding& CodecBinding =
         Input->BindAction("Codec", IE_Pressed, this, &AMGPlayerCharacter::ToggleCodec);
     CodecBinding.bExecuteWhenPaused = true;
-    Input->BindAction("FailureNavigate",IE_Pressed,this,&AMGPlayerCharacter::NavigateGameOver).bExecuteWhenPaused=true;
-    Input->BindAction("FailureConfirm",IE_Pressed,this,&AMGPlayerCharacter::ConfirmGameOver).bExecuteWhenPaused=true;
+    // These share existing controller keys but must not consume ordinary gameplay input.
+    auto& FailureNavigateBinding=Input->BindAction("FailureNavigate",IE_Pressed,this,&AMGPlayerCharacter::NavigateGameOver);
+    FailureNavigateBinding.bExecuteWhenPaused=true;FailureNavigateBinding.bConsumeInput=false;
+    auto& FailureConfirmBinding=Input->BindAction("FailureConfirm",IE_Pressed,this,&AMGPlayerCharacter::ConfirmGameOver);
+    FailureConfirmBinding.bExecuteWhenPaused=true;FailureConfirmBinding.bConsumeInput=false;
 }
 bool AMGPlayerCharacter::CanUseRoofTransfer() const
 {
