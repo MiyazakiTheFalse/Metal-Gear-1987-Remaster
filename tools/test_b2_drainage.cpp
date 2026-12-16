@@ -2,6 +2,7 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGFireSectorRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGFireTrooperRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGLateContactRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGBloodyBradRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGKeycardRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGInventoryRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
@@ -242,6 +243,9 @@ static void layout(){
             auto hit=[&](Rect r){return std::abs(p.X-r.X)<=r.W/2+35&&std::abs(p.Y-r.Y)<=r.D/2+35;};
             for(auto w:SecondWalls)if(hit(w))return false;
             if(hit(Console(SecondReturn))||hit(Console(FireSector::Vent))||hit(Console(FireTrooper::Console))||hit(Console(FireTrooper::Reserve))||hit(Console(LateContact::Scientist))||hit(Console(LateContact::EastLink))||hit({FireTrooper::Actor.X,FireTrooper::Actor.Y,86,86}))return false;
+            if(hit(Console(Brad::Console))||hit(Console(Brad::Reserve)))return false;
+            for(auto p:Brad::Unit)if(hit({p.X,p.Y,100,100}))return false;
+            for(auto r:Brad::Lane)if(hit(r))return false;
             // Both edge routes must remain valid even if both sectors are excluded.
             if(hit(FireSector::North)||hit(FireSector::South))return false;
             if(((p.X>43100&&p.X<44300)||(p.X>=46200&&p.X<=47400))&&(north?p.Y<0:p.Y>0))return false;
@@ -270,6 +274,10 @@ static void layout(){
         assert(reach({42500,0},{46000,680}));
         assert(reach({42500,0},{45900,240}));
         assert(reach({42500,0},{47600,north?800:-800}));
+        assert(reach({42500,0},{48600,-500}));
+        assert(reach({42500,0},{48600,500}));
+        assert(reach({48600,0},{51500,0}));
+        assert(reach({51500,0},{42500,-460}));
     }
     static_assert(Ground(38200,200,-11)&&!Upstairs(38200,200,-11));
     static_assert(Upstairs(38200,200,589)&&!Ground(38200,200,589));

@@ -20,7 +20,7 @@ constexpr bool InRect(Rect r,double x,double y){
     return x>=r.X-r.W*.5&&x<=r.X+r.W*.5&&y>=r.Y-r.D*.5&&y<=r.Y+r.D*.5;
 }
 constexpr bool InApproach(double x,double y,double z){
-    return x>=Start&&B2Drain::Second(x,y,z);
+    return x>=Start&&x<48200&&B2Drain::Second(x,y,z);
 }
 constexpr bool InSector(bool north,double x,double y,double z){
     return InApproach(x,y,z)&&InRect(Sector(north),x,y);

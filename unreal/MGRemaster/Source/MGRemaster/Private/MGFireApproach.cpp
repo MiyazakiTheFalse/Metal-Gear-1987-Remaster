@@ -54,7 +54,7 @@ void AMGGrayFoxMission::CreateThermalApproach(){
     Sign(46000,-890,Z+125,90,TEXT("VENT / NEXT CYCLE ONLY"));
     Sign(46120,790,Z+110,180,TEXT("NORTH SAFE EDGE"));
     Sign(46120,-790,Z+110,180,TEXT("SOUTH SAFE EDGE"));
-    Sign(47900,0,Z+180,180,TEXT("SECURITY ACCESS / NOT IN SERVICE"));
+    Sign(47900,0,Z+180,180,TEXT("PAIRED SECURITY TEST / EAST"));
     for(int X:{46100,46800,47700}){
         auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(X,0,Z+275));
         L->SetIntensity(4700.f);L->SetAttenuationRadius(1150.f);L->SetCastShadows(false);

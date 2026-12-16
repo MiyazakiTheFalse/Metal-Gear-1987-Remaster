@@ -14,6 +14,7 @@
 #include "MGB2DrainageRules.h"
 #include "MGFireSectorRules.h"
 #include "MGLateContactRules.h"
+#include "MGBloodyBradRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -86,6 +87,9 @@ public:
     bool HasWorksMachine() const;
     FString WorksStatus() const;
     FString ThermalStatus() const;
+    FString BradStatus() const;
+    bool IsBradActive() const {return BradCycle.Active;}
+    unsigned GetBradProgress() const {return BradProgress;}
     const AMGFireTrooper* GetFireTrooper() const;
     bool HasB2Admission()const{return bB2Admitted;}
     bool IsB2GateOpen()const{return B2Check.Open;}
@@ -222,6 +226,20 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* SecondUp=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* SecondDown=nullptr;
     FireSector::Cycle ThermalCycle;
+    Brad::Pair BradCycle;
+    unsigned BradProgress=0;
+    UPROPERTY(Transient) AStaticMeshActor* BradConsole=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* BradReserve=nullptr;
+    UPROPERTY(Transient) TArray<AStaticMeshActor*> BradUnits;
+    UPROPERTY(Transient) TArray<AStaticMeshActor*> BradPads;
+    UPROPERTY(Transient) TArray<class UTextRenderComponent*> BradLabels;
+    void CreateBradArena();
+    void TickBrad(float Dt,AMGPlayerCharacter* Player);
+    void RefreshBrad();
+    bool BradReady() const;
+    bool BradVisible(const AMGPlayerCharacter* Player,unsigned Unit) const;
+    bool InteractBrad(AMGPlayerCharacter* Player,bool Reserve);
+    bool TryBradContact(AMGPlayerCharacter* Player,AActor* Contact,bool Clear);
     UPROPERTY(Transient) AStaticMeshActor* HeatVent=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* FireTrialConsole=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* FireReserveConsole=nullptr;

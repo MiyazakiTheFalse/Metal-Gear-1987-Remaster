@@ -480,6 +480,14 @@ void AMGPrototypeHUD::DrawHUD()
                 }
             }
         }
+        if(Brad::Local(Here.X,Here.Y,Here.Z)&&Mission->IsBradActive()){
+            const float X=Width*.27f,Y=Height*.035f;
+            DrawRect(HudPanel,X,Y,Width*.46f,68.f*UiScale);
+            DrawText(TEXT("BLOODY BRAD / OPTIONAL PAIR"),HudAmber,X+8*UiScale,Y+5*UiScale,nullptr,.8f*UiScale,false);
+            const unsigned S=Mission->GetBradProgress();
+            DrawText(FString::Printf(TEXT("N %u/2     S %u/2"),Brad::Credits(S,0),Brad::Credits(S,1)),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.76f*UiScale,false);
+            DrawText(Mission->BradStatus(),FLinearColor::White,X+8*UiScale,Y+42*UiScale,nullptr,.72f*UiScale,false);
+        }
         if(Mission->IsTankEngaged()){
             const float X=Width*.38f,Y=Height*.035f,W=Width*.24f;
             DrawRect(HudPanel,X,Y,W,44.f*UiScale);

@@ -64,6 +64,8 @@ bool AMGGrayFoxMission::TrySpecialistContact(AMGPlayerCharacter* Player,AActor* 
     if(!Player||!Player->GetEquipment())return false;
     auto* E=Player->GetEquipment();
     const bool Unlocked=!bOpeningActive&&Annex3::LandingOpen(AnnexProgress)&&UpperWing::RoofReady(UpperProgress);
+    const auto Here=Player->GetActorLocation();
+    if(Brad::Local(Here.X,Here.Y,Here.Z))return TryBradContact(Player,Contact,bClear);
     const bool Target=IsValid(Hind)&&Contact==Hind&&Hind->CanCounter(Player);
     if(!Specialist::Eligible(Unlocked,bLauncherOwned,E->IsLauncherEquipped(),Player->GetHealth()>0,Target,bClear,E->GetLauncherRounds())){
         Player->NotifyFeedback(E->GetLauncherRounds()<=0?TEXT("NO CHARGES / RETURN TO ROOF SECURITY STORE"):

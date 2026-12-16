@@ -43,14 +43,16 @@ inline constexpr Rect RoofWalls[]={
 };
 inline constexpr Rect Shutter{Gate,0,48,400};
 // 2F is a separate east-wing blockout, reached only by a manual lift.
-inline constexpr int SecondZ=300, SecondStart=42200, SecondEnd=48200;
+inline constexpr int SecondZ=300, SecondStart=42200, SecondEnd=52000;
 inline constexpr Point ToSecond{39100,620}, SecondArrival{42500,0}, SecondReturn{42500,-600}, SecondLookout{45300,0};
-inline constexpr Rect SecondFloor{45200,0,6000,2000};
+inline constexpr Rect SecondFloor{47100,0,9800,2000};
 inline constexpr Rect SecondWalls[]={
     {SecondStart,0,40,2000},{SecondEnd,0,40,2000},
-    {45200,-980,6000,40},{45200,980,6000,40},
+    {47100,-980,9800,40},{47100,980,9800,40},
     {43700,0,1000,760},{44800,-650,40,660},{44800,650,40,660},
-    {46800,0,500,220}
+    {46800,0,500,220},
+    {48200,-750,40,500},{48200,750,40,500},
+    {49800,0,700,420},{50900,0,280,420}
 };
 constexpr Rect Console(Point p){return {p.X,p.Y,70,70};}
 constexpr bool Ground(double x,double y,double z){
@@ -81,7 +83,7 @@ constexpr unsigned Restore(unsigned saved,bool admitted,bool atCourt){
     if(!atCourt||(floors&&(floors&(floors-1u))))saved&=~unsigned(OnRoof|Below|OnSecond);
     return saved;
 }
-enum class Use { None, Hold, Up, Down, TakeCard, Locked, TakeAntenna, Descend, Ascend, TakeSix, To2F, From2F, LockedSix, VentHeat, FireTrial, FireReserve };
+enum class Use { None, Hold, Up, Down, TakeCard, Locked, TakeAntenna, Descend, Ascend, TakeSix, To2F, From2F, LockedSix, VentHeat, FireTrial, FireReserve, BradTrial, BradReserve };
 constexpr bool Allowed(Use action,unsigned flags,bool admitted,bool local,bool up,bool atStop,bool below=false,bool second=false){
     if(!admitted||!local||Restore(flags,true,true)!=flags||up!=Has(flags,OnRoof))return false;
     if(below!=Has(flags,Below)||second!=Has(flags,OnSecond))return false;

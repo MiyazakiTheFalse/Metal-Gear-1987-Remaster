@@ -78,6 +78,9 @@ public:
     // Optional authored contact notes; never confer canonical rescue or intel.
     UPROPERTY(SaveGame)
     uint32 LateContacts=0;
+    // Optional paired trial, no canonical victory or Card 7 entitlement.
+    UPROPERTY(SaveGame)
+    uint32 BradProgress=0;
     UPROPERTY(SaveGame)
     bool bB2LiftCheckpoint=false;
     UPROPERTY(SaveGame)
