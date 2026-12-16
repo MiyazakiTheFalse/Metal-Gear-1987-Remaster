@@ -12,7 +12,7 @@ inline constexpr Point Console{48600,-650}, Reserve{48600,650};
 inline constexpr Point Unit[]={{50700,460},{50700,-460}};
 inline constexpr Rect Lane[]={{49800,500,1500,440},{49800,-500,1500,440}};
 inline constexpr unsigned Goals=2, Complete=8; // base-three: N + 3*S
-constexpr bool Local(double x,double y,double z){return x>=Start&&B2Drain::Second(x,y,z);}
+constexpr bool Local(double x,double y,double z){return x>=Start&&x<52000&&B2Drain::Second(x,y,z);}
 constexpr bool Inside(Rect r,double x,double y){return x>=r.X-r.W/2.&&x<=r.X+r.W/2.&&y>=r.Y-r.D/2.&&y<=r.Y+r.D/2.;}
 constexpr unsigned Credits(unsigned state,unsigned unit){return unit==0?state%3:state/3;}
 constexpr bool Alive(unsigned state,unsigned unit){return unit<2&&Credits(state,unit)<Goals;}

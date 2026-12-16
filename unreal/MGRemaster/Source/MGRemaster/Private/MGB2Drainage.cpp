@@ -83,6 +83,7 @@ void AMGGrayFoxMission::CreateDrainage(){
     Sign(45400,0,D::SecondZ+180,180,TEXT("THERMAL SERVICE WING / SAFE EDGES"));
     CreateThermalApproach();
     CreateBradArena();
+    CreateDesertTwo();
     // The space is present, but neither exit substitutes for a verified event.
     InterviewNote=Station(D::ContactDesk,-D::Rise,1);
     CreateLateScientist();

@@ -15,6 +15,7 @@
 #include "MGFireSectorRules.h"
 #include "MGLateContactRules.h"
 #include "MGBloodyBradRules.h"
+#include "MGDesertTwoRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -234,6 +235,7 @@ private:
     UPROPERTY(Transient) TArray<AStaticMeshActor*> BradPads;
     UPROPERTY(Transient) TArray<class UTextRenderComponent*> BradLabels;
     void CreateBradArena();
+    void CreateDesertTwo();
     void TickBrad(float Dt,AMGPlayerCharacter* Player);
     void RefreshBrad();
     bool BradReady() const;

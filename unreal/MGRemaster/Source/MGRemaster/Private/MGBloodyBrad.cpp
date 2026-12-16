@@ -36,7 +36,7 @@ void AMGGrayFoxMission::CreateBradArena(){
         BradPads.Add(SpawnBlock(TEXT("ThermalSector"),FVector(R.X,R.Y,Z-97),FVector(R.W*.01,R.D*.01,.04),false));
         BradLabels.Add(Sign(FVector(R.X-R.W/2-30,R.Y,Z+115),I==0?TEXT("N / STANDBY"):TEXT("S / STANDBY")));
     }
-    Sign(FVector(51800,0,Z+155),TEXT("FUTURE SECURITY ACCESS / CLOSED"));
+    Sign(FVector(51800,0,Z+155),TEXT("SURVEY APPROACH / EAST"));
     for(int X:{48600,49700,51000}){
         auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(X,0,Z+275));
         L->SetIntensity(5200.f);L->SetAttenuationRadius(1300.f);L->SetCastShadows(false);
