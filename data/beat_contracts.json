@@ -2943,6 +2943,56 @@
         "tools/test_b2_drainage.cpp",
         "docs/TX55_OBSERVATION.md"
       ]
+    },
+    {
+      "id": "b3.escape_practice",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Rehearse fair time pressure while maintaining real player agency",
+      "trigger": "Explicit west start after successful checkpoint",
+      "action": "Confirm either marker and finish east before practice clock expires",
+      "visual": {
+        "foreshadow": "Practice-only signs",
+        "impact": "Numeric clock and earned marker",
+        "aftermath": "Optional completion; no campaign ending"
+      },
+      "audio": {
+        "origin": "Existing cues",
+        "response": "Selection, impact, denial and rescue",
+        "non_audio_equivalent": "Text"
+      },
+      "timing": {
+        "start_event": "Manual interaction or valid contact",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Ready before clock and completed bit before acknowledgement",
+        "persistence": "Completion persists, timer and marker reset after reload",
+        "ai_knowledge": "No actor or source story trigger"
+      },
+      "interruptions": [
+        "Timeout",
+        "Retreat",
+        "Failed save",
+        "Reload"
+      ],
+      "verification": [
+        "Both independent signed routes, safe start, finish and return",
+        "100-second gameplay budget, pause, invalid time, expiry and retreat at 30/60/120 Hz",
+        "Finish requires active clock and at least one local marker; failed checkpoint retains retry",
+        "Reload never starts a live clock; previous optional completion retained",
+        "No canonical betrayal, sabotage, final duel, escape or ending; native timing and source playback pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_escape_rehearsal.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/ESCAPE_REHEARSAL.md"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

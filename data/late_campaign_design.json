@@ -411,7 +411,19 @@
         "Minimum kit and slow route, time budget, failed save, retry, ending idempotence",
         "Unfamiliar player explains betrayal and continuation without believing game malfunctioned"
       ],
-      "next": "Source event playback; compose final route and rehearse with prototype timer outside campaign."
+      "next": "Source event playback; compose final route and rehearse with prototype timer outside campaign.",
+      "implementation": {
+        "status": "partial_source_prototype",
+        "scope": "Optional practice course and timer only; no canonical finale or false order",
+        "paths": [
+          "unreal/MGRemaster/Source/MGRemaster/Public/MGEscapeRehearsalRules.h",
+          "unreal/MGRemaster/Source/MGRemaster/Private/MGEscapeRehearsal.cpp",
+          "tools/test_escape_rehearsal.cpp",
+          "tools/test_b2_drainage.cpp",
+          "docs/ESCAPE_REHEARSAL.md"
+        ],
+        "next": "Verify original sequence and actual final confrontation/escape; native route time, pause and restart acceptance."
+      }
     }
   ]
 }

@@ -5077,7 +5077,8 @@
       },
       "topology": {
         "adjacency": [
-          "b3.detention_trial"
+          "b3.detention_trial",
+          "b3.escape_practice"
         ],
         "gates": [
           "Existing Card 6 access only"
@@ -5085,7 +5086,8 @@
         "choices": [
           "Either side of central island",
           "Read chart and record displays in any order",
-          "Ignore and return"
+          "Ignore and return",
+          "Continue east into optional timed practice without survey completion"
         ],
         "camera_clearance": "Native pending"
       },
@@ -5139,6 +5141,91 @@
         "tools/test_tx55_survey.cpp",
         "tools/test_b2_drainage.cpp",
         "docs/TX55_OBSERVATION.md"
+      ]
+    },
+    {
+      "id": "b3.escape_practice",
+      "stage": "B3 optional escape rehearsal",
+      "beat_ids": [
+        "b3.escape_practice"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "constraints": "Optional authored rehearsal only; no real story event, sabotage, betrayal or countdown trigger.",
+      "arrival": {
+        "entry": "East of TX-55 observation at X 73000",
+        "safe_observation": "West start and retry pocket",
+        "first_goal": "Choose either signed route",
+        "landmark": "Central island and two route markers"
+      },
+      "topology": {
+        "adjacency": [
+          "b3.tx55_survey"
+        ],
+        "gates": [
+          "Existing Card 6 access only"
+        ],
+        "choices": [
+          "North or south marker",
+          "Finish east",
+          "Ignore or abandon by returning west"
+        ],
+        "camera_clearance": "Native pending"
+      },
+      "visual": {
+        "forewarning": "Practice-only signs and explicit start",
+        "reveal": "Numeric time and local marker confirmation",
+        "spatial_readability": "Two routes around island, staggered obstacles beyond"
+      },
+      "audio": {
+        "sources": [
+          "Existing select and denial"
+        ],
+        "occlusion": "Native mix pending",
+        "non_audio_equivalent": "Countdown text and result"
+      },
+      "risk": {
+        "safe_points": [
+          "West start",
+          "Both routes",
+          "East finish"
+        ],
+        "exposure_windows": [
+          "Optional timed attempt"
+        ],
+        "pressure": "Expiry ends attempt only; no damage or lost progress"
+      },
+      "timing": {
+        "trigger": "Explicit start after durable checkpoint",
+        "hint_policy": "Signs and numeric HUD; in-game panels pause",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Countdown and route status in text",
+        "control_plan": "Existing movement and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Timeout",
+          "Retreat",
+          "Failed save",
+          "Reload"
+        ],
+        "recovery": "Retry from west; no active timer on reload"
+      },
+      "tests": [
+        "Both independent signed routes, safe start, finish and return",
+        "100-second gameplay budget, pause, invalid time, expiry and retreat at 30/60/120 Hz",
+        "Finish requires active clock and at least one local marker; failed checkpoint retains retry",
+        "Reload never starts a live clock; previous optional completion retained",
+        "No canonical betrayal, sabotage, final duel, escape or ending; native timing and source playback pending"
+      ],
+      "test_evidence": [
+        "tools/test_escape_rehearsal.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/ESCAPE_REHEARSAL.md"
       ]
     }
   ]

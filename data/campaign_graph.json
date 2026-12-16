@@ -326,9 +326,9 @@
       "awards": [
         "escaped"
       ],
-      "layout": "Big Boss, timed exit with earlier prisoner intelligence; epilogue",
-      "recovery": "Checkpoint before irreversible countdown; retry fair",
-      "status": "Design only",
+      "layout": "Big Boss, timed exit with earlier prisoner intelligence; epilogue Provisional 56 m practice corridor with two signed routes and safe finish.",
+      "recovery": "Checkpoint before irreversible countdown; retry fair Explicit start after save; expiry or retreat only ends practice; reload inactive.",
+      "status": "Optional timed escape rehearsal source prototype; actual betrayal, duel, countdown and epilogue unbound.",
       "source_room": null,
       "verification": "Unverified",
       "creative_design": [

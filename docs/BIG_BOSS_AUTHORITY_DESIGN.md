@@ -55,3 +55,5 @@ Success means the player makes a normal movement decision that becomes a memorab
 
 ### Critical staging refinement
 At the decisive false-order beat the local line must report a neutral fact rather than present a competing imperative. For example, if source and world state permit, “Passage unlocked” is a fact; “Ignore Big Boss and go through” spoils the experience. Prefer a visible working doorway and optional factual log to any explicit hint. Maintain the same visual hierarchy, and allow genuinely quitting or returning later without loss or special punishment. Late policy additionally requires completed prison/rescue provenance, even if a late-source flag is accidentally set in an early state. A refusal cannot disconnect command without an issued final order (unless the verified betrayal/escape itself establishes disconnection).
+
+The optional [escape rehearsal](ESCAPE_REHEARSAL.md) is explicitly not a campaign event. It does not set any late command evidence or issue a false HQ order.

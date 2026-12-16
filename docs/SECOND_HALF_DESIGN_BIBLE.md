@@ -334,7 +334,9 @@ The packages below are design review units, not a new assertion of story order. 
 - Minimum kit and slow route, time budget, failed save, retry, ending idempotence
 - Unfamiliar player explains betrayal and continuation without believing game malfunctioned
 
-**Next implementation action:** Source event playback; compose final route and rehearse with prototype timer outside campaign.
+**Implementation update:** [Escape rehearsal](ESCAPE_REHEARSAL.md) implements a separate optional route with explicit start, two choices, clock, safe retry and saved completion. It never triggers canonical betrayal or ending.
+
+**Next implementation action:** Source event playback, native timing and final confrontation design validation.
 
 ## Playtest and review protocol
 

@@ -49,7 +49,8 @@
     "desert2.survey",
     "b3.flooded_service",
     "b3.detention_trial",
-    "b3.tx55_survey"
+    "b3.tx55_survey",
+    "b3.escape_practice"
   ],
   "edges": [
     {
@@ -1493,6 +1494,36 @@
       ],
       "kind": "physical",
       "evidence": "Optional observation wing, no trial or survey gate."
+    },
+    {
+      "id": "portal.b3.tx55_survey.b3.escape_practice.physical",
+      "from": "b3.tx55_survey",
+      "to": "b3.escape_practice",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 7
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional route; no trial, survey, or clock gate."
+    },
+    {
+      "id": "portal.b3.escape_practice.b3.tx55_survey.physical",
+      "from": "b3.escape_practice",
+      "to": "b3.tx55_survey",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 7
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Optional route; no trial, survey, or clock gate."
     }
   ],
   "mode_transitions": [
