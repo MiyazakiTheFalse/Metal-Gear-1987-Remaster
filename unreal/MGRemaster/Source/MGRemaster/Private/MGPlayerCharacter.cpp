@@ -389,7 +389,7 @@ void AMGPlayerCharacter::SetOpeningCinematic(bool Active)
     if(Active&&bBinocularActive)ExitBinoculars();
     if(bOpeningCinematic==Active)return;
     bOpeningCinematic=Active;
-    if(Active){StopIncomingRadio();StopAtmosphere();}
+    if(Active){CloseEquipmentWindows();ApplyMenuTimeState();StopIncomingRadio();StopAtmosphere();}
     if(Controller){Controller->SetIgnoreMoveInput(Active);Controller->SetIgnoreLookInput(Active);}
     if(Active){
         GetCharacterMovement()->StopMovementImmediately();
@@ -1090,15 +1090,13 @@ void AMGPlayerCharacter::WeaponWindowStart()
 }
 void AMGPlayerCharacter::WeaponWindowStop()
 {
-    if (Equipment)
-    {
-        const int32 Selected = Equipment->GetWeaponSelection();
-        Equipment->CloseWeaponWindow();
-        ApplyMenuTimeState();
-        NotifyFeedback(Equipment->GetEquippedWeaponIndex() == Selected ?
-            TEXT("WEAPON CONFIRMED") : TEXT("WEAPON UNAVAILABLE"), 
-            Equipment->GetEquippedWeaponIndex() == Selected ? TEXT("select") : TEXT("denied"));
-    }
+    if(!Equipment)return;
+    using R=InventoryRules::WindowResult;
+    const auto Result=Equipment->CloseWeaponWindow();
+    if(Result==R::Ignored)return;
+    ApplyMenuTimeState();
+    const bool Confirmed=Result==R::Confirmed;
+    NotifyFeedback(Confirmed?TEXT("WEAPON CONFIRMED"):TEXT("WEAPON UNAVAILABLE"),Confirmed?TEXT("select"):TEXT("denied"));
 }
 void AMGPlayerCharacter::ItemWindowStart()
 {
@@ -1115,15 +1113,13 @@ void AMGPlayerCharacter::ItemWindowStart()
 }
 void AMGPlayerCharacter::ItemWindowStop()
 {
-    if (Equipment)
-    {
-        const int32 Selected = Equipment->GetItemSelection();
-        Equipment->CloseItemWindow();
-        ApplyMenuTimeState();
-        NotifyFeedback(Equipment->GetEquippedItemIndex() == Selected ?
-            TEXT("ITEM CONFIRMED") : TEXT("ITEM UNAVAILABLE"),
-            Equipment->GetEquippedItemIndex() == Selected ? TEXT("select") : TEXT("denied"));
-    }
+    if(!Equipment)return;
+    using R=InventoryRules::WindowResult;
+    const auto Result=Equipment->CloseItemWindow();
+    if(Result==R::Ignored)return;
+    ApplyMenuTimeState();
+    const bool Confirmed=Result==R::Confirmed;
+    NotifyFeedback(Confirmed?TEXT("ITEM CONFIRMED"):TEXT("ITEM UNAVAILABLE"),Confirmed?TEXT("select"):TEXT("denied"));
 }
 void AMGPlayerCharacter::SelectionPrevious()
 {
@@ -1491,8 +1487,7 @@ bool AMGPlayerCharacter::IsCombatAlertActive() const
 void AMGPlayerCharacter::CloseEquipmentWindows()
 {
     if (!Equipment) return;
-    if (Equipment->IsItemWindowOpen()) Equipment->CloseItemWindow();
-    if (Equipment->IsWeaponWindowOpen()) Equipment->CloseWeaponWindow();
+    Equipment->CancelEquipmentWindows();
 }
 
 void AMGPlayerCharacter::ApplyMenuTimeState()

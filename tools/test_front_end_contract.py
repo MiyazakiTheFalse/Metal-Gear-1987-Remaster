@@ -46,6 +46,22 @@ class FrontEndContract(unittest.TestCase):
         self.assertIn("CONTINUE  /  LAST CHECKPOINT",hud)
         self.assertNotIn("DialogueTimeRemaining",hud)
 
+    def test_equipment_interruptions_never_confirm(self):
+        player=read("MGPlayerCharacter.cpp")
+        equip=read("MGEquipmentComponent.cpp")
+        for kind in ("Weapon","Item"):
+            release=player.split("void AMGPlayerCharacter::"+kind+"WindowStop()",1)[1].split("\n}",1)[0]
+            self.assertLess(release.index("Result==R::Ignored"),release.index("NotifyFeedback"))
+            self.assertIn("Result==R::Confirmed",release)
+            opener=equip.split("void UMGEquipmentComponent::Open"+kind+"Window()",1)[1].split("\n}",1)[0]
+            self.assertIn("CancelEquipmentWindows()",opener)
+        close=player.split("void AMGPlayerCharacter::CloseEquipmentWindows()",1)[1].split("\n}",1)[0]
+        self.assertIn("CancelEquipmentWindows()",close)
+        self.assertNotIn("CloseItemWindow()",close)
+        for name in ("BeginGameOver","ToggleCodec","SetOpeningCinematic"):
+            self.assertIn("CloseEquipmentWindows()",player.split("void AMGPlayerCharacter::"+name+"(",1)[1].split("\n}",1)[0])
+        finish=equip.split("UMGEquipmentComponent::FinishSelection(",1)[1].split("\n}",1)[0]
+        self.assertIn("if(Result==InventoryRules::WindowResult::Confirmed)Equipped=Selection",finish)
     def test_difficulty_persists_and_preferences_are_independent(self):
         player=read("MGPlayerCharacter.cpp")
         mission=read("MGGrayFoxMission.cpp")

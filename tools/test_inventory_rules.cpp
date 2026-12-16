@@ -4,6 +4,27 @@
 #include <initializer_list>
 int main(){
     using namespace InventoryRules;
+    // All eight combinations distinguish a real release from an interruption.
+    for(unsigned mask=0;mask<8;++mask){
+        const auto result=CloseSelection(mask&1,mask&2,mask&4);
+        assert(result==(!(mask&1)?WindowResult::Ignored:!(mask&2)?WindowResult::Cancelled:
+            mask&4?WindowResult::Confirmed:WindowResult::Unavailable));
+    }
+    // Opposite-window press cancels pending selection, stale release ignored,
+    // matching release confirms only the still-available item.
+    int equipped=1,selected=2;bool weaponOpen=true;
+    auto close=[&](bool release,bool available){
+        const auto result=CloseSelection(weaponOpen,release,available);
+        if(result==WindowResult::Confirmed)equipped=selected;
+        if(result!=WindowResult::Ignored){weaponOpen=false;selected=equipped;}
+        return result;
+    };
+    assert(close(false,true)==WindowResult::Cancelled&&equipped==1&&selected==1);
+    assert(close(true,true)==WindowResult::Ignored&&equipped==1);
+    weaponOpen=true;selected=2;
+    assert(close(true,false)==WindowResult::Unavailable&&equipped==1);
+    weaponOpen=true;selected=3;
+    assert(close(true,true)==WindowResult::Confirmed&&equipped==3);
     // Ownership, quantity and class limits share one policy across stable IDs.
     for(int cap : {1,2,8,16,32,64}){
         bool owned=false;int stock=99;
