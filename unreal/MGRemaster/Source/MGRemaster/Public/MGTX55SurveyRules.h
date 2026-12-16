@@ -12,7 +12,7 @@ enum class Symbol:unsigned{Circle,Triangle,Square};
 // Fictional display-matching rehearsal only: not sabotage, damage, or a source sequence.
 inline constexpr Symbol Required[]={Symbol::Triangle,Symbol::Square,Symbol::Circle};
 constexpr bool Has(unsigned s,Bit b){return (s&b)!=0;}
-constexpr bool Local(double x,double y,double z){return x>=Start&&B2Drain::Second(x,y,z);}
+constexpr bool Local(double x,double y,double z){return x>=Start&&x<73000&&B2Drain::Second(x,y,z);}
 constexpr unsigned Restore(unsigned s,bool admitted,unsigned works){
     if(!admitted||!B2Drain::Has(works,B2Drain::Card)||!B2Drain::Has(works,B2Drain::Six)||(s&~15u)||!Has(s,Brief))return 0;
     return s;

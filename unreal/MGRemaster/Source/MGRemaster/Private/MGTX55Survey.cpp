@@ -39,7 +39,7 @@ void AMGGrayFoxMission::CreateTX55Survey(){
     Sign(FVector(68760,0,Z+175),TEXT("TX-55 / OBSERVATION ONLY"));
     Sign(FVector(69000,-840,Z+135),TEXT("SURVEY CHART / READ FIRST"),90);
     Sign(FVector(70000,0,Z+240),TEXT("TX-55 / STATIONARY PROTOTYPE"));
-    Sign(FVector(72700,0,Z+180),TEXT("FURTHER ACCESS / SOURCE GATED"));
+    Sign(FVector(72700,0,Z+180),TEXT("OPTIONAL ESCAPE REHEARSAL / EAST"));
     for(unsigned I=0;I<3;++I){
         const auto P=TX55::Stations[I];TX55Stations.Add(Station(P));
         TX55Labels.Add(Sign(FVector(P.X,P.Y,Z+145),TEXT("DISPLAY / STANDBY"),I==0?-90.f:I==1?90.f:180.f));

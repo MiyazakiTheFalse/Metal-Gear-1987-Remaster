@@ -7,6 +7,7 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGFloodedRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGCowardDuckRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGTX55SurveyRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGEscapeRehearsalRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGKeycardRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGInventoryRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
@@ -256,6 +257,8 @@ static void layout(){
             for(auto r:Flooded::WetZones)if(hit(r))return false;
             for(auto p:{Duck::Console,Duck::Reserve,TX55::Chart})if(hit(Console(p)))return false;
             for(auto p:TX55::Stations)if(hit(Console(p)))return false;
+            for(auto p:{EscapeRehearsal::StartStation,EscapeRehearsal::North,EscapeRehearsal::South,EscapeRehearsal::Finish})if(hit(Console(p)))return false;
+            if(p.X>74300&&p.X<76100&&(north?p.Y<0:p.Y>0))return false;
             if(p.X>59400&&p.X<62600&&(north?p.Y<0:p.Y>0))return false;
             // Both edge routes must remain valid even if both sectors are excluded.
             if(hit(FireSector::North)||hit(FireSector::South))return false;
@@ -308,6 +311,12 @@ static void layout(){
         assert(reach(TX55::Anchor,{70600,540})&&reach(TX55::Anchor,{71400,-540}));
         assert(reach({70600,540},{72200,160})&&reach({71400,-540},{72200,160}));
         assert(reach({72200,160},{63400,160}));
+        assert(reach({72200,160},EscapeRehearsal::Anchor));
+        assert(reach(EscapeRehearsal::Anchor,{73400,-500}));
+        const Point routeMarker{75200,north?540:-540};
+        assert(reach(EscapeRehearsal::Anchor,routeMarker));
+        assert(reach(routeMarker,{78200,160}));
+        assert(reach({78200,160},{63400,160}));
     }
     static_assert(Ground(38200,200,-11)&&!Upstairs(38200,200,-11));
     static_assert(Upstairs(38200,200,589)&&!Ground(38200,200,589));

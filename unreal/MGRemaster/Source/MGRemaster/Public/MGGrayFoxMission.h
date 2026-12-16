@@ -19,6 +19,7 @@
 #include "MGFloodedRules.h"
 #include "MGCowardDuckRules.h"
 #include "MGTX55SurveyRules.h"
+#include "MGEscapeRehearsalRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -100,6 +101,7 @@ public:
     bool HandleDuckShot(AMGPlayerCharacter* Player,AActor* Contact);
     FString DuckStatus() const;
     FString TX55Status() const;
+    FString EscapeRehearsalStatus() const;
     FString DuckAimHint(const AActor* Contact) const;
     const AMGFireTrooper* GetFireTrooper() const;
     bool HasB2Admission()const{return bB2Admitted;}
@@ -249,6 +251,17 @@ private:
     void CreateFloodedSector();
     void CreateDuckArena();
     void CreateTX55Survey();
+    void CreateEscapeRehearsal();
+    void TickEscapeRehearsal(float Dt,AMGPlayerCharacter* Player);
+    bool EscapeRehearsalReady() const;
+    B2Drain::Use FocusedEscapeRehearsal(const AMGPlayerCharacter* Player) const;
+    bool InteractEscapeRehearsal(AMGPlayerCharacter* Player,B2Drain::Use Action);
+    unsigned EscapeRehearsalProgress=0;
+    EscapeRehearsal::Run EscapeRun;
+    UPROPERTY(Transient) AStaticMeshActor* EscapeStartStation=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* EscapeNorthStation=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* EscapeSouthStation=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* EscapeFinishStation=nullptr;
     void TickTX55(float Dt,AMGPlayerCharacter* Player);
     void RefreshTX55();
     bool TX55Ready() const;

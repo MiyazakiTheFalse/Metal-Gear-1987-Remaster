@@ -138,6 +138,7 @@ TArray<FString> AMGGrayFoxMission::GetLateContactIntelLines() const{
     }
     if(Has(LateContacts,LinkOpen))Lines.Add(TEXT("SERVICE LINK: Both stations unlocked; use either end or the original route."));
     Lines.Append(DesertTwoNotes());
+    if(EscapeRehearsal::Has(EscapeRehearsalProgress,EscapeRehearsal::Completed))Lines.Add(TEXT("ESCAPE PRACTICE: Timed route completed; no campaign ending triggered."));
     if(TX55::Has(TX55Progress,TX55::Brief)){
         Lines.Add(TEXT("TX-55 SURVEY: North TRIANGLE; South SQUARE; East CIRCLE."));
         Lines.Add(TX55::Complete(TX55Progress)?TEXT("TX-55 SURVEY: All display observations recorded; machine remains operational."):TEXT("TX-55 SURVEY: Record any matching display; no sequence required."));

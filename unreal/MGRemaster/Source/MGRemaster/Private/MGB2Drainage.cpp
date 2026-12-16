@@ -87,6 +87,7 @@ void AMGGrayFoxMission::CreateDrainage(){
     CreateFloodedSector();
     CreateDuckArena();
     CreateTX55Survey();
+    CreateEscapeRehearsal();
     // The space is present, but neither exit substitutes for a verified event.
     InterviewNote=Station(D::ContactDesk,-D::Rise,1);
     CreateLateScientist();
@@ -169,6 +170,7 @@ void AMGGrayFoxMission::TickDrainage(float Dt,AMGPlayerCharacter* Player){
     TickFlooded(Dt,Player);
     TickDuck(Dt,Player);
     TickTX55(Dt,Player);
+    TickEscapeRehearsal(Dt,Player);
     if(!Player||!bB2Admitted||!HasWorksMachine()||WorksCycle.At==D::Phase::Held)return;
     const FVector P=Player->GetActorLocation();
     const bool Local=RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&D::Ground(P.X,P.Y,P.Z)
@@ -214,6 +216,7 @@ B2Drain::Use AMGGrayFoxMission::FocusedDrainage(const AMGPlayerCharacter* Player
     if(!D::District(P.X,P.Y,P.Z)||Up!=D::Has(WorksProgress,D::OnRoof)||Below!=D::Has(WorksProgress,D::Below)||Second!=D::Has(WorksProgress,D::OnSecond))return D::Use::None;
     if(Second){
         if(CanReach(Player,SecondDown,175.f))return D::Use::From2F;
+        if(EscapeRehearsal::Local(P.X,P.Y,P.Z))return FocusedEscapeRehearsal(Player);
         if(TX55::Local(P.X,P.Y,P.Z))return FocusedTX55(Player);
         if(Duck::Local(P.X,P.Y,P.Z))return FocusedDuck(Player);
         if(Flooded::Local(P.X,P.Y,P.Z))return FocusedFlooded(Player);
@@ -275,6 +278,9 @@ FString AMGGrayFoxMission::DrainagePrompt(B2Drain::Use Action)const{
     case Use::DuckRescueA:case Use::DuckRescueB:return TEXT("E / X   Release protected contact");
     case Use::TxChart:return TEXT("E / X   Read display survey chart");
     case Use::TxNorth:case Use::TxSouth:case Use::TxEast:return TEXT("E / X   Record matching display");
+    case Use::EscapeStart:return EscapeRun.At==EscapeRehearsal::State::Running?TEXT("REHEARSAL ACTIVE"):TEXT("E / X   Start optional timed route");
+    case Use::EscapeNorth:case Use::EscapeSouth:return TEXT("E / X   Confirm route marker");
+    case Use::EscapeFinish:return TEXT("E / X   Finish optional rehearsal");
     case Use::BradReserve:return bLauncherOwned?TEXT("E / X   Refill specialist stock"):TEXT("E / X   Recover specialist launcher");
     case Use::BradTrial:return Brad::Done(BradProgress)?TEXT("BRAD TRIAL / COMPLETE"):BradCycle.Active?TEXT("BRAD TRIAL / ACTIVE"):TEXT("E / X   Optional paired trial");
     case Use::FireTrial:return IsValid(FireTrooperActor)&&FireTrooperActor->IsDefeated()?TEXT("FIRE TRIAL / COMPLETE THIS VISIT"):IsValid(FireTrooperActor)&&FireTrooperActor->IsEngaged()?TEXT("FIRE TRIAL / ACTIVE"):TEXT("E / X   Optional Fire Trooper trial (uses ammo)");
@@ -288,6 +294,7 @@ bool AMGGrayFoxMission::InteractDrainage(AMGPlayerCharacter* Player,B2Drain::Use
     if(!Player||!Player->GetEquipment()||Player->GetHealth()<=0.f||bCheckpointReadOnly
        ||Action==D::Use::None||Action!=FocusedDrainage(Player))return false;
     const FVector P=Player->GetActorLocation();
+    if(Action==D::Use::EscapeStart||Action==D::Use::EscapeNorth||Action==D::Use::EscapeSouth||Action==D::Use::EscapeFinish)return InteractEscapeRehearsal(Player,Action);
     if(Action==D::Use::TxChart||Action==D::Use::TxNorth||Action==D::Use::TxSouth||Action==D::Use::TxEast)return InteractTX55(Player,Action);
     if(Action==D::Use::DuckStart||Action==D::Use::DuckReserve||Action==D::Use::DuckRescueA||Action==D::Use::DuckRescueB)return InteractDuck(Player,Action);
     if(Action==D::Use::WaterGear||Action==D::Use::WaterRefuge||Action==D::Use::WaterExit)return InteractFlooded(Player,Action);
