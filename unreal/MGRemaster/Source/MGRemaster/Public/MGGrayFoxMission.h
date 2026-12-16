@@ -115,6 +115,7 @@ public:
 private:
     bool bOpeningCampaign=false,bOpeningActive=false,bOpeningRestored=false;
     bool bCheckpointReadOnly=false;
+    FString SaveSlot=TEXT("GrayFoxSliceV1");
     RescueRank::State Rescue;
     bool bUnwantedTransmitter=false;
     UPROPERTY(Transient) TArray<AMGRescuePrisoner*> RescuePrisoners;

@@ -25,6 +25,7 @@
 #include "MGTank.h"
 #include "MGCodecExpansion.h"
 #include "MGGrayFoxSaveGame.h"
+#include "MGCheckpointSlots.h"
 #include "MGLateCampaignIntegration.h"
 #include "MGPlayerCharacter.h"
 #include "Components/StaticMeshComponent.h"
@@ -45,7 +46,6 @@ namespace
     // Wall and floor positions are illustrative 3D blockout, not original 2D coordinates.
     const FVector CellStart(-950.f, 0.f, -11.f);
 
-    const FString SaveSlot = TEXT("GrayFoxSliceV1");
 
     uint32 FallbackStep(uint32 Flags, uint32 Action)
     {
@@ -306,15 +306,21 @@ void AMGGrayFoxMission::SpawnPerimeterGuards()
 void AMGGrayFoxMission::BeginPlay()
 {
     Super::BeginPlay();
-    bool ForceOpening=GetWorld()->URL.HasOption(TEXT("NewCampaign"));
+    const bool Practice=CheckpointSlots::IsPractice(GetWorld());
+    SaveSlot=CheckpointSlots::Name(Practice);
+    const bool ForceOpening=!Practice&&GetWorld()->URL.HasOption(TEXT("NewCampaign"));
+    const bool HasSave=UGameplayStatics::DoesSaveGameExist(SaveSlot,0);
     UMGGrayFoxSaveGame* Existing=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
-    if(ForceOpening&&UGameplayStatics::DoesSaveGameExist(SaveSlot,0)){
+    if(ForceOpening&&HasSave){
         const FString Backup=TEXT("GrayFoxBackup_")+FGuid::NewGuid().ToString(EGuidFormats::Digits);
-        // Never replace a checkpoint unless we have first copied it successfully.
-        if(!Existing||!UGameplayStatics::SaveGameToSlot(Existing,Backup,0)){
-            UE_LOG(LogTemp,Error,TEXT("New campaign aborted: unable to back up existing checkpoint"));
-            ForceOpening=false;
+        TArray<uint8> Original,ReadBack;
+        if(!UGameplayStatics::LoadDataFromSlot(Original,SaveSlot,0)||Original.IsEmpty()||
+            !UGameplayStatics::SaveDataToSlot(Original,Backup,0)||
+            !UGameplayStatics::LoadDataFromSlot(ReadBack,Backup,0)||ReadBack!=Original){
             bCheckpointReadOnly=true;
+            UE_LOG(LogTemp,Error,TEXT("New campaign aborted: checkpoint backup not verified"));
+            UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,TEXT("Title?BackupFailed"));
+            return;
         }
     }
     if(Existing&&!ForceOpening){
@@ -448,7 +454,12 @@ void AMGGrayFoxMission::BeginPlay()
             bHasLoadedSave=true;
         }
     }
-    if(!bHasLoadedSave&&(ForceOpening||bOpeningRestored||!GetWorld()->URL.HasOption(TEXT("RescuePractice")))){
+    if(!ForceOpening&&!bHasLoadedSave&&!bOpeningRestored&&(HasSave||GetWorld()->URL.HasOption(TEXT("CampaignContinue")))){
+        bCheckpointReadOnly=true;
+        UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,TEXT("Title?CheckpointUnavailable"));
+        return;
+    }
+    if(!bHasLoadedSave&&(ForceOpening||bOpeningRestored||!Practice)){
         bOpeningCampaign=bOpeningActive=true;
         if(!bOpeningRestored){OpeningProgress=0;OpeningAmmo=OpeningRations=0;Rescue={};bWadersOwned=false;bBinocularsOwned=false;bSilencerOwned=false;bMercenariesDefeated=false;bCardboardOwned=false;}
         CreateOpening();
@@ -843,7 +854,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
                 return true;
             }
             UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,
-                TEXT("game=/Script/MGRemaster.FreightMode?YardOnly?FromRescue"));
+                CheckpointSlots::IsPractice(GetWorld())?TEXT("game=/Script/MGRemaster.FreightMode?YardOnly?FromRescue?RescuePractice"):TEXT("game=/Script/MGRemaster.FreightMode?YardOnly?FromRescue"));
             return true;
         }
         if(!CommitService(ServiceFlags|C.Bit,Player)){
@@ -1319,7 +1330,6 @@ void AMGGrayFoxMission::StartNewCampaign()
 void AMGGrayFoxMission::RestartMission()
 {
     if(bCheckpointReadOnly)return;
-    UGameplayStatics::DeleteGameInSlot(SaveSlot, 0);
     UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,
-        bOpeningCampaign?TEXT(""):TEXT("RescuePractice"));
+        CheckpointSlots::IsPractice(GetWorld())?TEXT("RescuePractice"):TEXT("CampaignRetry"));
 }

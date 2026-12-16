@@ -65,6 +65,48 @@ void AMGPrototypeHUD::DrawHUD()
     const float UiScale = FMath::Clamp(Height / 900.f, 0.76f, 1.20f);
     const UMGEquipmentComponent* Equip = Player->GetEquipment();
 
+    if(Player->IsTitleScreen()){
+        const auto& S=Player->GetTitleFlow();
+        const float PanelW=FMath::Min(Width-2*Margin,690.f*UiScale),Left=(Width-PanelW)*.5f;
+        DrawRect(FLinearColor(.012f,.024f,.025f,1.f),0,0,Width,Height);
+        DrawRect(HudGreen,Left,Height*.12f,PanelW,2.f*UiScale);
+        DrawText(TEXT("FOXHOUND / 1995 / CLASSIFIED"),HudMuted,Left,Height*.078f,nullptr,.88f*UiScale,false);
+        DrawText(TEXT("METAL GEAR"),HudGreen,Left,Height*.15f,nullptr,3.25f*UiScale,false);
+        DrawText(TEXT("OUTER HEAVEN  /  OPERATION INTRUDE N313"),FLinearColor::White,Left,Height*.26f,nullptr,1.f*UiScale,false);
+        if(S.At==FrontEnd::Page::Menu){
+            const TCHAR* Labels[]={TEXT("CONTINUE"),TEXT("NEW GAME"),TEXT("RESCUE PRACTICE"),TEXT("MISSION BRIEFING"),TEXT("EXIT GAME")};
+            for(int I=0;I<5;++I){
+                const auto Item=FrontEnd::Item(I);const bool Selected=S.Selected==Item,Enabled=S.Enabled(Item);
+                const float Y=Height*.34f+I*46.f*UiScale;
+                DrawRect(Selected?FLinearColor(.12f,.21f,.17f,1.f):HudPanel,Left,Y,PanelW,40.f*UiScale);
+                if(Selected)DrawRect(HudGreen,Left,Y,4.f*UiScale,40.f*UiScale);
+                DrawText(Labels[I],!Enabled?FLinearColor(.38f,.44f,.41f,1.f):Selected?FLinearColor::White:HudMuted,Left+18.f*UiScale,Y+9.f*UiScale,nullptr,1.f*UiScale,false);
+                if(!Enabled)DrawText(TEXT("UNAVAILABLE"),HudAmber,Left+PanelW-145.f*UiScale,Y+11.f*UiScale,nullptr,.75f*UiScale,false);
+            }
+            const TCHAR* Status=S.Save==FrontEnd::Slot::Empty?TEXT("NO CAMPAIGN CHECKPOINT"):S.Save==FrontEnd::Slot::Readable?TEXT("CHECKPOINT FOUND / VALIDATED ON LOAD"):TEXT("CHECKPOINT UNREADABLE / PROTECTED");
+            DrawText(Status,HudMuted,Left,Height*.77f,nullptr,.82f*UiScale,false);
+            if(GetWorld()->URL.HasOption(TEXT("BackupFailed")))DrawText(TEXT("BACKUP FAILED / EXISTING SAVE PRESERVED"),HudAmber,Left,Height*.82f,nullptr,.85f*UiScale,false);
+            else if(GetWorld()->URL.HasOption(TEXT("CheckpointUnavailable")))DrawText(TEXT("CHECKPOINT COULD NOT BE LOADED / NO WRITE"),HudAmber,Left,Height*.82f,nullptr,.85f*UiScale,false);
+            DrawText(TEXT("UP / DOWN OR D-PAD    ENTER / A: SELECT"),HudMuted,Left,Height*.91f,nullptr,.84f*UiScale,false);
+        }else{
+            DrawRect(HudPanel,Left,Height*.35f,PanelW,Height*.39f);
+            const float X=Left+18.f*UiScale;
+            if(S.At==FrontEnd::Page::Briefing){
+                DrawText(TEXT("MISSION BRIEFING / INTRUDE N313"),HudGreen,X,Height*.38f,nullptr,1.15f*UiScale,false);
+                DrawText(TEXT("OPERATIVE: SOLID SNAKE"),FLinearColor::White,X,Height*.46f,nullptr,1.f*UiScale,false);
+                DrawText(TEXT("Infiltrate Outer Heaven. Find the missing operative."),FLinearColor::White,X,Height*.53f,nullptr,.95f*UiScale,false);
+                DrawText(TEXT("Observe patrols. Avoid unnecessary contact."),HudMuted,X,Height*.59f,nullptr,.95f*UiScale,false);
+                DrawText(TEXT("Recover information and equipment as you advance."),HudMuted,X,Height*.65f,nullptr,.95f*UiScale,false);
+                DrawText(S.DeployFromBrief?TEXT("ENTER / A: DEPLOY"):TEXT("ENTER / A: BACK"),HudGreen,Left,Height*.81f,nullptr,1.f*UiScale,false);
+            }else{
+                DrawText(S.At==FrontEnd::Page::ConfirmNew?TEXT("START A NEW CAMPAIGN?"):TEXT("EXIT GAME?"),HudAmber,X,Height*.41f,nullptr,1.3f*UiScale,false);
+                DrawText(S.At==FrontEnd::Page::ConfirmNew?TEXT("Existing checkpoint must be backed up first."):TEXT("Your checkpoint will be preserved."),FLinearColor::White,X,Height*.51f,nullptr,.95f*UiScale,false);
+                DrawText(TEXT("ENTER / A: CONFIRM"),HudGreen,Left,Height*.81f,nullptr,1.f*UiScale,false);
+            }
+            DrawText(TEXT("ESC / B: CANCEL"),HudMuted,Left,Height*.89f,nullptr,.9f*UiScale,false);
+        }
+        return;
+    }
     if(Player->IsGameOver()){
         const auto& FailureState=Player->GetFailureFlow();
         const float PanelW=FMath::Min(Width-2*Margin,660.f*UiScale);
@@ -81,7 +123,7 @@ void AMGPrototypeHUD::DrawHUD()
             const bool Selected=(I==0)==(FailureState.Selected==Failure::Choice::Continue);
             const float Y=Height*.55f+I*52.f*UiScale;
             DrawRect(Selected?FLinearColor(.12f,.18f,.15f,1.f):HudPanel,Left,Y,PanelW,44.f*UiScale);
-            DrawText(I==0?TEXT("CONTINUE  /  LAST CHECKPOINT"):TEXT("EXIT  /  QUIT GAME"),Selected?FLinearColor::White:HudMuted,Left+24.f*UiScale,Y+10.f*UiScale,nullptr,1.f*UiScale,false);
+            DrawText(I==0?TEXT("CONTINUE  /  LAST CHECKPOINT"):TEXT("EXIT  /  RETURN TO TITLE"),Selected?FLinearColor::White:HudMuted,Left+24.f*UiScale,Y+10.f*UiScale,nullptr,1.f*UiScale,false);
             if(Selected)DrawRect(HudGreen,Left,Y,4.f*UiScale,44.f*UiScale);
         }
         DrawText(TEXT("UP / DOWN OR D-PAD     ENTER / A: CONFIRM"),HudMuted,Left,Height*.82f,nullptr,.85f*UiScale,false);

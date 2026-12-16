@@ -20,7 +20,6 @@
 #include "mg_legacy_core.h"
 
 namespace {
-const FString OpeningSlot=TEXT("GrayFoxSliceV1"); // existing transfer and rescue slot
 enum Target { PickupPistol, CardOne, PickupFood, CardTwo, RescuePrisoner, CapturePoint, ReservePoint, Count };
 constexpr Opening::Bit Bits[]={Opening::Weapon,Opening::Card1,Opening::Ration,Opening::Card2,Opening::Intel};
 }
@@ -236,7 +235,7 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
     if(!bCapture){Save->EquippedWeaponId=E->GetEquippedWeaponId();Save->EquippedItemId=E->GetEquippedItemId();}
     Save->MissionFlags=bCapture?uint32(MG_FOX_CAPTURED|MG_FOX_CONFISCATED):0u;
     Save->CheckpointLocation=bCapture?FVector(-950,0,-11):Player->GetActorLocation();
-    if(!UGameplayStatics::SaveGameToSlot(Save,OpeningSlot,0))return false;
+    if(!UGameplayStatics::SaveGameToSlot(Save,SaveSlot,0))return false;
     OpeningAmmo=NextAmmo;OpeningRations=NextRations;return true;
 }
 bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){

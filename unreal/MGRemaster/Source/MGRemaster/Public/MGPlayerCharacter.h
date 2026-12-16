@@ -12,6 +12,7 @@
 #include "MGBinocularRules.h"
 #include "MGRoofRules.h"
 #include "MGFailureRules.h"
+#include "MGFrontEndRules.h"
 #include "MGPlayerCharacter.generated.h"
 
 class USpringArmComponent;
@@ -48,6 +49,9 @@ public:
     StealthFeedback::Surface GetFootstepSurface() const;
     float GetHealth() const { return Health; }
     bool IsGameOver()const{return FailureFlow.Active();}
+    bool IsTitleScreen()const{return bTitleScreen;}
+    const FrontEnd::Flow& GetTitleFlow()const{return TitleFlow;}
+    void InitializeTitle();
     const Failure::Flow& GetFailureFlow()const{return FailureFlow;}
     void BeginGameOver(Failure::Reason Reason);
     float GetMaxHealth() const {return MaxHealth;}
@@ -177,6 +181,9 @@ private:
     float ShoulderSign = 1.f;
     int32 QualityPreset = 0;
     Failure::Flow FailureFlow;
+    FrontEnd::Flow TitleFlow;
+    bool bTitleScreen=false;
+    void TitleUp();void TitleDown();void TitleConfirm();void TitleBack();
     void NavigateGameOver();
     void ConfirmGameOver();
     float Health = 100.f;

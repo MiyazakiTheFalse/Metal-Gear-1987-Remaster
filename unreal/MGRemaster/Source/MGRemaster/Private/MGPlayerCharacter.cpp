@@ -33,6 +33,8 @@
 #include "GameFramework/GameUserSettings.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "MGCheckpointSlots.h"
+#include "MGGrayFoxSaveGame.h"
 #include "UObject/ConstructorHelpers.h"
 
 AMGPlayerCharacter::AMGPlayerCharacter()
@@ -139,7 +141,7 @@ void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void AMGPlayerCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if(IsGameOver())return;
+    if(IsGameOver()||bTitleScreen)return;
     if(bBinocularActive){
         if(!Binoculars::Continue(true,CanUseBinoculars(),FMath::Abs(MoveForwardIntent)>.1f||FMath::Abs(MoveRightIntent)>.1f,IsCombatAlertActive()))
             ExitBinoculars();
@@ -318,6 +320,13 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
 void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 {
     Super::SetupPlayerInputComponent(Input);
+    if(CheckpointSlots::TitleWorld(GetWorld())){
+        Input->BindAction("TitleUp",IE_Pressed,this,&AMGPlayerCharacter::TitleUp);
+        Input->BindAction("TitleDown",IE_Pressed,this,&AMGPlayerCharacter::TitleDown);
+        Input->BindAction("TitleConfirm",IE_Pressed,this,&AMGPlayerCharacter::TitleConfirm);
+        Input->BindAction("TitleBack",IE_Pressed,this,&AMGPlayerCharacter::TitleBack);
+        return;
+    }
     Input->BindAxis("MoveForward", this, &AMGPlayerCharacter::MoveForward);
     Input->BindAxis("MoveRight", this, &AMGPlayerCharacter::MoveRight);
     Input->BindAxis("Turn", this, &AMGPlayerCharacter::Turn);
@@ -641,15 +650,8 @@ void AMGPlayerCharacter::ToggleMissionLog()
 
 void AMGPlayerCharacter::RequestNewCampaign()
 {
-    if(IsGameOver()||!GetWorld())return;
-    const double Now=GetWorld()->GetRealTimeSeconds();
-    if(NewCampaignConfirmUntil<=0.||Now>NewCampaignConfirmUntil){
-        NewCampaignConfirmUntil=Now+5.;
-        NotifyFeedback(TEXT("PRESS F10 AGAIN WITHIN 5 SECONDS / BACK UP CHECKPOINT AND START NEW"),TEXT("denied"));
-        return;
-    }
-    if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
-        Mission->StartNewCampaign();
+    if(IsGameOver()||bTitleScreen||!GetWorld())return;
+    UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,TEXT("Title"));
 }
 void AMGPlayerCharacter::RestartRescue()
 {
@@ -1289,6 +1291,32 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
 }
 
 
+void AMGPlayerCharacter::InitializeTitle(){
+    bTitleScreen=true;
+    SetOpeningCinematic(true);
+    GetCharacterMovement()->DisableMovement();SetActorEnableCollision(false);
+    const FString Slot=CheckpointSlots::Name(false);
+    const bool Exists=UGameplayStatics::DoesSaveGameExist(Slot,0);
+    const auto* Save=Exists?Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(Slot,0)):nullptr;
+    const bool Readable=Save&&(Save->SchemaVersion==1||Save->SchemaVersion==2);
+    TitleFlow.Initialize(!Exists?FrontEnd::Slot::Empty:Readable?FrontEnd::Slot::Readable:FrontEnd::Slot::Unavailable);
+}
+void AMGPlayerCharacter::TitleUp(){if(bTitleScreen)TitleFlow.Move(-1);}
+void AMGPlayerCharacter::TitleDown(){if(bTitleScreen)TitleFlow.Move(1);}
+void AMGPlayerCharacter::TitleBack(){if(bTitleScreen)TitleFlow.Back();}
+void AMGPlayerCharacter::TitleConfirm(){
+    if(!bTitleScreen||!GetWorld())return;
+    const auto Action=TitleFlow.Confirm();
+    if(Action==FrontEnd::Action::None)return;
+    if(Action==FrontEnd::Action::Quit){
+        if(auto* PC=Cast<APlayerController>(Controller))UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
+        else TitleFlow.Committed=false;
+        return;
+    }
+    const TCHAR* Options=Action==FrontEnd::Action::Resume?TEXT("CampaignContinue"):
+        Action==FrontEnd::Action::StartNew?TEXT("NewCampaign"):TEXT("RescuePractice");
+    UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,Options);
+}
 void AMGPlayerCharacter::BeginGameOver(Failure::Reason Reason){
     if(!GetWorld()||!FailureFlow.Start(Reason))return;
     if(bBinocularActive)ExitBinoculars();
@@ -1309,18 +1337,12 @@ void AMGPlayerCharacter::NavigateGameOver(){
 }
 void AMGPlayerCharacter::ConfirmGameOver(){
     if(!GetWorld()||!FailureFlow.Confirm())return;
-    if(FailureFlow.Selected==Failure::Choice::Exit){
-        // No functional title menu exists yet. This explicitly labelled option quits.
-        if(auto* PC=Cast<APlayerController>(Controller)){
-            UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
-        }else FailureFlow.RetryInput();
-        return;
-    }
-    // Unlike the destructive developer F9 path, reload preserves every slot.
-    const bool Practice=GetWorld()->URL.HasOption(TEXT("RescuePractice"));
+    const bool Practice=CheckpointSlots::IsPractice(GetWorld());
     UGameplayStatics::SetGamePaused(this,false);
     UGameplayStatics::SetGlobalTimeDilation(this,1.f);
-    UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,Practice?TEXT("RescuePractice"):TEXT(""));
+    const TCHAR* Options=FailureFlow.Selected==Failure::Choice::Exit?TEXT("Title"):
+        Practice?TEXT("RescuePractice"):TEXT("CampaignRetry");
+    UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,Options);
 }
 bool AMGPlayerCharacter::IsCombatAlertActive() const
 {
