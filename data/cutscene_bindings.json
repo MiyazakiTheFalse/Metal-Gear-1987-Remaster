@@ -249,8 +249,8 @@
       "annex3.shoot_gunner"
     ],
     "location": "Annex boss at (8000, 0), beyond the armoury.",
-    "evidence": "event_only",
-    "implementation": "The observed encounter exists. The recognition line and authored introduction are absent. Current source places gear recovery first.",
+    "evidence": "prototype",
+    "implementation": "The first observed local engagement displays the original recognition caption for up to 2.5 seconds alongside the actual aim/recovery HUD. No camera cut or attack delay; gear recovery still comes first.",
     "check": "Approach from cover, retreat and re-enter. Keep real warnings independent of any future line. Fail the victory checkpoint twice. The exit must stay closed until the write succeeds and the defeat must play only once.",
     "hooks": [
       {
@@ -264,7 +264,9 @@
         "marker": "CommitAnnex(Annex3::Defeated"
       }
     ],
-    "line_sources": {}
+    "line_sources": {
+      "cin.06.shoot.l01": "MGPrototypeHUD.cpp"
+    }
   },
   "cin.06.armoury": {
     "work": [
@@ -339,8 +341,8 @@
       "upper.machinegun_kid"
     ],
     "location": "Barracks X 14400–16700, encounter origin (15900, 0).",
-    "evidence": "event_only",
-    "implementation": "Engagement and observation drive the existing encounter. No authored line or camera change.",
+    "evidence": "prototype",
+    "implementation": "The first observed local engagement displays the original challenge caption for up to 2.5 seconds alongside the actual suppression/reload HUD. No camera cut or attack delay.",
     "check": "Withdraw before observation and approach again. No premature line or delay. Fail the victory checkpoint twice. The exit must stay closed until the write succeeds and the defeat must play only once.",
     "hooks": [
       {
@@ -354,7 +356,9 @@
         "marker": "CommitUpper(UpperWing::KidDefeated"
       }
     ],
-    "line_sources": {}
+    "line_sources": {
+      "cin.08.kid.l01": "MGPrototypeHUD.cpp"
+    }
   },
   "cin.09.roof": {
     "work": [

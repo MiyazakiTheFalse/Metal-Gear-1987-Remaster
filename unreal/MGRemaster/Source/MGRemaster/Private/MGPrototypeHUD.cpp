@@ -667,19 +667,30 @@ void AMGPrototypeHUD::DrawHUD()
         }
         if(const auto* K=Mission->GetMachinegunKid();K&&K->IsEngaged()){
             const float X=Width*.32f,Y=Height*.035f,W=Width*.36f;
-            DrawRect(HudPanel,X,Y,W,68.f*UiScale);
+            const bool Intro=K->ShowRecognition();
+            DrawRect(HudPanel,X,Y,W,(Intro?104.f:80.f)*UiScale);
             DrawText(TEXT("MACHINEGUN KID"),HudAmber,X+10*UiScale,Y+5*UiScale,nullptr,.85f*UiScale,false);
-            DrawBar(this,X+10*UiScale,Y+24*UiScale,W-20*UiScale,8*UiScale,K->LifeFraction(),HudRed);
-            DrawText(K->PhaseText(),FLinearColor::White,X+10*UiScale,Y+39*UiScale,nullptr,.82f*UiScale,false);
+            DrawText(FString::Printf(TEXT("COUNTERS %u / 4"),K->CounterCredits()),HudMuted,X+10*UiScale,Y+24*UiScale,nullptr,.72f*UiScale,false);
+            DrawText(K->PhaseText(),FLinearColor::White,X+10*UiScale,Y+41*UiScale,nullptr,.76f*UiScale,false);
+            if(K->IsSuppressing()){
+                // Actual remaining pulse count, not a fake health bar.
+                const float Step=(W-20*UiScale)/float(K->BurstTotal());
+                for(unsigned I=0;I<K->BurstTotal();++I)
+                    DrawRect(I<K->BurstRemaining()?HudRed:HudMuted,X+10*UiScale+I*Step,Y+64*UiScale,Step-3*UiScale,5*UiScale);
+            }else if(K->IsPreparing()||K->IsReloading())
+                DrawBar(this,X+10*UiScale,Y+64*UiScale,W-20*UiScale,4*UiScale,K->PhaseFraction(),K->IsPreparing()?HudRed:HudGreen);
+            if(Intro)DrawText(TEXT("You picked the wrong room."),FLinearColor::White,X+10*UiScale,Y+81*UiScale,nullptr,.76f*UiScale,false);
         }
         if(const auto* Boss=Mission->GetAnnexBoss(); Boss&&Boss->IsEngaged()){
             const float W=FMath::Min(410.f*UiScale,Width-2*Margin), X=(Width-W)*.5f, Y=Margin+10.f*UiScale;
-            DrawRect(HudPanel,X,Y,W,74.f*UiScale);
+            const bool Intro=Boss->ShowRecognition();
+            DrawRect(HudPanel,X,Y,W,(Intro?100.f:74.f)*UiScale);
             DrawText(TEXT("SHOOT GUNNER"),HudAmber,X+10*UiScale,Y+6*UiScale,nullptr,.9f*UiScale,false);
-            DrawBar(this,X+10*UiScale,Y+28*UiScale,W-20*UiScale,9*UiScale,Boss->LifeFraction(),HudRed);
+            DrawText(FString::Printf(TEXT("COUNTERS %u / 3"),Boss->CounterCredits()),HudMuted,X+10*UiScale,Y+25*UiScale,nullptr,.76f*UiScale,false);
             DrawText(Boss->PhaseText(),FLinearColor::White,X+10*UiScale,Y+45*UiScale,nullptr,.8f*UiScale,false);
             if(Boss->IsTelegraphing()||Boss->IsRecovering())
                 DrawBar(this,X+10*UiScale,Y+65*UiScale,W-20*UiScale,3*UiScale,Boss->PhaseFraction(),Boss->IsTelegraphing()?HudRed:HudGreen);
+            if(Intro)DrawText(TEXT("You made it out of the cells."),FLinearColor::White,X+10*UiScale,Y+77*UiScale,nullptr,.76f*UiScale,false);
             if(Boss->IsTelegraphing()){
                 // Project the actual locked game-space radius, not a decorative reticle.
                 for(int32 I=0;I<24;++I){

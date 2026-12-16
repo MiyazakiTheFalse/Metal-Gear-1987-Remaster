@@ -214,8 +214,10 @@ void AMGGrayFoxMission::TickVictoryCheckpoint(float Dt,AMGPlayerCharacter* Playe
     });
     if(!WasPending&&VictorySave.Pending())
         Player->NotifyFeedback(TEXT("EXIT LOCKED / RETRYING CHECKPOINT"),TEXT("denied"));
-    else if(WasPending&&!VictorySave.Pending())
-        Player->NotifyFeedback(TEXT("CHECKPOINT SAVED / EXIT OPEN"),TEXT("select"));
+    else if(AnnexWon&&Annex3::Has(AnnexProgress,Annex3::Defeated))
+        Player->NotifyFeedback(TEXT("SHOOT GUNNER DEFEATED / SECURITY STORE OPEN"),NAME_None);
+    else if(UpperWon&&UpperWing::Has(UpperProgress,UpperWing::KidDefeated))
+        Player->NotifyFeedback(TEXT("MACHINEGUN KID DEFEATED / PARACHUTE STORE OPEN"),NAME_None);
 }
 bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
     using namespace Annex3;

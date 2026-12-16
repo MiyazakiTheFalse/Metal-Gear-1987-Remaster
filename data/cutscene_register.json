@@ -282,8 +282,8 @@
       "stage": "s06",
       "title": "Shoot Gunner — recognition",
       "mode": "in_world",
-      "status": "planned",
-      "trigger": "First safe sightline into Shoot Gunner encounter, prior to combat",
+      "status": "source_prototype",
+      "trigger": "First observed engagement in Shoot Gunner's arena",
       "purpose": "Establish an opponent through readable silhouette rather than uninterruptible spectacle",
       "shots": [
         {
@@ -384,8 +384,8 @@
       "stage": "s08",
       "title": "Machinegun Kid — a change of pace",
       "mode": "in_world",
-      "status": "planned",
-      "trigger": "First actual encounter engagement",
+      "status": "source_prototype",
+      "trigger": "First observed engagement in Machinegun Kid's arena",
       "purpose": "Contrast personality and tempo with Shoot Gunner; preserve fair warning",
       "shots": [
         {

@@ -86,14 +86,15 @@ void AMGShotmaker::Tick(float Dt){
     Super::Tick(Dt);
     if(Fight.Won())return;
     auto* Player=Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0));
-    if(!Player)return;
+    if(!Player||Player->GetHealth()<=0){Recognition.Finish();return;}
     const FVector At=Player->GetActorLocation();
-    bEngaged=Combat::Engaged(bEngaged,At.X,At.Y);
+    bEngaged=FMath::Abs(At.Z-GetActorLocation().Z)<110.&&Combat::Engaged(bEngaged,At.X,At.Y);
     const FVector Eye=GetActorLocation()+FVector(0,0,55);
     const FVector Target=At+FVector(0,0,Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()*.40);
     FCollisionQueryParams Query(SCENE_QUERY_STAT(ShotmakerLOS),false,this);
     FHitResult Hit;
     const bool Visible=!GetWorld()->LineTraceSingleByChannel(Hit,Eye,Target,ECC_Visibility,Query)||Hit.GetActor()==Player;
+    Recognition.Step(Dt,bEngaged,Visible,true);
     if(!bEngaged){Evidence.Reset();bSearching=false;}
     else if(Visible){LastObserved=Target;Evidence.Observe();bSearching=false;}
     else Evidence.Lose(Dt);
@@ -169,11 +170,12 @@ float AMGShotmaker::TakeDamage(float Amount,const FDamageEvent& Event,AControlle
         Player->NotifyFeedback(TEXT("WAIT FOR THE RECOVERY WINDOW"),TEXT("denied"));return 0;
     }
     if(Fight.Won()){
+        Recognition.Finish();
         Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         if(bPerformanceReady)UpdatePerformance();
         else Body->SetRelativeRotation(FRotator(0,0,80));
         PlayPerformanceCue(TEXT("boss_defeat"));
-        Player->NotifyFeedback(TEXT("SHOOT GUNNER DEFEATED"),TEXT("rescue"));
+        Player->NotifyFeedback(TEXT("SHOOT GUNNER DOWN / SECURING EXIT"),NAME_None);
     }else {PlayPerformanceCue(TEXT("boss_hit"));Player->NotifyFeedback(TEXT("CLEAN HIT — PREPARE FOR THE NEXT ATTACK"),NAME_None);}
     return Super::TakeDamage(Amount,Event,Instigator,Causer);
 }

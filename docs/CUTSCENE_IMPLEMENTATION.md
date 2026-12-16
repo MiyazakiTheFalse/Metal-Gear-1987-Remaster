@@ -1,11 +1,11 @@
 # Where each scene runs
 
-32 scenes across 17 stages and the optional transfer. 13 of 47 scripted records have matching caption text in C++.
+32 scenes across 17 stages and the optional transfer. 15 of 47 scripted records have matching caption text in C++.
 
 | Evidence | Scenes | Meaning |
 |---|---:|---|
-| Presentation prototype | 7 | Code controls a camera, a caption or a transition. See each entry for its limits. |
-| Gameplay event only | 9 | An interaction or encounter exists. The proposed scene is pending. |
+| Presentation prototype | 9 | Code controls a camera, a caption or a transition. See each entry for its limits. |
+| Gameplay event only | 7 | An interaction or encounter exists. The proposed scene is pending. |
 | No runtime binding | 16 | Proposed location only. No placed event or active scene. |
 
 Each scene ID opens its [shot script](CUTSCENE_BIBLE.md). Source links open member definitions, grouped by scene. The line links point to text matches. Coordinates use Unreal centimetres. Timings are design targets unless the entry confirms a runtime duration. No scene has engine sign-off.
@@ -81,6 +81,38 @@ Re-read checkpoint before optional travel. ManifestShot starts in the yard. Real
 Areas `tideworks.quay`, `freight.sorting`, `freight.yard` · Beats `freight.sorting`, `freight.yard`
 
 **Check** Enter holding movement. Return to neutral and move again, then try Space/A. Verify the saved campaign on return. · Work CIN, CODEC
+
+### [cin.06.shoot](CUTSCENE_BIBLE.md#cin-06-shoot) · Shoot Gunner — recognition
+
+**Presentation prototype** · s06 · in world · 5 s target · 1/1 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGPrototypeHUD.cpp#L693)
+
+**Location** Annex boss at (8000, 0), beyond the armoury.
+
+**Trigger** First observed engagement in Shoot Gunner's arena.
+
+The first observed local engagement displays the original recognition caption for up to 2.5 seconds alongside the actual aim/recovery HUD. No camera cut or attack delay; gear recovery still comes first.
+
+[MGShotmaker.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGShotmaker.cpp#L85) · [MGAnnexCampaign.cpp · TickVictoryCheckpoint](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L205)
+
+Areas `annex3.shoot_gunner` · Beats `annex3.shoot_gunner`
+
+**Check** Approach from cover, retreat and re-enter. Keep real warnings independent of any future line. Fail the victory checkpoint twice. The exit must stay closed until the write succeeds and the defeat must play only once. · Work GUNNER
+
+### [cin.08.kid](CUTSCENE_BIBLE.md#cin-08-kid) · Machinegun Kid — a change of pace
+
+**Presentation prototype** · s08 · in world · 5 s target · 1/1 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGPrototypeHUD.cpp#L682)
+
+**Location** Barracks X 14400–16700, encounter origin (15900, 0).
+
+**Trigger** First observed engagement in Machinegun Kid's arena.
+
+The first observed local engagement displays the original challenge caption for up to 2.5 seconds alongside the actual suppression/reload HUD. No camera cut or attack delay.
+
+[MGMachinegunKid.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGMachinegunKid.cpp#L42) · [MGAnnexCampaign.cpp · TickVictoryCheckpoint](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L205)
+
+Areas `upper.barracks` · Beats `upper.machinegun_kid`
+
+**Check** Withdraw before observation and approach again. No premature line or delay. Fail the victory checkpoint twice. The exit must stay closed until the write succeeds and the defeat must play only once. · Work KID
 
 ### [cin.09.descent](CUTSCENE_BIBLE.md#cin-09-descent) · Parachute departure
 
@@ -164,22 +196,6 @@ Areas `tideworks.quay` · Beats `tideworks.quay`, `gray_fox.escape_and_recovery`
 
 **Check** Fail the lift save. Confirm no exit credit. Retry and walk east without starting the transfer. · Work PRISON, CIN
 
-### [cin.06.shoot](CUTSCENE_BIBLE.md#cin-06-shoot) · Shoot Gunner — recognition
-
-**Gameplay event only** · s06 · in world · 5 s target · 0/1 in source
-
-**Location** Annex boss at (8000, 0), beyond the armoury.
-
-**Trigger** First safe sightline into Shoot Gunner encounter, prior to combat.
-
-The observed encounter exists. The recognition line and authored introduction are absent. Current source places gear recovery first.
-
-[MGShotmaker.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGShotmaker.cpp#L85) · [MGAnnexCampaign.cpp · TickVictoryCheckpoint](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L205)
-
-Areas `annex3.shoot_gunner` · Beats `annex3.shoot_gunner`
-
-**Check** Approach from cover, retreat and re-enter. Keep real warnings independent of any future line. Fail the victory checkpoint twice. The exit must stay closed until the write succeeds and the defeat must play only once. · Work GUNNER
-
 ### [cin.06.armoury](CUTSCENE_BIBLE.md#cin-06-armoury) · The recovered equipment
 
 **Gameplay event only** · s06 · in world · 5 s target · 0/1 in source
@@ -190,7 +206,7 @@ Areas `annex3.shoot_gunner` · Beats `annex3.shoot_gunner`
 
 CommitAnnex now saves the restored stock, recovery flag and transmitter before refreshing the arena. InteractAnnex confirms the pickup only on success. The scripted line is still pending.
 
-[MGAnnexCampaign.cpp · CommitAnnex](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L151) · [MGAnnexCampaign.cpp · InteractAnnex](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L220)
+[MGAnnexCampaign.cpp · CommitAnnex](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L151) · [MGAnnexCampaign.cpp · InteractAnnex](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L222)
 
 Areas `annex3.armoury` · Beats `annex3.recovery`
 
@@ -211,22 +227,6 @@ The cache saves ownership before opening the landing. The wardrobe timer commits
 Areas `annex3.uniform_room` · Beats `annex3.hidden_uniform`
 
 **Check** Fail pickup, retry, interrupt a change, then fail the completed change and retry. Only a successful first change into the enemy uniform qualifies for a future line. · Work DISGUISE
-
-### [cin.08.kid](CUTSCENE_BIBLE.md#cin-08-kid) · Machinegun Kid — a change of pace
-
-**Gameplay event only** · s08 · in world · 5 s target · 0/1 in source
-
-**Location** Barracks X 14400–16700, encounter origin (15900, 0).
-
-**Trigger** First actual encounter engagement.
-
-Engagement and observation drive the existing encounter. No authored line or camera change.
-
-[MGMachinegunKid.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGMachinegunKid.cpp#L42) · [MGAnnexCampaign.cpp · TickVictoryCheckpoint](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L205)
-
-Areas `upper.barracks` · Beats `upper.machinegun_kid`
-
-**Check** Withdraw before observation and approach again. No premature line or delay. Fail the victory checkpoint twice. The exit must stay closed until the write succeeds and the defeat must play only once. · Work KID
 
 ### [cin.09.roof](CUTSCENE_BIBLE.md#cin-09-roof) · The horizon
 

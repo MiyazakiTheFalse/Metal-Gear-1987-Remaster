@@ -27,10 +27,10 @@ Full cinematic: trigger only on validated source event and safe position; commit
 | cin.04.fox | s04 | Gray Fox | in_world | source_prototype | 8 |
 | cin.05.quay | s05 | A way out | in_world | planned | 6 |
 | cin.opt.047 | optional | Transfer 047 — departure and return | full | source_prototype | 10 |
-| cin.06.shoot | s06 | Shoot Gunner — recognition | in_world | planned | 5 |
+| cin.06.shoot | s06 | Shoot Gunner — recognition | in_world | source_prototype | 5 |
 | cin.06.armoury | s06 | The recovered equipment | in_world | planned | 5 |
 | cin.07.uniform | s07 | The uniform | in_world | planned | 5 |
-| cin.08.kid | s08 | Machinegun Kid — a change of pace | in_world | planned | 5 |
+| cin.08.kid | s08 | Machinegun Kid — a change of pace | in_world | source_prototype | 5 |
 | cin.09.roof | s09 | The horizon | in_world | planned | 6 |
 | cin.09.hind | s09 | Hind D — an interruption | in_world | planned | 5 |
 | cin.09.descent | s09 | Parachute departure | transition | source_prototype | 8 |
@@ -187,7 +187,7 @@ Full cinematic: trigger only on validated source event and safe position; commit
 
 ### cin.06.shoot — Shoot Gunner — recognition
 
-**Stage / mode / status:** s06 · in_world · planned. **Trigger:** First safe sightline into Shoot Gunner encounter, prior to combat. **Purpose:** Establish an opponent through readable silhouette rather than uninterruptible spectacle.
+**Stage / mode / status:** s06 · in_world · source_prototype. **Trigger:** First observed engagement in Shoot Gunner's arena. **Purpose:** Establish an opponent through readable silhouette rather than uninterruptible spectacle.
 
 | Beat | Seconds | Camera | Blocking / action | Sound |
 |---|---:|---|---|---|
@@ -244,7 +244,7 @@ Full cinematic: trigger only on validated source event and safe position; commit
 
 ### cin.08.kid — Machinegun Kid — a change of pace
 
-**Stage / mode / status:** s08 · in_world · planned. **Trigger:** First actual encounter engagement. **Purpose:** Contrast personality and tempo with Shoot Gunner; preserve fair warning.
+**Stage / mode / status:** s08 · in_world · source_prototype. **Trigger:** First observed engagement in Machinegun Kid's arena. **Purpose:** Contrast personality and tempo with Shoot Gunner; preserve fair warning.
 
 | Beat | Seconds | Camera | Blocking / action | Sound |
 |---|---:|---|---|---|

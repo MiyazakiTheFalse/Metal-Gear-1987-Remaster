@@ -5,6 +5,21 @@
 // Engine-neutral decisions, deliberately separate from damage, pathfinding,
 // world state and animation. All positions are authored game-space nodes.
 namespace BossTactics {
+// Presentation only: one observed introduction per spawned encounter.
+// Never changes an attack clock, grants invulnerability, or survives a reload.
+struct Recognition {
+    bool Seen=false;
+    float Left=0.f;
+    bool Step(float dt,bool engaged,bool observed,bool alive){
+        if(!engaged||!alive){Left=0.f;return false;}
+        if(!std::isfinite(dt)||dt<=0.f)return false;
+        if(!Seen&&observed){Seen=true;Left=2.5f;return true;}
+        Left=std::max(0.f,Left-dt);return false;
+    }
+    bool Active()const{return Left>0.f;}
+    void Finish(){Left=0.f;}
+};
+constexpr unsigned Remaining(unsigned progress,unsigned goals){return progress<goals?goals-progress:0u;}
 enum class Attack { Precision, Area };
 struct Plan { Attack Style; float Warning, Radius, Damage; };
 constexpr Plan Precision(float warning){return {Attack::Precision,warning,110.f,22.f};}
