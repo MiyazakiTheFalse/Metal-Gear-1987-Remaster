@@ -52,3 +52,6 @@ Portable: all early/late flag combinations, no premature reveal with malformed s
 5. Implement actual confrontation, countdown, route and epilogue. Playtest comparative version, refine the timing and remove superfluous cues. Only promote after compiled, packaged and human-tested proof.
 
 Success means the player makes a normal movement decision that becomes a memorable act of independent judgement. The implementation should be almost invisible.
+
+### Critical staging refinement
+At the decisive false-order beat the local line must report a neutral fact rather than present a competing imperative. For example, if source and world state permit, “Passage unlocked” is a fact; “Ignore Big Boss and go through” spoils the experience. Prefer a visible working doorway and optional factual log to any explicit hint. Maintain the same visual hierarchy, and allow genuinely quitting or returning later without loss or special punishment. Late policy additionally requires completed prison/rescue provenance, even if a late-source flag is accidentally set in an early state. A refusal cannot disconnect command without an issued final order (unless the verified betrayal/escape itself establishes disconnection).

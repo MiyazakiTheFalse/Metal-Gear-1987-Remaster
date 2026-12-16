@@ -10,9 +10,9 @@ int main(){
         e.crossedRefusalThreshold=n&128;e.betrayalConfirmed=n&256;e.escapeActive=n&512;
         const auto order=Read(e);
         if(!e.ready){assert(order==Order::None);continue;}
-        if(!e.lateSourceVerified){
+        if(!e.lateSourceVerified||e.opening||!e.escapedPrison||!e.foxRescued){
             assert(order==(e.opening?Order::LocateFox:e.foxRescued||e.escapedPrison?Order::FindScientist:Order::RegainFreedom));
-        }else if(e.crossedRefusalThreshold||e.betrayalConfirmed||e.escapeActive)assert(order==Order::Disconnected);
+        }else if((e.finalOrderIssued&&e.crossedRefusalThreshold)||e.betrayalConfirmed||e.escapeActive)assert(order==Order::Disconnected);
         else if(e.finalOrderIssued)assert(order==Order::Abort);
         else if(e.conflictingOrderIssued)assert(order==Order::Halt);
         // The order is never consulted when resolving real access.

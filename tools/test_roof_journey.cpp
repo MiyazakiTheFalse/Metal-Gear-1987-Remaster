@@ -6,6 +6,8 @@ int main(){
     using namespace RoofJourney;
     static_assert(InDetector(DetectorBox.X,DetectorBox.Y,-11)&&!InDetector(DetectorBox.X,DetectorBox.Y,440));
     static_assert(CourtFloor(CourtArrival.X,CourtArrival.Y)&&CourtFloor(CardBox.X,CardBox.Y));
+    // Return to sheltered lookout approach, outside the aircraft arena.
+    static_assert(RoofArrival.X>19700&&RoofArrival.X<19900&&RoofArrival.Y==650);
     static_assert(!CourtFloor(24700,400));
     for(int x=23250;x<=25400;x+=5)assert(CourtFloor(x,0));
     for(unsigned raw=0;raw<32;++raw)for(unsigned flags=0;flags<16;++flags){

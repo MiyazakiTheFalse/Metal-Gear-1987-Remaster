@@ -11,8 +11,8 @@ struct Evidence {
 };
 constexpr Order Read(Evidence e){
     if(!e.ready)return Order::None;
-    if(e.lateSourceVerified){
-        if(e.betrayalConfirmed||e.escapeActive||e.crossedRefusalThreshold)return Order::Disconnected;
+    if(e.lateSourceVerified&&!e.opening&&e.escapedPrison&&e.foxRescued){
+        if(e.betrayalConfirmed||e.escapeActive||(e.finalOrderIssued&&e.crossedRefusalThreshold))return Order::Disconnected;
         if(e.finalOrderIssued)return Order::Abort;
         if(e.conflictingOrderIssued)return Order::Halt;
     }

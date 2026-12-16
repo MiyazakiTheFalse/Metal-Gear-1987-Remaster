@@ -23,7 +23,7 @@ constexpr unsigned Collect(unsigned s,Bit item,bool ready,bool owned,bool local)
 }
 struct Point{int X,Y;};
 struct Rect{int X,Y,W,D;};
-inline constexpr Point DetectorBox{18400,1600},Departure{21350,-700},RoofArrival{18400,700},CourtArrival{23250,0},ReturnPost{23200,-700},CardBox{25400,550};
+inline constexpr Point DetectorBox{18400,1600},Departure{21350,-700},RoofArrival{19780,650},CourtArrival{23250,0},ReturnPost{23200,-700},CardBox{25400,550};
 inline constexpr Rect DetectorFloor{18400,1395,800,810};
 inline constexpr Rect CourtFloors[]={{23700,0,1400,2000},{24700,0,600,400},{25400,0,800,1600}};
 constexpr bool Level(double z){return z>-110&&z<110;}
