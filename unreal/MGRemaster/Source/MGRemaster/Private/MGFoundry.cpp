@@ -248,6 +248,14 @@ bool DressRunner(UStaticMeshComponent* Mesh,bool Relief)
     return FBodyBuilder().Build(Batch,Foundry::Petrol,false,true,
         Relief?Foundry::Workwear::Relief:Foundry::Workwear::Standard);
 }
+bool DressBoss(UStaticMeshComponent* Mesh,bool Mobile)
+{
+    // Provisional original character distinction, not a final likeness.
+    // Existing collision and performance attachments stay authoritative.
+    FBatch Batch(Mesh);
+    return FBodyBuilder().Build(Batch,Mobile?Foundry::Olive:Foundry::Navy,false,true,
+        Mobile?Foundry::Workwear::Relief:Foundry::Workwear::Standard);
+}
 bool DressHanger(UStaticMeshComponent* Mesh)
 {
     FBatch Batch(Mesh);

@@ -37,7 +37,7 @@ AMGShotmaker::AMGShotmaker(){
 void AMGShotmaker::BeginPlay(){
     Super::BeginPlay();
     LoadPerformance();
-    if(!bPerformanceReady)MGFoundry::DressRunner(Body);
+    if(!bPerformanceReady)MGFoundry::DressBoss(Body,false);
     UpdatePerformance();
 }
 void AMGShotmaker::LoadPerformance(){

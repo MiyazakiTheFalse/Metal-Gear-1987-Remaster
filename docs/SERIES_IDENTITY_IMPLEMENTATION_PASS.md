@@ -25,7 +25,7 @@
 | MGS-19 | Original procedural cues and adaptive security accents | Import/measure native mix and broader encounter priority; music/voice controls |
 | MGS-20 | Optional humour/discovery ledger; design candidates | Implement one safe period-appropriate optional interaction using existing tool/Codec |
 | MGS-21 | Difficulty and independent preferences | Actual route fairness and preference persistence |
-| MGS-22 | Existing named active encounter panels and real phase/health/progress; distinctive introductions and resolutions still planned | Highest next identity increment: Shoot Gunner versus Machinegun Kid, character-led audiovisual state, intro and earned resolution. Preserve actual encounters, avoid mandatory delay or false HP |
+| MGS-22 | Gunner/Kid observed original captions, actual counter/phase/pulse HUD, distinct fallback attire/defeat and committed exit feedback | Native contrast, final rigs/VO and remaining encounter-specific introductions/resolutions; no mandatory delay or false HP |
 | MGS-23 | New single incoming Schneider offer and original ring; manual answer/ignore | Native timing, audio/visual parity, dangerous and interrupted calls, additional verified contact triggers |
 | MGS-24 | Existing shared wall/guard/camera/box/utility interactions | Observe experiments across rooms; implement a reusable response only where meaningful |
 | MGS-25 | Original contextual writing and authority arc design | Add optional safe human detail, maintain serious stakes; source gate betrayal |
@@ -36,8 +36,8 @@
 ## Work order and acceptance
 
 1. Implemented source increment: MGS-01/02/07/17/23. The original loss-of-contact caption and separated record/choices correct a concrete readability defect; a once-per-deployment optional incoming offer uses existing stall evidence and input. No story flags, new gates or forced delay. Review Doctrine 002/003/015/017/018/024; REV-ALL-UX/UI/CIN/SOUND. Source tests authored, no native acceptance claim.
-2. Next: MGS-14/18/22/19. Compare Shoot Gunner and Machinegun Kid using 013/015/017/018/019/022/023/024. Preserve existing attack/health transactions and save ownership; design recognition from character, arena, movement, timing, real warning, individual intro/aftermath; use separate source-gated design for TX-55. Existing names and health bars alone do not meet this target.
-3. MGS-26/27/20/25: reward punctuation, transitions and a small optional interaction/human beat. Each uses existing controls and event ownership, with explicit negative cases. Do not add filler or copy franchise assets.
+2. Implemented source increment: MGS-14/18/22/19. Gunner/Kid observed captions, contrasting real counter and pulse/reload displays, original fallback attire/defeat, no generic rescue cue and confirmation only after durable exit unlock. Existing encounter mechanics retained. Native character performance and remaining bosses still open; compare with names hidden and use separate source-gated design for TX-55.
+3. Next source increment: MGS-26, then MGS-27/20/25: reward punctuation, transitions and a small optional interaction/human beat. Each uses existing controls and event ownership, with explicit negative cases. Do not add filler or copy franchise assets.
 4. Native baseline and private exact-edition source verification are P0 blockers. Finalise the remaining rows and all ten linked production passes only with integrated native/packaged evidence. Measure first-time/familiar players without leading prompts. No formal review is marked Verified here.
 
 Every subsequent implementation must update the existing matrix/linked fixes, design register and relevant review rows. Return to this work order after independent source/build blockers are resolved; do not turn the list into a sequence of indiscriminate feature additions.

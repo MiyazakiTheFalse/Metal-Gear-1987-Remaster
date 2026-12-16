@@ -25,7 +25,7 @@ AMGMachinegunKid::AMGMachinegunKid(){
     if(Mesh.Succeeded())Body->SetStaticMesh(Mesh.Object);
 }
 void AMGMachinegunKid::BeginPlay(){
-    Super::BeginPlay();MGFoundry::DressRunner(Body);
+    Super::BeginPlay();MGFoundry::DressBoss(Body,true);
 }
 bool AMGMachinegunKid::Visible(const AMGPlayerCharacter* Player)const{
     if(!Player||!GetWorld())return false;

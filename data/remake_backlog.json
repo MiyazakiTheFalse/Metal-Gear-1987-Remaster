@@ -255,7 +255,7 @@
       "basis": "MSX gear in arena; mobile variant to verify",
       "acceptance": "Fair unarmed route, equipment recover once, retreat/zero ammo tests",
       "status": "partial",
-      "evidence": "Current boss and armoury retained pending evidence",
+      "evidence": "Current boss and armoury retained pending evidence First observed original recognition caption, navy fallback, actual three-counter warning/recovery HUD, same-floor engagement and down vs durable store unlock; native performance pending.",
       "verification": "unverified"
     },
     {
@@ -354,7 +354,7 @@
       "basis": "MSX boss + MGS4 cover and evasion",
       "acceptance": "Distinct pressure, fair safe paths, reload, alternate approaches, save",
       "status": "partial",
-      "evidence": "Three progress-linked suppression patterns with distinct telegraphs, bounded pulse scheduler, unchanged four recovery credits, late recovery relief, wider swept lanes and new solid cover, handgun/SMG/optional contact melee, retreat/resupply, original pressure cue. UE navigation, weapon balance and character animation pending.",
+      "evidence": "Three progress-linked suppression patterns with distinct telegraphs, bounded pulse scheduler, unchanged four recovery credits, late recovery relief, wider swept lanes and new solid cover, handgun/SMG/optional contact melee, retreat/resupply, original pressure cue. UE navigation, weapon balance and character animation pending. First observed original challenge caption, olive fallback, actual four-counter and burst/reload HUD, distinct collapse and down vs durable parachute-store unlock; native performance pending.",
       "verification": "source_checked"
     },
     {
@@ -660,7 +660,7 @@
       "basis": "MGS1 restraint and MGSV handoff",
       "acceptance": "Safe/skip-equivalent sequences, original performances; no lost rewards",
       "status": "partial",
-      "evidence": "docs/CUTSCENE_IMPLEMENTATION.md locates 32 proposed scenes, checks source hooks and separates seven presentation prototypes from gameplay-only events and unbound designs. cin.11.dozer runs in world. Native footage and late-event evidence outstanding. Design proposal: late.final in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "evidence": "docs/CUTSCENE_IMPLEMENTATION.md locates 32 proposed scenes, checks source hooks and separates seven presentation prototypes from gameplay-only events and unbound designs. cin.11.dozer runs in world. Native footage and late-event evidence outstanding. Design proposal: late.final in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. cin.06.shoot and cin.08.kid now source presentation prototypes with two bound original observed captions; nine prototypes, 15/47 caption matches; native footage and VO pending.",
       "verification": "source_checked",
       "creative_design": [
         "late.final"
