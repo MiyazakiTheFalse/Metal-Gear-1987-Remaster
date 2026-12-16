@@ -419,16 +419,16 @@ void AMGPlayerCharacter::MoveRight(float Value)
             AddMovementInput(Direction, Value);
     }
 }
-void AMGPlayerCharacter::Turn(float Value) { AddControllerYawInput(Value); }
-void AMGPlayerCharacter::LookUp(float Value) { AddControllerPitchInput(Value); }
+void AMGPlayerCharacter::Turn(float Value) { AddControllerYawInput(Value*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV)); }
+void AMGPlayerCharacter::LookUp(float Value) { AddControllerPitchInput(Value*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV)); }
 // Unlike raw mouse deltas, gamepad sticks represent velocity and require delta time.
 void AMGPlayerCharacter::TurnRate(float Value)
 {
-    if (GetWorld()) AddControllerYawInput(Value * 100.f * GetWorld()->GetDeltaSeconds());
+    if (GetWorld()) AddControllerYawInput(Value * 100.f * GetWorld()->GetDeltaSeconds()*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV));
 }
 void AMGPlayerCharacter::LookUpRate(float Value)
 {
-    if (GetWorld()) AddControllerPitchInput(Value * 80.f * GetWorld()->GetDeltaSeconds());
+    if (GetWorld()) AddControllerPitchInput(Value * 80.f * GetWorld()->GetDeltaSeconds()*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV));
 }
 
 void AMGPlayerCharacter::AimStart()
@@ -1052,11 +1052,13 @@ void AMGPlayerCharacter::ItemWindowStop()
 }
 void AMGPlayerCharacter::SelectionPrevious()
 {
+    if(bBinocularActive){ActiveOpticalFOV=Binoculars::Zoom(ActiveOpticalFOV,false);BinocularCamera->SetFieldOfView(ActiveOpticalFOV);return;}
     if (Equipment && (Equipment->IsItemWindowOpen() || Equipment->IsWeaponWindowOpen()))
     { Equipment->SelectionPrevious(); NotifyFeedback(TEXT("SELECTION MOVED"), TEXT("menu")); }
 }
 void AMGPlayerCharacter::SelectionNext()
 {
+    if(bBinocularActive){ActiveOpticalFOV=Binoculars::Zoom(ActiveOpticalFOV,true);BinocularCamera->SetFieldOfView(ActiveOpticalFOV);return;}
     if (Equipment && (Equipment->IsItemWindowOpen() || Equipment->IsWeaponWindowOpen()))
     { Equipment->SelectionNext(); NotifyFeedback(TEXT("SELECTION MOVED"), TEXT("menu")); }
 }
@@ -1098,9 +1100,9 @@ void AMGPlayerCharacter::UseItem()
                 FireInputState.Release();bSprinting=false;
                 GetCharacterMovement()->StopMovementImmediately();ConsumeMovementInputVector();
                 BinocularCamera->SetRelativeLocation(FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-8.f));
-                BinocularCamera->SetFieldOfView(Binoculars::FieldOfView(BinocularFOV));
+                ActiveOpticalFOV=Binoculars::FieldOfView(BinocularFOV);BinocularCamera->SetFieldOfView(ActiveOpticalFOV);
                 bBinocularActive=true;FollowCamera->Deactivate();BinocularCamera->Activate();
-                NotifyFeedback(TEXT("OPTICS / LOOK TO SCOUT, Y TO STOW"),TEXT("optics_use"));return;
+                NotifyFeedback(TEXT("OPTICS / SCROLL OR D-PAD TO ZOOM"),TEXT("optics_use"));return;
             }
             if(Id==FName(TEXT("CARDBOARD_BOX"))){
                 if(bBoxRequested){ExitBox();NotifyFeedback(TEXT("BOX REMOVED"),TEXT("select"));return;}

@@ -81,9 +81,9 @@ void AMGPrototypeHUD::DrawHUD()
         const float X=Width*.5f,Y=Height*.5f;
         DrawLine(X-18*UiScale,Y,X-5*UiScale,Y,FLinearColor::White,1.f);
         DrawLine(X+5*UiScale,Y,X+18*UiScale,Y,FLinearColor::White,1.f);
-        DrawText(TEXT("OPTICAL VIEW / LIVE"),HudGreen,Margin,Margin,nullptr,.95f*UiScale,false);
+        DrawText(FString::Printf(TEXT("OPTICAL VIEW / %.0f DEG"),Player->GetOpticalFOV()),HudGreen,Margin,Margin,nullptr,.95f*UiScale,false);
         DrawText(FString::Printf(TEXT("LIFE %.0f / %.0f"),Player->GetHealth(),Player->GetMaxHealth()),FLinearColor::White,Margin,Margin+25*UiScale,nullptr,.8f*UiScale,false);
-        DrawText(TEXT("LOOK TO SCOUT   Y / ITEM USE TO STOW   MOVE TO EXIT"),FLinearColor::White,Side,Height-Edge+12*UiScale,nullptr,.8f*UiScale,false);
+        DrawText(TEXT("SCROLL / D-PAD L-R: ZOOM   Y: STOW   MOVE: EXIT"),FLinearColor::White,Side,Height-Edge+12*UiScale,nullptr,.8f*UiScale,false);
         return;
     }
     // Safe margins and relative placement matter on 720p and widescreen.

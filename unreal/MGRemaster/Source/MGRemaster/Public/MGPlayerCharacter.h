@@ -92,6 +92,7 @@ public:
     bool IsBoxActive() const;
     UFUNCTION(BlueprintPure, Category="Equipment")
     bool IsBinocularActive() const {return bBinocularActive;}
+    float GetOpticalFOV() const {return ActiveOpticalFOV;}
     bool IsBoxConcealed(bool Calm,double Distance) const;
     bool IsBoxCameraConcealed(bool Calm,bool Tracked,double Distance) const;
     float GetChaffRadarSeconds() const { return ChaffRadarSeconds; }
@@ -129,6 +130,7 @@ private:
     UCameraComponent* BinocularCamera;
     UPROPERTY(EditAnywhere, Category="Equipment|Optics", meta=(ClampMin="25",ClampMax="55"))
     float BinocularFOV=35.f;
+    float ActiveOpticalFOV=35.f;
     bool bBinocularActive=false;
     bool CanUseBinoculars() const;
     void ExitBinoculars();
