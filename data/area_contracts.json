@@ -639,7 +639,8 @@
       "id": "tideworks.gallery",
       "stage": "Crew contact",
       "beat_ids": [
-        "tideworks.gallery"
+        "tideworks.gallery",
+        "tideworks.uniform"
       ],
       "provenance": "original_extension",
       "verification_status": "unverified",
@@ -662,12 +663,13 @@
         "choices": [
           "Connect the reels",
           "Inspect the quay from the window",
-          "Return to the pumps"
+          "Return to the pumps",
+          "Inspect crew issue cabinet east of switchboard for optional coveralls"
         ],
         "camera_clearance": "Test both shoulders at consoles and gate jambs."
       },
       "visual": {
-        "forewarning": "Twin reels beside the observation window",
+        "forewarning": "Twin reels beside the observation window; folded navy kit on existing recessed service fixture",
         "reveal": "Crew back the register and hold the first crossing for three seconds",
         "spatial_readability": "Counted lights, physical openings and captioned prompts"
       },
@@ -707,7 +709,9 @@
       "tests": [
         "Try both approaches",
         "Reload after connecting",
-        "Test the east doorway during a quay round"
+        "Test the east doorway during a quay round",
+        "Acquire kit from both approaches, then leave and reload; confirm original route still works without it",
+        "Check normal walk in coveralls vs field fatigue with the quay patrol; no gate bypass"
       ]
     },
     {

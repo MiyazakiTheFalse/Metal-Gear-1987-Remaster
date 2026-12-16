@@ -44,6 +44,8 @@ public:
     FString GetEquipmentFeedback() const { return FeedbackSeconds > 0.f ? Feedback : FString(); }
 
     void SetConfiscated(bool bSeized);
+    void SetMaintenanceOwned(bool bOwned);
+    bool IsAvailable(const FMGEquipmentEntry& Entry) const;
     void OpenWeaponWindow();
     void CloseWeaponWindow();
     void OpenItemWindow();
@@ -77,6 +79,5 @@ private:
     float FeedbackSeconds = 0.f;
 
     void MoveSelection(int32 Delta);
-    bool IsAvailable(const FMGEquipmentEntry& Entry) const;
     bool TrySelectEquipped(bool bWeapon);
 };

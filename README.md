@@ -31,6 +31,10 @@ These features are unverified source implementation, not finished gameplay or pr
 
 **Doctrine 000 — [How We Build](docs/DOCTRINE_000_HOW_WE_BUILD.md)** governs every other doctrine. Product quality is defined by the *method*: research and provenance, player-first intent, integrated execution, actual evidence, accessibility, source fidelity, performance and maintainability. Its [Doctrine 005 — Spatial Structure](docs/DOCTRINE_005_SPATIAL_STRUCTURE.md) companion binds topology and room rhythm to the same standards, with [area contracts](data/area_contracts.json). When requirements conflict, record an explicit decision and test the player's experience instead of allowing undocumented shortcuts.
 
+[Doctrine 006 — Uniforms and placement bible](docs/DOCTRINE_006_UNIFORMS_AND_PLACEMENT.md) applies the six-question design gate to Snake's outfits, source progression, and the MGS-style item interface. Field fatigues and optional maintenance coveralls are source prototypes; enemy uniform and blast suit are reserved pending J2ME source verification.
+
+[Doctrine 007 — Game-wide design register and difficulty](docs/DOCTRINE_007_DESIGN_REGISTER_AND_DIFFICULTY.md) introduces the spreadsheet-compatible [design register](data/design_register.csv) and [Normal difficulty balance contracts](data/balance_contracts.csv). Their coverage is a seed; numerical targets are not verified game balance.
+
 Every player-facing beat must be designed as **one synchronized audiovisual, interactive and temporal experience**, not mechanics first and cosmetic polish later. See [Doctrine 004](docs/DOCTRINE_004_INTEGRATED_EXPERIENCE.md) and the [beat registry](data/beat_contracts.json). Visual foreshadowing, spatial sound, inputs, timing, AI knowledge, durable state, interruptions and accessibility must agree; a polished asset is not proof of a finished beat. The registry begins with nine source/design-stage contracts and is not exhaustive. Local regression checks are required before packaging; Unreal playtesting is still outstanding.
 
 ## Local checks
@@ -72,6 +76,8 @@ The prison source prototype now includes a non-pausing, optional 1995-style tran
 | Swap shoulder | Q (outside radio) | Press right stick (outside radio) |
 | Optional transceiver | C to open/close; Q to tune | Start/left special to open/close; press right stick to tune |
 | Graphics quality | F6 | Options menu pending |
+| Select uniform (items) | Hold Tab; brackets/wheel; release | Hold LB; D-pad left/right; release |
+| Change selected uniform out of sight | Y | Y / face-top |
 
 ## Event architecture — Doctrine 002
 

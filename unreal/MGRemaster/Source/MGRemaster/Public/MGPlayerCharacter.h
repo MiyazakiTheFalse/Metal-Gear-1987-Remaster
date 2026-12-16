@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "MGWardrobeRules.h"
 #include "MGPlayerCharacter.generated.h"
 
 class USpringArmComponent;
@@ -49,8 +50,18 @@ public:
     void NotifyFeedback(const FString& Message, FName CueName = NAME_None);
 
     float GetVisibilityFactor() const;
+    float GetDisguiseVisibility(float Base,bool Calm,double Distance) const;
+    bool HasMaintenanceUniform() const { return Uniforms.Owned; }
+    uint8 GetWornUniform() const { return static_cast<uint8>(Uniforms.Worn); }
+    float GetUniformChangeRemaining() const { return Uniforms.Remaining; }
+    bool AcquireMaintenanceUniform();
+    void RestoreUniform(bool Owned,uint8 Worn);
 
 private:
+    Wardrobe::State Uniforms;
+    uint8 VisualUniform = 255;
+    bool CanChangeUniform() const;
+    void RequestUniform(unsigned Id);
     bool bHasFoundrySuit = false;
     bool bVisualSeized = true;
     float VisualTime = 0.f;

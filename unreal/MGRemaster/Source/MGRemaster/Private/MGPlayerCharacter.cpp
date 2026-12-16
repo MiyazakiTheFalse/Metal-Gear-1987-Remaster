@@ -116,14 +116,24 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
     if (bPendingProne && bIsCrouched && !bIsProne)
         EnterProneAfterCrouch();
 
+    if(Equipment)Equipment->SetMaintenanceOwned(Uniforms.Owned);
+    const int UniformResult=Uniforms.Tick(DeltaSeconds,Uniforms.Remaining<=0.f || CanChangeUniform());
+    if(UniformResult<0) NotifyFeedback(TEXT("UNIFORM CHANGE INTERRUPTED"),TEXT("denied"));
+    else if(UniformResult>0){
+        if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+            Mission->PersistUniform(this);
+        NotifyFeedback(Uniforms.Worn==Wardrobe::Maintenance?TEXT("MAINTENANCE COVERALLS EQUIPPED"):TEXT("FIELD FATIGUES EQUIPPED"),TEXT("select"));
+    }
     if (GetMesh())
     {
         const bool bHasRig = GetMesh()->GetSkeletalMeshAsset() != nullptr;
         const bool bSeized = !Equipment || Equipment->IsConfiscated();
-        if (!bHasRig && bSeized != bVisualSeized)
+        if (!bHasRig && (bSeized != bVisualSeized || VisualUniform != GetWornUniform()))
         {
             bVisualSeized = bSeized;
-            bHasFoundrySuit = MGFoundry::DressSuit(PrototypeBody, false, bSeized);
+            VisualUniform=GetWornUniform();
+            bHasFoundrySuit=Uniforms.Worn==Wardrobe::Maintenance ?
+                MGFoundry::DressMaintenance(PrototypeBody) : MGFoundry::DressSuit(PrototypeBody,false,bSeized);
         }
         if (!bHasRig && bHasFoundrySuit)
         {
@@ -369,6 +379,52 @@ float AMGPlayerCharacter::GetVisibilityFactor() const
     return bIsCrouched ? 0.36f : 1.f;
 }
 
+bool AMGPlayerCharacter::AcquireMaintenanceUniform()
+{
+    if(!Uniforms.Acquire())return false;
+    if(Equipment)Equipment->SetMaintenanceOwned(true);
+    return true;
+}
+void AMGPlayerCharacter::RestoreUniform(bool Owned,uint8 Worn)
+{
+    Uniforms.Restore(Owned,Worn);
+    if(Equipment)Equipment->SetMaintenanceOwned(Owned);
+}
+float AMGPlayerCharacter::GetDisguiseVisibility(float Base,bool Calm,double Distance) const
+{
+    const auto Here=GetActorLocation();
+    const bool Ordinary=!bAiming && !bIsProne && !bIsCrouched && !bInCover &&
+        !IsSprinting() && CombatNoiseTimer<=0.f && GetVelocity().Size2D()>45.f;
+    return Wardrobe::Recognition(Base,Uniforms.Worn==Wardrobe::Maintenance,
+        Wardrobe::Industrial(Here.X,Here.Y),Calm,Ordinary,Distance);
+}
+bool AMGPlayerCharacter::CanChangeUniform() const
+{
+    if(!GetWorld() || bAiming || bIsProne || bIsCrouched || bInCover || bSprinting ||
+       bCodecOpen || GetVelocity().Size2D()>15.f || CombatNoiseTimer>0.f ||
+       (Equipment && (Equipment->IsItemWindowOpen() || Equipment->IsWeaponWindowOpen())))return false;
+    for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It){
+        if(It->IsIncapacitated())continue;
+        if(It->GetAwarenessState()>=3)return false;
+        const FVector Delta=GetActorLocation()-It->GetActorLocation();
+        const double Distance=Delta.Size2D();
+        if(Distance>1200.)continue;
+        if(Distance>180. && FVector::DotProduct(It->GetActorForwardVector().GetSafeNormal2D(),Delta.GetSafeNormal2D())<.57)continue;
+        FHitResult Hit;
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(MGUniformPrivacy),false,*It);
+        if(!GetWorld()->LineTraceSingleByChannel(Hit,It->GetActorLocation()+FVector(0,0,55),
+            GetActorLocation()+FVector(0,0,55),ECC_Visibility,Query) || Hit.GetActor()==this)return false;
+    }
+    return true;
+}
+void AMGPlayerCharacter::RequestUniform(unsigned Id)
+{
+    if(Id==GetWornUniform()){NotifyFeedback(TEXT("UNIFORM ALREADY WORN"),TEXT("select"));return;}
+    if(!Uniforms.Start(Id,CanChangeUniform())){
+        NotifyFeedback(TEXT("CHANGE OUT OF SIGHT / STAND STILL"),TEXT("denied"));return;
+    }
+    NotifyFeedback(TEXT("CHANGING UNIFORM"),TEXT("select"));
+}
 void AMGPlayerCharacter::Interact()
 {
     if (AMGGrayFoxMission* Mission = Cast<AMGGrayFoxMission>(
@@ -748,6 +804,15 @@ void AMGPlayerCharacter::SelectionNext()
 }
 void AMGPlayerCharacter::UseItem()
 {
+    if(Equipment && !Equipment->IsItemWindowOpen() && !Equipment->IsWeaponWindowOpen()){
+        const auto& Items=Equipment->GetItems();
+        const int32 Index=Equipment->GetEquippedItemIndex();
+        if(Items.IsValidIndex(Index)){
+            const auto Id=Items[Index].Id;
+            if(Id==FName(TEXT("UNIFORM_FIELD"))){RequestUniform(Wardrobe::Field);return;}
+            if(Id==FName(TEXT("UNIFORM_MAINT"))){RequestUniform(Wardrobe::Maintenance);return;}
+        }
+    }
     if (!Equipment || Equipment->IsConfiscated())
     { NotifyFeedback(TEXT("ITEMS CONFISCATED"), TEXT("denied")); return; }
     if (Health >= 100.f)
@@ -813,6 +878,7 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
 {
     const float Accepted = Super::TakeDamage(Amount, Event, Instigator, Causer);
     if (Amount <= 0.f || Health <= 0.f) return Accepted;
+    Uniforms.Cancel();
     Health = FMath::Max(0.f, Health - Amount);
     NotifyFeedback(Health <= 0.f ? TEXT("SNAKE DOWN — RELOADING CHECKPOINT")
                                   : TEXT("INJURED — TAKE COVER"), TEXT("hurt"));

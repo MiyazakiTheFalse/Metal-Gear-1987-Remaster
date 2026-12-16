@@ -919,6 +919,62 @@
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
+    },
+    {
+      "id": "tideworks.uniform",
+      "kind": "equipment",
+      "provenance": "original_extension",
+      "intent": "Reward optional exploration with context-specific industrial disguise, without bypassing original enemy-uniform progression",
+      "design_bible": {
+        "what": "Navy maintenance coveralls, acquisition and reversible wardrobe change",
+        "when": "After Gray Fox rescue and second breach; gallery access via record or Tag III and intake; before leaving prison sequence",
+        "where": "Crew issue cabinet at (4700,-1790) cm inside gallery, east of switchboard",
+        "who": "Outer Heaven maintenance crew supplies; Solid Snake acquires; existing patrols observe; Vale retains separate inventory",
+        "why": "Worker clothing has an environmental purpose and opens a different approach; later-series homage, not original J2ME claim",
+        "how": "Face locker E/X; hold LB/Tab, select, release, Y; stand concealed for two seconds; model and recognition change together; save ownership and completed outfit"
+      },
+      "trigger": "Face issue cabinet within 180 cm with valid gallery access; use E/X once",
+      "action": "Acquire coveralls; manually select and change while concealed",
+      "visual": {
+        "foreshadow": "Blue folded kit and pale label at service cabinet",
+        "impact": "Kit removed; inventory confirmation; two-second changing progress",
+        "aftermath": "Worn uniform label and navy body; empty cabinet persists on restore"
+      },
+      "audio": {
+        "origin": "Interface feedback",
+        "response": "Existing selection and denied cues if available; bespoke cloth cue pending",
+        "non_audio_equivalent": "Text, progress and worn outfit"
+      },
+      "timing": {
+        "start_event": "Manual interact then separate change request",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "targets_pending_playtest"
+      },
+      "state": {
+        "transaction": "Separate ownership, selection, pending change and committed outfit; no duplicate acquisition",
+        "persistence": "Snake rescue checkpoint only; legacy defaults to field; pending change discarded",
+        "ai_knowledge": "Existing suspicion not reset; distant calm patrol recognition reduced only for normal walking in industrial annex; close or suspicious behaviour removes benefit"
+      },
+      "interruptions": [
+        "Movement",
+        "Guard observation",
+        "Damage",
+        "Alert",
+        "Codec/equipment window",
+        "Reload",
+        "Reverse traversal"
+      ],
+      "verification": [
+        "Approach both gallery entries; no pickup through wall or before unlock",
+        "Compare field and coveralls at near and far distance, sprint, crouch and alert",
+        "Cancel and retry change; no partial visual state",
+        "Check legacy save, invalid ID, transfer isolation and empty locker",
+        "Check 720p and gamepad interface"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "unverified"
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",
