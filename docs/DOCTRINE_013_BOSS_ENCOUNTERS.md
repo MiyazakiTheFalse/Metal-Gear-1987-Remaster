@@ -39,3 +39,7 @@ Executed local C++17 checks on the extracted engine-neutral rule definitions (g+
 ## Differentiation review
 
 Apply field-guide P07 before extending any boss. The current practice stations and repeated phase/credit scaffolds are not the intended final design. Test distinct player decisions, not merely distinct attack labels. Source-specific weapon/reward prerequisites remain authoritative. Compare adjacent bosses and revise duplicate loops before art production.
+
+## Cross-doctrine boss identity gate
+
+Before the next encounter audiovisual refinement, apply [Doctrine 025](DOCTRINE_025_SERIES_IDENTITY.md), especially MGS-14, MGS-18, MGS-19, MGS-22, MGS-25 and MGS-28. Combine doctrines 003/004, 013, 015, 017, 018, 019, 022, 023 and 024: identity, behaviour, arena, equipment choices, cue-to-action timing, introduction, genuine health/progress, character performance and resolution must agree. Compare adjacent encounters with labels removed. Do not impose an identical health bar or defeat scene on a vehicle, optional bypass or stationary knowledge puzzle. Source and native gates remain binding.

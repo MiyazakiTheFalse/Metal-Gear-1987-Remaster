@@ -50,3 +50,7 @@ All ten passes apply [Doctrine 024 — Interaction depth](DOCTRINE_024_INTERACTI
 The [series conventions worksheet](../data/series_conventions.csv) is a cross-disciplinary checklist. Review each convention against its linked fixes, including Game Over, actual title/Continue, distinct warnings, character performances and original radio/music. Do not infer acceptance from a source prototype.
 
 Difficulty and accessibility review: use Doctrine 018 and FIX-042, compare real route viability and cue comprehension across profiles, radar modes and independent settings. No numerical tuning claim from source-only tests.
+
+## Series identity cross-pass gate
+
+For every stage review, check relevant MGS convention IDs, specialist doctrines and recognition counterexamples in the [matrix](../data/series_conventions.csv). All ten campaign-wide reviews own their linked convention families; stage rows retain their own evidence requirements. Use [Doctrine 025](DOCTRINE_025_SERIES_IDENTITY.md) to record dependencies and deliberately omitted tropes. No review is verified from a matrix entry alone.

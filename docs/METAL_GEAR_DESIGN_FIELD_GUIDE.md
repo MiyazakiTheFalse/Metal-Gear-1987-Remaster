@@ -264,3 +264,7 @@ Further study: original-edition playthrough with private evidence, comparative r
 ## Approved governing principle
 
 **Depth through interaction, rather than complexity through accumulation.** [Doctrine 024](DOCTRINE_024_INTERACTION_DEPTH.md) makes this a binding decision gate, not just a research recommendation. Apply it before adding mechanics or content, and during every production review.
+
+## Cross-doctrine series convention matrix
+
+[Doctrine 025](DOCTRINE_025_SERIES_IDENTITY.md) and [series conventions](../data/series_conventions.csv) link the existing comparative principles to specific recognisable experiences, specialist doctrines, cross-disciplinary reviews and counterexamples. The original 24 research sources and 22 principles remain the research basis; this is a new project design crosswalk, not additional historical evidence or a playthrough.

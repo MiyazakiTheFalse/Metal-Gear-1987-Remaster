@@ -59,3 +59,7 @@ A report now changes a particular teammate's duty rather than drawing every enem
 ### Worked implementation: restraint
 
 Existing melee, cover, body evidence, guard cooperation, time and optional reward persistence interact. Temporary neutralisation costs proximity and time, not ammunition; a successful knockout offers a window to leave, while body discovery and recovery create consequences. The counterexamples are repeated input at an inactive actor, blocked recovery and a failed encounter checkpoint. See [non-lethal restraint](NONLETHAL_RESTRAINT.md).
+
+## Series identity integration
+
+[Doctrine 025](DOCTRINE_025_SERIES_IDENTITY.md) applies this gate alongside all relevant specialist doctrines and the [convention matrix](../data/series_conventions.csv). A convention is not a reason to add a separate system. Prefer its meaningful function using the existing vocabulary; record the interaction and the counterexample.

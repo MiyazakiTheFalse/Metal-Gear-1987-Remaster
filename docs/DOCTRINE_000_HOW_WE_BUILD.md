@@ -96,3 +96,7 @@ The ten [production review passes](PRODUCTION_REVIEW_PASSES.md) are binding acce
 ## Failure is part of game design
 
 [Game Over design](GAME_OVER_DESIGN.md) is binding for campaign failure and recovery. Explicit, source-justified failure only; detection, missed optional rewards and failed practice do not arbitrarily terminate the mission. Never delete or replace a checkpoint during failure or Continue. Review series conventions across UI, UX, sound, cinematics and pacing.
+
+## Binding series identity and cross-doctrine review
+
+[Doctrine 025](DOCTRINE_025_SERIES_IDENTITY.md) binds the existing [series convention matrix](../data/series_conventions.csv) to specialist doctrines, research and production review. Before substantive changes, identify applicable convention IDs, at least two materially relevant specialist doctrines (or record a justified isolated exception), and affected stage/pass IDs. Doctrine 000 and 024 always govern. Recognisability comes from integrated experience, not mechanical accumulation or borrowed assets.

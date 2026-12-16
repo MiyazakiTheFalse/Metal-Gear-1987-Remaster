@@ -9,6 +9,10 @@ def main():
     work={x["id"] for x in json.loads((ROOT/"data/remake_backlog.json").read_text(encoding="utf-8"))["items"]}
     fixes={r["ID"]:r for r in read("data/fix_log.csv")}
     rows=read("data/series_conventions.csv")
+    doctrines={p.name.split("_")[1] for p in (ROOT/"docs").glob("DOCTRINE_[0-9][0-9][0-9]_*.md")}
+    principles={p["id"] for p in json.loads((ROOT/"data/series_design_research.json").read_text(encoding="utf-8"))["principles"]}
+    reviews={r["Pass"] for r in read("data/production_review.csv") if r["Stage"]=="all"}
+    covered=set()
     ids=set()
     for r in rows:
         key=r["Convention ID"]
@@ -18,8 +22,18 @@ def main():
         refs=r["Fix IDs"].split(";")
         assert set(refs)<=fixes.keys(),key
         assert r["Status"] in {"Planned","Source prototype","Source blocked","Verified"},key
+        ds=set(r["Doctrine IDs"].split(";"))
+        ps=set(r["Research principles"].split(";"))
+        cross=set(r["Cross-pass reviews"].split(";"))
+        assert len(ds-{"000","024"})>=2 and ds<=doctrines,key
+        assert len(ps)>=2 and ps<=principles,key
+        assert len(cross)>=2 and cross<=reviews,key
+        assert r["Recognition / counterexample"].strip(),key
+        covered |= cross
         if r["Status"]=="Verified":
             assert all(fixes[x]["Status"]=="Closed" for x in refs),key
-    assert {"MGS-01","MGS-02","MGS-03","MGS-16"}<=ids
+    assert {f"MGS-{i:02d}" for i in range(1,29)}<=ids
+    assert covered==reviews
+    assert (ROOT/"docs/DOCTRINE_025_SERIES_IDENTITY.md").is_file()
     print(f"Series conventions: {len(rows)}; structural only.")
 if __name__=="__main__":main()
