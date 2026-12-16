@@ -721,6 +721,7 @@ void AMGPrototypeHUD::DrawHUD()
         DrawLine(X, Y - 11.f, X, Y - 3.f, Reticle, 1.f);
         DrawLine(X, Y + 3.f, X, Y + 11.f, Reticle, 1.f);
         if(Blocked)DrawText(TEXT("MUZZLE BLOCKED"),HudAmber,X+15.f,Y+12.f,nullptr,.74f*UiScale,false);
+        else {const FString Hint=Player->GetDuckAimHint();if(!Hint.IsEmpty())DrawText(Hint,HudAmber,X+15.f,Y+12.f,nullptr,.74f*UiScale,false);}
     }
     if(Player->IsEvading()||Player->GetEvadeCooldown()>0.f)
         DrawText(Player->IsEvading()?TEXT("EVASION"):TEXT("RECOVERING FOOTING"),HudMuted,Width*.5f-65*UiScale,Height-66*UiScale,nullptr,.74f*UiScale,false);

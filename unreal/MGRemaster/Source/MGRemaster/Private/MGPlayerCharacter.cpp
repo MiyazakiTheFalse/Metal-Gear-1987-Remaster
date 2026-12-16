@@ -929,6 +929,15 @@ bool AMGPlayerCharacter::ResolveAim(FHitResult& Hit,bool& bBlocked) const
     bBlocked=Combat::MuzzleBlocked(bCameraHit,bMuzzleHit,CameraHit.GetActor()==Hit.GetActor());
     return bMuzzleHit;
 }
+FString AMGPlayerCharacter::GetDuckAimHint() const{
+    const auto P=GetActorLocation();
+    if(!bAiming||!GetWorld()||!Duck::Local(P.X,P.Y,P.Z))return FString();
+    FHitResult Hit;bool Blocked=false;
+    if(!ResolveAim(Hit,Blocked)||Blocked)return FString();
+    if(const auto* M=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+        return M->DuckAimHint(Hit.GetActor());
+    return FString();
+}
 bool AMGPlayerCharacter::IsAimObstructed() const
 {
     if(!bAiming||Evasion.Running())return false;

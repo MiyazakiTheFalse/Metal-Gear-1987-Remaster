@@ -8,8 +8,10 @@ Static room 9/27 contains a scientist contact candidate; playback has not establ
 
 ## Runtime contract
 
-Coordinates: 1F reader (39100, 620); 2F arrival (42500, 0, 289); return control (42500, −600, 262); second-floor footprint X 42200–64800, Y ±1000. The offset blockout prevents overlapping the existing roof/basement collision. The existing lift transaction checks destination capsule clearance and floor support, moves the actor, commits the exclusive floor flag and saves; a failed write rolls back position and floor. Card 6 is checked against both the validated milestone and equipment. The return requires no new reward. Old saves retain their existing low bits.
+Coordinates: 1F reader (39100, 620); 2F arrival (42500, 0, 289); return control (42500, −600, 262); second-floor footprint X 42200–68600, Y ±1000. The offset blockout prevents overlapping the existing roof/basement collision. The existing lift transaction checks destination capsule clearance and floor support, moves the actor, commits the exclusive floor flag and saves; a failed write rolls back position and floor. Card 6 is checked against both the validated milestone and equipment. The return requires no new reward. Old saves retain their existing low bits.
 
 ## Acceptance
 
 Both walks and their return are flood-tested with conservative capsule clearance. Test the lift without Card 6, with no stock, with blocked destination, save failure, old checkpoints, corrupt combinations and both controller/keyboard. Verify floor-local radar, location, objective, audio and camera clearance in UE 5.9. Native playtest and source playback are separate gates.
+
+A provisional dry [detention trial](COWARD_DUCK_TRIAL.md) extends the eastern blockout; no source-verified story gate is added.

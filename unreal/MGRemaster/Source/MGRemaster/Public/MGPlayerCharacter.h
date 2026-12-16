@@ -36,6 +36,7 @@ public:
     bool IsEvading() const { return Evasion.Running(); }
     float GetEvadeCooldown() const { return Evasion.Cooldown; }
     bool IsAimObstructed() const;
+    FString GetDuckAimHint() const;
     bool IsSprinting() const { return bSprinting && !bIsCrouched && !bAiming; }
     bool IsMissionLogVisible() const { return bShowMissionLog; }
     bool IsCodecOpen() const { return bCodecOpen; }

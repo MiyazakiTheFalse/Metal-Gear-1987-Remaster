@@ -15,3 +15,5 @@ Optional gear, intermediate refuge and exit each have separate validated additiv
 ## Acceptance
 
 Portable tests exercise both dry routes, frame-rate-independent breath depletion and exhaustion, equipment changes, nonfinite time, recovery, failed checkpoint, invalid flags and safe restore. Native Unreal acceptance requires actual marker visibility, surface materials, movement and camera, both controllers, gear selection, low-air text and death/reload. Measure slowest viable route and player comprehension. Verify original source oxygen and room order before binding mandatory diving progression. The next encounter design is Coward Duck's hostage protection and sightline challenge, with no canonical reward until verified.
+
+The dry exit now leads into the optional [detention trial](COWARD_DUCK_TRIAL.md); flooded locality ends before its threshold.

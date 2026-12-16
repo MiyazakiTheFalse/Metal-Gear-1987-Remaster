@@ -5003,7 +5003,7 @@
         "camera_clearance": "Native both shoulders pending"
       },
       "visual": {
-        "forewarning": "Protected-contact labels",
+        "forewarning": "Protected-contact labels and actual aim warning",
         "reveal": "Alternating side exposure and live progress text",
         "spatial_readability": "Central cover island and distinct lateral approaches"
       },
