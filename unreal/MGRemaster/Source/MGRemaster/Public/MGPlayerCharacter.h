@@ -8,6 +8,7 @@
 #include "MGSnakePerformance.h"
 #include "MGFireInputRules.h"
 #include "MGStealthFeedbackRules.h"
+#include "MGCodecExpansion.h"
 #include "MGBoxRules.h"
 #include "MGBinocularRules.h"
 #include "MGRoofRules.h"
@@ -45,6 +46,7 @@ public:
     bool IsMissionLogVisible() const { return bShowMissionLog; }
     unsigned GetMissionLogPage() const { return MissionLogPage; }
     bool IsCodecOpen() const { return bCodecOpen; }
+    bool HasIncomingRadioOffer()const{return RadioOffer.Visible()&&!bCodecOpen;}
     FString GetCodecStatus() const { return CodecStatus; }
     const FString& GetCodecTranscript() const { return CodecTranscript; }
     int32 GetTransceiverChannel() const { return TransceiverChannel; }
@@ -189,6 +191,10 @@ private:
     FString CodecStatus;
     FString CodecTranscript;
     void ReceiveCodecTranscript();
+    CodecExpansion::IncomingCall RadioOffer;
+    TWeakObjectPtr<UAudioComponent> RadioRing;
+    void TickIncomingRadio(float Dt);
+    void StopIncomingRadio();
     int32 TransceiverChannel = 0; // 0: Kyle Schneider 120.79, 1: Big Boss 120.85
     bool bShowMissionLog = false;
     unsigned MissionLogPage=0;

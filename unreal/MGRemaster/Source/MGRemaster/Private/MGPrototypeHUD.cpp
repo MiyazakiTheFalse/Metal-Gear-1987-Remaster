@@ -137,27 +137,37 @@ void AMGPrototypeHUD::DrawHUD()
         const float PanelW=FMath::Min(Width-2*Margin,660.f*UiScale);
         const float Left=(Width-PanelW)*.5f;
         DrawRect(FLinearColor(.012f,.016f,.017f,1.f),0,0,Width,Height);
-        DrawRect(FLinearColor(.17f,.035f,.04f,1.f),Left,Height*.19f,PanelW,3.f*UiScale);
-        DrawText(TEXT("OPERATION INTRUDE N313 / FOXHOUND"),HudMuted,Left,Height*.15f,nullptr,.95f*UiScale,false);
-        DrawText(TEXT("GAME OVER"),HudRed,Left,Height*.24f,nullptr,3.2f*UiScale,false);
+        using L=Failure::Layout;
+        auto Line=[&](const FString& Text,const FLinearColor& Color,float X,float Y,float Scale,float MaxWidth,float MaxHeight){
+            float W=0.f,H=0.f;GetTextSize(Text,W,H,nullptr,Scale);
+            if(W>MaxWidth&&W>0.f)Scale*=MaxWidth/W;
+            if(H>MaxHeight&&H>0.f){float TW=0.f,TH=0.f;GetTextSize(Text,TW,TH,nullptr,Scale);if(TH>MaxHeight)Scale*=MaxHeight/TH;}
+            DrawText(Text,Color,X,Y,nullptr,Scale,false);
+        };
+        Line(TEXT("OPERATION INTRUDE N313 / FOXHOUND"),HudMuted,Left,Height*.07f,.95f*UiScale,PanelW,Height*.05f);
+        DrawRect(FLinearColor(.17f,.035f,.04f,1.f),Left,Height*.125f,PanelW,3.f*UiScale);
+        Line(TEXT("GAME OVER"),HudRed,Left,Height*L::Title,3.2f*UiScale,PanelW,Height*.12f);
         const TCHAR* Cause=FailureState.Cause==Failure::Reason::Life?TEXT("SNAKE DOWN"):
             FailureState.Cause==Failure::Reason::RequiredHostage?TEXT("REQUIRED HOSTAGE LOST"):TEXT("ESCAPE WINDOW CLOSED");
-        DrawText(Cause,FLinearColor::White,Left,Height*.38f,nullptr,1.15f*UiScale,false);
-        DrawText(TEXT("TRANSMISSION LOST / ATTEMPT RECORD"),HudMuted,Left,Height*.435f,nullptr,.82f*UiScale,false);
+        Line(Cause,FLinearColor::White,Left,Height*L::Cause,1.15f*UiScale,PanelW,Height*.045f);
+        // Original caption; no recorded voice or forced wait.
+        Line(FailureState.Cause==Failure::Reason::Life?TEXT("BIG BOSS: Come in, Snake. I've lost your signal."):TEXT("HQ / OPERATION CONTACT LOST"),
+             HudGreen,Left,Height*L::Radio,.95f*UiScale,PanelW,Height*.05f);
         if(Mission){
             const auto Lines=Mission->GetMissionRecordLines();
-            for(int32 I=0;I<Lines.Num();++I)
-                DrawText(Lines[I],HudMuted,Left,Height*.46f+I*15.f*UiScale,nullptr,.70f*UiScale,false);
+            for(int32 I=0;I<FMath::Min(Lines.Num(),int32(L::RecordRows));++I)
+                Line(Lines[I],HudMuted,Left,Height*(L::Record+I*L::RecordStep),.82f*UiScale,PanelW,Height*L::RecordStep*.88f);
         }
         for(int I=0;I<2;++I){
             const bool Selected=(I==0)==(FailureState.Selected==Failure::Choice::Continue);
-            const float Y=Height*.58f+I*52.f*UiScale;
-            DrawRect(Selected?FLinearColor(.12f,.18f,.15f,1.f):HudPanel,Left,Y,PanelW,44.f*UiScale);
-            DrawText(I==0?TEXT("CONTINUE  /  LAST CHECKPOINT"):TEXT("EXIT  /  RETURN TO TITLE"),Selected?FLinearColor::White:HudMuted,Left+24.f*UiScale,Y+10.f*UiScale,nullptr,1.f*UiScale,false);
-            if(Selected)DrawRect(HudGreen,Left,Y,4.f*UiScale,44.f*UiScale);
+            const float Y=Height*(L::Menu+I*L::MenuStep),H=Height*L::MenuHeight;
+            DrawRect(Selected?FLinearColor(.12f,.18f,.15f,1.f):HudPanel,Left,Y,PanelW,H);
+            Line(I==0?TEXT("CONTINUE  /  LAST CHECKPOINT"):TEXT("EXIT  /  RETURN TO TITLE"),Selected?FLinearColor::White:HudMuted,
+                Left+12.f*UiScale,Y+H*.16f,1.f*UiScale,FMath::Max(1.f,PanelW-24.f*UiScale),H*.65f);
+            if(Selected)DrawRect(HudGreen,Left,Y,4.f*UiScale,H);
         }
-        DrawText(TEXT("UP / DOWN OR D-PAD     ENTER / A: CONFIRM"),HudMuted,Left,Height*.82f,nullptr,.85f*UiScale,false);
-        DrawText(TEXT("Checkpoint data is preserved."),HudMuted,Left,Height*.87f,nullptr,.8f*UiScale,false);
+        Line(TEXT("UP / DOWN OR D-PAD     ENTER / A: CONFIRM"),HudMuted,Left,Height*L::Controls,.85f*UiScale,PanelW,Height*.05f);
+        Line(TEXT("Checkpoint data is preserved."),HudMuted,Left,Height*L::Preserved,.8f*UiScale,PanelW,Height*.05f);
         return;
     }
     if(Mission&&Mission->IsOpeningIntro()){
@@ -510,8 +520,8 @@ void AMGPrototypeHUD::DrawHUD()
             DrawText(Hint, HudAmber, Margin + 12.f * UiScale,
                      Margin + 187.f * UiScale, nullptr, 0.78f * UiScale, false);
         // Never seize the player's camera just to deliver an optional clue.
-        if (Mission->HasIncomingTransceiverPrompt() && !Player->IsCodecOpen())
-            DrawText(TEXT("OPTIONAL RADIO CONTACT: C / START"), HudGreen,
+        if (Player->HasIncomingRadioOffer())
+            DrawText(TEXT("INCOMING / SCHNEIDER 120.79   C / START"), HudGreen,
                 Margin + 12.f * UiScale, Margin + 210.f * UiScale,
                 nullptr, 0.70f * UiScale, false);
         const uint32 Service=Mission->GetServiceFlags();

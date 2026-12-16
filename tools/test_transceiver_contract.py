@@ -35,7 +35,10 @@ class OptionalTransceiverContract(unittest.TestCase):
     def test_hud_renders_transcript_not_a_control_lock(self):
         self.assertIn("Transcript.ParseIntoArrayLines", HUD)
         self.assertIn("MOVE: CONTINUE", HUD)
-        self.assertIn("HasIncomingTransceiverPrompt()", HUD)
+        self.assertIn("HasIncomingRadioOffer()", HUD)
+        self.assertIn("Mission->HasIncomingTransceiverPrompt()", PLAYER)
+        self.assertIn("ReadSecurityPresentation().Threat==0", PLAYER)
+        self.assertIn("RadioOffer.Answer", PLAYER)
 
     def test_call_is_snapshotted_and_late_scope_is_local(self):
         self.assertIn("ReceiveCodecTranscript();", PLAYER)

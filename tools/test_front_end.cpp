@@ -1,8 +1,14 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGFrontEndRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGFailureRules.h"
 #include <cassert>
 #include <initializer_list>
 int main(){
     using namespace FrontEnd;
+    for(int h:{480,720,800,900,1080,2160}){
+        using L=Failure::Layout;
+        assert(h*(L::Record+L::RecordRows*L::RecordStep)<h*L::Menu);
+        assert(h*(L::Menu+L::MenuStep+L::MenuHeight)<h*L::Controls);
+    }
     using Difficulty::Mode;
     static_assert(Difficulty::Rules(Mode::Easy).Vision<Difficulty::Rules(Mode::Normal).Vision);
     static_assert(Difficulty::Rules(Mode::Hard).Hearing>Difficulty::Rules(Mode::Normal).Hearing);

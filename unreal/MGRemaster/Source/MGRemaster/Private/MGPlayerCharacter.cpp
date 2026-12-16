@@ -132,6 +132,7 @@ void AMGPlayerCharacter::BeginPlay()
 
 void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    StopIncomingRadio();
     StopAtmosphere();
     // Ensure a checkpoint restart cannot inherit a slowed or paused world.
     if (GetWorld())
@@ -146,6 +147,7 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if(IsGameOver()||bTitleScreen)return;
+    TickIncomingRadio(DeltaSeconds);
     TickAtmosphere(DeltaSeconds);
     if(bBinocularActive){
         if(!Binoculars::Continue(true,CanUseBinoculars(),FMath::Abs(MoveForwardIntent)>.1f||FMath::Abs(MoveRightIntent)>.1f,IsCombatAlertActive()))
@@ -387,7 +389,7 @@ void AMGPlayerCharacter::SetOpeningCinematic(bool Active)
     if(Active&&bBinocularActive)ExitBinoculars();
     if(bOpeningCinematic==Active)return;
     bOpeningCinematic=Active;
-    if(Active)StopAtmosphere();
+    if(Active){StopIncomingRadio();StopAtmosphere();}
     if(Controller){Controller->SetIgnoreMoveInput(Active);Controller->SetIgnoreLookInput(Active);}
     if(Active){
         GetCharacterMovement()->StopMovementImmediately();
@@ -1409,7 +1411,7 @@ void AMGPlayerCharacter::StopAtmosphere()
 void AMGPlayerCharacter::TickAtmosphere(float Dt)
 {
     const bool Selecting=Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen());
-    if(!IsLocallyControlled()||Health<=0.f||bOpeningCinematic||bCodecOpen||Selecting){
+    if(!IsLocallyControlled()||Health<=0.f||bOpeningCinematic||bCodecOpen||Selecting||RadioOffer.Visible()){
         StopAtmosphere();return;
     }
     // Existing boss/encounter warning cues have priority; no competing score.
@@ -1462,7 +1464,7 @@ void AMGPlayerCharacter::ApplyMenuTimeState()
     if (!GetWorld()) return;
     const bool bSelecting = Equipment &&
         (Equipment->IsWeaponWindowOpen() || Equipment->IsItemWindowOpen());
-    if(bSelecting)StopAtmosphere();
+    if(bSelecting){StopIncomingRadio();StopAtmosphere();}
     const float Desired = (!bCodecOpen && bSelecting) ?
         FMath::Clamp(EquipmentTimeScale, 0.10f, 1.0f) : 1.0f;
     // Global time dilation affects AI, movement and physics together.
@@ -1492,6 +1494,10 @@ void AMGPlayerCharacter::ToggleCodec()
     // non-pausing: players remain free to move and solve the wall immediately.
     CloseEquipmentWindows();
     ApplyMenuTimeState();
+    const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass()));
+    if(RadioOffer.Visible())TransceiverChannel=0;
+    RadioOffer.Answer(Mission&&Mission->HasIncomingTransceiverPrompt());
+    StopIncomingRadio();
     bCodecOpen = true;
     StopAtmosphere();
     // Retain the last tuned contact for this deployment, but resolve a fresh call.
@@ -1500,6 +1506,26 @@ void AMGPlayerCharacter::ToggleCodec()
     NotifyFeedback(TransceiverChannel==0?TEXT("TRANSCEIVER OPEN — SCHNEIDER / 120.79"):TEXT("TRANSCEIVER OPEN — BIG BOSS / 120.85"), TEXT("select"));
 }
 
+void AMGPlayerCharacter::StopIncomingRadio()
+{
+    if(RadioRing.IsValid())RadioRing->Stop();
+    RadioRing.Reset();
+    RadioOffer.Remaining=0.f;
+}
+void AMGPlayerCharacter::TickIncomingRadio(float Dt)
+{
+    if(RadioOffer.Offered&&!RadioOffer.Visible())return;
+    const auto* Mission=GetWorld()?Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())):nullptr;
+    const bool Eligible=Mission&&Mission->HasIncomingTransceiverPrompt();
+    const bool Selecting=Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen());
+    const bool Quiet=IsLocallyControlled()&&Health>0.f&&!bOpeningCinematic&&!bCodecOpen&&!Selecting&&
+        !bShowMissionLog&&!bBinocularActive&&!Evasion.Running()&&!bAiming&&
+        CombatNoiseTimer<=0.f&&QuietShotTimer<=0.f&&HurtVisualTimer<=0.f&&ReadSecurityPresentation().Threat==0;
+    if(!Eligible||!Quiet){StopIncomingRadio();return;}
+    if(!RadioOffer.Step(Dt,Eligible,Quiet))return;
+    if(auto* Sound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Feedback/radio_incoming.radio_incoming")))
+        RadioRing=UGameplayStatics::SpawnSound2D(this,Sound,.32f,1.f,0.f,nullptr,false,true);
+}
 void AMGPlayerCharacter::ReceiveCodecTranscript()
 {
     const auto* Mission=GetWorld()?Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())):nullptr;

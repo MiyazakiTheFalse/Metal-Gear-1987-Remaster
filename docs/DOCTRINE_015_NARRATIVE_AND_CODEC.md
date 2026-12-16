@@ -26,3 +26,7 @@ Track every spoken, radio, prisoner, environmental and optional character line w
 The [cinematic bible](CUTSCENE_BIBLE.md) and [cinematic dialogue register](../data/cutscene_dialogue.csv) extend the master script. Stable line IDs connect scene, speaker, trigger and source status. Proposed lines are not canon or implemented voice-over; replace blocked source placeholders only after verifying the actual source event and earned factual intelligence.
 
 Use the [implementation map](CUTSCENE_IMPLEMENTATION.md) to distinguish exact caption matches from planned lines. [Codec rows](../data/codec_expansion.csv) include five paired contexts in the Building 2 works.
+
+## Doctrine 025 — incoming call etiquette (MGS-07/23)
+
+Doctrines 002/003/015/017/018/024. Single optional Schneider offer using the existing prison stall predicate and AutomaticHints preference, not a new story event. Original short ring plus five-second non-flashing speaker/frequency caption. C/Start while offered tunes Schneider and snapshots actual advice; manual tuning remains available. Ignore, danger, aim, inventory/journal/optics or cinematic suppress the offer; no queue or repeat. No durable flag, guard stimulus, forced pause or progress dependency. Source tests at 30/60/120 Hz; native import, mix, caption and controller review pending. REV-ALL-UX/UI/CIN/SOUND; FIX-041/035.

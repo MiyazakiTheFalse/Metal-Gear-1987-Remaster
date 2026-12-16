@@ -1,8 +1,21 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
 #include <cassert>
 #include <cstring>
+#include <initializer_list>
 int main(){
     using namespace CodecExpansion;
+    for(int hz:{30,60,120}){
+        IncomingCall call;const float dt=1.f/hz;
+        for(int i=0;i<hz*3;++i)assert(!call.Step(dt,true,false)&&!call.Visible());
+        assert(call.Step(dt,true,true)&&call.Visible());
+        for(int i=0;i<hz*6;++i)assert(!call.Step(dt,true,true));
+        assert(!call.Visible()&&call.Offered);
+        assert(!call.Step(dt,false,true)&&!call.Step(dt,true,true));
+        IncomingCall answered;answered.Answer(true);assert(!answered.Step(dt,true,true));
+        IncomingCall interrupted;assert(interrupted.Step(dt,true,true));assert(!interrupted.Step(dt,true,false)&&!interrupted.Visible());
+        assert(!interrupted.Step(dt,true,true));
+        IncomingCall manual;manual.Answer(false);assert(manual.Step(dt,true,true));
+    }
     Evidence late;late.lateLocal=true;late.lateRequest=true;
     assert(Select(late)==Context::LateRequest);
     late.lateReleased=true;assert(Select(late)==Context::LateReleased);

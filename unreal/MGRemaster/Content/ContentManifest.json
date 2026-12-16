@@ -471,6 +471,12 @@
       "module": "ui_audio"
     },
     {
+      "package": "/Game/Feedback/radio_incoming",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
       "package": "/Game/Feedback/score_caution",
       "type": "SoundWave",
       "extension": ".uasset",

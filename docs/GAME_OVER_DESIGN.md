@@ -39,3 +39,7 @@ Portable tests classify explicit failure and latch selection/confirmation. Nativ
 Game Over Exit now returns to the actual title world, without writing any checkpoint. Continue reloads the current campaign or isolated rescue practice slot; no automatic New Game or deletion. Title provides an explicitly confirmed Quit. See [title and briefing design](TITLE_AND_BRIEFING_DESIGN.md). Previous description of Exit quitting directly is superseded.
 
 Game Over now includes the current attempt's mission-record snapshot. Continue restores the last durable snapshot instead of counting discarded actions a second time. The display is not a mission-clear debrief and makes no change to checkpoint bytes. See [mission record design](MISSION_RECORD_AND_DEBRIEF.md).
+
+## Doctrine 025 — failure punctuation (MGS-01/02/17)
+
+Doctrines 002/003/015/017/018/024. Original Big Boss loss-of-contact caption for life failure; neutral HQ status for reserved causes. Normalised separate title, cause, radio, four record lines, Continue/Exit and footer bands; width and height fitted text, no forced delay. Existing original stinger and immediate Continue unchanged. No copied voice or new canonical failure binding. Portable layout check across six heights; native font, paused input, audio, fall and recorded VO remain open. REV-ALL-UX/UI/CIN/SOUND; FIX-039/041/043.

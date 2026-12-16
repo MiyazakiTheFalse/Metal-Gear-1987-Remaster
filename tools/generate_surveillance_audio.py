@@ -9,6 +9,7 @@ from pathlib import Path
 RATE = 48000
 OUT = Path(__file__).resolve().parents[1] / "build" / "feedback_wav"
 CUES = {
+    "radio_incoming": (.52, [(0,.12,610,680,.42),(.19,.12,610,680,.40),(.36,.12,760,700,.28)], .025),
     # Original sparse score accents; quiet gain is assigned in runtime.
     "score_caution": (1.2, [(0,.66,112,108,.34),(.63,.48,156,148,.18)], .04),
     "score_alert": (1.6, [(0,.36,89,92,.42),(.48,.38,114,108,.34),(.98,.48,89,79,.27)], .08),

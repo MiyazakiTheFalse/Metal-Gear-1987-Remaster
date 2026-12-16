@@ -1,6 +1,21 @@
 #pragma once
 #include <cstddef>
+#include <algorithm>
+#include <cmath>
 namespace CodecExpansion {
+// Optional presentation only: no story flag or automatic connection.
+struct IncomingCall{
+    bool Offered=false;
+    float Remaining=0.f;
+    bool Visible()const{return Remaining>0.f;}
+    bool Step(float dt,bool eligible,bool quiet){
+        if(!eligible||!quiet){Remaining=0.f;return false;}
+        if(!std::isfinite(dt)||dt<=0.f)return false;
+        if(!Offered){Offered=true;Remaining=5.f;return true;}
+        Remaining=std::max(0.f,Remaining-std::min(dt,.1f));return false;
+    }
+    void Answer(bool eligible){if(eligible)Offered=true;Remaining=0.f;}
+};
 enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby,Static,RecordsRoom,ReturnLift,Six,LateRequest,LateReleased,LateLink,LateReported,SurveyApproach,SurveyRead,SurveyArrival,FloodedSearch,FloodedGear,FloodedExit,DuckObserve,DuckRelease,DuckClear,TxChart,TxRecord,TxComplete,EscapeObserve,EscapeComplete, Count };
 struct Evidence {bool opening=false,atCourt=false,tank=false,tankWon=false,desert=false,card4=false,roofReady=false,detectorRoom=false,detector=false,lookout=false,hindWon=false,deck=false,b2=false,b2Inside=false,works=false,worksRoof=false,hold=false,card5=false,basement=false,antenna=false,card6=false,lateLocal=false,lateRequest=false,lateReleased=false,lateReported=false,lateLink=false,survey=false,surveySeen=false,surveyArrival=false;
     bool flooded=false,floodGear=false,floodExit=false,duck=false,duckWon=false,duckReleased=false,tx=false,txChart=false,txComplete=false,escape=false,escapeComplete=false;
