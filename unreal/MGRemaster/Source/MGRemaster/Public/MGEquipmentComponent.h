@@ -61,6 +61,8 @@ public:
     int32 GetRationCapacity() const;
     void RestoreOpeningInventory(bool Weapon,bool Card1,bool Card2,int32 Ammo,int32 Rations);
     void SetOpeningCards(bool Card1,bool Card2);
+    // Full restore only: milestone ownership is authoritative, including absent cards.
+    void RestoreCardMask(uint32 Mask);
     void SyncUpperItems(bool Blast,bool Infrared,bool Parachute);
     bool IsInfraredEquipped() const;
     bool IsBlastSuitEquipped() const;

@@ -489,17 +489,17 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     if(Player->GetEquipment())Player->GetEquipment()->SyncUpperItems(
         UpperWing::Has(UpperProgress,UpperWing::Blast),UpperWing::Has(UpperProgress,UpperWing::Infrared),
         UpperWing::Has(UpperProgress,UpperWing::Parachute));
-    if(bOpeningCampaign&&Player->GetEquipment()&&Annex3::Has(AnnexProgress,Annex3::Gear))
-        Player->GetEquipment()->SetOpeningCards(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2));
+    if(auto* E=Player->GetEquipment())
+        E->RestoreCardMask(Keycards::FieldMask(Annex3::Has(AnnexProgress,Annex3::Gear),bOpeningCampaign,Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2),Annex3::Has(AnnexProgress,Annex3::Card),RoofJourney::Has(RoofJourneyState,RoofJourney::Card4),B2Drain::Has(WorksProgress,B2Drain::Card),B2Drain::Has(WorksProgress,B2Drain::Six)));
     if(Player->GetEquipment()){
         Player->GetEquipment()->RestoreSmg(UpperWing::Has(UpperProgress,UpperWing::Smg),SavedSmgAmmo);
         Player->GetEquipment()->RestoreLauncher(bLauncherOwned,SavedLauncherAmmo);
         Player->GetEquipment()->RestoreGameMines(bSavedGameMines,SavedGameMineStock);
         if(RoofJourney::Has(RoofJourneyState,RoofJourney::Detector))Player->GetEquipment()->AwardItem(TEXT("MINE_DETECTOR"),1);
-        if(RoofJourney::Has(RoofJourneyState,RoofJourney::Card4))Player->GetEquipment()->AwardItem(TEXT("CARD4"),1);
-        if(B2Drain::Has(WorksProgress,B2Drain::Card))Player->GetEquipment()->AwardItem(TEXT("CARD5"),1);
+        // Cards 1–6 are restored atomically from the validated milestone mask above.
+        // Card 7/8 cannot be inherited from stale equipment entries.
         if(B2Drain::Has(WorksProgress,B2Drain::Antenna))Player->GetEquipment()->AwardItem(TEXT("ANTENNA"),1);
-        if(B2Drain::Has(WorksProgress,B2Drain::Six))Player->GetEquipment()->AwardItem(TEXT("CARD6"),1);
+        // Restore selections only after all owned items have been reconstructed.
         Player->GetEquipment()->RestoreEquippedIds(SavedWeaponId,SavedItemId);
     }
     if(bSavedMaintenance && IsValid(UniformKit)){UniformKit->Destroy();UniformKit=nullptr;}

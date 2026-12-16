@@ -1,6 +1,7 @@
 #include "MGEquipmentComponent.h"
 #include "MGRescueRankRules.h"
 #include "MGInventoryRules.h"
+#include "MGKeycardRules.h"
 #include "MGSpecialistRules.h"
 #include "MGTankRules.h"
 #include "MGPersonalKitRules.h"
@@ -143,6 +144,14 @@ void UMGEquipmentComponent::SetOpeningCards(bool Card1,bool Card2)
     }
     SanitizeSelections();
 }
+void UMGEquipmentComponent::RestoreCardMask(uint32 Mask)
+{
+    for(int32 Number=1;Number<=8;++Number){
+        const FName Id(*FString::Printf(TEXT("CARD%d"),Number));
+        for(auto& E:Items)if(E.Id==Id){E.bOwned=Keycards::Owns(Mask,Number);E.Quantity=0;break;}
+    }
+    SanitizeSelections();
+}
 void UMGEquipmentComponent::RestoreOpeningInventory(bool Weapon,bool Card1,bool Card2,int32 Ammo,int32 Rations)
 {
     SetConfiscated(false);
@@ -151,8 +160,7 @@ void UMGEquipmentComponent::RestoreOpeningInventory(bool Weapon,bool Card1,bool 
         if(E.Id==FName(TEXT("RATION"))){E.bOwned=Rations>0;E.Quantity=FMath::Clamp(Rations,0,GetRationCapacity());}
         if(E.Id==FName(TEXT("CHAFF"))){E.bOwned=false;E.Quantity=0;}
     }
-    SetOpeningCards(Card1,Card2);
-    SanitizeSelections();
+    RestoreCardMask(Keycards::Existing(Card1,Card2,false));
 }
 void UMGEquipmentComponent::SyncUpperItems(bool Blast,bool Infrared,bool Parachute)
 {

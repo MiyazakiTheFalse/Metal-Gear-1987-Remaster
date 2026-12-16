@@ -9,6 +9,19 @@ int main(){
         assert(Owns(mask,card)==expected);
         assert(Opens(mask,card,true)==expected&&!Opens(mask,card,false));
     }
+    // All combinations: captures grant nothing; practice never inherits
+    // opening cards; exact ownership survives recovery and cannot imply 7/8.
+    for(unsigned bits=0;bits<256;++bits){
+        const bool recovered=bits&1,campaign=bits&2;
+        const auto mask=FieldMask(recovered,campaign,bits&4,bits&8,bits&16,bits&32,bits&64,bits&128);
+        const auto expected=recovered?((campaign?(bits>>2)&3u:0u)|((bits>>2)&60u)):0u;
+        assert(mask==expected);
+        for(int card=1;card<=8;++card){
+            assert(Opens(mask,card,true)==bool(expected&Bit(card)));
+            assert(!Opens(mask,card,false));
+        }
+        assert(!Owns(mask,7)&&!Owns(mask,8));
+    }
     for(unsigned state=0;state<256;++state)for(int card=1;card<=8;++card){
         unsigned s=state,writes=0,next=state|Bit(card);
         assert(!Commit(s,next,[&]{++writes;return false;}));
