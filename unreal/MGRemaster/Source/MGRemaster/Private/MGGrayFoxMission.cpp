@@ -1469,3 +1469,21 @@ FString AMGGrayFoxMission::GetArrivalTitle() const
     default:return FString();
     }
 }
+
+FString AMGGrayFoxMission::GetOptionalTransceiverAside(int32 Channel,const AMGPlayerCharacter* Player) const
+{
+    if(!Player||!bPlayerInitialised||bCheckpointReadOnly)return FString();
+    const auto* E=Player->GetEquipment();
+    const FVector P=Player->GetActorLocation();
+    const bool Quiet=Player->GetHealth()>0.f&&!Player->IsGameOver()&&!Player->IsTitleScreen()&&
+        !IsOpeningIntro()&&!ServiceCar.Moving&&!bUnderAlert&&!IsAnnexBossActive()&&
+        !ArrivalSave.Pending()&&!VictorySave.Pending()&&DialogueTimeRemaining<=0.f&&!bGasWarning&&
+        !Player->IsAiming()&&!Player->IsEvading()&&!Player->IsBinocularActive()&&
+        Player->GetVelocity().Size2D()<8.f&&Player->GetNoiseFactor()<=.01f&&
+        Player->GetPerformanceHurt()<=0.f&&Player->ReadSecurityPresentation().Threat==0&&
+        E&&!E->IsItemWindowOpen()&&!E->IsWeaponWindowOpen();
+    return CodecExpansion::PackingAside(Channel==0&&Player->IsCodecOpen(),bOpeningActive,
+        CodecExpansion::PackingLocal(P.X,P.Y,P.Z),bCardboardOwned,
+        E&&E->IsItemEquipped(TEXT("CARDBOARD_BOX")),Quiet)
+        ?FString(UTF8_TO_TCHAR(CodecExpansion::PackingDialogue)):FString();
+}

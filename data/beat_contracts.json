@@ -2993,6 +2993,55 @@
         "tools/test_b2_drainage.cpp",
         "docs/ESCAPE_REHEARSAL.md"
       ]
+    },
+    {
+      "id": "opening.packing_aside",
+      "kind": "optional_character",
+      "provenance": "original_extension",
+      "intent": "Reward curiosity and humanise Snake and Schneider through the same equipment and manual radio vocabulary.",
+      "trigger": "Calm stationary manual Schneider call with owned selected cardboard box inside the existing Bell House 2F packing zone.",
+      "action": "Observe the original packing notice, optionally select box and tune existing radio; ordinary route advice precedes optional exchange.",
+      "visual": {
+        "foreshadow": "Existing PACKING / BOXES sign and new EMPTY BOXES ONLY plaque on same face.",
+        "impact": "Three original transcript lines after the existing useful advice if all fit.",
+        "aftermath": "Read, close or retune immediately; no persistent reward or new route."
+      },
+      "audio": {
+        "origin": "Existing optional transceiver selection cue only.",
+        "response": "No new automatic ring, music or VO; future original voice performance pending.",
+        "non_audio_equivalent": "Physical plaque and manual text transcript."
+      },
+      "timing": {
+        "start_event": "Manual radio receipt",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Read-only eligibility and snapshot append; no save or mission changes.",
+        "persistence": "No new flag; repeat by explicit call if eligible.",
+        "ai_knowledge": "No stimulus or change in guard memory; threat suppresses optional aside."
+      },
+      "interruptions": [
+        "Wrong contact or floor",
+        "Unowned or deselected box",
+        "Movement or danger",
+        "Active story dialogue",
+        "Inventory/menu, travel or pending save",
+        "Close or retune"
+      ],
+      "verification": [
+        "64 eligibility masks and actual packing boundaries",
+        "Ordinary advice and eight-row fit contract",
+        "Native signage visibility and repeated manual calls, danger and no-call route"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_codec_expansion.cpp",
+        "tools/test_transceiver_contract.py"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

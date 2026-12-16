@@ -108,6 +108,9 @@ void AMGGrayFoxMission::CreateBellHouse(){
     Sign(FVector(TransferX,2030,LoftZ+282),90,TEXT("1F / TRANSFER"));
     Sign(FVector(-7220,2910,LoftZ+282),0,TEXT("RETURN OFFICE"));
     Sign(FVector(-8118,2780,LoftZ+175),0,TEXT("PACKING / BOXES"));
+    // Read-only original inventory humour; existing packing plaque and box
+    // are the discoverable setup. No collision, interaction or progression.
+    Sign(FVector(-8118,2780,LoftZ+121),0,TEXT("EMPTY BOXES ONLY"));
     Sign(FVector(Desk.X,Desk.Y,LoftZ+175),-90,TEXT("YARD RELEASE"));
     for(int Side:{-1,1}){
         const float Yaw=Side<0?180.f:0.f;

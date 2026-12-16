@@ -16,6 +16,12 @@ int main(){
         assert(!interrupted.Step(dt,true,true));
         IncomingCall manual;manual.Answer(false);assert(manual.Step(dt,true,true));
     }
+    for(unsigned m=0;m<64;++m)
+        assert(PackingAside(m&1,m&2,m&4,m&8,m&16,m&32)==(m==63));
+    static_assert(PackingLocal(-7890,2660,489));
+    static_assert(!PackingLocal(-7890,2660,-11)&&!PackingLocal(8700,500,-11));
+    static_assert(!PackingLocal(-8010,2660,489)&&!PackingLocal(-7510,2660,489));
+    assert(std::strstr(PackingDialogue,"SNAKE: This box is marked empty."));
     Evidence late;late.lateLocal=true;late.lateRequest=true;
     assert(Select(late)==Context::LateRequest);
     late.lateReleased=true;assert(Select(late)==Context::LateReleased);

@@ -49,6 +49,22 @@ class OptionalTransceiverContract(unittest.TestCase):
             self.assertIn("E."+field+"=LateFloor&&"+namespace+"::Local(P.X,P.Y,P.Z)", MISSION)
         self.assertIn("E.duckReleased=Duck::Has(DuckProgress,Duck::RescueA)&&Duck::Has(DuckProgress,Duck::RescueB)", MISSION)
 
+    def test_optional_packing_aside_preserves_advice(self):
+        body=MISSION.split("FString AMGGrayFoxMission::GetOptionalTransceiverAside",1)[1]
+        for token in ("Channel==0&&Player->IsCodecOpen()", "bOpeningActive",
+                      "PackingLocal(P.X,P.Y,P.Z)", "bCardboardOwned",
+                      'IsItemEquipped(TEXT("CARDBOARD_BOX"))',
+                      "ReadSecurityPresentation().Threat==0", "DialogueTimeRemaining<=0.f"):
+            self.assertIn(token,body)
+        for token in ("SaveProgress(", "SetGamePaused(", "RecordMissionEvent(", "NotifyFeedback("):
+            self.assertNotIn(token,body)
+        snapshot=PLAYER.split("void AMGPlayerCharacter::ReceiveCodecTranscript()",1)[1].split(
+            "void AMGPlayerCharacter::CycleGraphicsQuality()",1)[0]
+        self.assertLess(snapshot.index("GetTransceiverDialogue"),snapshot.index("GetOptionalTransceiverAside"))
+        self.assertIn("AdviceLines.Num()+AsideLines.Num()<=8",snapshot)
+        bell=(SOURCE/"MGBellHouse.cpp").read_text(encoding="utf-8")
+        self.assertIn('TEXT("EMPTY BOXES ONLY")',bell)
+
     def test_early_objective_does_not_spoil_puzzle(self):
         self.assertIn("Search your cell for a way out.", MISSION)
         self.assertNotIn("Find a weakness in the cell wall.", MISSION)

@@ -64,6 +64,7 @@ public:
     FString GetRecentDialogue() const;
     // Optional 1995-era transceiver: dialogue is remake-authored, not original transcription.
     FString GetTransceiverDialogue(int32 Channel) const;
+    FString GetOptionalTransceiverAside(int32 Channel,const AMGPlayerCharacter* Player) const;
     bool HasIncomingTransceiverPrompt() const;
     FString GetMissionLogText() const;
     TArray<FString> GetMissionRecordLines()const;

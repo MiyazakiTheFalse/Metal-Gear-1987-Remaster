@@ -16,6 +16,15 @@ struct IncomingCall{
     }
     void Answer(bool eligible){if(eligible)Offered=true;Remaining=0.f;}
 };
+// Read-only optional character beat, tied to the actual existing packing
+// area and available selected item. The regular advice always comes first.
+constexpr bool PackingLocal(double x,double y,double z){
+    return x>-8010&&x<-7510&&y>2500&&y<3100&&z>350&&z<550;
+}
+constexpr bool PackingAside(bool manualSchneider,bool opening,bool local,bool owned,bool selected,bool quiet){
+    return manualSchneider&&opening&&local&&owned&&selected&&quiet;
+}
+inline constexpr char PackingDialogue[]="SNAKE: This box is marked empty.\nSCHNEIDER: That's the inventory description.\nSNAKE: Not if I get in it.";
 enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby,Static,RecordsRoom,ReturnLift,Six,LateRequest,LateReleased,LateLink,LateReported,SurveyApproach,SurveyRead,SurveyArrival,FloodedSearch,FloodedGear,FloodedExit,DuckObserve,DuckRelease,DuckClear,TxChart,TxRecord,TxComplete,EscapeObserve,EscapeComplete, Count };
 struct Evidence {bool opening=false,atCourt=false,tank=false,tankWon=false,desert=false,card4=false,roofReady=false,detectorRoom=false,detector=false,lookout=false,hindWon=false,deck=false,b2=false,b2Inside=false,works=false,worksRoof=false,hold=false,card5=false,basement=false,antenna=false,card6=false,lateLocal=false,lateRequest=false,lateReleased=false,lateReported=false,lateLink=false,survey=false,surveySeen=false,surveyArrival=false;
     bool flooded=false,floodGear=false,floodExit=false,duck=false,duckWon=false,duckReleased=false,tx=false,txChart=false,txComplete=false,escape=false,escapeComplete=false;

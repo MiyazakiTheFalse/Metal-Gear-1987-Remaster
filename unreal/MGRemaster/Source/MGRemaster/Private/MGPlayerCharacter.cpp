@@ -1566,6 +1566,21 @@ void AMGPlayerCharacter::ReceiveCodecTranscript()
 {
     const auto* Mission=GetWorld()?Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())):nullptr;
     CodecTranscript=Mission?Mission->GetTransceiverDialogue(TransceiverChannel):TEXT("NO SIGNAL — LOCAL CONTACTS UNAVAILABLE");
+    // Preserve useful advice. Optional character details belong to this
+    // manually received snapshot, never a new objective or incoming call.
+    if(Mission){
+        const FString Aside=Mission->GetOptionalTransceiverAside(TransceiverChannel,this);
+        if(!Aside.IsEmpty()){
+            TArray<FString> AdviceLines,AsideLines;
+            CodecTranscript.ParseIntoArrayLines(AdviceLines,true);
+            Aside.ParseIntoArrayLines(AsideLines,true);
+            // The existing HUD supports eight rows; omit optional material
+            // rather than truncate essential advice.
+            if(AdviceLines.Num()+AsideLines.Num()<=8){
+                CodecTranscript+=TEXT("\n");CodecTranscript+=Aside;
+            }
+        }
+    }
 }
 
 void AMGPlayerCharacter::CycleGraphicsQuality()
