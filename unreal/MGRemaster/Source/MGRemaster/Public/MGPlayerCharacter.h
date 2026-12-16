@@ -29,6 +29,8 @@ public:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
     void SetOpeningCinematic(bool Active);
+    bool CanUseRoofTransfer() const;
+    void FinishRoofTransfer();
     bool IsAiming() const { return bAiming; }
     bool IsEvading() const { return Evasion.Running(); }
     float GetEvadeCooldown() const { return Evasion.Cooldown; }

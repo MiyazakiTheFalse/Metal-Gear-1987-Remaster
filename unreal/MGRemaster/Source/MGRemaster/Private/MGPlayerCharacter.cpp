@@ -339,6 +339,17 @@ void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
         Input->BindAction("Codec", IE_Pressed, this, &AMGPlayerCharacter::ToggleCodec);
     CodecBinding.bExecuteWhenPaused = true;
 }
+bool AMGPlayerCharacter::CanUseRoofTransfer() const
+{
+    return Health>0.f&&Controller&&Equipment&&!Equipment->IsConfiscated()&&!bOpeningCinematic&&!bCodecOpen&&
+        !Evasion.Running()&&!bInCover&&!bIsProne&&!bPendingProne&&!bIsCrouched&&!bAiming&&!bSprinting&&!IsBoxActive()&&!IsBinocularActive()&&
+        Uniforms.Remaining<=0.f&&!Equipment->IsWeaponWindowOpen()&&!Equipment->IsItemWindowOpen()&&GetCharacterMovement()->IsMovingOnGround();
+}
+void AMGPlayerCharacter::FinishRoofTransfer()
+{
+    FireInputState.Release();GetCharacterMovement()->StopMovementImmediately();ConsumeMovementInputVector();
+    MoveForwardIntent=MoveRightIntent=0.f;RoofSpeedLimit=Roof::NoWindLimit;UpdateMovementState();
+}
 void AMGPlayerCharacter::SetOpeningCinematic(bool Active)
 {
     if(Active&&bBinocularActive)ExitBinoculars();
@@ -1109,7 +1120,10 @@ void AMGPlayerCharacter::UseItem()
                 NotifyFeedback(Equipment->IsBlastSuitEquipped()?TEXT("BLAST SUIT / WIND AND EXHAUST PROTECTION"):TEXT("BLAST SUIT UNAVAILABLE"),TEXT("select"));return;
             }
             if(Id==FName(TEXT("PARACHUTE"))){
-                NotifyFeedback(TEXT("PARACHUTE / KEEP FOR DESCENT"),TEXT("select"));return;
+                NotifyFeedback(TEXT("PARACHUTE / SELECT AT THE ROOF DEPARTURE POINT"),TEXT("select"));return;
+            }
+            if(Id==FName(TEXT("MINE_DETECTOR"))){
+                NotifyFeedback(TEXT("MINE DETECTOR / KEEP SELECTED FOR HAZARD SURVEY"),TEXT("select"));return;
             }
             if(Id==FName(TEXT("CHAFF"))){
                 if(!Equipment->IsAvailable(Items[Index])){NotifyFeedback(TEXT("NO CHAFF AVAILABLE"),TEXT("denied"));return;}

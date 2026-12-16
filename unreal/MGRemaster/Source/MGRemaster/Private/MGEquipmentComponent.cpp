@@ -36,6 +36,7 @@ void UMGEquipmentComponent::BeginPlay()
         {FName(TEXT("TRANSMITTER")), TEXT("UNKNOWN TRANSMITTER"), 0, false, false},
         {FName(TEXT("GAS_MASK")), TEXT("GAS MASK"), 0, false, false},
         {FName(TEXT("WADERS")), TEXT("WADERS"), 0, false, false},
+        {FName(TEXT("MINE_DETECTOR")), TEXT("MINE DETECTOR"), 0, false, false},
         {FName(TEXT("CARD4")), TEXT("KEYCARD 4"), 0, false, false},
         {FName(TEXT("CARD5")), TEXT("KEYCARD 5"), 0, false, false},
         {FName(TEXT("CARD6")), TEXT("KEYCARD 6"), 0, false, false},

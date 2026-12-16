@@ -2808,7 +2808,8 @@
       "topology": {
         "adjacency": [
           "upper.roof_store",
-          "upper.roof_lookout"
+          "upper.roof_lookout",
+          "upper.detector_store"
         ],
         "gates": [
           "Barracks victory; neither bridge requires parachute"
@@ -2879,7 +2880,7 @@
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "source_checked",
       "implementation_status": "source_prototype",
-      "constraints": "Two 7m long guarded crossings, 4m width; 18 x 20m lookout; closed descent",
+      "constraints": "Two 7m guarded crossings, 18 x 20m lookout; explicit selected-item departure prototype",
       "arrival": {
         "entry": "Either bridge",
         "safe_observation": "Deck before crossing",
@@ -2888,16 +2889,18 @@
       },
       "topology": {
         "adjacency": [
-          "upper.roof_deck"
+          "upper.roof_deck",
+          "court.landing"
         ],
         "gates": [
-          "Barracks victory; neither bridge requires parachute; descent remains closed"
+          "Barracks victory; neither bridge requires parachute; selected parachute at explicit departure (provisional)"
         ],
         "choices": [
           "Short direct catwalk with wind exposure",
           "Longer sheltered service approach beside machinery",
           "Prototype Hind D counterplay",
-          "Reverse travel"
+          "Reverse travel",
+          "Depart with parachute selected"
         ],
         "camera_clearance": "Actual UE sweep pending"
       },
@@ -2950,12 +2953,331 @@
         "Crouch and evade without exceeding normal movement limits",
         "Bridge without parachute",
         "Compare path cost with/without suit",
-        "Aircraft target LOS, warning zone, recovery-only contact, failed save retry and retreat"
+        "Aircraft target LOS, warning zone, recovery-only contact, failed save retry and retreat",
+        "Safe departure without defeating Hind; blocked/failed transfer preserves state"
       ],
       "test_evidence": [
         "tools/test_roof_rules.cpp",
         "tools/test_opening_upper.cpp",
         "tools/test_j2me_rooms.py"
+      ]
+    },
+    {
+      "id": "upper.detector_store",
+      "stage": "Separate rooftop survey store",
+      "beat_ids": [
+        "upper.roof_journey"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Room relationship supported by static audit; exact geometry, source conditions and engine behaviour pending.",
+      "arrival": {
+        "entry": "North deck opening; victory access",
+        "safe_observation": "Supported floor and visible return path",
+        "first_goal": "Recover detector or bypass",
+        "landmark": "Survey equipment locker"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.roof_deck"
+        ],
+        "gates": [
+          "Barracks victory; no Hind prerequisite"
+        ],
+        "choices": [
+          "Collect",
+          "Return"
+        ],
+        "camera_clearance": "Native capsule and both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Physical threshold and labelled local equipment",
+        "reveal": "Survey equipment locker",
+        "spatial_readability": "Continuous floor, distinct connected rooms"
+      },
+      "audio": {
+        "sources": [
+          "Existing interaction confirmation cue"
+        ],
+        "occlusion": "UE validation pending",
+        "non_audio_equivalent": "Prompt and caption"
+      },
+      "risk": {
+        "safe_points": [
+          "Arrival pad",
+          "Reversible route"
+        ],
+        "exposure_windows": [
+          "Observe before interaction"
+        ],
+        "pressure": "Optional item; no unrelated puzzle"
+      },
+      "timing": {
+        "trigger": "North deck opening; victory access",
+        "hint_policy": "Local factual objective, optional Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text and physical affordance",
+        "control_plan": "E/X, item selection"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Blocked destination",
+          "Failed save",
+          "Repeated interaction"
+        ],
+        "recovery": "Validated sector checkpoint; no duplicate reward"
+      },
+      "tests": [
+        "Pickup before/after Hind",
+        "Reload",
+        "Return through door"
+      ],
+      "test_evidence": [
+        "tools/test_roof_journey.cpp"
+      ]
+    },
+    {
+      "id": "court.landing",
+      "stage": "Courtyard landing",
+      "beat_ids": [
+        "upper.roof_journey"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Room relationship supported by static audit; exact geometry, source conditions and engine behaviour pending.",
+      "arrival": {
+        "entry": "Explicit parachute departure",
+        "safe_observation": "Supported floor and visible return path",
+        "first_goal": "Observe courtyard and east passage",
+        "landmark": "Landing pad and maintenance access"
+      },
+      "topology": {
+        "adjacency": [
+          "upper.roof_lookout",
+          "court.card_corridor"
+        ],
+        "gates": [
+          "Validated departure; no Hind or detector prerequisite"
+        ],
+        "choices": [
+          "Explore",
+          "Return to roof"
+        ],
+        "camera_clearance": "Native capsule and both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Physical threshold and labelled local equipment",
+        "reveal": "Landing pad and maintenance access",
+        "spatial_readability": "Continuous floor, distinct connected rooms"
+      },
+      "audio": {
+        "sources": [
+          "Existing interaction confirmation cue"
+        ],
+        "occlusion": "UE validation pending",
+        "non_audio_equivalent": "Prompt and caption"
+      },
+      "risk": {
+        "safe_points": [
+          "Arrival pad",
+          "Reversible route"
+        ],
+        "exposure_windows": [
+          "Observe before interaction"
+        ],
+        "pressure": "No forced damage; return is provisional"
+      },
+      "timing": {
+        "trigger": "Explicit parachute departure",
+        "hint_policy": "Local factual objective, optional Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text and physical affordance",
+        "control_plan": "E/X, item selection"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Blocked destination",
+          "Failed save",
+          "Repeated interaction"
+        ],
+        "recovery": "Validated sector checkpoint; no duplicate reward"
+      },
+      "tests": [
+        "Failed save rollback",
+        "Reload at landing",
+        "Maintenance return",
+        "No equipped parachute denial"
+      ],
+      "test_evidence": [
+        "tools/test_roof_journey.cpp"
+      ]
+    },
+    {
+      "id": "court.card_corridor",
+      "stage": "Service passage",
+      "beat_ids": [
+        "upper.roof_journey"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Room relationship supported by static audit; exact geometry, source conditions and engine behaviour pending.",
+      "arrival": {
+        "entry": "East courtyard opening",
+        "safe_observation": "Supported floor and visible return path",
+        "first_goal": "Find separate issue room",
+        "landmark": "Service access"
+      },
+      "topology": {
+        "adjacency": [
+          "court.landing",
+          "court.card_store"
+        ],
+        "gates": [
+          "Landed"
+        ],
+        "choices": [
+          "Continue",
+          "Return"
+        ],
+        "camera_clearance": "Native capsule and both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Physical threshold and labelled local equipment",
+        "reveal": "Service access",
+        "spatial_readability": "Continuous floor, distinct connected rooms"
+      },
+      "audio": {
+        "sources": [
+          "Existing interaction confirmation cue"
+        ],
+        "occlusion": "UE validation pending",
+        "non_audio_equivalent": "Prompt and caption"
+      },
+      "risk": {
+        "safe_points": [
+          "Arrival pad",
+          "Reversible route"
+        ],
+        "exposure_windows": [
+          "Observe before interaction"
+        ],
+        "pressure": "No invented numbered gate"
+      },
+      "timing": {
+        "trigger": "East courtyard opening",
+        "hint_policy": "Local factual objective, optional Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text and physical affordance",
+        "control_plan": "E/X, item selection"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Blocked destination",
+          "Failed save",
+          "Repeated interaction"
+        ],
+        "recovery": "Validated sector checkpoint; no duplicate reward"
+      },
+      "tests": [
+        "Both directions",
+        "No automatic card award"
+      ],
+      "test_evidence": [
+        "tools/test_roof_journey.cpp"
+      ]
+    },
+    {
+      "id": "court.card_store",
+      "stage": "Card 4 issue room",
+      "beat_ids": [
+        "upper.roof_journey"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Room relationship supported by static audit; exact geometry, source conditions and engine behaviour pending.",
+      "arrival": {
+        "entry": "Service corridor",
+        "safe_observation": "Supported floor and visible return path",
+        "first_goal": "Recover Card 4",
+        "landmark": "Security issue locker"
+      },
+      "topology": {
+        "adjacency": [
+          "court.card_corridor"
+        ],
+        "gates": [
+          "Landed"
+        ],
+        "choices": [
+          "Collect",
+          "Return"
+        ],
+        "camera_clearance": "Native capsule and both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Physical threshold and labelled local equipment",
+        "reveal": "Security issue locker",
+        "spatial_readability": "Continuous floor, distinct connected rooms"
+      },
+      "audio": {
+        "sources": [
+          "Existing interaction confirmation cue"
+        ],
+        "occlusion": "UE validation pending",
+        "non_audio_equivalent": "Prompt and caption"
+      },
+      "risk": {
+        "safe_points": [
+          "Arrival pad",
+          "Reversible route"
+        ],
+        "exposure_windows": [
+          "Observe before interaction"
+        ],
+        "pressure": "Separate discovery; no new required door"
+      },
+      "timing": {
+        "trigger": "Service corridor",
+        "hint_policy": "Local factual objective, optional Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text and physical affordance",
+        "control_plan": "E/X, item selection"
+      },
+      "failure": {
+        "interrupts": [
+          "Reload",
+          "Blocked destination",
+          "Failed save",
+          "Repeated interaction"
+        ],
+        "recovery": "Validated sector checkpoint; no duplicate reward"
+      },
+      "tests": [
+        "Card ownership and reload",
+        "Repeat interaction",
+        "Prior cards unaffected"
+      ],
+      "test_evidence": [
+        "tools/test_roof_journey.cpp"
       ]
     }
   ]

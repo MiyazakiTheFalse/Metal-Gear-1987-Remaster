@@ -6,6 +6,7 @@
 #include "MGSocialStealthRules.h"
 #include "MGUtilityRules.h"
 #include "MGRoofRules.h"
+#include "MGRoofJourneyRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -61,6 +62,7 @@ public:
     bool IsCarOpen(bool Top) const {return ServiceCar.Open(Top);}
     FString GetOpeningIntroText() const;
     uint32 GetUpperProgress() const {return UpperProgress;}
+    uint32 GetRoofJourney() const {return RoofJourneyState;}
     const AMGMachinegunKid* GetMachinegunKid() const;
     const AMGHindD* GetHind() const;
     uint32 GetAnnexProgress() const { return AnnexProgress; }
@@ -142,6 +144,17 @@ private:
     FString OpeningObjective() const;
     bool SaveOpening(AMGPlayerCharacter* Player,bool Capture=false);
     uint32 UpperProgress=0;
+    uint32 RoofJourneyState=0;
+    UPROPERTY(Transient) AStaticMeshActor* DetectorCache=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* DeparturePost=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* CourtyardReturn=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* CourtyardCard=nullptr;
+    void CreateRoofJourney();
+    void RefreshRoofJourney();
+    bool InteractRoofJourney(AMGPlayerCharacter* Player,int32 Action);
+    int32 FocusedRoofJourney(const AMGPlayerCharacter* Player) const;
+    FString RoofJourneyPrompt(int32 Action) const;
+    bool TransferRoofJourney(AMGPlayerCharacter* Player,bool ToCourt);
     int32 SavedSmgAmmo=0;
     bool bLauncherOwned=false;
     int32 SavedLauncherAmmo=0;

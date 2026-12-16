@@ -60,6 +60,8 @@ public:
     int32 LauncherAmmo=0;
     UPROPERTY(SaveGame)
     bool bHindDefeated=false;
+    UPROPERTY(SaveGame)
+    uint32 RoofJourneyState=0;
     // Additive schema 2: old checkpoints default to empty selections.
     UPROPERTY(SaveGame)
     FName EquippedWeaponId=NAME_None;

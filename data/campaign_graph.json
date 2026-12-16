@@ -161,9 +161,9 @@
         "card4",
         "boss_hind"
       ],
-      "layout": "Two reversible catwalks to lookout, distinct costs. Hind 7/10 candidate, detector 7/26, courtyard 1/13, Card 4 1/34 remain separate.",
+      "layout": "Separate detector store, two reversible catwalks, Hind, explicit selected-item departure, courtyard via provisional maintenance return and distinct service corridor/Card 4 room.",
       "recovery": "Roof refuge; landing route; no one-way inventory trap",
-      "status": "Source prototype including Hind D encounter; detector and descent pending.",
+      "status": "Source prototype: aircraft, separate detector store, explicit departure and courtyard Card 4; real vertical descent and source playback pending.",
       "source_room": null,
       "verification": "Static mobile evidence for selected rooms. UE playtest pending."
     },

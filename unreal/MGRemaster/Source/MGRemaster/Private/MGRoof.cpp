@@ -17,8 +17,11 @@ void AMGGrayFoxMission::CreateRoof(){
     using namespace Roof;
     for(auto R:Floors)SpawnBlock(TEXT("Annex3Floor"),FVector(R.X,R.Y,-150),FVector(R.W*.01,R.D*.01,1),true);
     for(auto R:Parapets)SpawnBlock(TEXT("Annex3Structure"),FVector(R.X,R.Y,0),FVector(R.W*.01,R.D*.01,2),true);
-    for(int X:{18400,20600})for(int Y:{-990,990})
-        SpawnBlock(TEXT("Annex3Structure"),FVector(X,Y,0),FVector(X==18400?12.:18.,.2,2),true);
+    // A separate survey store opens off the north side of the deck.
+    SpawnBlock(TEXT("Annex3Structure"),FVector(18400,-990,0),FVector(12,.2,2),true);
+    for(int X:{18000,18800})SpawnBlock(TEXT("Annex3Structure"),FVector(X,990,0),FVector(4,.2,2),true);
+    for(int Y:{-990,990})SpawnBlock(TEXT("Annex3Structure"),FVector(20600,Y,0),FVector(18,.2,2),true);
+    CreateRoofJourney();
     // Two continuous guarded decks. Solid temporary windbreak on the side route;
     // exposed bridge has low rails, no destructive floor or forced drift.
     for(int Y:{-190,190,460,840})
@@ -52,7 +55,7 @@ void AMGGrayFoxMission::CreateRoof(){
     RoofWindReturnSign=Sign(FVector(19740,0,220),0,TEXT("MAIN CATWALK"));
     Sign(FVector(18960,650,220),180,TEXT("SERVICE CATWALK / WINDBREAK"));
     Sign(FVector(19740,650,220),0,TEXT("SERVICE CATWALK / WINDBREAK"));
-    Sign(FVector(21500,0,245),180,TEXT("LOOKOUT / DESCENT CLOSED"));
+    Sign(FVector(21500,0,245),180,TEXT("ROOF PERIMETER"));
     Sign(FVector(20050,-700,100),180,TEXT("ROOF RESERVE"));
     for(int X:{18200,18800,20000,21200}){
         auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(X,0,260));
@@ -62,6 +65,7 @@ void AMGGrayFoxMission::CreateRoof(){
 }
 void AMGGrayFoxMission::RefreshRoof(){
     if(!UpperWing::RoofReady(UpperProgress))return;
+    RefreshRoofJourney();
     if(!bHindDefeated&&!IsValid(Hind))Hind=GetWorld()->SpawnActor<AMGHindD>(FVector(22000,-420,440),FRotator::ZeroRotator);
     for(auto** G:{&RoofBridgeGate,&RoofShelterGate}){if(IsValid(*G))(*G)->Destroy();*G=nullptr;}
 }

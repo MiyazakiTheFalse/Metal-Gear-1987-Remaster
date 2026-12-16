@@ -23,7 +23,11 @@
     "upper.social_post",
     "annex3.kennel",
     "upper.roof_deck",
-    "upper.roof_lookout"
+    "upper.roof_lookout",
+    "upper.detector_store",
+    "court.landing",
+    "court.card_corridor",
+    "court.card_store"
   ],
   "edges": [
     {
@@ -611,6 +615,116 @@
       ],
       "kind": "physical",
       "evidence": "Victory access; parachute reserved for departure; original gate unverified"
+    },
+    {
+      "id": "portal.upper.detector_store.out",
+      "from": "upper.roof_deck",
+      "to": "upper.detector_store",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 8
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.upper.detector_store.back",
+      "from": "upper.detector_store",
+      "to": "upper.roof_deck",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 8
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.court.landing.out",
+      "from": "upper.roof_lookout",
+      "to": "court.landing",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "transfer",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.court.landing.back",
+      "from": "court.landing",
+      "to": "upper.roof_lookout",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "transfer",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.court.card_corridor.out",
+      "from": "court.landing",
+      "to": "court.card_corridor",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.court.card_corridor.back",
+      "from": "court.card_corridor",
+      "to": "court.landing",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.court.card_store.out",
+      "from": "court.card_corridor",
+      "to": "court.card_store",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
+    },
+    {
+      "id": "portal.court.card_store.back",
+      "from": "court.card_store",
+      "to": "court.card_corridor",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Provisional source-room adaptation; transfer represents unlocked repeatable access after first landing, not automatic departure"
     }
   ],
   "mode_transitions": [
