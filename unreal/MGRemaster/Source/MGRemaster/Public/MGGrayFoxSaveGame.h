@@ -66,6 +66,8 @@ public:
     UPROPERTY(SaveGame)
     uint32 TankProgress=0;
     UPROPERTY(SaveGame)
+    bool bB2Admitted=false;
+    UPROPERTY(SaveGame)
     bool bGameMinesOwned=false;
     UPROPERTY(SaveGame)
     int32 GameMineStock=0;

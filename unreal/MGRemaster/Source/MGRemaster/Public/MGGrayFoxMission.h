@@ -9,6 +9,7 @@
 #include "MGRoofJourneyRules.h"
 #include "MGDesertRules.h"
 #include "MGTankRules.h"
+#include "MGB2EntryRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -71,6 +72,9 @@ public:
     const AMGTank* GetTank()const;
     int32 GetTankToken()const{return TankToken;}
     bool IsTankEngaged()const;
+    bool IsB2Observed(const AMGPlayerCharacter* Player)const;
+    bool HasB2Admission()const{return bB2Admitted;}
+    bool IsB2GateOpen()const{return B2Check.Open;}
     const AMGMachinegunKid* GetMachinegunKid() const;
     const AMGHindD* GetHind() const;
     uint32 GetAnnexProgress() const { return AnnexProgress; }
@@ -172,6 +176,16 @@ private:
     UPROPERTY(Transient) AMGTank* Tank=nullptr;
     UPROPERTY(Transient) TArray<AStaticMeshActor*> TankTiles;
     UPROPERTY(Transient) AStaticMeshActor* TankSupply=nullptr;
+    bool bB2Admitted=false;
+    B2Entry::Check B2Check;
+    UPROPERTY(Transient) AStaticMeshActor* B2Gate=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* B2Clerk=nullptr;
+    void CreateB2Entry();
+    void TickB2Entry(float Dt,AMGPlayerCharacter* Player);
+    bool FocusedB2Entry(const AMGPlayerCharacter* Player)const;
+    bool B2Eligible(const AMGPlayerCharacter* Player)const;
+    bool InteractB2Entry(AMGPlayerCharacter* Player);
+    FString B2Prompt(const AMGPlayerCharacter* Player)const;
     void CreateTankArena();
     void TickTank(float Dt,AMGPlayerCharacter* Player);
     int32 FocusedTank(const AMGPlayerCharacter* Player)const;

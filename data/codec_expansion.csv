@@ -32,3 +32,10 @@ SCHNEIDER: The service deck is south of you.","Source implemented","unreal/MGRem
 SCHNEIDER: The other crossing is more exposed.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
 "roof.deck.hq","s09","Service deck","Post-barracks, on deck; manual call","Big Boss","120.85","BIG BOSS: The blast suit can help in the wind.
 BIG BOSS: Keep the parachute for departure.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.approach.sch","s10","B2 approach","Manual call; actual location","Schneider","120.79","SCHNEIDER: The personnel entrance has a duty booth.
+SCHNEIDER: There's a screen on the south side.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.approach.hq","s10","B2 approach","Manual call; actual location","Big Boss","120.85","BIG BOSS: Look like you belong, Snake.
+BIG BOSS: Keep your weapon out of sight.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.receiving.sch","s10","B2 receiving","Manual call; actual location","Schneider","120.79","SCHNEIDER: You're in the receiving hall.
+SCHNEIDER: I don't know the revised interior plans.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.receiving.hq","s10","B2 receiving","Manual call; actual location","Big Boss","120.85","BIG BOSS: Find the scientist. Keep your cover.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"

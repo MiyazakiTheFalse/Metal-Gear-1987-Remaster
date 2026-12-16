@@ -15,7 +15,8 @@ void AMGGrayFoxMission::CreateTankArena(){
     using namespace TankGame;
     SpawnBlock(TEXT("Annex3Floor"),FVector((Start+End)*.5,0,-150),FVector((End-Start)*.01,20,1),true);
     for(int Y:{-990,990})SpawnBlock(TEXT("Annex3Structure"),FVector((Start+End)*.5,Y,0),FVector(32,.2,2),true);
-    SpawnBlock(TEXT("Annex3Structure"),FVector(End,0,90),FVector(.4,20,3.8),true);
+    for(int Y:{-600,600})SpawnBlock(TEXT("Annex3Structure"),FVector(End,Y,90),FVector(.4,8,3.8),true);
+    CreateB2Entry();
     // Logistics yard. Wheel-worn surfaces connect the vehicle post to the supply road.
     for(unsigned I=0;I<3;++I){
         const float Y=LaneY(I);

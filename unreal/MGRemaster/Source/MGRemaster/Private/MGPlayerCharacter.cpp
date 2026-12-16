@@ -559,7 +559,7 @@ bool AMGPlayerCharacter::CanChangeUniform() const
        bCodecOpen || GetVelocity().Size2D()>15.f || CombatNoiseTimer>0.f || QuietShotTimer>0.f ||
        (Equipment && (Equipment->IsItemWindowOpen() || Equipment->IsWeaponWindowOpen())))return false;
     if(const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
-        if(Mission->IsAnnexBossActive())return false;
+        if(Mission->IsAnnexBossActive()||Mission->IsB2Observed(this))return false;
     for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)
         if(It->IsWatchingPlayer()||It->Threat()>=3)return false;
     for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It){
