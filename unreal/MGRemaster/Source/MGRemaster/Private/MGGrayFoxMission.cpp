@@ -404,11 +404,12 @@ void AMGGrayFoxMission::BeginPlay()
                 SavedPosition=FVector(P.X,P.Y,-11);
             }
             if(bB2Admitted&&RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&
-               (B2Drain::Has(WorksProgress,B2Drain::OnRoof)||B2Drain::Has(WorksProgress,B2Drain::Below)||(Save->bB2LiftCheckpoint&&Save->B2Works==WorksProgress))){
+               (B2Drain::Has(WorksProgress,B2Drain::OnRoof)||B2Drain::Has(WorksProgress,B2Drain::Below)||B2Drain::Has(WorksProgress,B2Drain::OnSecond)||(Save->bB2LiftCheckpoint&&Save->B2Works==WorksProgress))){
                 const bool OnWorksRoof=B2Drain::Has(WorksProgress,B2Drain::OnRoof);
                 const bool InBasement=B2Drain::Has(WorksProgress,B2Drain::Below);
-                const auto LandingPoint=InBasement?B2Drain::BasementArrival:B2Drain::Landing(OnWorksRoof);
-                SavedPosition=FVector(LandingPoint.X,LandingPoint.Y,(InBasement?-B2Drain::Rise:OnWorksRoof?B2Drain::Rise:0)-11);
+                const bool OnSecond=B2Drain::Has(WorksProgress,B2Drain::OnSecond);
+                const auto LandingPoint=OnSecond?B2Drain::SecondArrival:InBasement?B2Drain::BasementArrival:B2Drain::Landing(OnWorksRoof);
+                SavedPosition=FVector(LandingPoint.X,LandingPoint.Y,(OnSecond?B2Drain::SecondZ:InBasement?-B2Drain::Rise:OnWorksRoof?B2Drain::Rise:0)-11);
             }
             // Only explicit optional-mode return overrides the canonical milestone anchor.
             // Ordinary death/reload still uses the validated progression checkpoint.
@@ -521,7 +522,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
             Dialogue=TEXT("Equipment confiscated. Find a way out.");
         else if(bReturningFromTransfer)Dialogue=TEXT("TRANSFER 047 / Returned to the quay.");
         else if(bB2Admitted&&B2Drain::District(SavedPosition.X,SavedPosition.Y,SavedPosition.Z))
-            Dialogue=B2Drain::Has(WorksProgress,B2Drain::Below)?TEXT("Basement checkpoint restored."):
+            Dialogue=B2Drain::Has(WorksProgress,B2Drain::OnSecond)?TEXT("Second-floor lift checkpoint restored."):B2Drain::Has(WorksProgress,B2Drain::Below)?TEXT("Basement checkpoint restored."):
                 B2Drain::Has(WorksProgress,B2Drain::OnRoof)?
                 TEXT("North lift / Roof checkpoint restored."):TEXT("Lift junction / First floor checkpoint restored.");
         else if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt))Dialogue=TEXT("Courtyard checkpoint restored.");
@@ -883,6 +884,7 @@ FString AMGGrayFoxMission::GetPhaseText() const
         return TEXT("B1 / CLEAN-AIR VESTIBULE");
     }
     if(bOpeningActive)return CurrentLocation.X<-7200?TEXT("OUTER HEAVEN / PERIMETER"):CurrentLocation.X<-5200?TEXT("SECURITY WING"):TEXT("TRANSFER CORRIDOR");
+    if(bB2Admitted&&B2Drain::Second(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("B2 / SECOND FLOOR");
     if(bB2Admitted&&B2Drain::Basement(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))
         return CurrentLocation.X<36500?TEXT("B2 BASEMENT / RECORDS"):TEXT("B2 BASEMENT / PUMP HALL");
     if(bB2Admitted&&B2Drain::Upstairs(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))
@@ -975,13 +977,14 @@ FString AMGGrayFoxMission::GetObjectiveText() const
     if(!Has(AnnexProgress,Charge))return TEXT("Search the security store for a breach charge.");
     if(!Has(AnnexProgress,Breach))return TEXT("Find the repaired panel in the east wall.");
     if(!Has(AnnexProgress,Uniform))return TEXT("Inspect the concealed equipment room.");
+    if(bB2Admitted&&B2Drain::Second(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Survey the east security wing. The return lift stays available.");
     if(bB2Admitted&&B2Drain::Basement(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))
         return B2Drain::Has(WorksProgress,B2Drain::Six)?TEXT("Card 6 secured. Return to 1F by the north lift."):
             TEXT("Search the records room west of the pumps.");
     if(bB2Admitted&&B2Drain::Upstairs(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))
         return B2Drain::Has(WorksProgress,B2Drain::Card)?TEXT("Card 5 secured. Take the south lift beside the store."):TEXT("Find the issue store beyond the roof plant.");
     if(bB2Admitted&&B2Drain::Ground(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z)){
-        if(B2Drain::Has(WorksProgress,B2Drain::Six))return TEXT("Card 6 secured. Further floors closed. Return west.");
+        if(B2Drain::Has(WorksProgress,B2Drain::Six))return TEXT("Card 6 secured. Use the signed 2F lift east of Door 05.");
         if(CurrentLocation.X>B2Drain::Gate)return TEXT("Take the south lift to the basement. Radio spares in the drain.");
         if(B2Drain::Has(WorksProgress,B2Drain::Card))return TEXT("Card 5 opens the lower lobby east of the lift.");
         return CurrentLocation.X<37500?TEXT("Reach the north lift via the lane or drain walk."):TEXT("Take the north lift to the roof issue store.");
@@ -1002,6 +1005,7 @@ FString AMGGrayFoxMission::GetPacingHint() const
     if(bOpeningActive&&CurrentLocation.X<-9600)return bWadersOwned?TEXT("Equip waders for the shallow route; the dry road remains open."):TEXT("Lorry 01 holds optional waders. Observe the road patrol before crossing.");
     if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y))return Opening::Has(OpeningProgress,Opening::VentOff)?TEXT("Ventilation isolated. Both exits lead back to security."):TEXT("Gas mask equipped protects you. Both airlocks remain open.");
     if(bOpeningActive)return IsOpeningIntro()?TEXT("E / X   Skip briefing"):TEXT("Observe patrols. Use cover and check supply consoles.");
+    if(bB2Admitted&&B2Drain::Second(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Both service walks lead east. Return lift on the south side of arrivals.");
     if(bB2Admitted&&B2Drain::Basement(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))
         return B2Drain::Has(WorksProgress,B2Drain::Antenna)?TEXT("Call Schneider or follow the floor stripes."):
             TEXT("Radio spares in the 1F drain. The north lift works without them.");

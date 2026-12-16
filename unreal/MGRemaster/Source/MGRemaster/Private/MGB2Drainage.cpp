@@ -49,6 +49,8 @@ void AMGGrayFoxMission::CreateDrainage(){
     Deck(TEXT("B2DrainDeck"),D::GroundFloor,0);
     Deck(TEXT("B2RoofDeck"),D::RoofFloor,D::Rise);
     Deck(TEXT("B2BasementDeck"),D::BasementFloor,-D::Rise);
+    Deck(TEXT("Annex3Floor"),D::SecondFloor,D::SecondZ);
+    for(auto R:D::SecondWalls)Wall(R,D::SecondZ);
     for(auto R:D::BasementWalls)Wall(R,-D::Rise);
     for(auto R:D::GroundWalls)Wall(R,0);
     for(auto R:D::RoofWalls)Wall(R,D::Rise);
@@ -66,6 +68,18 @@ void AMGGrayFoxMission::CreateDrainage(){
     LiftUpstairs=Station(D::Departure(true),D::Rise,2);
     BasementDown=Station(D::ToBasement,0,2);
     BasementUp=Station(D::ToFirst,-D::Rise,2);
+    SecondUp=Station(D::ToSecond,0,3);
+    SecondDown=Station(D::SecondReturn,D::SecondZ,2);
+    for(int X:{42500,43400,44400,45300}){
+        auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(X,0,D::SecondZ+275));
+        L->SetIntensity(4600.f);L->SetAttenuationRadius(1000.f);L->SetCastShadows(false);
+        L->SetLightColor(FLinearColor(.78f,.86f,.91f));AddInstanceComponent(L);L->RegisterComponent();
+    }
+    Sign(39100,815,140,-90,TEXT("2F / CARD 06"));
+    Sign(42500,-820,D::SecondZ+140,90,TEXT("RETURN LIFT / 1F"));
+    Sign(43100,700,D::SecondZ+140,-90,TEXT("NORTH SERVICE WALK"));
+    Sign(43100,-700,D::SecondZ+140,90,TEXT("SOUTH SERVICE WALK"));
+    Sign(45400,0,D::SecondZ+180,180,TEXT("EAST SECURITY WING / CLOSED"));
     // The space is present, but neither exit substitutes for a verified event.
     Station(D::ContactDesk,-D::Rise,1);
     WorksDoor=CreateNumberedDoor(FVector(D::Gate,0,90),FVector(.48,4,3.8),5);
@@ -183,8 +197,9 @@ B2Drain::Use AMGGrayFoxMission::FocusedDrainage(const AMGPlayerCharacter* Player
     if(!Player||!bB2Admitted||!RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt))return D::Use::None;
     const FVector P=Player->GetActorLocation();
     const bool Up=D::Upstairs(P.X,P.Y,P.Z);
-    const bool Below=D::Basement(P.X,P.Y,P.Z);
-    if(!D::District(P.X,P.Y,P.Z)||Up!=D::Has(WorksProgress,D::OnRoof)||Below!=D::Has(WorksProgress,D::Below))return D::Use::None;
+    const bool Below=D::Basement(P.X,P.Y,P.Z),Second=D::Second(P.X,P.Y,P.Z);
+    if(!D::District(P.X,P.Y,P.Z)||Up!=D::Has(WorksProgress,D::OnRoof)||Below!=D::Has(WorksProgress,D::Below)||Second!=D::Has(WorksProgress,D::OnSecond))return D::Use::None;
+    if(Second)return CanReach(Player,SecondDown,175.f)?D::Use::From2F:D::Use::None;
     if(Below){
         if(CanReach(Player,BasementUp,175.f))return D::Use::Ascend;
         if(!D::Has(WorksProgress,D::Six)&&CanReach(Player,LowerCardBox,175.f))return D::Use::TakeSix;
@@ -194,6 +209,7 @@ B2Drain::Use AMGGrayFoxMission::FocusedDrainage(const AMGPlayerCharacter* Player
     if(Up){
         if(!D::Has(WorksProgress,D::Card)&&CanReach(Player,RoofCardBox,175.f))return D::Use::TakeCard;
     }else{
+        if(P.X>D::Gate&&CanReach(Player,SecondUp,175.f))return D::Has(WorksProgress,D::Six)?D::Use::To2F:D::Use::LockedSix;
         if(D::Has(WorksProgress,D::Card)&&P.X>D::Gate&&CanReach(Player,BasementDown,175.f))return D::Use::Descend;
         if(!D::Has(WorksProgress,D::Antenna)&&CanReach(Player,WorksAntenna,175.f))return D::Use::TakeAntenna;
         if(HasWorksMachine()&&!D::Has(WorksProgress,D::Parked)&&CanReach(Player,ScaleDesk,175.f))return D::Use::Hold;
@@ -213,6 +229,9 @@ FString AMGGrayFoxMission::DrainagePrompt(B2Drain::Use Action)const{
     case Use::Descend:return TEXT("E / X   South lift to basement");
     case Use::Ascend:return TEXT("E / X   North lift to first floor");
     case Use::TakeSix:return TEXT("E / X   Take security card 6");
+    case Use::To2F:return TEXT("E / X   Card 06 lift to second floor");
+    case Use::From2F:return TEXT("E / X   Return lift to first floor");
+    case Use::LockedSix:return TEXT("CARD 06 REQUIRED / BASEMENT RECORDS");
     case Use::Locked:return TEXT("CARD 05 / ISSUE STORE ON ROOF");
     default:return FString();
     }
@@ -223,10 +242,11 @@ bool AMGGrayFoxMission::InteractDrainage(AMGPlayerCharacter* Player,B2Drain::Use
     if(!Player||!Player->GetEquipment()||Player->GetHealth()<=0.f||bCheckpointReadOnly
        ||Action==D::Use::None||Action!=FocusedDrainage(Player))return false;
     const FVector P=Player->GetActorLocation();
-    const unsigned Next=D::Next(Action,WorksProgress,bB2Admitted,true,D::Upstairs(P.X,P.Y,P.Z),WorksCycle.OnScale(),D::Basement(P.X,P.Y,P.Z));
+    const unsigned Next=D::Next(Action,WorksProgress,bB2Admitted,true,D::Upstairs(P.X,P.Y,P.Z),WorksCycle.OnScale(),D::Basement(P.X,P.Y,P.Z),D::Second(P.X,P.Y,P.Z));
+    if(Action==D::Use::To2F&&!Player->GetEquipment()->HasKeycard(6)){Player->NotifyFeedback(TEXT("CARD 06 REQUIRED"),TEXT("denied"));return true;}
     if(Next==WorksProgress){Player->NotifyFeedback(DrainagePrompt(Action),TEXT("denied"));return true;}
     auto Save=[&]{return Keycards::Commit(WorksProgress,Next,[&]{return SaveProgress(Player);});};
-    if(Action==D::Use::Up||Action==D::Use::Down||Action==D::Use::Descend||Action==D::Use::Ascend)
+    if(Action==D::Use::Up||Action==D::Use::Down||Action==D::Use::Descend||Action==D::Use::Ascend||Action==D::Use::To2F||Action==D::Use::From2F)
         return TravelWorksLift(Player,Next);
     if(Action==D::Use::Hold){
         if(!Save()){Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / SCALE RELEASED"),TEXT("denied"));return true;}
@@ -251,14 +271,14 @@ bool AMGGrayFoxMission::InteractDrainage(AMGPlayerCharacter* Player,B2Drain::Use
 bool AMGGrayFoxMission::TravelWorksLift(AMGPlayerCharacter* Player,unsigned Next){
     namespace D=B2Drain;
     const bool Up=D::Has(Next,D::OnRoof);
-    const bool Below=D::Has(Next,D::Below);
+    const bool Below=D::Has(Next,D::Below),Second=D::Has(Next,D::OnSecond);
     // Do not travel into a dead end if its only return console failed to spawn.
-    if(!Player->CanUseRoofTransfer()||!IsValid(Below?BasementUp:Up?LiftUpstairs:LiftDownstairs)){
+    if(!Player->CanUseRoofTransfer()||!IsValid(Second?SecondDown:Below?BasementUp:Up?LiftUpstairs:LiftDownstairs)){
         Player->NotifyFeedback(TEXT("LIFT / STAND CLEAR AND CLOSE EQUIPMENT"),TEXT("denied"));return true;
     }
     const auto* Cap=Player->GetCapsuleComponent();
-    const auto To=Below?D::BasementArrival:D::Landing(Up);
-    const FVector Target(To.X,To.Y,(Below?-D::Rise:Up?D::Rise:0)-11);
+    const auto To=Second?D::SecondArrival:Below?D::BasementArrival:D::Landing(Up);
+    const FVector Target(To.X,To.Y,(Second?D::SecondZ:Below?-D::Rise:Up?D::Rise:0)-11);
     const float Facing=Below?180.f:0.f;
     const FVector Previous=Player->GetActorLocation();
     const FRotator Rotation=Player->GetActorRotation();
@@ -280,6 +300,6 @@ bool AMGGrayFoxMission::TravelWorksLift(AMGPlayerCharacter* Player,unsigned Next
         PC->SetControlRotation(FRotator(-8,Facing,0));
         if(PC->PlayerCameraManager)PC->PlayerCameraManager->StartCameraFade(1.f,0.f,.35f,FLinearColor::Black,false,false);
     }
-    Player->NotifyFeedback(Below?TEXT("SOUTH LIFT / BASEMENT"):Up?TEXT("NORTH LIFT / ROOF"):TEXT("1F / LIFT JUNCTION"),TEXT("select"));
+    Player->NotifyFeedback(Second?TEXT("CARD 06 LIFT / SECOND FLOOR"):Below?TEXT("SOUTH LIFT / BASEMENT"):Up?TEXT("NORTH LIFT / ROOF"):TEXT("1F / LIFT JUNCTION"),TEXT("select"));
     return true;
 }

@@ -13,7 +13,7 @@ using namespace B2Drain;
 static void states(){
     // Independent expected matrix. Include corrupted flags, absent admission,
     // each actual floor, both lift directions and all optional branches.
-    for(unsigned f=0;f<128;++f)for(unsigned bits=0;bits<64;++bits){
+    for(unsigned f=0;f<64;++f)for(unsigned bits=0;bits<64;++bits){
         bool admitted=bits&1, court=bits&2, local=bits&4, up=bits&8, stopped=bits&16, below=bits&32;
         unsigned s=Restore(f,admitted,court);
         unsigned clean=admitted&&f<64?f:0;
@@ -50,6 +50,25 @@ static void states(){
             const auto& r=CodecExpansion::Read(c);assert(*r.Id&&*r.Resistance&&*r.Command);
         }else assert(c<C::Works);
     }
+    for(unsigned f=0;f<256;++f)for(bool court:{false,true})for(bool admitted:{false,true}){
+        const unsigned clean=Restore(f,admitted,court);
+        assert(Restore(clean,admitted,court)==clean);
+        if(Has(clean,OnSecond))assert(admitted&&court&&Has(clean,Card)&&Has(clean,Six)&&!Has(clean,OnRoof)&&!Has(clean,Below));
+        if(f>=128)assert(clean==0);
+    }
+    for(unsigned f=0;f<128;++f){
+        const bool legal=Restore(f,true,true)==f&&Has(f,Card)&&Has(f,Six)&&!(f&unsigned(OnRoof|Below));
+        const bool second=Has(f,OnSecond);
+        auto next=Next(second?Use::From2F:Use::To2F,f,true,true,false,false,false,second);
+        assert(next==(legal?(f^OnSecond):f));
+        if(legal)for(bool saved:{false,true}){
+            unsigned live=f;bool moved=false;
+            assert(Travel(live,next,[&]{moved=true;return true;},[&]{return saved;},[&]{moved=false;})==saved);
+            assert(live==(saved?next:f)&&moved==saved);
+        }
+        if(second)assert(Next(Use::Up,f,true,true,false,false,false,true)==f);
+    }
+    static_assert(Second(42500,0,289)&&!Second(42500,0,589)&&!Ground(42500,0,289));
     for(unsigned i=0;i<32;++i)
         assert(Reveal(i&1,i&2,i&4,i&8,i&16)==(i==28));
     for(unsigned start=0;start<64;++start)for(unsigned diff:{4u,16u,20u,32u})
@@ -213,6 +232,31 @@ static void layout(){
         assert(path(Landing(false),Lobby,Route::Any,true,x)&&path(Lobby,UpPad,Route::Any,true,x));
     }
     assert(!path(MouthPoint,UpPad,Route::Direct,false,35700));
+    // Independently flood both 2F service walks and the return landing.
+    for(bool north:{false,true}){
+        auto valid=[&](Point p){
+            if(p.X<=SecondStart||p.X>=SecondEnd||std::abs(p.Y)>=1000)return false;
+            auto hit=[&](Rect r){return std::abs(p.X-r.X)<=r.W/2+35&&std::abs(p.Y-r.Y)<=r.D/2+35;};
+            for(auto w:SecondWalls)if(hit(w))return false;
+            if(hit(Console(SecondReturn)))return false;
+            if(p.X>43100&&p.X<44300&&(north?p.Y<0:p.Y>0))return false;
+            return true;
+        };
+        auto reach=[&](Point start,Point end){
+            std::queue<Point> q; q.push(start);
+            std::vector<bool> seen(181*101);
+            while(!q.empty()){auto p=q.front();q.pop();if(!valid(p))continue;
+                if(p.X==end.X&&p.Y==end.Y)return true;
+                const auto i=((p.X-SecondStart)/20)*101+(p.Y+1000)/20;
+                if(seen.at(i))continue;
+                seen[i]=true;
+                q.push({p.X+20,p.Y});q.push({p.X-20,p.Y});q.push({p.X,p.Y+20});q.push({p.X,p.Y-20});
+            }return false;
+        };
+        // All points on a common 20cm grid; return interaction pad is clear.
+        assert(reach({42500,0},{45300,0}));
+        assert(reach({45300,0},{42500,-460}));
+    }
     static_assert(Ground(38200,200,-11)&&!Upstairs(38200,200,-11));
     static_assert(Upstairs(38200,200,589)&&!Ground(38200,200,589));
     static_assert(!District(38200,200,280)&&!District(41100,500,-11));
