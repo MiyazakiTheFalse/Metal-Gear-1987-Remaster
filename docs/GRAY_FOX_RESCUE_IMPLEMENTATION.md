@@ -34,7 +34,7 @@ Pacing functions in Rust are *guidance*, never a hidden timer, enemy spawn manda
 - Gray Fox dialogue is temporary, authored placeholder text; there is no voice, performance animation or complete scene localization yet. After rescue, J / gamepad D-pad Up toggles a replayable intel log so advancing quickly never loses essential information.
 - The escape lane has pre-existing guards, now with solid blocking capsules (they cannot phase through walls). Guard behaviour remains a basic prototype.
 - \`UMGGrayFoxSaveGame\` persists bitflags and a checkpoint position after each accepted action. Save/load does not replay one-shot actions.
-- F9 deletes the slice checkpoint and reopens the map for replay. This is a developer/test shortcut, not final gameplay UI.
+- F9 now reloads the current checkpoint without deletion; F10 returns to title. Rescue Practice has its own slot. New Game requires confirmation and a verified backup.
 - During early pacing the environment is quiet because it is physically separated from the perimeter, not because we erase a legitimate enemy alert.
 - The [Tideworks extension](TIDEWORKS.md) is an original layout. New saves restore the nearest progression milestone using fixed anchors. Legacy saves retain their mission flags.
 
@@ -49,7 +49,7 @@ Pacing functions in Rust are *guidance*, never a hidden timer, enemy spawn manda
 7. Try to use stun while equipment confiscated: blocked. Restart and reload save after each beat.
 8. Walk into guarded route: guards patrol without moving through walls; use crouch/cover and test detection.
 9. Trigger guard alert: hint overlay disappears; no fabricated enemies spawn on rescue.
-10. Escape and verify final checkpoint; reset via F9 and repeat with controller.
+10. Escape and verify final checkpoint; reload via F9 and repeat with controller.
 11. Verify first-contact run timing, camera collision, failure recovery and low-end PC frame pacing.
 12. Compare each rebuilt room against exact J2ME data and source screenshots before declaring fidelity.
 

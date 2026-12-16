@@ -33,3 +33,7 @@ Portable tests classify explicit failure and latch selection/confirmation. Nativ
 ## Track the complete series vocabulary
 
 [Series conventions spreadsheet](../data/series_conventions.csv) tracks 20 expected conventions, their current source or planned state, work/fix IDs and acceptance. It complements, rather than replaces, the 180 production reviews. No row is native-certified. FIX-040 records the interrupted prior restraint work as unfinished; it remains independent of Game Over. Both opening and field save paths reject failed players; failure input is non-consuming when ordinary gameplay shares the same controller keys. Native testing is required for actual paused input arbitration.
+
+## Title integration
+
+Game Over Exit now returns to the actual title world, without writing any checkpoint. Continue reloads the current campaign or isolated rescue practice slot; no automatic New Game or deletion. Title provides an explicitly confirmed Quit. See [title and briefing design](TITLE_AND_BRIEFING_DESIGN.md). Previous description of Exit quitting directly is superseded.

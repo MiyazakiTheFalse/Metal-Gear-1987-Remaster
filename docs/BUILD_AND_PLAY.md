@@ -25,3 +25,7 @@ The packaging script validates registries and portable C++ rules, tests/builds t
 
 ## Evidence boundary
 Portable tests are not Unreal compilation or gameplay verification. No successful integrated Windows build is recorded. Preserve Content and Saved when changing engine versions. Windows is the only current packaging path. Steam Deck is secondary; PS5/Xbox Series X/S are prospective and Switch 2 is stretch only. Console targets require authorised SDKs and devkit testing. Original Switch, Android and iOS are excluded. See [platform policy](PLATFORM_POLICY.md). Performance presets and native asset quality still need testing.
+
+## Front end
+
+Launch starts at title. Continue loads a recognised campaign checkpoint; New Game requires explicit selection and briefing deployment, with a verified byte backup if a save exists. Rescue Practice uses its own GrayFoxPracticeV1 slot, including the Transfer 047 round trip. F9 reloads the current slot (no deletion); F10 returns to title and discards unsaved progress. Game Over Exit returns to title. Test invalid/legacy/corrupt saves and backup failure before native acceptance.

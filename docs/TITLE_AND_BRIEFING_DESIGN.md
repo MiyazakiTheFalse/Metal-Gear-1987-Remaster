@@ -1,0 +1,16 @@
+# Title, mission briefing and Continue
+
+The front end should establish 1995, FOXHOUND, Outer Heaven and the objective, not a generic launcher. The title uses original restrained dossier typography, black/green and clear focus. No copied logo artwork or audio. It is a source HUD prototype, not a finished title scene.
+
+## Flow
+
+- Default launch and explicit Title option show an isolated title world. No mission is spawned and field input is not bound. Up/down or D-pad navigates; Enter/A selects; Escape/B cancels a subpage. Selection skips disabled Continue.
+- Continue is offered for a readable save object with recognised schema (1/2); the mission still validates actual progression on load. Missing, unreadable or structurally invalid checkpoints cannot silently turn into writable fresh games.
+- New Game with any existing campaign file requires confirmation, then a briefing deployment. A byte-for-byte backup to a unique GrayFoxBackup slot is verified by readback before replacement is permitted. Failure returns to title without writing the original. This is not a backup browser or an atomic filesystem replacement guarantee.
+- Briefing is optional and replayable independently; no mission state changes. New deployment briefing gives context, missing operative and stealth objectives without spoiling the rescue puzzle. Existing opening cinematic remains separate.
+- Rescue Practice starts or resumes the independent GrayFoxPracticeV1 slot. Transfer 047 receives the same practice option and writes/returns to that slot; standalone freight modes retain their existing behaviour. Legacy GrayFoxSliceV1 stays the campaign Continue slot (including old practice checkpoints); no automatic migration or deletion. An invalid practice save is protected and currently needs manual backup/recovery.
+- Game Over Continue reloads the appropriate slot or initial state; Exit returns to title. F9 is non-destructive reload, F10 returns to title without saving unsaved progress. Explicit Quit from title requires confirmation.
+
+## Acceptance
+
+Portable state tests cover title/field route option combinations, selection, disabled Continue, confirmation/cancellation, briefing, deployment, practice and duplicate confirmation. Source integration tests check backup and route wiring, not actual save I/O. Native test clean launch, all menu pages, keyboard/controller input exclusivity, missing/legacy/corrupt and invalid checkpoint, backup I/O failure and readback equality, successful New Game, practice/Transfer 047 return and byte-preservation of campaign, Game Over both choices and no accidental save writes. Confirm actual title load and no mission actors. Capture 720p/1080p and repeat packaged. Difficulty and settings remain unimplemented; final title art/music/animation and mouse navigation are future review work. No claim of native verification.
