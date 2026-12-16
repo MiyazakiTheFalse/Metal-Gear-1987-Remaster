@@ -43,3 +43,7 @@ Design for possibilities, not prescribed solutions. Reward ingenuity, not obedie
 ### Worked implementation: surveillance as a shared system
 
 Existing posture, cover, box plausibility, transmitter, chaff, camera memory, radar and clothing privacy now share a local CCTV boundary. A cautious player buys time but cannot stand indefinitely in the scan; a box offers different concealment at an appropriate location; disruption trades a consumable and radar availability for temporary relief. The counterexample is a camera directly above/below Snake or an already jammed camera: no remote detection or wasted chaff. See Doctrine 008 for the provisional tuning and required native evidence.
+
+### Worked implementation: footsteps and functional materials
+
+Existing tagged collision surfaces now influence movement noise and the corresponding spatial footstep cue. The player can observe the surface, move cautiously or choose another route rather than receive a new stealth gadget. Metal decks trade faster movement for louder evidence, wood is quieter, default concrete is neutral; shallow-water and waders retain their separate existing model. A HUD metal caption supplements the sound. Airborne, stationary and inactive states do not produce grounded footsteps. No new door, mandatory route, input or durable flag. Native surface, guard reaction, caption and audio acceptance pending.

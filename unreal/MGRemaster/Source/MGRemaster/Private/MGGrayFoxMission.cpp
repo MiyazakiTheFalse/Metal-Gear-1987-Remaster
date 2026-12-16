@@ -92,7 +92,9 @@ AStaticMeshActor* AMGGrayFoxMission::SpawnBlock(
     Mesh->SetMobility(EComponentMobility::Movable);
     Mesh->SetStaticMesh(BlockMesh);
     // Optional acoustics metadata on greybox walls; independently replaceable by artists.
-    if (Tag.ToString().Contains(TEXT("Boundary")) || Tag == FName(TEXT("Divider")))
+    if (Tag.ToString().Contains(TEXT("Boundary")) || Tag == FName(TEXT("Divider")) ||
+        Tag==TEXT("B2DrainDeck")||Tag==TEXT("B2RoofDeck")||Tag==TEXT("B2BasementDeck")||
+        Tag==TEXT("ServiceTread")||Tag==TEXT("LiftPlatform"))
         Mesh->ComponentTags.Add(TEXT("MG_Surface_Metal"));
     else if (Tag == FName(TEXT("Bed")))
         Mesh->ComponentTags.Add(TEXT("MG_Surface_Wood"));

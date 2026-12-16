@@ -44,6 +44,7 @@ public:
     int32 GetTransceiverChannel() const { return TransceiverChannel; }
     float GetEquipmentTimeScale() const { return EquipmentTimeScale; }
     float GetNoiseFactor() const;
+    StealthFeedback::Surface GetFootstepSurface() const;
     float GetHealth() const { return Health; }
     float GetMaxHealth() const {return MaxHealth;}
     void SetRescueClass(unsigned Rank,bool RestoreFull=false);
@@ -151,6 +152,7 @@ private:
     bool bWading=false,bWadingProtected=false;
     float RoofSpeedLimit=Roof::NoWindLimit;
     float SplashRemaining=0.f;
+    StealthFeedback::Stride FootstepStride;
     bool bCodecOpen = false;
     bool bIsProne = false;
     bool bPendingProne = false;

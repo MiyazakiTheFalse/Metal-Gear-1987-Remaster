@@ -309,7 +309,7 @@
       "basis": "MSX guards + MGS2/MGSV escalation",
       "acceptance": "Evidence-driven alarm, finite response, body states and recoverable escape",
       "status": "partial",
-      "evidence": "Opening and optional store opt-in body discovery with actual sight and finite evidence; sleeping guards wake to credible game stimuli, readable posture/caption and delay; mercenary reports require uninterrupted observation and cancel on stagger/lost sight; finite preplaced reserve joins investigation, no spawned waves. Source prototype; lethal/nonlethal distinction, expanded sector deployment, UE balance and navigation pending. Doctrine 024 interaction-depth implementation: bounded knock attention, combat-memory priority, local floor-filtered ordinary guard sight/sound/strike/radio and HUD; tests for repeated or redirected evidence and wrong-floor input. Native stairs and UX pending. Doctrine 024 CCTV integration: shared annex locality for scan, chaff, player alert/privacy and HUD; bounded posture scan rate, exposed-box and transmitter distinction, preserved alarm memory. Portable rule regressions; native geometry and interaction pending.",
+      "evidence": "Opening and optional store opt-in body discovery with actual sight and finite evidence; sleeping guards wake to credible game stimuli, readable posture/caption and delay; mercenary reports require uninterrupted observation and cancel on stagger/lost sight; finite preplaced reserve joins investigation, no spawned waves. Source prototype; lethal/nonlethal distinction, expanded sector deployment, UE balance and navigation pending. Doctrine 024 interaction-depth implementation: bounded knock attention, combat-memory priority, local floor-filtered ordinary guard sight/sound/strike/radio and HUD; tests for repeated or redirected evidence and wrong-floor input. Native stairs and UX pending. Doctrine 024 CCTV integration: shared annex locality for scan, chaff, player alert/privacy and HUD; bounded posture scan rate, exposed-box and transmitter distinction, preserved alarm memory. Portable rule regressions; native geometry and interaction pending. Material-dependent movement noise, bounded spatial footstep cue cadence, three original procedural cues and content manifest; native material/guard/audio verification outstanding.",
       "verification": "source_checked"
     },
     {
@@ -366,7 +366,7 @@
       "basis": "MGS4 roll + MGSV dive",
       "acceptance": "Collision-safe, input responsive, no invulnerability, optional prone finish; controller review",
       "status": "partial",
-      "evidence": "Evade and melee source Grounded alive/menu/codec/evade action gate and ordinary guard same-floor melee contact added; portable matrix and distance/height/facing tests added. Existing wall knock and authored boss contact retained. Native movement, CQC animation and controller checks pending. Doctrine 024 interaction-depth implementation: bounded knock attention, combat-memory priority, local floor-filtered ordinary guard sight/sound/strike/radio and HUD; tests for repeated or redirected evidence and wrong-floor input. Native stairs and UX pending. Doctrine 024 CCTV integration: shared annex locality for scan, chaff, player alert/privacy and HUD; bounded posture scan rate, exposed-box and transmitter distinction, preserved alarm memory. Portable rule regressions; native geometry and interaction pending.",
+      "evidence": "Evade and melee source Grounded alive/menu/codec/evade action gate and ordinary guard same-floor melee contact added; portable matrix and distance/height/facing tests added. Existing wall knock and authored boss contact retained. Native movement, CQC animation and controller checks pending. Doctrine 024 interaction-depth implementation: bounded knock attention, combat-memory priority, local floor-filtered ordinary guard sight/sound/strike/radio and HUD; tests for repeated or redirected evidence and wrong-floor input. Native stairs and UX pending. Doctrine 024 CCTV integration: shared annex locality for scan, chaff, player alert/privacy and HUD; bounded posture scan rate, exposed-box and transmitter distinction, preserved alarm memory. Portable rule regressions; native geometry and interaction pending. Material-dependent movement noise, bounded spatial footstep cue cadence, three original procedural cues and content manifest; native material/guard/audio verification outstanding.",
       "verification": "unverified"
     },
     {
@@ -677,7 +677,7 @@
       "basis": "Original silhouettes + MGS4/V grounded performance",
       "acceptance": "Native imported rigs, distinct motion, LOD, collision and capture approval",
       "status": "partial",
-      "evidence": "Procedural and optional adapters; restored Foundry, Tideworks and Sorting art sink reference semantics; original coastal lorry and water dressing. Native rig and engine art review pending. Equipment Content Drawer module registered; native import pending.",
+      "evidence": "Procedural and optional adapters; restored Foundry, Tideworks and Sorting art sink reference semantics; original coastal lorry and water dressing. Native rig and engine art review pending. Equipment Content Drawer module registered; native import pending. Material-dependent movement noise, bounded spatial footstep cue cadence, three original procedural cues and content manifest; native material/guard/audio verification outstanding.",
       "verification": "source_checked"
     },
     {
@@ -691,7 +691,7 @@
       "basis": "MGS alert/codec and boss motif language",
       "acceptance": "Permission-cleared recorded/created assets, mix, captions and engine proof",
       "status": "partial",
-      "evidence": "The feedback generator defines 63 placeholder cues, including separate water splashes and four original works cues. The latter are registered in the content manifest. WAV generation checked. Native import, mix, ambience and voices pending.",
+      "evidence": "The feedback generator defines 63 placeholder cues, including separate water splashes and four original works cues. The latter are registered in the content manifest. WAV generation checked. Native import, mix, ambience and voices pending. Material-dependent movement noise, bounded spatial footstep cue cadence, three original procedural cues and content manifest; native material/guard/audio verification outstanding.",
       "verification": "source_checked"
     },
     {

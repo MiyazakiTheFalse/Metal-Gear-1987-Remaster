@@ -445,6 +445,24 @@
       "type": "SoundWave",
       "extension": ".uasset",
       "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/step_metal",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/step_wood",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/step_concrete",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
     }
   ],
   "optional": {

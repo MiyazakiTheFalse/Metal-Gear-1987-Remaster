@@ -101,7 +101,7 @@ void AMGPrototypeHUD::DrawHUD()
             Player->GetHealth() / Player->GetMaxHealth(),
             Player->GetHealth() <= 28.f ? HudRed : HudGreen);
     DrawText(FString::Printf(TEXT("%3.0f / %.0f    %s"),
-             Player->GetHealth(),Player->GetMaxHealth(), *Player->GetPostureText()), HudMuted,
+             Player->GetHealth(),Player->GetMaxHealth(), *(Player->GetPostureText()+(Player->GetVelocity().Size2D()>25.f&&Player->GetFootstepSurface()==StealthFeedback::Surface::Metal?TEXT(" / METAL"):TEXT("")))), HudMuted,
              Margin + 12.f * UiScale, Margin + 62.f * UiScale,
              nullptr, 0.78f * UiScale, false);
 

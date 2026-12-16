@@ -166,6 +166,15 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
                 UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorLocation()-FVector(0,0,65),bWadingProtected?.35f:.65f);
         }
     }else SplashRemaining=0.f;
+    const auto Surface=GetFootstepSurface();
+    if(FootstepStride.Step(DeltaSeconds,float(GetVelocity().Size2D()),GetCharacterMovement()->IsMovingOnGround(),bWading,
+        Health>0.f&&!bOpeningCinematic&&!bCodecOpen,bIsProne)){
+        const TCHAR* Key=Surface==StealthFeedback::Surface::Metal?TEXT("step_metal"):Surface==StealthFeedback::Surface::Wood?TEXT("step_wood"):TEXT("step_concrete");
+        const FString Ref=FString::Printf(TEXT("/Game/Feedback/%s.%s"),Key,Key);
+        const float Level=FMath::Clamp(GetNoiseFactor()*.65f,.08f,.65f);
+        if(auto* Sound=LoadObject<USoundBase>(nullptr,*Ref))
+            UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorLocation()-FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()),Level);
+    }
     if(Evasion.Running())AddMovementInput(EvadeDirection,1.f);
     if(Evasion.Step(DeltaSeconds)){
         GetCharacterMovement()->StopMovementImmediately();
@@ -508,11 +517,19 @@ void AMGPlayerCharacter::UpdateMovementState()
     Movement->MaxWalkSpeed=FMath::Min(Movement->MaxWalkSpeed,RoofSpeedLimit);
     Movement->MaxWalkSpeedCrouched=FMath::Min(Movement->MaxWalkSpeedCrouched,RoofSpeedLimit);
 }
+StealthFeedback::Surface AMGPlayerCharacter::GetFootstepSurface() const{
+    const auto* Move=GetCharacterMovement();
+    const auto* Floor=Move&&Move->IsMovingOnGround()?Move->CurrentFloor.HitResult.GetComponent():nullptr;
+    if(Floor&&Floor->ComponentHasTag(TEXT("MG_Surface_Metal")))return StealthFeedback::Surface::Metal;
+    if(Floor&&Floor->ComponentHasTag(TEXT("MG_Surface_Wood")))return StealthFeedback::Surface::Wood;
+    return StealthFeedback::Surface::Concrete;
+}
 float AMGPlayerCharacter::GetNoiseFactor() const
 {
     const float Speed = GetVelocity().Size2D();
     const float Base=Speed<15.f?0.f:bIsProne?.035f:bInCover?.10f:bIsCrouched?.08f:IsSprinting()?.95f:bAiming?.14f:.30f;
-    const float Movement=Speed<15.f?0.f:Exterior::Noise(Base,true,bWading,bWadingProtected,false);
+    const float Terrain=Speed<15.f?0.f:Exterior::Noise(Base,true,bWading,bWadingProtected,false);
+    const float Movement=StealthFeedback::SurfaceMovement(Terrain,GetFootstepSurface(),bWading,GetCharacterMovement()->IsMovingOnGround());
     return StealthFeedback::Noise(Movement,Evasion.Running(),CombatNoiseTimer>0.f,QuietShotTimer>0.f);
 }
 float AMGPlayerCharacter::GetVisibilityFactor() const
