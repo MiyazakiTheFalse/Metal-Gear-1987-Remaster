@@ -21,3 +21,7 @@ Capture revision, engine version, input, save state, reproduction, first failure
 ## Source fidelity
 
 Use the private archive verified by the room audit. Record witnessed event order, source room, conditions, pickups and effects before promoting comparative events. Keep authored rehearsal completions separate from canonical awards. Native and packaged verification remain independent gates.
+
+## Post-major-implementation review gates
+
+After a working native insertion-to-epilogue baseline and verified mandatory progression, execute the ten [production review passes](PRODUCTION_REVIEW_PASSES.md). The [review worksheet](../data/production_review.csv) contains 170 stage reviews and 10 cross-campaign reviews. Run integrated retests after changes; source validation does not certify any experiential pass.

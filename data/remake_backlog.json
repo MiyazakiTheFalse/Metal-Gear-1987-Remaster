@@ -735,6 +735,204 @@
       "status": "blocked",
       "evidence": "The Windows playtest still depends on BUILD. Fixed Foundry and Tideworks callback compilation and a failing annex storage bay boundary. The 48 baseline Python tests and 14 room audit tests passed with the private reference supplied. All 24 portable C++ targets passed on GCC 14.2. No Unreal run. Integration: shared late-sector recovery, bounded scrolling radar, portable tests and campaign acceptance/fix log. No native or canonical status promotion.",
       "verification": "unverified"
+    },
+    {
+      "id": "PASS_BASELINE",
+      "priority": "P0",
+      "area": "Production review",
+      "title": "Playable major implementation baseline for refinement passes",
+      "depends": [
+        "BUILD",
+        "SOURCE",
+        "INV",
+        "RANK",
+        "CARDS",
+        "WEAPONS",
+        "TOOLS",
+        "GAS",
+        "CHARGES",
+        "FLOORS",
+        "INSERT",
+        "EARLY",
+        "MERC",
+        "CAPTURE",
+        "PRISON",
+        "GUNNER",
+        "TRACKER",
+        "BASEMENT",
+        "DOGS",
+        "SECURITY",
+        "DISGUISE",
+        "UTILITY",
+        "KID",
+        "MOVEMENT",
+        "CODEC",
+        "ROOF",
+        "HIND",
+        "DESERT1",
+        "TANK",
+        "DOZER",
+        "B2",
+        "FIRE",
+        "MADNAR",
+        "BRAD",
+        "TUNNELS",
+        "DESERT2",
+        "WATER",
+        "DUCK",
+        "TX55",
+        "FINAL",
+        "QA"
+      ],
+      "basis": "Doctrine 000; requested post-implementation review sequence",
+      "acceptance": "Native working campaign insertion to epilogue with major mechanics and mandatory source-verified progression; temporary presentation permitted; record build, known gaps and representative playthrough before formal passes.",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "PASS_NUANCE",
+      "priority": "P1",
+      "area": "Production review",
+      "title": "Game design nuance pass (whole campaign)",
+      "depends": [
+        "PASS_BASELINE"
+      ],
+      "basis": "Doctrine 000/004 and production_review.csv",
+      "acceptance": "Distinct decisions, counterplay and justified combat; no shooting gallery; all 18 stage/global reviews resolved or explicitly re-opened with tracked evidence; integrated packaged regression.",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "PASS_UX",
+      "priority": "P1",
+      "area": "Production review",
+      "title": "User experience pass (whole campaign)",
+      "depends": [
+        "PASS_BASELINE"
+      ],
+      "basis": "Doctrine 000/004 and production_review.csv",
+      "acceptance": "Understand goals, choices, consequences and recovery without developer explanation; all 18 stage/global reviews resolved or explicitly re-opened with tracked evidence; integrated packaged regression.",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "PASS_LEVEL",
+      "priority": "P1",
+      "area": "Production review",
+      "title": "Level design pass (whole campaign)",
+      "depends": [
+        "PASS_BASELINE"
+      ],
+      "basis": "Doctrine 000/004 and production_review.csv",
+      "acceptance": "Justified topology, cover, guard/item placement, landmarks and return routes; all 18 stage/global reviews resolved or explicitly re-opened with tracked evidence; integrated packaged regression.",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "PASS_CIN",
+      "priority": "P1",
+      "area": "Production review",
+      "title": "Cutscene direction pass (whole campaign)",
+      "depends": [
+        "PASS_BASELINE",
+        "CIN"
+      ],
+      "basis": "Doctrine 000/004 and production_review.csv",
+      "acceptance": "Purposeful staging and performance; no redundant interruption; skip and control handoff parity; all 18 stage/global reviews resolved or explicitly re-opened with tracked evidence; integrated packaged regression.",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "PASS_PACE",
+      "priority": "P1",
+      "area": "Production review",
+      "title": "Pacing pass (whole campaign)",
+      "depends": [
+        "PASS_BASELINE"
+      ],
+      "basis": "Doctrine 000/004 and production_review.csv",
+      "acceptance": "Varied pressure and relief, learning progression, no artificial waits or filler waves; all 18 stage/global reviews resolved or explicitly re-opened with tracked evidence; integrated packaged regression.",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "PASS_DRESS",
+      "priority": "P1",
+      "area": "Production review",
+      "title": "Set dressing pass (whole campaign)",
+      "depends": [
+        "PASS_BASELINE"
+      ],
+      "basis": "Doctrine 000/004 and production_review.csv",
+      "acceptance": "Every prop serves place, story, affordance or believable function; clutter never hides important cues; all 18 stage/global reviews resolved or explicitly re-opened with tracked evidence; integrated packaged regression.",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "PASS_UI",
+      "priority": "P1",
+      "area": "Production review",
+      "title": "User interface pass (whole campaign)",
+      "depends": [
+        "PASS_BASELINE",
+        "MENU"
+      ],
+      "basis": "Doctrine 000/004 and production_review.csv",
+      "acceptance": "Consistent readable MGS-inspired visual hierarchy, responsive input states and accurate data; all 18 stage/global reviews resolved or explicitly re-opened with tracked evidence; integrated packaged regression.",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "PASS_ART",
+      "priority": "P1",
+      "area": "Production review",
+      "title": "Art production pass (whole campaign)",
+      "depends": [
+        "PASS_BASELINE",
+        "ART"
+      ],
+      "basis": "Doctrine 000/004 and production_review.csv",
+      "acceptance": "Cohesive original asset language, convincing materials, silhouettes, rigs and animation; no placeholder falsely final; all 18 stage/global reviews resolved or explicitly re-opened with tracked evidence; integrated packaged regression.",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "PASS_SOUND",
+      "priority": "P1",
+      "area": "Production review",
+      "title": "Sound design pass (whole campaign)",
+      "depends": [
+        "PASS_BASELINE",
+        "AUDIO"
+      ],
+      "basis": "Doctrine 000/004 and production_review.csv",
+      "acceptance": "Distinct spatial cues, material feedback, music and dialogue priorities; accessible equivalent cues; all 18 stage/global reviews resolved or explicitly re-opened with tracked evidence; integrated packaged regression.",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
+    },
+    {
+      "id": "PASS_LIGHT",
+      "priority": "P1",
+      "area": "Production review",
+      "title": "Lighting pass (whole campaign)",
+      "depends": [
+        "PASS_BASELINE"
+      ],
+      "basis": "Doctrine 000/004 and production_review.csv",
+      "acceptance": "Atmosphere and wayfinding with fair readable hazards, enemies and affordances; no accidental stealth rule; all 18 stage/global reviews resolved or explicitly re-opened with tracked evidence; integrated packaged regression.",
+      "status": "planned",
+      "evidence": "",
+      "verification": "unverified"
     }
   ]
 }

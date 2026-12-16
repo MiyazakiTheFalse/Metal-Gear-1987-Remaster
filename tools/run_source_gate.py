@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VALIDATORS = (
     "validate_remake_backlog.py",
     "validate_fix_log.py",
+    "validate_production_review.py",
     "validate_design_register.py",
     "validate_cutscene_register.py",
     "validate_campaign_balance.py",

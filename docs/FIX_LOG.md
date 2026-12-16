@@ -7,3 +7,5 @@ Sort by Priority then Status. P0 prevents a verified release or build; P1 affect
 For each reported failure, add a unique ID, affected backlog package, build/revision, reproduction and evidence in the summary/reference, next action, acceptance, verification type, responsible role and date. Update the same row after a fix; record a revision or test-run link and the verified result. Run python tools/validate_fix_log.py before committing. The public source gate includes this validator. A clean structural validation is not proof that any issue is closed.
 
 First action: run the current UE5.9 diagnostic build and capture the earliest fatal diagnostic if it fails. See [campaign acceptance](CAMPAIGN_ACCEPTANCE.md).
+
+Post-implementation review findings belong here as individual issues linked to the originating review ID in [production_review.csv](../data/production_review.csv). Parent issues FIX-027–036 remain open until all linked reviews and resulting blockers have been verified; do not duplicate existing defects merely to count them twice.

@@ -80,3 +80,7 @@ Before approval ask: **What is the player trying to do? What can they reasonably
 [Doctrine 023 — Character production and performance](DOCTRINE_023_CHARACTER_PRODUCTION.md) binds both Snake and the entire boss roster to individual models, motion, audio and animation verification. No procedural proxy or untested clip may be called a finished character.
 
 [Remake delivery tracker](REMAKE_TRACKER.md) is the delivery-status view; `data/remake_backlog.json` is authoritative for dependency and evidence state. Existing placement contracts remain authoritative for individual entities. Every development pass updates the tracker and reports source, engine and packaged evidence separately. Packaging preflight validates its structure and synchronised view.
+
+## Mandatory post-major-implementation refinement
+
+The ten [production review passes](PRODUCTION_REVIEW_PASSES.md) are binding acceptance work, not optional polish: game design nuance, UX, level design, cutscene direction, pacing, set dressing, UI, art, sound and lighting. Each has a stage-by-stage worksheet and issue-log parent. Major gameplay implementation must itself already honour this doctrine; the later passes do not excuse poor design now. Formal passes follow a native playable baseline, iterate across disciplines and finish with integrated packaged evidence. No pass may be marked complete merely because its plan exists.
