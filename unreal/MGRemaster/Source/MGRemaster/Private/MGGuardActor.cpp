@@ -65,29 +65,37 @@ void AMGGuardActor::WakeFromRest(){
     bResting=false;WakeDelay=.65f;PlaySecurityCue(TEXT("guard_wake"),.6f);
 }
 void AMGGuardActor::DiscoverBody(){
-    if(!bSecurityEnabled||bResting||bReserve||bCombatMemory||AwarenessState>=2||DistractionPhase!=EDistractionPhase::None)return;
+    if(!SecurityResponse::CanInspectBody(bSecurityEnabled,bSocialSentry,bResting,bReserve,bCombatMemory,AwarenessState,InvestigationEvidence))return;
     const FVector Eye=GetActorLocation()+FVector(0,0,55);
+    AMGGuardActor* Nearest=nullptr;
+    double Best=651.;
     for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It){
         auto* Body=*It;
         if(Body==this||!Body->IsIncapacitated()||Body->bBodyReported||!Body->bSecurityEnabled)continue;
         const FVector Delta=Body->GetActorLocation()-GetActorLocation();
         const double Distance=Delta.Size2D();
         const double Facing=FVector::DotProduct(GetActorForwardVector().GetSafeNormal2D(),Delta.GetSafeNormal2D());
-        if(!SecurityResponse::BodyVisible(true,FMath::Abs(Delta.Z)<110.,true,Distance,Facing))continue;
+        if(Distance>=Best||!SecurityResponse::BodyVisible(true,SecurityResponse::SameFloor(Delta.Z),true,Distance,Facing))continue;
         FCollisionQueryParams Query(SCENE_QUERY_STAT(MGBodyDiscovery),false,this);
         Query.AddIgnoredActor(Body);
         if(GetWorld()->LineTraceTestByChannel(Eye,Body->GetActorLocation()-FVector(0,0,55),ECC_Visibility,Query))continue;
-        Body->bBodyReported=true;
-        DistractionLocation=Body->GetActorLocation();ReturnToPatrol=GetActorLocation();
-        bHasKnockSource=false;ConsecutiveKnocks=0;
-        DistractionPhase=EDistractionPhase::React;DistractionTimer=.65f;InvestigationStuckTimer=0.f;
-        Suspicion=FMath::Max(Suspicion,.24f);AwarenessState=FMath::Max(AwarenessState,1u);
-        PlaySecurityCue(TEXT("body_discovery"),.7f);
-        break; // finite evidence: one inspection per body, not a renewable alert.
+        Nearest=Body;Best=Distance;
     }
+    if(!Nearest)return;
+    // The body was actually seen, not inferred from damage or a global alarm.
+    // One visible discovery per colleague for this session; preserve return anchor.
+    Nearest->bBodyReported=true;
+    if(DistractionPhase==EDistractionPhase::None)ReturnToPatrol=GetActorLocation();
+    DistractionLocation=Nearest->GetActorLocation();
+    InvestigationEvidence=SecurityResponse::Evidence::Body;
+    bHasKnockSource=false;ConsecutiveKnocks=0;
+    DistractionPhase=EDistractionPhase::React;DistractionTimer=.65f;InvestigationTravel.Reset();
+    Suspicion=FMath::Max(Suspicion,.24f);AwarenessState=FMath::Max(AwarenessState,1u);
+    PlaySecurityCue(TEXT("body_discovery"),.7f);
 }
 void AMGGuardActor::HearWallKnock(const FVector& SoundLocation, const FVector& WallNormal, float HearingRadius, AActor* SoundInstigator)
 {
+    if(!SecurityResponse::SoundMayRedirect(InvestigationEvidence,bSocialSentry))return;
     const double SourceZ=IsValid(SoundInstigator)?SoundInstigator->GetActorLocation().Z:SoundLocation.Z;
     if (!GetWorld() || !SecurityResponse::CanDistract(SecurityResponse::SameFloor(SourceZ-GetActorLocation().Z),bIncapacitated,bCombatMemory,AwarenessState)) return;
     const float Distance = FVector::Dist2D(GetActorLocation(), SoundLocation);
@@ -120,12 +128,13 @@ void AMGGuardActor::HearWallKnock(const FVector& SoundLocation, const FVector& W
         return; // do not restart the turn, change the target or reset the return point.
     }
     LastKnockSource=SoundLocation;bHasKnockSource=true;
+    InvestigationEvidence=SecurityResponse::Evidence::Sound;
     DistractionLocation = SoundLocation + GuardSide * 90.f;
     DistractionLocation.Z = GetActorLocation().Z;
     if(DistractionPhase==EDistractionPhase::None)ReturnToPatrol=GetActorLocation();
     DistractionPhase = EDistractionPhase::React;
     DistractionTimer = FMath::Max(0.31f, 0.52f - ConsecutiveKnocks * 0.07f);
-    InvestigationStuckTimer = 0.f;
+    InvestigationTravel.Reset();
     Suspicion = FMath::Max(Suspicion, 0.24f);
     AwarenessState = FMath::Max(AwarenessState, 1u);
 }
@@ -141,14 +150,18 @@ void AMGGuardActor::MoveToward(const FVector& Destination, float Speed, float De
     SetActorRotation(FMath::RInterpTo(GetActorRotation(), Diff.Rotation(), DeltaSeconds, 6.f));
 }
 
+void AMGGuardActor::EndInvestigation(){
+    DistractionPhase=EDistractionPhase::None;InvestigationEvidence=SecurityResponse::Evidence::None;
+    ConsecutiveKnocks=0;bHasKnockSource=false;InvestigationTravel.Reset();SearchElapsed=0.f;
+}
+
 bool AMGGuardActor::AdvanceNoiseInvestigation(float DeltaSeconds)
 {
     if (DistractionPhase == EDistractionPhase::None) return false;
     // Real visual detection and combat stimuli supersede a mere sound cue.
     if (AwarenessState >= 2)
     {
-        DistractionPhase = EDistractionPhase::None;
-        ConsecutiveKnocks = 0;
+        EndInvestigation();
         return false;
     }
     Suspicion = FMath::Max(Suspicion, 0.24f);
@@ -162,7 +175,7 @@ bool AMGGuardActor::AdvanceNoiseInvestigation(float DeltaSeconds)
         if (DistractionTimer <= 0.f)
         {
             DistractionPhase = EDistractionPhase::Approach;
-            InvestigationStuckTimer = 0.f;
+            InvestigationTravel.Reset();
         }
     }
     else if (DistractionPhase == EDistractionPhase::Approach)
@@ -170,37 +183,32 @@ bool AMGGuardActor::AdvanceNoiseInvestigation(float DeltaSeconds)
         const float Before = FVector::Dist2D(DistractionLocation, GetActorLocation());
         MoveToward(DistractionLocation, 115.f, DeltaSeconds);
         const float After = FVector::Dist2D(DistractionLocation, GetActorLocation());
-        InvestigationStuckTimer = After >= Before - 0.5f ?
-            InvestigationStuckTimer + DeltaSeconds : 0.f;
-        if (After < 82.f || InvestigationStuckTimer > 1.5f)
+        const bool Exhausted=InvestigationTravel.Step(DeltaSeconds,Before,After,115.f,12.f,1.5f);
+        if (After < 82.f || Exhausted)
         {
             DistractionPhase = EDistractionPhase::Search;
-            DistractionTimer = 4.5f; // new location, finite attention budget; no indefinite dwell
+            DistractionTimer=SecurityResponse::SearchDuration(InvestigationEvidence);
+            const FVector Facing=(DistractionLocation-GetActorLocation()).GetSafeNormal2D();
+            SearchAnchorYaw=Facing.IsNearlyZero()?GetActorRotation().Yaw:Facing.Rotation().Yaw;
+            SearchElapsed=0.f;InvestigationTravel.Reset();
         }
     }
     else if (DistractionPhase == EDistractionPhase::Search)
     {
-        const FVector Direction = (DistractionLocation - GetActorLocation()).GetSafeNormal2D();
-        const float BaseYaw = Direction.IsNearlyZero() ? GetActorRotation().Yaw : Direction.Rotation().Yaw;
-        const float Sweep = 32.f * FMath::Sin(GetWorld()->GetTimeSeconds() * 2.2f);
-        SetActorRotation(FRotator(0.f, BaseYaw + Sweep, 0.f));
+        SearchElapsed+=DeltaSeconds;
+        SetActorRotation(FRotator(0.f,SecurityResponse::SearchYaw(SearchAnchorYaw,SearchElapsed),0.f));
         DistractionTimer -= DeltaSeconds;
-        if (DistractionTimer <= 0.f) DistractionPhase = EDistractionPhase::Return;
+        if (DistractionTimer <= 0.f){DistractionPhase=EDistractionPhase::Return;InvestigationTravel.Reset();}
     }
     else if (DistractionPhase == EDistractionPhase::Return)
     {
         const float Before = FVector::Dist2D(ReturnToPatrol, GetActorLocation());
         MoveToward(ReturnToPatrol, 90.f, DeltaSeconds);
         const float After = FVector::Dist2D(ReturnToPatrol, GetActorLocation());
-        InvestigationStuckTimer = After >= Before - 0.5f ?
-            InvestigationStuckTimer + DeltaSeconds : 0.f;
         // A blocked path cannot strand the actor indefinitely in Return.
-        if (After < 28.f || InvestigationStuckTimer > 2.0f)
-        {
-            DistractionPhase = EDistractionPhase::None;
-            ConsecutiveKnocks = 0;
-            InvestigationStuckTimer = 0.f;
-        }
+        // Existing authored round rejoin owns subsequent navigation, not teleport.
+        const bool Exhausted=InvestigationTravel.Step(DeltaSeconds,Before,After,90.f,15.f,2.f);
+        if (After < 28.f || Exhausted)EndInvestigation();
     }
     return true;
 }
@@ -246,14 +254,15 @@ void AMGGuardActor::ConfigureMercenary(int32 Index){
 }
 
 void AMGGuardActor::ReceiveMercenaryCall(const FVector& Evidence){
-    if(!IsMercenary()||!SecurityResponse::CanDistract(SecurityResponse::SameFloor(Evidence.Z-GetActorLocation().Z),bIncapacitated,bCombatMemory,AwarenessState)||DistractionPhase!=EDistractionPhase::None)return;
+    if(bSocialSentry||!IsMercenary()||!SecurityResponse::CanDistract(SecurityResponse::SameFloor(Evidence.Z-GetActorLocation().Z),bIncapacitated,bCombatMemory,AwarenessState)||DistractionPhase!=EDistractionPhase::None)return;
     bHasKnockSource=false;ConsecutiveKnocks=0;
+    InvestigationEvidence=SecurityResponse::Evidence::Radio;
     WakeFromRest();bReserve=false;
     DistractionLocation=FVector(MercenaryStore::X(Evidence.X),MercenaryStore::Y(Evidence.Y),GetActorLocation().Z);
     ReturnToPatrol=PatrolOrigin;
     DistractionPhase=EDistractionPhase::React;
     DistractionTimer=.65f;
-    InvestigationStuckTimer=0.f;
+    InvestigationTravel.Reset();
     Suspicion=FMath::Max(Suspicion,.24f);
     AwarenessState=FMath::Max(AwarenessState,1u);
 }
@@ -366,6 +375,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
                 FVector(FMath::GridSnap(Player->GetActorLocation().X,200.),FMath::GridSnap(Player->GetActorLocation().Y,200.),GetActorLocation().Z));
             ReturnToPatrol=PatrolOrigin;DistractionPhase=EDistractionPhase::React;DistractionTimer=.65f;
             bHasKnockSource=false;ConsecutiveKnocks=0;
+            InvestigationEvidence=SecurityResponse::Evidence::Sound;InvestigationTravel.Reset();
         }else{
             ProxyBody->SetRelativeRotation(FRotator(0,0,18));
             RestCueTimer-=DeltaSeconds;
@@ -404,7 +414,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
 
     // A heard sound supplies a coarse region, never an exact hidden transform.
     // Existing wall-knock investigations have priority.
-    if(Result.hears_player && !Result.sees_player && Suspicion>=.22f &&
+    if(!bSocialSentry && Result.hears_player && !Result.sees_player && Suspicion>=.22f &&
         !bCombatMemory && DistractionPhase==EDistractionPhase::None &&
         FootstepInvestigationCooldown<=0.f){
         const FVector Source=bAcousticBlocked?AcousticHit.ImpactPoint:Player->GetActorLocation();
@@ -415,9 +425,10 @@ void AMGGuardActor::Tick(float DeltaSeconds)
         ReturnToPatrol=GetActorLocation();
         DistractionPhase=EDistractionPhase::React;
         DistractionTimer=.52f;
-        InvestigationStuckTimer=0.f;
+        InvestigationTravel.Reset();
         ConsecutiveKnocks=0;
         bHasKnockSource=false;
+        InvestigationEvidence=SecurityResponse::Evidence::Sound;
         FootstepInvestigationCooldown=3.f;
     }
 
@@ -444,8 +455,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     // Strong visual evidence supersedes a footstep/knock distraction.
     if((AwarenessState==3 && PreviousAwareness!=3) ||
        (Result.sees_player && Result.state>=2)){
-        DistractionPhase=EDistractionPhase::None;
-        ConsecutiveKnocks=0;
+        EndInvestigation();
     }
 
     // Strike only with actual facing and torso contact. A readable wind-up

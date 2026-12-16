@@ -1,10 +1,35 @@
 #pragma once
 #include <cmath>
+#include <algorithm>
 namespace SecurityResponse {
 // Layer separation is a conservative prototype rule for stacked ordinary rooms.
 constexpr bool SameFloor(double dz){return dz>-110.&&dz<110.;}
 constexpr bool CanDistract(bool sameFloor,bool down,bool combatMemory,unsigned awareness){
     return sameFloor&&!down&&!combatMemory&&awareness<2;
+}
+enum class Evidence{None,Sound,Radio,Body};
+// Observed colleagues are stronger evidence than an unexplained sound. Neither
+// a knock nor a radio cue can erase that evidence or confirmed combat memory.
+constexpr bool CanInspectBody(bool enabled,bool fixedPost,bool resting,bool reserve,bool combat,unsigned awareness,Evidence active){
+    return enabled&&!fixedPost&&!resting&&!reserve&&!combat&&awareness<2&&active!=Evidence::Body;
+}
+constexpr bool SoundMayRedirect(Evidence active,bool fixedPost){
+    return !fixedPost&&(active==Evidence::None||active==Evidence::Sound);
+}
+constexpr float SearchDuration(Evidence evidence){return evidence==Evidence::Body?6.f:evidence==Evidence::Radio?5.f:4.5f;}
+struct TravelClock{
+    float Elapsed=0.f,Stalled=0.f;
+    void Reset(){Elapsed=Stalled=0.f;}
+    bool Step(float dt,double before,double after,float speed,float limit,float stallLimit){
+        if(!std::isfinite(dt)||dt<=0.f||!std::isfinite(before)||!std::isfinite(after))return false;
+        const float t=std::min(dt,.1f);
+        Elapsed+=t;
+        Stalled=before-after>=speed*t*.08?0.f:Stalled+t;
+        return Elapsed>=limit||Stalled>=stallLimit;
+    }
+};
+inline float SearchYaw(float anchor,float elapsed){
+    return anchor+32.f*std::sin(std::max(0.f,elapsed)*2.2f);
 }
 enum class KnockAction{Ignore,Begin,Redirect,Renew};
 constexpr KnockAction ChooseKnock(bool eligible,bool active,bool sameSource,bool searching,bool returning,unsigned renewals){

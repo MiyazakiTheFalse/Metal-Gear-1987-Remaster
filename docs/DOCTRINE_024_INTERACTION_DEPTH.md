@@ -47,3 +47,7 @@ Existing posture, cover, box plausibility, transmitter, chaff, camera memory, ra
 ### Worked implementation: footsteps and functional materials
 
 Existing tagged collision surfaces now influence movement noise and the corresponding spatial footstep cue. The player can observe the surface, move cautiously or choose another route rather than receive a new stealth gadget. Metal decks trade faster movement for louder evidence, wood is quieter, default concrete is neutral; shallow-water and waders retain their separate existing model. A HUD metal caption supplements the sound. Airborne, stationary and inactive states do not produce grounded footsteps. No new door, mandatory route, input or durable flag. Native surface, guard reaction, caption and audio acceptance pending.
+
+### Worked implementation: ordinary duties and evidence priority
+
+Taking a guard out is no longer simply a way to remove a patrol from the route: a visible colleague can interrupt a nearby mobile guard's ordinary sound investigation. The player may evade or choose a different route rather than force combat; a knock cannot erase observed evidence. Search is bounded, and recovery uses existing authored patrols. No new state is checkpointed and no canonical consequence is inferred. See security response design and its native acceptance requirements.

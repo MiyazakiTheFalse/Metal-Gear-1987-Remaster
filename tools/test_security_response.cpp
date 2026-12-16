@@ -22,6 +22,29 @@ int main(){
         assert(ChooseKnock(true,true,false,false,false,repeat)==(repeat<3?KnockAction::Redirect:KnockAction::Ignore));
     }
     assert(RenewSearch(1.f)==1.75f&&RenewSearch(4.4f)==4.5f);
+    for(auto evidence:{Evidence::None,Evidence::Sound,Evidence::Radio,Evidence::Body}){
+        assert(SoundMayRedirect(evidence,false)==(evidence==Evidence::None||evidence==Evidence::Sound));
+        assert(!SoundMayRedirect(evidence,true));
+        assert(CanInspectBody(true,false,false,false,false,1,evidence)==(evidence!=Evidence::Body));
+        assert(!CanInspectBody(true,true,false,false,false,1,evidence));
+        assert(!CanInspectBody(true,false,false,false,true,1,evidence));
+        assert(!CanInspectBody(true,false,false,false,false,2,evidence));
+    }
+    assert(SearchDuration(Evidence::Body)>SearchDuration(Evidence::Sound));
+    for(int hz:{30,60,120}){
+        TravelClock t;const float dt=1.f/hz;
+        // Tiny but real progress remains progress at high refresh rates.
+        for(int i=0;i<hz*5;++i)assert(!t.Step(dt,100.,100.-115.*dt*.1,115.f,12.f,1.5f));
+        assert(t.Stalled==0.f);
+        t.Reset();bool ended=false;
+        for(int i=0;i<hz*2;++i)ended|=t.Step(dt,100.,100.,115.f,12.f,1.5f);
+        assert(ended);
+        t.Reset();ended=false;
+        for(int i=0;i<hz*13;++i)ended|=t.Step(dt,100.,99.,115.f,12.f,1.5f);
+        assert(ended);
+        t.Reset();assert(!t.Step(-1.f,100.,100.,115.f,12.f,1.5f)&&t.Elapsed==0.f);
+        for(int i=0;i<hz*8;++i)assert(std::abs(SearchYaw(175.f,i*dt)-175.f)<=32.01f);
+    }
     for(unsigned n=0;n<8;++n)assert(Wake(n&1,n&2,n&4)==(n!=0));
     for(int rate:{30,60,120}){
         Report r;float dt=1.f/rate;

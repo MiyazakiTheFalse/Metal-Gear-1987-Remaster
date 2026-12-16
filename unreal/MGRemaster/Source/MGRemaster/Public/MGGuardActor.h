@@ -44,7 +44,10 @@ private:
     FVector DistractionLocation = FVector::ZeroVector;
     FVector ReturnToPatrol = FVector::ZeroVector;
     float DistractionTimer = 0.f;
-    float InvestigationStuckTimer = 0.f;
+    SecurityResponse::TravelClock InvestigationTravel;
+    SecurityResponse::Evidence InvestigationEvidence=SecurityResponse::Evidence::None;
+    float SearchAnchorYaw=0.f,SearchElapsed=0.f;
+    void EndInvestigation();
     int32 ConsecutiveKnocks = 0;
     FVector LastKnockSource = FVector::ZeroVector;
     bool bHasKnockSource = false;
