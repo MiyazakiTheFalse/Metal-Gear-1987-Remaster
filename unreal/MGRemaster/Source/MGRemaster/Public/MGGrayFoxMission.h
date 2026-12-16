@@ -62,6 +62,8 @@ public:
     bool TrySpecialistContact(AMGPlayerCharacter* Player,AActor* Contact,bool bClear);
     unsigned GetRescueClass() const {return Rescue.Class();}
     unsigned GetRescueCount() const {return RescueRank::Count(Rescue.Rescued);}
+    FString GetRescueStatusText() const;
+    TArray<FString> GetRescueIntelLines() const;
     bool IsOpening() const {return bOpeningActive;}
     bool IsOpeningIntro() const {return bOpeningActive&&IntroRemaining>0.f;}
     uint32 GetOpeningProgress() const {return OpeningProgress;}

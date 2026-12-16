@@ -30,6 +30,26 @@ struct State {
         return ClassForCounts(Count(Rescued),Count(Harmed));
     }
 };
+struct Progress {
+    unsigned Rescued,Harmed,Pending,Rank,ToNext;
+    bool CanPromoteInRegisteredSites;
+};
+constexpr Progress Summarize(State state,unsigned available=KnownMask){
+    const unsigned rescued=Count(state.Rescued&KnownMask);
+    const unsigned harmed=Count(state.Harmed&KnownMask);
+    const unsigned pending=Count(available&KnownMask&~(state.Rescued|state.Harmed));
+    const unsigned rank=ClassForCounts(rescued,harmed);
+    unsigned needed=0;
+    if(rank<4){
+        for(unsigned n=1;n<=15;++n){
+            if(ClassForCounts(rescued+n,harmed)>rank){needed=n;break;}
+        }
+    }
+    return {rescued,harmed,pending,rank,needed,needed>0&&needed<=pending};
+}
+constexpr bool HasIntel(State state,unsigned id){
+    return id<32&&((KnownMask&state.Rescued)&(1u<<id))!=0&&!(state.Harmed&(1u<<id));
+}
 constexpr State Restore(unsigned rescued,unsigned harmed,unsigned allowed){
     const unsigned safe=allowed&KnownMask;
     return {rescued&safe,harmed&safe&~rescued};
