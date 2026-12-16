@@ -191,15 +191,19 @@
       "next": "Source trace 4/29 and underground route, map actual connection to existing B1.",
       "implementation": {
         "status": "partial_source_prototype",
-        "scope": "Optional authored contacts and factual observation only; source story triggers and rewards unbound",
+        "scope": "Provisional contact chain plus locally unlocked two-way service transfer; no canonical reward or underground geometry",
         "paths": [
           "unreal/MGRemaster/Source/MGRemaster/Private/MGLateContacts.cpp",
           "unreal/MGRemaster/Source/MGRemaster/Public/MGLateContactRules.h",
           "tools/test_late_contacts.cpp",
           "tools/test_b2_drainage.cpp",
-          "docs/MADNAR_ELLEN_CONTACTS.md"
+          "docs/MADNAR_ELLEN_CONTACTS.md",
+          "tools/test_late_contacts.cpp",
+          "tools/test_b2_drainage.cpp",
+          "tools/validate_campaign_balance.py",
+          "docs/B1_B2_SERVICE_LINK.md"
         ],
-        "next": "Playback-verify original contact and causal order; native test current provisional route; map underground connection before binding canonical story."
+        "next": "Verify source underground geometry, flashlight and armour placement; native measure actual return duration and contact comprehension."
       }
     },
     {

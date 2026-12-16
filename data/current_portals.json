@@ -1306,6 +1306,38 @@
       ],
       "kind": "physical",
       "evidence": "Reversible dry edge routes; no heat or vent progression gate."
+    },
+    {
+      "id": "portal.service_link.upper.roof_store.b2.second_floor",
+      "from": "upper.roof_store",
+      "to": "b2.second_floor",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 6,
+          "b2": 7,
+          "late": 16
+        }
+      ],
+      "kind": "transfer",
+      "evidence": "Optional remake-authored service transfer, locally unlocked after provisional release; no original-edition route claim."
+    },
+    {
+      "id": "portal.service_link.b2.second_floor.upper.roof_store",
+      "from": "b2.second_floor",
+      "to": "upper.roof_store",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 6,
+          "b2": 7,
+          "late": 16
+        }
+      ],
+      "kind": "transfer",
+      "evidence": "Optional remake-authored service transfer, locally unlocked after provisional release; no original-edition route claim."
     }
   ],
   "mode_transitions": [

@@ -6,12 +6,12 @@ def load(name):
     return json.loads((ROOT/"data"/name).read_text(encoding="utf-8"))
 def valid_service(s):
     return (not s&~1 or s&2) and (not s&16 or s&8) and (not s&32 or s&1) and (not s&128 or s&52) and (not s&64 or s&128)
-def allows(rule,m,s,a,crew,u=0,roof=0,b2=0):
-    return all((v & rule.get(k,0))==rule.get(k,0) for k,v in (("mission",m),("service",s),("annex",a),("upper",u),("roof",roof),("b2",b2))) and (not rule.get("crew") or crew)
-def reach(p,start,m,s,a,crew,u=0,roof=0,b2=0):
+def allows(rule,m,s,a,crew,u=0,roof=0,b2=0,late=0):
+    return all((v & rule.get(k,0))==rule.get(k,0) for k,v in (("mission",m),("service",s),("annex",a),("upper",u),("roof",roof),("b2",b2),("late",late))) and (not rule.get("crew") or crew)
+def reach(p,start,m,s,a,crew,u=0,roof=0,b2=0,late=0):
     seen={start}
     while True:
-        expanded=seen|{e["to"] for e in p["edges"] if e["from"] in seen and any(allows(r,m,s,a,crew,u,roof,b2) for r in e["any"])}
+        expanded=seen|{e["to"] for e in p["edges"] if e["from"] in seen and any(allows(r,m,s,a,crew,u,roof,b2,late) for r in e["any"])}
         if expanded==seen:return seen
         seen=expanded
 def validate():
@@ -121,6 +121,19 @@ def validate():
                 reduced=dict(p,edges=[e for e in p["edges"] if {e["from"],e["to"]}!=pair])
                 assert "b2.card5_store" in explore(reduced,"b2.receiving")
                 assert "b2.receiving" in explore(reduced,"b2.card5_store")
+    # The optional service link is directly usable only after earned local release.
+    link=[e for e in p["edges"] if e["id"].startswith("portal.service_link.")]
+    assert len(link)==2
+    for e in link:
+        for flags in (0,1,3,7):
+            for note in (0,1,2,6,14,16,22,30,31):
+                usable=any(allows(r,63,255,63,False,24,6,flags,note) for r in e["any"])
+                assert usable==(flags==7 and bool(note&16))
+    # Compare graph reach after suppressing the pre-existing courtyard transfers.
+    isolated=dict(p,edges=[e for e in p["edges"] if not e["id"].startswith("portal.court.landing.")])
+    for start,end in (("upper.roof_store","b2.second_floor"),("b2.second_floor","upper.roof_store")):
+        assert end not in reach(isolated,start,63,255,63,False,24,6,7,0)
+        assert end in reach(isolated,start,63,255,63,False,24,6,7,22)
     return count
 if __name__=="__main__":
     print(f"Campaign design gate passed: {validate()} legal coarse states; NOT engine-tested.")

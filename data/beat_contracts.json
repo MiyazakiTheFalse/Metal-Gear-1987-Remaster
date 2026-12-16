@@ -2593,6 +2593,57 @@
         "tools/test_b2_drainage.cpp",
         "docs/MADNAR_ELLEN_CONTACTS.md"
       ]
+    },
+    {
+      "id": "late.service_link",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Reward a meaningful return trip with reversible access rather than repeat the full desert and lift journey",
+      "trigger": "E/X at B1 service station after provisional protected-contact release; manual transfer at either end afterward",
+      "action": "Unlock once at B1; use either station with Card 6 and valid local floor, alive and calm",
+      "visual": {
+        "foreshadow": "Signed linked stations on both buildings",
+        "impact": "Short fade only after successful landing and checkpoint",
+        "aftermath": "Factual journal and radio record both stations as accessible"
+      },
+      "audio": {
+        "origin": "Existing selection or denial feedback",
+        "response": "Local interaction cue",
+        "non_audio_equivalent": "Prompt, signage and journal"
+      },
+      "timing": {
+        "start_event": "Manual interaction",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Separate durable LinkOpen bit; transfer validates support and capsule, moves, commits RoofJourney and Works floor together; rolls back both and position on failure",
+        "persistence": "Earned link survives reload; exact validated landing may restore; ordinary routes unchanged",
+        "ai_knowledge": "No new enemy or source story event"
+      },
+      "interruptions": [
+        "Failed save",
+        "Blocked destination",
+        "Wrong floor",
+        "Alert",
+        "Reload"
+      ],
+      "verification": [
+        "Both station approaches and landings clear with conservative capsule margin",
+        "No access before contact release and local unlock; no Card 6 bypass",
+        "Both directions; blocked landing or failed checkpoint rolls back position and both location flags",
+        "Reload exact earned landing; no rank, stock or story reward; original path remains available"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "tools/validate_campaign_balance.py",
+        "docs/B1_B2_SERVICE_LINK.md"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

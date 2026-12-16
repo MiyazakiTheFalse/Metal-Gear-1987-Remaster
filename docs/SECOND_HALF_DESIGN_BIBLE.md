@@ -172,9 +172,9 @@ The packages below are design review units, not a new assertion of story order. 
 - Rescue before/after request where source permits; harm, reload, skip and repeated interaction
 - Compare new route length and recognition against original outbound; no mandatory replay of cleared fights
 
-**Implementation update:** A provisional protected-contact release uses the existing B1 upper route and returns to the scientist. No original rescue, rank, armour, technical intel or shortcut is granted.
+**Implementation update:** A provisional protected-contact release uses the existing B1 upper route and returns to the scientist. No original rescue, rank, armour or technical intel is granted. An optional [service transfer](B1_B2_SERVICE_LINK.md) is locally unlocked after release; the source underground route remains unbound.
 
-**Next implementation action:** Source trace 4/29 and underground route; map and validate a shorter return.
+**Next implementation action:** Source trace 4/29 and underground route; native measure the optional shorter return; verify flashlight and armour placement.
 
 ## late.desert — Desert II — navigation and competing evidence
 

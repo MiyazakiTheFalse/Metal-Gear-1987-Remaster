@@ -243,9 +243,9 @@
         "body_armour",
         "sabotage_intel"
       ],
-      "layout": "Card 6 opens prior inaccessible cells; dark passage returns to B2 Current provisional contact is in the B1 upper service wing via the existing maintenance stair; no claim about original room placement.",
-      "recovery": "Permanent return shortcut; repeatable essential intel",
-      "status": "Provisional optional return-and-report contact route uses existing B1/B2 connections. Canonical Ellen rescue, armour, underground shortcut and sabotage briefing remain unbound.",
+      "layout": "Card 6 opens prior inaccessible cells; dark passage returns to B2 Current provisional contact is in the B1 upper service wing via the existing maintenance stair; no claim about original room placement. Optional B1 service station opens after the provisional release and connects directly to B2 2F; no walked tunnel yet.",
+      "recovery": "Permanent return shortcut; repeatable essential intel Existing route remains open; service transfer is transactional and both endpoints are safe checkpoint anchors.",
+      "status": "Provisional contact route and optional locally earned two-way service transfer. Original underground geography, canonical Ellen rescue, armour and sabotage briefing remain unbound.",
       "source_room": null,
       "verification": "Unverified",
       "creative_design": [

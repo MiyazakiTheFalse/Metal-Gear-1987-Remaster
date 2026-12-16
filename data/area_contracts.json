@@ -1877,7 +1877,8 @@
       "stage": "Victory reward",
       "beat_ids": [
         "upper.parachute",
-        "b1.ellen_contact"
+        "b1.ellen_contact",
+        "late.service_link"
       ],
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "source_checked",
@@ -1892,7 +1893,8 @@
       "topology": {
         "adjacency": [
           "upper.barracks",
-          "upper.roof_deck"
+          "upper.roof_deck",
+          "b2.second_floor"
         ],
         "gates": [
           "Barracks victory before store and deck; no parachute bridge lock"
@@ -1903,7 +1905,8 @@
           "Return west",
           "Refill specialist charges before future encounter",
           "Collect launcher and replenish specialist stock before aircraft encounter",
-          "After Card 6 and request, return to the protected contact on south side; no rank or equipment award"
+          "After Card 6 and request, return to the protected contact on south side; no rank or equipment award",
+          "Use optional service link after B1 local release; ordinary route remains available"
         ],
         "camera_clearance": "UE capsule, both shoulders and line trace required"
       },
@@ -1956,7 +1959,11 @@
         "Legacy and invalid provenance restore no specialist stock",
         "Capped refill; rejected contact, blocked aim and failed save retain charges",
         "Existing parachute cache and main corridor remain accessible",
-        "Optional contact is local, repeatable and does not change existing route"
+        "Optional contact is local, repeatable and does not change existing route",
+        "Both station approaches and landings clear with conservative capsule margin",
+        "No access before contact release and local unlock; no Card 6 bypass",
+        "Both directions; blocked landing or failed checkpoint rolls back position and both location flags",
+        "Reload exact earned landing; no rank, stock or story reward; original path remains available"
       ],
       "test_evidence": [
         "tools/test_roof_rules.cpp",
@@ -1964,7 +1971,11 @@
         "tools/test_j2me_rooms.py",
         "tools/test_late_contacts.cpp",
         "tools/test_b2_drainage.cpp",
-        "docs/MADNAR_ELLEN_CONTACTS.md"
+        "docs/MADNAR_ELLEN_CONTACTS.md",
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "tools/validate_campaign_balance.py",
+        "docs/B1_B2_SERVICE_LINK.md"
       ]
     },
     {
@@ -4510,7 +4521,8 @@
       "stage": "B2 second-floor east service wing",
       "beat_ids": [
         "b2.second_lift",
-        "b2.scientist_contact"
+        "b2.scientist_contact",
+        "late.service_link"
       ],
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "unverified",
@@ -4526,7 +4538,8 @@
         "adjacency": [
           "b2.lower_lobby",
           "b2.north_lift",
-          "b2.thermal_approach"
+          "b2.thermal_approach",
+          "upper.roof_store"
         ],
         "gates": [
           "Exact earned Card 6, manual lift, destination clearance and durable save"
@@ -4534,7 +4547,8 @@
         "choices": [
           "Take north or south service walk",
           "Return to 1F without further action",
-          "Speak to provisional scientist in quiet north-east alcove; return via existing lift"
+          "Speak to provisional scientist in quiet north-east alcove; return via existing lift",
+          "Use optional service link after B1 local release; ordinary route remains available"
         ],
         "camera_clearance": "UE both shoulders pending"
       },
@@ -4582,14 +4596,22 @@
         "Both branches in both directions",
         "No Card 6, wrong floor, corrupt flags, blocked destination and failed save",
         "Reload at second-floor arrival and use return lift",
-        "Optional contact is local, repeatable and does not change existing route"
+        "Optional contact is local, repeatable and does not change existing route",
+        "Both station approaches and landings clear with conservative capsule margin",
+        "No access before contact release and local unlock; no Card 6 bypass",
+        "Both directions; blocked landing or failed checkpoint rolls back position and both location flags",
+        "Reload exact earned landing; no rank, stock or story reward; original path remains available"
       ],
       "test_evidence": [
         "tools/test_b2_drainage.cpp",
         "docs/B2_SECOND_FLOOR.md",
         "tools/test_late_contacts.cpp",
         "tools/test_b2_drainage.cpp",
-        "docs/MADNAR_ELLEN_CONTACTS.md"
+        "docs/MADNAR_ELLEN_CONTACTS.md",
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "tools/validate_campaign_balance.py",
+        "docs/B1_B2_SERVICE_LINK.md"
       ]
     },
     {
