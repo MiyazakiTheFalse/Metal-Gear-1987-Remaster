@@ -10,7 +10,7 @@ inline constexpr Rect WetZones[]={{59800,0,800,1200},{61700,0,1800,1200}};
 inline constexpr double BaseSeconds=14.,GearSeconds=36.,DamageInterval=1.,SlowSpeed=85.;
 enum Bit:unsigned{Gear=1,Refuge=2,Exit=4};
 constexpr bool Has(unsigned s,Bit b){return (s&b)!=0;}
-constexpr bool Local(double x,double y,double z){return x>=Start&&B2Drain::Second(x,y,z);}
+constexpr bool Local(double x,double y,double z){return x>=Start&&x<64800&&B2Drain::Second(x,y,z);}
 constexpr bool Inside(Rect r,double x,double y){return x>=r.X-r.W/2.&&x<=r.X+r.W/2.&&y>=r.Y-r.D/2.&&y<=r.Y+r.D/2.;}
 constexpr bool Wet(double x,double y,double z){return Local(x,y,z)&&(Inside(WetZones[0],x,y)||Inside(WetZones[1],x,y));}
 constexpr unsigned Restore(unsigned s,bool admitted,unsigned works){return admitted&&B2Drain::Has(works,B2Drain::Card)&&B2Drain::Has(works,B2Drain::Six)&&!(s&~7u)?s:0;}

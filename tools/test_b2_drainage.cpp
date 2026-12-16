@@ -5,6 +5,7 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGBloodyBradRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGDesertTwoRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGFloodedRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGCowardDuckRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGKeycardRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGInventoryRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
@@ -252,6 +253,7 @@ static void layout(){
             if(p.X>53100&&p.X<55500&&(north?p.Y<0:p.Y>0))return false;
             for(auto p:{Flooded::GearSite,Flooded::RefugeSite,Flooded::ExitSite})if(hit(Console(p)))return false;
             for(auto r:Flooded::WetZones)if(hit(r))return false;
+            for(auto p:{Duck::Console,Duck::Reserve})if(hit(Console(p)))return false;
             if(p.X>59400&&p.X<62600&&(north?p.Y<0:p.Y>0))return false;
             // Both edge routes must remain valid even if both sectors are excluded.
             if(hit(FireSector::North)||hit(FireSector::South))return false;
@@ -295,6 +297,10 @@ static void layout(){
         assert(reach({58400,160},refuge));
         assert(reach(refuge,{63400,160}));
         assert(reach({63400,160},{42500,-460}));
+        assert(reach({63400,160},Duck::Anchor));
+        assert(reach(Duck::Anchor,{65200,-500})&&reach(Duck::Anchor,{65200,500}));
+        assert(reach(Duck::Anchor,{66800,-440})&&reach(Duck::Anchor,{66800,440}));
+        assert(reach({68200,0},{63400,160}));
     }
     static_assert(Ground(38200,200,-11)&&!Upstairs(38200,200,-11));
     static_assert(Upstairs(38200,200,589)&&!Ground(38200,200,589));

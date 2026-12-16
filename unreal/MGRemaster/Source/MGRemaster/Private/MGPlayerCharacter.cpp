@@ -988,6 +988,10 @@ void AMGPlayerCharacter::FireStun()
         bSmg?TEXT("smg_fire"):bQuiet?TEXT("quiet_shot"):TEXT("handgun_fire"));
     if(bQuiet)QuietShotTimer=.55f;
     else CombatNoiseTimer=FMath::Max(CombatNoiseTimer,bSmg?0.95f:0.55f);
+    if(bHit&&MuzzleHit.GetActor()){
+        if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+            if(Mission->HandleDuckShot(this,MuzzleHit.GetActor()))return;
+    }
     if(bHit&&MuzzleHit.GetActor())
         UGameplayStatics::ApplyDamage(MuzzleHit.GetActor(),Combat::ShotDamage(bSmg,MuzzleHit.GetActor()->IsA<AMGGuardActor>()),Controller,this,UDamageType::StaticClass());
 }

@@ -36,7 +36,7 @@ void AMGGrayFoxMission::CreateFloodedSector(){
     Sign(FVector(60400,0,Z+145),TEXT("DRY AIR REFUGE / CHECKPOINT"));
     Sign(FVector(60700,0,Z+185),TEXT("LONG CROSSING / EQUIP AIR OR USE EDGE"));
     Sign(FVector(63400,0,Z+155),TEXT("DRY EXIT / CHECKPOINT"));
-    Sign(FVector(64600,0,Z+170),TEXT("FUTURE DETENTION ACCESS / CLOSED"));
+    Sign(FVector(64600,0,Z+170),TEXT("OPTIONAL DETENTION TRIAL / EAST"));
     for(int X:{59200,59800,60400,61700,63400,64300}){
         auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(X,0,Z+275));
         L->SetIntensity(5300.f);L->SetAttenuationRadius(1400.f);L->SetCastShadows(false);

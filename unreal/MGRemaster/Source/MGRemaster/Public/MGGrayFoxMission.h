@@ -17,6 +17,7 @@
 #include "MGBloodyBradRules.h"
 #include "MGDesertTwoRules.h"
 #include "MGFloodedRules.h"
+#include "MGCowardDuckRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -95,6 +96,9 @@ public:
     unsigned GetDesertTwoProgress() const {return DesertTwoProgress;}
     float GetFloodedAir() const {return float(FloodedBreath.Remaining);}
     bool IsFloodedWet() const {return bFloodedWet;}
+    bool HandleDuckShot(AMGPlayerCharacter* Player,AActor* Contact);
+    FString DuckStatus() const;
+    FString DuckAimHint(const AActor* Contact) const;
     const AMGFireTrooper* GetFireTrooper() const;
     bool HasB2Admission()const{return bB2Admitted;}
     bool IsB2GateOpen()const{return B2Check.Open;}
@@ -241,6 +245,19 @@ private:
     void CreateBradArena();
     void CreateDesertTwo();
     void CreateFloodedSector();
+    void CreateDuckArena();
+    void TickDuck(float Dt,AMGPlayerCharacter* Player);
+    void RefreshDuck();
+    bool DuckReady() const;
+    B2Drain::Use FocusedDuck(const AMGPlayerCharacter* Player) const;
+    bool InteractDuck(AMGPlayerCharacter* Player,B2Drain::Use Action);
+    unsigned DuckProgress=0;
+    Duck::Trial DuckTrial;
+    UPROPERTY(Transient) AStaticMeshActor* DuckConsole=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* DuckReserve=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* DuckOpponent=nullptr;
+    UPROPERTY(Transient) TArray<AStaticMeshActor*> DuckHostages;
+    UPROPERTY(Transient) class UTextRenderComponent* DuckLabel=nullptr;
     void TickFlooded(float Dt,AMGPlayerCharacter* Player);
     bool FloodedReady() const;
     B2Drain::Use FocusedFlooded(const AMGPlayerCharacter* Player) const;

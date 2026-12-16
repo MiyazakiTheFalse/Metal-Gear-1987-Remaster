@@ -508,6 +508,12 @@ void AMGPrototypeHUD::DrawHUD()
                 Equip&&Equip->IsItemEquipped(TEXT("OXYGEN"))?TEXT("DIVING AIR EQUIPPED"):TEXT("STANDARD AIR / DRY EDGES OPEN"),
                 FLinearColor::White,X+8*UiScale,Y+42*UiScale,nullptr,.72f*UiScale,false);
         }
+        if(Duck::Local(Here.X,Here.Y,Here.Z)){
+            const float X=Width*.26f,Y=Height*.035f;
+            DrawRect(HudPanel,X,Y,Width*.48f,44.f*UiScale);
+            DrawText(TEXT("COWARD DUCK / OPTIONAL RESCUE TRIAL"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.76f*UiScale,false);
+            DrawText(Mission->DuckStatus(),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.72f*UiScale,false);
+        }
         if(Mission->IsTankEngaged()){
             const float X=Width*.38f,Y=Height*.035f,W=Width*.24f;
             DrawRect(HudPanel,X,Y,W,44.f*UiScale);
