@@ -228,7 +228,7 @@ The packages below are design review units, not a new assertion of story order. 
 
 ## late.duck — Coward Duck — restraint is the challenge
 
-**Stage:** s15 · **Tracker:** DUCK, CARDS, RANK · **Scenes:** cin.15.duck.
+**Stage:** s15 · **Tracker:** DUCK, CARDS, RANK · **Scenes:** cin.15.duck, cin.15.escape_intel.
 
 **Evidence and homage.** Comparative hostage encounter and Card 8; exact hostage count, weapon and rescue outcome require playback. Original extension: readable safe/unsafe sightlines.
 
@@ -258,7 +258,7 @@ The packages below are design review units, not a new assertion of story order. 
 
 ## late.tx55 — TX-55 — knowledge becomes action
 
-**Stage:** s16 · **Tracker:** TX55, CHARGES, MADNAR · **Scenes:** cin.16.tx55.
+**Stage:** s16 · **Tracker:** TX55, CHARGES, MADNAR · **Scenes:** cin.16.tx55, cin.16.prisoner_reveal.
 
 **Evidence and homage.** Comparative stationary sabotage objective; exact target-edition sequence, components and countdown trigger remain blocked. No invented technical sequence.
 
@@ -288,7 +288,7 @@ The packages below are design review units, not a new assertion of story order. 
 
 ## late.final — Big Boss and escape — the player chooses to continue
 
-**Stage:** s17 · **Tracker:** FINAL, CODEC, CIN · **Scenes:** None newly bound.
+**Stage:** s17 · **Tracker:** FINAL, CODEC, CIN · **Scenes:** cin.17.final_order, cin.17.confront, cin.17.escape, cin.17.epilogue.
 
 **Evidence and homage.** Existing BIG_BOSS_AUTHORITY_DESIGN.md; comparative betrayal and command to terminate. Exact source reveal, final duel, countdown and escape trigger/order pending.
 

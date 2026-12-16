@@ -131,13 +131,15 @@
       "motion": "Weighted measured gait, controlled wind-up, heat-related breathing and longer posture reset; no invented injury",
       "audio": "Muffled but intelligible calm voice; mechanical pressure cue, heat ambience, breath; accessible captions",
       "phase": "Heat effect starts and stops with AI state, no lingering invisible damage",
-      "guardrail": "Heat fatigue artistic interpretation; not diagnosis or secret weakness",
+      "guardrail": "Heat fatigue artistic interpretation; not diagnosis or secret weakness Card 6 service approach exists; confirm source encounter adjacency, weapon rules and consequence before binding mandatory victory. Greybox may remain independently reversible.",
       "model_status": "Brief",
       "animation_status": "Brief",
       "voice_status": "Brief",
       "sound_status": "Brief",
       "runtime_status": "Portable policy only",
-      "approval": "No final asset or packaged evidence"
+      "approval": "No final asset or packaged evidence",
+      "creative_design": "late.fire",
+      "proposed_performance_direction": "Floor markings and persistent boundary silhouettes distinguish warning/active/cooling without hue. Local machinery and directional cues, reduced heat distortion option, no damage during camera takeover. Actor rig: warning posture, committed sweep, cool-down and visible interruption."
     },
     {
       "id": "boss.bloody_brad",
@@ -146,13 +148,15 @@
       "motion": "Mechanical synchrony, abrupt stops, paired turns, individual stagger and shutdown; no emotive human facial animation by default",
       "audio": "Servo harmonics, alternating identifiers, separate mechanical shutdown; sparse machine speech only if approved",
       "phase": "Unit identity binds sound, animation and independent credits; no defeated unit animation or attack",
-      "guardrail": "No shared health or invented human illness",
+      "guardrail": "No shared health or invented human illness Verify supplier, weapon identity, Card 7 placement and fight consequence. Never bind rocket requirement without proven accessible supply and recovery.",
       "model_status": "Brief",
       "animation_status": "Brief",
       "voice_status": "Brief",
       "sound_status": "Brief",
       "runtime_status": "Portable policy only",
-      "approval": "No final asset or packaged evidence"
+      "approval": "No final asset or packaged evidence",
+      "creative_design": "late.brad",
+      "proposed_performance_direction": "Distinct movement silhouettes, paired signal lights with shape/text equivalents, alternating positional motifs, mechanical idle and shutdown animation. Preserve clear view of both threat origins."
     },
     {
       "id": "boss.coward_duck",
@@ -161,13 +165,15 @@
       "motion": "Exaggerated feint, retracting posture, restless glances, quick retreat; confidence collapses when exposed; distinct surrender/defeat",
       "audio": "Taunting delivery then clipped anxious breath; distinctive object-flight cue and prisoner-safe dialogue priority",
       "phase": "Visible hostage-safe windows; never use hostage harm as a joke; rescue transaction separate",
-      "guardrail": "Optional nickname humour outside danger; no psychiatric diagnosis",
+      "guardrail": "Optional nickname humour outside danger; no psychiatric diagnosis Verify hostage roster, defeat conditions, escape intelligence and Card 8 source placement. Preserve any source-required rescue but do not invent hostage failure mechanics.",
       "model_status": "Brief",
       "animation_status": "Brief",
       "voice_status": "Brief",
       "sound_status": "Brief",
       "runtime_status": "Portable policy only",
-      "approval": "No final asset or packaged evidence"
+      "approval": "No final asset or packaged evidence",
+      "creative_design": "late.duck",
+      "proposed_performance_direction": "Distinct opponent and hostage silhouettes, gesture and captions for threats, no forced camera while live. Calm rescue cue after committed event, never before."
     },
     {
       "id": "boss.tx55",
@@ -176,13 +182,15 @@
       "motion": "Minimal machine articulation, panel movement and sequential indicators; no mobile duel animation",
       "audio": "Low machinery ambience, relay transitions, distinct sequence confirmation and failure cue; no personality or voice",
       "phase": "Source-verified sequence controls feedback and state; no fake health bar",
-      "guardrail": "No fabricated sequence; source evidence remains blocker",
+      "guardrail": "No fabricated sequence; source evidence remains blocker Record original sequence, prerequisite equipment, actual required target count and restart behaviour from supplied edition. No mandatory adapter until verified.",
       "model_status": "Brief",
       "animation_status": "Brief",
       "voice_status": "Brief",
       "sound_status": "Brief",
       "runtime_status": "Portable policy only",
-      "approval": "No final asset or packaged evidence"
+      "approval": "No final asset or packaged evidence",
+      "creative_design": "late.tx55",
+      "proposed_performance_direction": "Industrial scale through player-controlled framing, motor rhythm, readable component markers and captions. Progress cues reflect committed state. No countdown starts behind a cutscene."
     },
     {
       "id": "boss.big_boss",
@@ -191,13 +199,15 @@
       "motion": "Economical movement, controlled gaze, subtle adjustments, purposeful recovery; no automatic limp based on disability",
       "audio": "Restrained original performance, pauses with intent; final motif distinct from earlier bosses; no voice clone",
       "phase": "Duel, reposition, final transition and escape timing; no forced control loss during active threat",
-      "guardrail": "Preserve story reveal, do not infer inner thoughts or weaponise disability",
+      "guardrail": "Preserve story reveal, do not infer inner thoughts or weaponise disability Verify final prisoner, order, confrontation, timer and ending variants. No actual UI deception or source-unverified timer trigger.",
       "model_status": "Brief",
       "animation_status": "Brief",
       "voice_status": "Brief",
       "sound_status": "Brief",
       "runtime_status": "Portable policy only",
-      "approval": "No final asset or packaged evidence"
+      "approval": "No final asset or packaged evidence",
+      "creative_design": "late.final",
+      "proposed_performance_direction": "Ordinary HQ typography and cue until verified change. Restrained performance, silence used intentionally; countdown both numeric/text and audio, reduced effects. Final camera returns agency reliably on skip."
     }
   ]
 }

@@ -222,7 +222,14 @@
       "recovery": "North lift to 1F without either pickup. Ground signs and HQ remain available. 2F return lift reaches the 1F junction without another reward.",
       "status": "Source prototype through basement, Card 6 and reversible second-floor approach. Impostor, Fire Trooper and scientist event remain unbound.",
       "source_room": "8/28, 12/0, 10/31, 10/6, 10/5, 10/28, 10/29, 10/2 and 12/2; 9/27 scientist contact candidate (static only)",
-      "verification": "Unverified"
+      "verification": "Unverified",
+      "creative_design": [
+        "late.fire",
+        "late.impostor",
+        "late.madnar",
+        "late.brad"
+      ],
+      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound."
     },
     {
       "id": "s13",
@@ -240,7 +247,11 @@
       "recovery": "Permanent return shortcut; repeatable essential intel",
       "status": "Design only",
       "source_room": null,
-      "verification": "Unverified"
+      "verification": "Unverified",
+      "creative_design": [
+        "late.ellen"
+      ],
+      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound."
     },
     {
       "id": "s14",
@@ -256,7 +267,11 @@
       "recovery": "Return to B2; no final lock",
       "status": "Design only",
       "source_room": null,
-      "verification": "Unverified"
+      "verification": "Unverified",
+      "creative_design": [
+        "late.desert"
+      ],
+      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound."
     },
     {
       "id": "s15",
@@ -274,7 +289,12 @@
       "recovery": "Resupply before and after; recovery from failed rescue",
       "status": "Design only",
       "source_room": null,
-      "verification": "Unverified"
+      "verification": "Unverified",
+      "creative_design": [
+        "late.water",
+        "late.duck"
+      ],
+      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound."
     },
     {
       "id": "s16",
@@ -290,7 +310,11 @@
       "recovery": "Commit before timed escape; verify sequence and reserves",
       "status": "Design only",
       "source_room": null,
-      "verification": "Unverified"
+      "verification": "Unverified",
+      "creative_design": [
+        "late.tx55"
+      ],
+      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound."
     },
     {
       "id": "s17",
@@ -306,7 +330,11 @@
       "recovery": "Checkpoint before irreversible countdown; retry fair",
       "status": "Design only",
       "source_room": null,
-      "verification": "Unverified"
+      "verification": "Unverified",
+      "creative_design": [
+        "late.final"
+      ],
+      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound."
     }
   ],
   "connections": [

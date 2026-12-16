@@ -65,8 +65,13 @@
       "basis": "MSX five-rescue progression; MGSV optional rescue routes",
       "acceptance": "Distinct rescue IDs, class 1–4, health/capacity reflect rank; repeat/rescue/harm/reload tested",
       "status": "partial",
-      "evidence": "Five distinct optional sites and persistent rescue/harm masks; class 2 reachable; life and capacity implemented. Class 3/4 require later prisoners; full rescue performance and UE tests pending. See docs/RESCUE_AND_TRANSMITTER.md. Durable rescue/harm transaction: checkpoint write precedes removal and rank changes; failure restores pending state with no healing or inventory clamp; same-floor reach; validated origin/annex save masks and Transfer 047 rescue/harm/transmitter verification. Four-class threshold/cap policy tested independently; class 3/4 physical sites still source-gated. Added existing rescue/transmitter and new transaction regression targets. Mission log reconstructs earned prisoner clues from durable rescue bits, reports injured/rescued counts and attainable promotion without revealing unresolved intel. Promotion cue exposes new life and stock capacities. Added portable journal regression. Source contact candidates documented separately from rank eligibility; new class-3/4 placements await source evidence and sector design. Native UI and gameplay pending.",
-      "verification": "source_checked"
+      "evidence": "Five distinct optional sites and persistent rescue/harm masks; class 2 reachable; life and capacity implemented. Class 3/4 require later prisoners; full rescue performance and UE tests pending. See docs/RESCUE_AND_TRANSMITTER.md. Durable rescue/harm transaction: checkpoint write precedes removal and rank changes; failure restores pending state with no healing or inventory clamp; same-floor reach; validated origin/annex save masks and Transfer 047 rescue/harm/transmitter verification. Four-class threshold/cap policy tested independently; class 3/4 physical sites still source-gated. Added existing rescue/transmitter and new transaction regression targets. Mission log reconstructs earned prisoner clues from durable rescue bits, reports injured/rescued counts and attainable promotion without revealing unresolved intel. Promotion cue exposes new life and stock capacities. Added portable journal regression. Source contact candidates documented separately from rank eligibility; new class-3/4 placements await source evidence and sector design. Native UI and gameplay pending. Design proposal: late.madnar, late.ellen, late.duck in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "source_checked",
+      "creative_design": [
+        "late.madnar",
+        "late.ellen",
+        "late.duck"
+      ]
     },
     {
       "id": "CARDS",
@@ -79,8 +84,12 @@
       "basis": "MSX doors + MGS1 contextual interaction",
       "acceptance": "Wrong card cannot open; earlier cards remain valid; reverse routes",
       "status": "partial",
-      "evidence": "Cards 1–6 have physical pickup sites in source. Doors use Cards 1, 2, 3 and 5. Card 4 has a courtyard pickup. The supplied edition places them at 1/27, 3/35, 4/30, 1/34, 13/27 and 10/28. Return from the court remains independent of collecting Card 4. Card 5 persists across the return circuit and opens Door 05. Card 6 is in basement records. Its later doors are pending. Cards 7–8 remain unowned catalogue entries. See docs/J2ME_ROOM_AUDIT.md, docs/ROOF_JOURNEY_DESIGN.md and docs/B2_DRAINAGE.md. Native checks remain open. Full checkpoint reconstruction now uses one exact card mask from validated opening, annex, roof and Building 2 milestones; clears stale later cards before equipped-ID restoration, with exhaustive 256-case portable regression authored. Card 7/8 still deliberately unplaced. Native checks pending.",
-      "verification": "source_checked"
+      "evidence": "Cards 1–6 have physical pickup sites in source. Doors use Cards 1, 2, 3 and 5. Card 4 has a courtyard pickup. The supplied edition places them at 1/27, 3/35, 4/30, 1/34, 13/27 and 10/28. Return from the court remains independent of collecting Card 4. Card 5 persists across the return circuit and opens Door 05. Card 6 is in basement records. Its later doors are pending. Cards 7–8 remain unowned catalogue entries. See docs/J2ME_ROOM_AUDIT.md, docs/ROOF_JOURNEY_DESIGN.md and docs/B2_DRAINAGE.md. Native checks remain open. Full checkpoint reconstruction now uses one exact card mask from validated opening, annex, roof and Building 2 milestones; clears stale later cards before equipped-ID restoration, with exhaustive 256-case portable regression authored. Card 7/8 still deliberately unplaced. Native checks pending. Design proposal: late.brad, late.duck in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "source_checked",
+      "creative_design": [
+        "late.brad",
+        "late.duck"
+      ]
     },
     {
       "id": "WEAPONS",
@@ -107,8 +116,11 @@
       "basis": "MSX items; MGS1 and MGSV reconnaissance and concealment",
       "acceptance": "Acquisition, equip, context, cost and meaningful counterplay",
       "status": "partial",
-      "evidence": "Cardboard box: optional 2F packing cache, persistent capture/recovery ownership, crouched slow movement, contextual guard/CCTV concealment and transmitter limitation; original OBJ and rustle cue. Binoculars: first-lorry optional pickup, persistence/recovery, stationary eye-level view, no hidden markers or radar, interruption on movement and danger. Cigarettes: initial campaign personal effects restored after capture; optional safe inspection, no damage, stat, timer, reward or progression change; original cue and native catalogue entry. Endgame callback remains source-gated; engine tests pending. Corrected the southern storage bay to match the marked footprint at (9185, -525). Both edges and adjacent outside positions covered by test_cardboard.cpp. Binoculars now support bounded zoom using existing selection inputs in optical mode, matching look sensitivity and a HUD FOV readout; no new controls, tracking or hidden markers. Portable tests added. Native camera and controller validation pending. Box posture now signals local concealment readiness, exposed storage and alert; movement intent immediately invalidates concealment, damage stows it, and remembered combat prevents recognition reset. Bounded settle clock and portable tests added. Native balance pending.",
-      "verification": "source_checked"
+      "evidence": "Cardboard box: optional 2F packing cache, persistent capture/recovery ownership, crouched slow movement, contextual guard/CCTV concealment and transmitter limitation; original OBJ and rustle cue. Binoculars: first-lorry optional pickup, persistence/recovery, stationary eye-level view, no hidden markers or radar, interruption on movement and danger. Cigarettes: initial campaign personal effects restored after capture; optional safe inspection, no damage, stat, timer, reward or progression change; original cue and native catalogue entry. Endgame callback remains source-gated; engine tests pending. Corrected the southern storage bay to match the marked footprint at (9185, -525). Both edges and adjacent outside positions covered by test_cardboard.cpp. Binoculars now support bounded zoom using existing selection inputs in optical mode, matching look sensitivity and a HUD FOV readout; no new controls, tracking or hidden markers. Portable tests added. Native camera and controller validation pending. Box posture now signals local concealment readiness, exposed storage and alert; movement intent immediately invalidates concealment, damage stows it, and remembered combat prevents recognition reset. Bounded settle clock and portable tests added. Native balance pending. Design proposal: late.water in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "source_checked",
+      "creative_design": [
+        "late.water"
+      ]
     },
     {
       "id": "GAS",
@@ -135,8 +147,12 @@
       "basis": "Original game equipment gates",
       "acceptance": "Abstract game interactions, authored targets, finite costs and reserve; no softlock",
       "status": "partial",
-      "evidence": "Existing single breach charge substitute; provisional specialist launcher acquired after Machinegun Kid via native durable pickup; independent rank-bounded charge stock and additive validated saves, capped nearby reserve, authored simulator accepts only unobstructed aim and consumes one charge on successful checkpoint. No damage to unrelated actors, no new progression gate. Actual Hind adapter, source-specific weapon placement, mines and remote tools pending. See docs/SPECIALIST_PREPARATION.md. Removed simulator from campaign; actual recovery-only Hind contact uses durable resource and boss credit transaction. Hind counter credits now persist alongside specialist stock, with rollback of both on failed writes, compatible legacy victory restoration and a fresh observation phase after reload. Portable nested transaction tests added. Native save/load pending.",
-      "verification": "source_checked"
+      "evidence": "Existing single breach charge substitute; provisional specialist launcher acquired after Machinegun Kid via native durable pickup; independent rank-bounded charge stock and additive validated saves, capped nearby reserve, authored simulator accepts only unobstructed aim and consumes one charge on successful checkpoint. No damage to unrelated actors, no new progression gate. Actual Hind adapter, source-specific weapon placement, mines and remote tools pending. See docs/SPECIALIST_PREPARATION.md. Removed simulator from campaign; actual recovery-only Hind contact uses durable resource and boss credit transaction. Hind counter credits now persist alongside specialist stock, with rollback of both on failed writes, compatible legacy victory restoration and a fresh observation phase after reload. Portable nested transaction tests added. Native save/load pending. Design proposal: late.brad, late.tx55 in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "source_checked",
+      "creative_design": [
+        "late.brad",
+        "late.tx55"
+      ]
     },
     {
       "id": "FLOORS",
@@ -364,8 +380,14 @@
       "basis": "MSX radio + MGS codec presentation",
       "acceptance": "Contacts at appropriate milestones; repeatable intel, no premature spoiler",
       "status": "partial",
-      "evidence": "The two established channels have 21 paired manual contexts, including five for the works and roof plus four for the basement and return. See data/codec_expansion.csv, MGCodecExpansion.h and docs/BIG_BOSS_AUTHORITY_DESIGN.md. The four personnel captions and lane sightline cue use separate events. The cinematic map links draft and source lines. Late scenes and native presentation remain open.",
-      "verification": "source_checked"
+      "evidence": "The two established channels have 21 paired manual contexts, including five for the works and roof plus four for the basement and return. See data/codec_expansion.csv, MGCodecExpansion.h and docs/BIG_BOSS_AUTHORITY_DESIGN.md. The four personnel captions and lane sightline cue use separate events. The cinematic map links draft and source lines. Late scenes and native presentation remain open. Design proposal: late.impostor, late.madnar, late.desert, late.final in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "source_checked",
+      "creative_design": [
+        "late.impostor",
+        "late.madnar",
+        "late.desert",
+        "late.final"
+      ]
     },
     {
       "id": "ROOF",
@@ -455,8 +477,12 @@
       "basis": "MSX labyrinth + MGS2 industrial interiors",
       "acceptance": "Door and trap cues, lift return route, communication recovery",
       "status": "partial",
-      "evidence": "Source connects the 1F antenna recess, Door 05, south descent, two routes to the separate Card 6 locker and north return. HQ and signs remain available if the antenna was missed. Two exits and a desk reserve 10/29. Verify script 14 and the outcome in playback before binding cin.12.impostor. Second floor and native validation pending. Card 6 now unlocks a reversible second-floor lift and two service walks around a solid island. Signed return, checkpoint floor validation and radar/objective coverage implemented. 9/27 and Fire Trooper remain source-gated. Portable geometry and state tests added. Native checks pending.",
-      "verification": "source_checked"
+      "evidence": "Source connects the 1F antenna recess, Door 05, south descent, two routes to the separate Card 6 locker and north return. HQ and signs remain available if the antenna was missed. Two exits and a desk reserve 10/29. Verify script 14 and the outcome in playback before binding cin.12.impostor. Second floor and native validation pending. Card 6 now unlocks a reversible second-floor lift and two service walks around a solid island. Signed return, checkpoint floor validation and radar/objective coverage implemented. 9/27 and Fire Trooper remain source-gated. Portable geometry and state tests added. Native checks pending. Design proposal: late.fire, late.impostor in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "source_checked",
+      "creative_design": [
+        "late.fire",
+        "late.impostor"
+      ]
     },
     {
       "id": "FIRE",
@@ -469,8 +495,11 @@
       "basis": "MSX fire encounter + MGS readable hazards",
       "acceptance": "Distinct heat zones, safe counterplay and durable gate",
       "status": "partial",
-      "evidence": "Portable rules",
-      "verification": "unverified"
+      "evidence": "Portable rules Design proposal: late.fire in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "unverified",
+      "creative_design": [
+        "late.fire"
+      ]
     },
     {
       "id": "MADNAR",
@@ -485,8 +514,14 @@
       "basis": "MSX family rescue + MGS story delivery",
       "acceptance": "Correct causal order; meaningful return shortcut; no stranded intel",
       "status": "planned",
-      "evidence": "",
-      "verification": "unverified"
+      "evidence": "Design proposal: late.impostor, late.madnar, late.ellen, late.tx55 in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "unverified",
+      "creative_design": [
+        "late.impostor",
+        "late.madnar",
+        "late.ellen",
+        "late.tx55"
+      ]
     },
     {
       "id": "BRAD",
@@ -500,8 +535,11 @@
       "basis": "MSX cyberoids + MGS machine identity",
       "acceptance": "Independent states, alternating pressure, viable supply and reward",
       "status": "partial",
-      "evidence": "Portable rules",
-      "verification": "unverified"
+      "evidence": "Portable rules Design proposal: late.brad in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "unverified",
+      "creative_design": [
+        "late.brad"
+      ]
     },
     {
       "id": "TUNNELS",
@@ -515,8 +553,11 @@
       "basis": "MSX return route + MGS exploration",
       "acceptance": "Light/collision readability, persistent rescue, reusable shortcut",
       "status": "planned",
-      "evidence": "",
-      "verification": "unverified"
+      "evidence": "Design proposal: late.ellen in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "unverified",
+      "creative_design": [
+        "late.ellen"
+      ]
     },
     {
       "id": "DESERT2",
@@ -530,8 +571,11 @@
       "basis": "MSX navigation + MGSV landscape readability",
       "acceptance": "Supplier before hazard; map landmarks, no blind lock",
       "status": "planned",
-      "evidence": "",
-      "verification": "unverified"
+      "evidence": "Design proposal: late.desert in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "unverified",
+      "creative_design": [
+        "late.desert"
+      ]
     },
     {
       "id": "WATER",
@@ -544,8 +588,11 @@
       "basis": "MSX flooded sector + MGS2 swimming",
       "acceptance": "Readable oxygen; return, equipment and failure tests",
       "status": "planned",
-      "evidence": "",
-      "verification": "unverified"
+      "evidence": "Design proposal: late.water in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "unverified",
+      "creative_design": [
+        "late.water"
+      ]
     },
     {
       "id": "DUCK",
@@ -559,8 +606,11 @@
       "basis": "MSX hostage encounter + MGS restraint",
       "acceptance": "Protect hostages, independent rescue outcome, reward and escape intel",
       "status": "partial",
-      "evidence": "Portable rules",
-      "verification": "unverified"
+      "evidence": "Portable rules Design proposal: late.duck in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "unverified",
+      "creative_design": [
+        "late.duck"
+      ]
     },
     {
       "id": "TX55",
@@ -575,8 +625,11 @@
       "basis": "MSX stationary prototype; no invented sequence",
       "acceptance": "Actual verified game sequence, repeatable intel, reserve, security and checkpoint",
       "status": "blocked",
-      "evidence": "Source sequence unresolved; portable rules",
-      "verification": "unverified"
+      "evidence": "Source sequence unresolved; portable rules Design proposal: late.tx55 in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "unverified",
+      "creative_design": [
+        "late.tx55"
+      ]
     },
     {
       "id": "FINAL",
@@ -590,8 +643,11 @@
       "basis": "MSX betrayal + MGS cinematic confrontation",
       "acceptance": "Correct identity/reveal, tested timer and route, skip/retry and epilogue",
       "status": "partial",
-      "evidence": "Portable rules, source trigger unresolved Signature authority design: docs/BIG_BOSS_AUTHORITY_DESIGN.md. Early attributed HQ strip and separate factual objective, portable source-gated order policy and tests; no late events activated or source sequence assumed. Cinematic slate and shot-by-shot draft bible (32 proposed scene records across s01-s17 plus Transfer 047) linked to structured register and dialogue CSV; all unimplemented beats remain planned, exact source order/engine capture pending.",
-      "verification": "source_checked"
+      "evidence": "Portable rules, source trigger unresolved Signature authority design: docs/BIG_BOSS_AUTHORITY_DESIGN.md. Early attributed HQ strip and separate factual objective, portable source-gated order policy and tests; no late events activated or source sequence assumed. Cinematic slate and shot-by-shot draft bible (32 proposed scene records across s01-s17 plus Transfer 047) linked to structured register and dialogue CSV; all unimplemented beats remain planned, exact source order/engine capture pending. Design proposal: late.final in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "source_checked",
+      "creative_design": [
+        "late.final"
+      ]
     },
     {
       "id": "CIN",
@@ -604,8 +660,11 @@
       "basis": "MGS1 restraint and MGSV handoff",
       "acceptance": "Safe/skip-equivalent sequences, original performances; no lost rewards",
       "status": "partial",
-      "evidence": "docs/CUTSCENE_IMPLEMENTATION.md locates 32 proposed scenes, checks source hooks and separates seven presentation prototypes from gameplay-only events and unbound designs. cin.11.dozer runs in world. Native footage and late-event evidence outstanding.",
-      "verification": "source_checked"
+      "evidence": "docs/CUTSCENE_IMPLEMENTATION.md locates 32 proposed scenes, checks source hooks and separates seven presentation prototypes from gameplay-only events and unbound designs. cin.11.dozer runs in world. Native footage and late-event evidence outstanding. Design proposal: late.final in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "verification": "source_checked",
+      "creative_design": [
+        "late.final"
+      ]
     },
     {
       "id": "ART",

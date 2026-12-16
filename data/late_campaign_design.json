@@ -215,7 +215,8 @@
       ],
       "boss": "boss.coward_duck",
       "scenes": [
-        "cin.15.duck"
+        "cin.15.duck",
+        "cin.15.escape_intel"
       ],
       "title": "Coward Duck — restraint is the challenge",
       "basis": "Comparative hostage encounter and Card 8; exact hostage count, weapon and rescue outcome require playback. Original extension: readable safe/unsafe sightlines.",
@@ -245,7 +246,8 @@
       ],
       "boss": "boss.tx55",
       "scenes": [
-        "cin.16.tx55"
+        "cin.16.tx55",
+        "cin.16.prisoner_reveal"
       ],
       "title": "TX-55 — knowledge becomes action",
       "basis": "Comparative stationary sabotage objective; exact target-edition sequence, components and countdown trigger remain blocked. No invented technical sequence.",
@@ -274,7 +276,12 @@
         "CIN"
       ],
       "boss": "boss.big_boss",
-      "scenes": [],
+      "scenes": [
+        "cin.17.final_order",
+        "cin.17.confront",
+        "cin.17.escape",
+        "cin.17.epilogue"
+      ],
       "title": "Big Boss and escape — the player chooses to continue",
       "basis": "Existing BIG_BOSS_AUTHORITY_DESIGN.md; comparative betrayal and command to terminate. Exact source reveal, final duel, countdown and escape trigger/order pending.",
       "gate": "Verify final prisoner, order, confrontation, timer and ending variants. No actual UI deception or source-unverified timer trigger.",
