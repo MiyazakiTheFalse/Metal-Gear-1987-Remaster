@@ -867,8 +867,8 @@ void AMGGrayFoxMission::UpdateGuardAlert()
     if (!GetWorld()) return;
     if(IsTankEngaged()||(IsValid(Hind)&&Hind->IsEngaged())){bUnderAlert=true;return;}
     for(TActorIterator<AMGGuardDog> It(GetWorld());It;++It)if(It->Threat()>=3){bUnderAlert=true;return;}
-    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)if(It->Threat()>=3){bUnderAlert=true;return;}
-    const auto* Player=UGameplayStatics::GetPlayerCharacter(this,0);
+    const auto* Player=Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0));
+    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)if(It->IsLocalTo(Player)&&It->Threat()>=3){bUnderAlert=true;return;}
     for (TActorIterator<AMGGuardActor> It(GetWorld()); It; ++It)
         if (It->GetAwarenessState() >= 3 && !It->IsIncapacitated()&&
             (!Player||SecurityResponse::SameFloor(It->GetActorLocation().Z-Player->GetActorLocation().Z)))

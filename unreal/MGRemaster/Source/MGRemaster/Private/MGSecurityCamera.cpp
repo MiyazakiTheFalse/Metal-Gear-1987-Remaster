@@ -35,6 +35,16 @@ void AMGSecurityCamera::Configure(int32 I){
     Tint(Mount,FLinearColor(.08,.10,.11));Tint(Head,FLinearColor(.23,.27,.28));Tint(Lens,FLinearColor(.025,.06,.07));
 }
 FVector AMGSecurityCamera::Direction()const{return Head->GetForwardVector();}
+bool AMGSecurityCamera::IsLocalTo(const AMGPlayerCharacter* Player)const{
+    if(!IsValid(Player)||Player->GetHealth()<=0.f||!Player->GetCapsuleComponent())return false;
+    const auto P=Player->GetActorLocation();
+    const double Feet=P.Z-Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+    return Surveillance::Local(P.X,P.Y,Feet);
+}
+bool AMGSecurityCamera::CanJamFrom(const AMGPlayerCharacter* Player)const{
+    return Player&&Surveillance::JamEligible(IsLocalTo(Player),!IsDisabled(),
+        FVector::Dist2D(GetActorLocation(),Player->GetActorLocation()));
+}
 bool AMGSecurityCamera::Jam(){const bool Changed=State.Jam(Surveillance::JamTime);if(Changed)bWatching=false;return Changed;}
 float AMGSecurityCamera::TakeDamage(float Amount,const FDamageEvent& Event,AController* Instigator,AActor* Causer){
     if(Amount<=0||!Cast<AMGPlayerCharacter>(Causer))return 0;
@@ -56,9 +66,10 @@ void AMGSecurityCamera::Tick(float Dt){
     const bool Clear=!GetWorld()->LineTraceSingleByChannel(Hit,Origin,Target,ECC_Visibility,Query)||Hit.GetActor()==Player;
     const unsigned Before=State.Threat();
     const bool Tracking=Player->GetEquipment()&&Player->GetEquipment()->HasTransmitter();
-    bWatching=!IsDisabled()&&Surveillance::InView(Dot,Delta.Size2D(),Clear)&&
+    bWatching=IsLocalTo(Player)&&!IsDisabled()&&Surveillance::InView(Dot,Delta.Size2D(),Clear)&&
         !Player->IsBoxCameraConcealed(Before==0,Tracking,Delta.Size2D());
-    const bool Raised=State.Step(Dt,bWatching,Tracking);
+    const float Scan=Surveillance::ScanFactor(Player->GetVisibilityFactor(),Player->IsBoxActive());
+    const bool Raised=State.Step(Dt,bWatching,Tracking,Scan);
     Lamp->SetLightColor(IsDisabled()?FLinearColor(.12,.38,1):Threat()>=2?FLinearColor(1,.045,.025):Threat()==1?FLinearColor(1,.55,.03):FLinearColor(.12,1,.35));
     if(Raised||(!Before&&Threat()==1)){
         const TCHAR* Cue=Raised?TEXT("/Game/Feedback/camera_alarm.camera_alarm"):TEXT("/Game/Feedback/camera_warn.camera_warn");

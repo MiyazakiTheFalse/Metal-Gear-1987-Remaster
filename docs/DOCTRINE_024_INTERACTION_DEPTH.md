@@ -39,3 +39,7 @@ A wall knock changes the guard's attention, opening an opportunity to move, hide
 The portable tests cover decision rules; actual geometry, animations, sound, camera, input and perceived fairness require native testing. See [security response design](SECURITY_RESPONSE_DESIGN.md). Source fidelity remains independent; never infer a canonical event or requirement from a later game's interaction.
 
 Design for possibilities, not prescribed solutions. Reward ingenuity, not obedience. Create memorable experiences, not merely completed objectives.
+
+### Worked implementation: surveillance as a shared system
+
+Existing posture, cover, box plausibility, transmitter, chaff, camera memory, radar and clothing privacy now share a local CCTV boundary. A cautious player buys time but cannot stand indefinitely in the scan; a box offers different concealment at an appropriate location; disruption trades a consumable and radar availability for temporary relief. The counterexample is a camera directly above/below Snake or an already jammed camera: no remote detection or wasted chaff. See Doctrine 008 for the provisional tuning and required native evidence.

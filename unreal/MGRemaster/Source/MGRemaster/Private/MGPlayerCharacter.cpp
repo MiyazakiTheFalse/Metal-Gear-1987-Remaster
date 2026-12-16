@@ -560,9 +560,9 @@ bool AMGPlayerCharacter::CanChangeUniform() const
     if(const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
         if(Mission->IsAnnexBossActive()||Mission->IsB2Observed(this))return false;
     for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)
-        if(It->IsWatchingPlayer()||It->Threat()>=3)return false;
+        if(It->IsLocalTo(this)&&(It->IsWatchingPlayer()||It->Threat()>=3))return false;
     for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It){
-        if(It->IsIncapacitated())continue;
+        if(It->IsIncapacitated()||!SecurityResponse::SameFloor(It->GetActorLocation().Z-GetActorLocation().Z))continue;
         if(It->GetAwarenessState()>=3)return false;
         const FVector Delta=GetActorLocation()-It->GetActorLocation();
         const double Distance=Delta.Size2D();
@@ -1100,7 +1100,7 @@ void AMGPlayerCharacter::UseItem()
                     if(!It->IsIncapacitated()&&It->GetAwarenessState()>=1&&
                         FVector::DistSquared(It->GetActorLocation(),GetActorLocation())<FMath::Square(1200.))Calm=false;
                 for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)
-                    if(It->IsWatchingPlayer()||It->Threat()>0)Calm=false;
+                    if(It->IsLocalTo(this)&&(It->IsWatchingPlayer()||It->Threat()>0))Calm=false;
                 if(const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
                     if(Mission->IsAnnexBossActive())Calm=false;
                 if(!PersonalKit::CanInspect(Equipment->IsItemEquipped(Id),Health>0.f,
@@ -1157,7 +1157,7 @@ void AMGPlayerCharacter::UseItem()
                 if(!Equipment->IsAvailable(Items[Index])){NotifyFeedback(TEXT("NO CHAFF AVAILABLE"),TEXT("denied"));return;}
                 TArray<AMGSecurityCamera*> Targets;
                 for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)
-                    if(FVector::Dist2D(GetActorLocation(),It->GetActorLocation())<=800.f&&!It->IsDisabled())Targets.Add(*It);
+                    if(It->CanJamFrom(this))Targets.Add(*It);
                 if(Targets.IsEmpty()){NotifyFeedback(TEXT("NO ACTIVE CAMERA IN JAM RANGE"),TEXT("denied"));return;}
                 if(Equipment->ConsumeChaff()){
                     for(auto* Camera:Targets)Camera->Jam();
@@ -1278,9 +1278,9 @@ bool AMGPlayerCharacter::IsCombatAlertActive() const
     for(TActorIterator<AMGGrayFoxMission> It(GetWorld());It;++It)if(It->IsTankEngaged())return true;
     for(TActorIterator<AMGHindD> It(GetWorld());It;++It)if(It->IsEngaged())return true;
     for(TActorIterator<AMGGuardDog> It(GetWorld());It;++It)if(It->Threat()>=3)return true;
-    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)if(It->Threat()>=3)return true;
+    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)if(It->IsLocalTo(this)&&It->Threat()>=3)return true;
     for (TActorIterator<AMGGuardActor> It(GetWorld()); It; ++It)
-        if (!It->IsIncapacitated() && It->GetAwarenessState() >= 3)
+        if (!It->IsIncapacitated() && It->GetAwarenessState() >= 3&&SecurityResponse::SameFloor(It->GetActorLocation().Z-GetActorLocation().Z))
             return true;
     return false;
 }

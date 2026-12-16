@@ -123,6 +123,7 @@ void AMGPrototypeHUD::DrawHUD()
     }
 
     for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It){
+        if(!It->IsLocalTo(Player))continue;
         const int32 Local=int32(It->Threat());
         if(Local>MaxThreat){MaxThreat=Local;Recovery=0.f;MaxSuspicion=0.f;}
         if(Local==MaxThreat){Recovery=FMath::Max(Recovery,It->Recovery());MaxSuspicion=FMath::Max(MaxSuspicion,It->Suspicion());}
@@ -352,6 +353,7 @@ void AMGPrototypeHUD::DrawHUD()
             Plot(P.X,P.Y,Size*UiScale*Span/RW,Size*UiScale*2*Half/RH,Tint);
         };
         for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It){
+            if(!It->IsLocalTo(Player))continue;
             const FVector P=It->GetActorLocation();
             if(P.X<Left||P.X>Left+Span)continue;
             const FLinearColor Tint=It->IsDisabled()?HudMuted:HudAmber;
