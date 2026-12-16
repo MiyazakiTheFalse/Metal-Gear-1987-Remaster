@@ -55,3 +55,7 @@ Taking a guard out is no longer simply a way to remove a patrol from the route: 
 ### Worked implementation: cooperative security
 
 A report now changes a particular teammate's duty rather than drawing every enemy towards the same point. Keeping out of sight, interrupting an unfinished report or allowing a completed response and choosing a different route are distinct outcomes. The reserve is reused; stronger observed evidence and existing duties constrain dispatch. No new wave, weapon or gate. The original mercenary encounter and bypass still own progression; native route and fairness tests remain necessary.
+
+### Worked implementation: restraint
+
+Existing melee, cover, body evidence, guard cooperation, time and optional reward persistence interact. Temporary neutralisation costs proximity and time, not ammunition; a successful knockout offers a window to leave, while body discovery and recovery create consequences. The counterexamples are repeated input at an inactive actor, blocked recovery and a failed encounter checkpoint. See [non-lethal restraint](NONLETHAL_RESTRAINT.md).

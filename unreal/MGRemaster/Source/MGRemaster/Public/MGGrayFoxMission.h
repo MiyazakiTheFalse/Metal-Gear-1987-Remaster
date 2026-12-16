@@ -129,6 +129,7 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* LoftBoxCache=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* OpeningSilencer=nullptr;
     bool bMercenariesDefeated=false;
+    float MercenarySaveRetryAt=0.f;
     UPROPERTY(Transient) TArray<class AMGGuardActor*> Mercenaries;
     void CreateMercenaryStore();
     void TickMercenaryStore(AMGPlayerCharacter* Player);

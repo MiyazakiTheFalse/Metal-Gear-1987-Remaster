@@ -97,7 +97,7 @@ void AMGGuardActor::HearWallKnock(const FVector& SoundLocation, const FVector& W
 {
     if(!SecurityResponse::SoundMayRedirect(InvestigationEvidence,bSocialSentry))return;
     const double SourceZ=IsValid(SoundInstigator)?SoundInstigator->GetActorLocation().Z:SoundLocation.Z;
-    if (!GetWorld() || !SecurityResponse::CanDistract(SecurityResponse::SameFloor(SourceZ-GetActorLocation().Z),bIncapacitated,bCombatMemory,AwarenessState)) return;
+    if (!GetWorld() || !SecurityResponse::CanDistract(SecurityResponse::SameFloor(SourceZ-GetActorLocation().Z),IsIncapacitated(),bCombatMemory,AwarenessState)) return;
     const float Distance = FVector::Dist2D(GetActorLocation(), SoundLocation);
     if (Distance > HearingRadius) return;
     const FVector GuardSide = (GetActorLocation() - SoundLocation).GetSafeNormal2D();
@@ -216,31 +216,67 @@ bool AMGGuardActor::AdvanceNoiseInvestigation(float DeltaSeconds)
 float AMGGuardActor::TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent,
                                 AController* EventInstigator, AActor* DamageCauser)
 {
-    const float Accepted = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
-    if (DamageAmount > 0.f && !bIncapacitated)
-    {
-        WakeFromRest();bReserve=false;
-        RadioReport.Step(.01f,false,true,true);
-        Health = FMath::Max(0.f, Health - DamageAmount);
-        StaggerSeconds = 0.22f;
-        // A victim can react and report contact; damage never silently vanishes.
-        Suspicion = 1.f;
-        AwarenessState = 3;
-        bCombatMemory=true;
-        LostSightSeconds=0.f;
-        if (DamageCauser) LastKnownPlayerPosition = DamageCauser->GetActorLocation();
-        if (Health <= 0.f)
-        {
-            bIncapacitated = true;
-            Suspicion = 0.f;
-            AwarenessState = 0;
-            ProxyBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-            CollisionCapsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-            ProxyBody->SetRelativeRotation(FRotator(0.f, 0.f, 80.f));
-            SetActorTickEnabled(false);
-        }
-    }
+    if(!FMath::IsFinite(DamageAmount)||DamageAmount<=0.f||IsIncapacitated())return 0.f;
+    const float Accepted=Super::TakeDamage(DamageAmount,DamageEvent,EventInstigator,DamageCauser);
+    ReactToContact(DamageCauser);
+    Health=FMath::Max(0.f,Health-DamageAmount);
+    if(Health<=0.f){EnterDownPose();bIncapacitated=true;SetActorTickEnabled(false);}
     return Accepted;
+}
+
+void AMGGuardActor::ReactToContact(AActor* Causer){
+    WakeFromRest();bReserve=false;
+    RadioReport.Step(.01f,false,true,true);
+    StaggerSeconds=.22f;AttackWindup=0.f;
+    Suspicion=1.f;AwarenessState=3;bCombatMemory=true;LostSightSeconds=0.f;
+    if(IsValid(Causer))LastKnownPlayerPosition=Causer->GetActorLocation();
+    EndInvestigation();
+}
+void AMGGuardActor::EnterDownPose(){
+    AwakeCapsuleCollision=CollisionCapsule->GetCollisionEnabled();
+    RadioReport.Step(.01f,false,true,true);
+    EndInvestigation();
+    Suspicion=0.f;AwarenessState=0;bCombatMemory=false;RecoveryRemaining=LostSightSeconds=0.f;
+    AttackWindup=AttackCooldown=StaggerSeconds=0.f;bResting=bReserve=false;
+    ProxyBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    CollisionCapsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    ProxyBody->SetRelativeRotation(FRotator(0.f,0.f,80.f));
+}
+bool AMGGuardActor::ApplyUnarmedContact(float Credit,AActor* Causer){
+    if(IsIncapacitated()||!FMath::IsFinite(Credit)||Credit<=0.f)return false;
+    ReactToContact(Causer);
+    if(RestraintState.Hit(Credit)==Restraint::Event::Knockout){EnterDownPose();return true;}
+    return false;
+}
+void AMGGuardActor::SecureForEncounter(){
+    // Only the mission calls this after the existing four-down checkpoint commits.
+    if(bIncapacitated||!IsTemporarilyDown())return;
+    EnterDownPose();bIncapacitated=true;SetActorTickEnabled(false);
+}
+void AMGGuardActor::TickRestraint(float Dt){
+    bool Clear=false;
+    if(RestraintState.At==Restraint::Phase::Down&&RestraintState.Left<=Dt){
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(MGGuardRecoveryClearance),false,this);
+        const float Radius=CollisionCapsule->GetScaledCapsuleRadius();
+        const float Half=CollisionCapsule->GetScaledCapsuleHalfHeight();
+        // Slight sole clearance for the authored floor, without a teleport or nudge.
+        Clear=!GetWorld()->OverlapBlockingTestByChannel(GetActorLocation(),GetActorQuat(),ECC_Pawn,
+            FCollisionShape::MakeCapsule(Radius,FMath::Max(Radius,Half-2.f)),Query);
+    }
+    const auto Event=RestraintState.Step(Dt,Clear);
+    if(Event==Restraint::Event::BeginRise){
+        CollisionCapsule->SetCollisionEnabled(AwakeCapsuleCollision);
+        ProxyBody->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        ProxyBody->SetRelativeRotation(FRotator(0.f,0.f,35.f));
+        PlaySecurityCue(TEXT("guard_wake"),.6f);
+    }else if(Event==Restraint::Event::Recovered){
+        ProxyBody->SetRelativeRotation(FRotator::ZeroRotator);
+        LastStridePosition=GetActorLocation();bBodyReported=false;
+        RadioReport=SecurityResponse::Report{};
+        // Recovery does not supply Snake's hidden location or instant attack.
+        Suspicion=.25f;AwarenessState=1;AttackCooldown=1.f;
+        LastKnownPlayerPosition=GetActorLocation();WakeDelay=.25f;
+    }
 }
 
 void AMGGuardActor::ConfigureMercenary(int32 Index){
@@ -255,7 +291,7 @@ void AMGGuardActor::ConfigureMercenary(int32 Index){
 
 int AMGGuardActor::RadioResponseRank(const FVector& Evidence)const{
     return SecurityResponse::ResponseRank(SecurityResponse::SameFloor(Evidence.Z-GetActorLocation().Z),
-        IsMercenary()&&!bSocialSentry,bIncapacitated,bCombatMemory,AwarenessState,
+        IsMercenary()&&!bSocialSentry,IsIncapacitated(),bCombatMemory,AwarenessState,
         InvestigationEvidence,bReserve,DistractionPhase==EDistractionPhase::Return);
 }
 void AMGGuardActor::ReceiveMercenaryCall(const FVector& Evidence){
@@ -327,6 +363,8 @@ void AMGGuardActor::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (bIncapacitated || !GetWorld()) return;
+    if(RestraintState.Incapacitated()){TickRestraint(DeltaSeconds);return;}
+    RestraintState.Step(DeltaSeconds,false);
     if(Walking.IsValid()){
         const double Travel=FVector::Dist2D(LastStridePosition,GetActorLocation());
         Walking->Advance(Travel<400.*DeltaSeconds?Travel:0.,DeltaSeconds);

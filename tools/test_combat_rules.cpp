@@ -1,9 +1,32 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGCombatRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGFailureRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGRestraintRules.h"
 #include <cassert>
+#include <limits>
 #include <cstdio>
 #include <initializer_list>
 int main(){
+ for(int rate:{30,60,120}){
+  using namespace Restraint;
+  State s;float dt=1.f/rate;
+  assert(s.Hit(35)==Event::None&&s.Meter==35);
+  for(int i=0;i<rate*2;++i)s.Step(dt,true);
+  assert(s.Meter==0.f&&!s.Incapacitated());
+  assert(s.Hit(35)==Event::None);s.Step(.35f,true);
+  assert(s.Hit(35)==Event::None);s.Step(.35f,true);
+  assert(s.Hit(40)==Event::Knockout&&s.Incapacitated());
+  assert(s.Hit(100)==Event::None&&s.Left==DownSeconds);
+  assert(s.Step(std::numeric_limits<float>::quiet_NaN(),true)==Event::None&&s.Left==DownSeconds);
+  for(int i=0;i<rate*23;++i)assert(s.Step(dt,true)==Event::None);
+  assert(s.At==Phase::Down&&s.Left>0.f);
+  for(int i=0;i<rate*3;++i)assert(s.Step(dt,false)==Event::None);
+  assert(s.At==Phase::Down&&s.Left==0.f);
+  assert(s.Step(dt,true)==Event::BeginRise&&s.At==Phase::Rising);
+  assert(s.Hit(100)==Event::None&&s.Left==RiseSeconds);
+  int recovered=0;for(int i=0;i<rate*2;++i)recovered+=s.Step(dt,true)==Event::Recovered;
+  assert(recovered==1&&!s.Incapacitated()&&s.Meter==0.f);
+ }
+
  for(unsigned mask=0;mask<8;++mask){
   auto cause=Failure::Classify(mask&1,mask&2,mask&4);
   assert((cause==Failure::Reason::None)==(mask==0));

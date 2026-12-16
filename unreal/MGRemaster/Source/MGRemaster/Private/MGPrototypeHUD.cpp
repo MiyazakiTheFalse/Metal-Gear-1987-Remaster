@@ -409,8 +409,9 @@ void AMGPrototypeHUD::DrawHUD()
         for(TActorIterator<AMGGuardActor> Guard(GetWorld());Guard;++Guard){
             if(!SecurityResponse::SameFloor(Guard->GetActorLocation().Z-Player->GetActorLocation().Z))continue;
             const auto State=Guard->GetAwarenessState();
-            if((!State&&!Guard->IsResting()&&!Guard->IsReporting()&&!Guard->IsSocialSentry())||Guard->IsIncapacitated()||FVector::Dist2D(Guard->GetActorLocation(),Player->GetActorLocation())>1500.f)continue;
-            const FVector Head=Guard->GetActorLocation()+FVector(0,0,100);
+            const bool Temporary=Guard->IsTemporarilyDown();
+            if((!State&&!Guard->IsResting()&&!Guard->IsReporting()&&!Guard->IsSocialSentry()&&!Temporary)||(Guard->IsIncapacitated()&&!Temporary)||FVector::Dist2D(Guard->GetActorLocation(),Player->GetActorLocation())>1500.f)continue;
+            const FVector Head=Guard->GetActorLocation()+FVector(0,0,Temporary?(Guard->IsRising()?40.f:-35.f):100.f);
             FCollisionQueryParams Query(SCENE_QUERY_STAT(MGGuardCue),false,Player);
             Query.AddIgnoredActor(*Guard);
             if(GetWorld()->LineTraceTestByChannel(View,Head,ECC_Visibility,Query))continue;
@@ -418,7 +419,7 @@ void AMGPrototypeHUD::DrawHUD()
             if(!PC->ProjectWorldLocationToScreen(Head,Screen) ||
                 Screen.X<Margin||Screen.X>Width-Margin||Screen.Y<Margin||Screen.Y>Height-Margin)continue;
             const bool Danger=State>=3||Guard->IsWindingUpAttack();
-            DrawText(Guard->IsReporting()?TEXT("CALL"):Guard->IsResting()?TEXT("Zz"):Danger?TEXT("!"):Guard->IsRespondingToCall()?TEXT("CHECK"):State?TEXT("?"):TEXT("CHECK"),Danger?HudRed:HudAmber,
+            DrawText(Temporary?(Guard->IsRising()?TEXT("RISING"):TEXT("DOWN")):Guard->IsReporting()?TEXT("CALL"):Guard->IsResting()?TEXT("Zz"):Danger?TEXT("!"):Guard->IsRespondingToCall()?TEXT("CHECK"):State?TEXT("?"):TEXT("CHECK"),Danger?HudRed:HudAmber,
                 Screen.X-7.f*UiScale,Screen.Y-22.f*UiScale,nullptr,1.5f*UiScale,false);
         }
     }

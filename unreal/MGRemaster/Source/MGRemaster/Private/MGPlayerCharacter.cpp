@@ -1246,11 +1246,9 @@ void AMGPlayerCharacter::MeleeAttack()
     }
     if (Target)
     {
-        const float ComboDamage[3] = {35.f, 35.f, 40.f};
-        UGameplayStatics::ApplyDamage(Target, ComboDamage[MeleeComboStep - 1],
-            Controller, this, UDamageType::StaticClass());
-        NotifyFeedback(Target->IsIncapacitated() ?
-            TEXT("GUARD INCAPACITATED") : TEXT("MELEE IMPACT"), TEXT("impact"));
+        const float ComboCredit[3] = {35.f, 35.f, 40.f};
+        const bool Down=Target->ApplyUnarmedContact(ComboCredit[MeleeComboStep-1],this);
+        NotifyFeedback(Down?TEXT("GUARD DOWN / TEMPORARY"):TEXT("MELEE IMPACT"),TEXT("impact"));
     }
     else{
         // Optional zero-ammo approach to this boss only; same authored contact
