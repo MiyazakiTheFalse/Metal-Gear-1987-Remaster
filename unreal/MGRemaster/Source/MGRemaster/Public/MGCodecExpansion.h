@@ -1,10 +1,11 @@
 #pragma once
 #include <cstddef>
 namespace CodecExpansion {
-enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby,Static,RecordsRoom,ReturnLift,Six,LateRequest,LateReleased,LateLink,LateReported };
-struct Evidence {bool opening=false,atCourt=false,tank=false,tankWon=false,desert=false,card4=false,roofReady=false,detectorRoom=false,detector=false,lookout=false,hindWon=false,deck=false,b2=false,b2Inside=false,works=false,worksRoof=false,hold=false,card5=false,basement=false,antenna=false,card6=false,lateLocal=false,lateRequest=false,lateReleased=false,lateReported=false,lateLink=false;};
+enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby,Static,RecordsRoom,ReturnLift,Six,LateRequest,LateReleased,LateLink,LateReported,SurveyApproach,SurveyRead,SurveyArrival };
+struct Evidence {bool opening=false,atCourt=false,tank=false,tankWon=false,desert=false,card4=false,roofReady=false,detectorRoom=false,detector=false,lookout=false,hindWon=false,deck=false,b2=false,b2Inside=false,works=false,worksRoof=false,hold=false,card5=false,basement=false,antenna=false,card6=false,lateLocal=false,lateRequest=false,lateReleased=false,lateReported=false,lateLink=false,survey=false,surveySeen=false,surveyArrival=false;};
 constexpr Context Select(Evidence e){
     if(e.opening)return Context::None;
+    if(e.survey&&e.atCourt)return e.surveyArrival?Context::SurveyArrival:e.surveySeen?Context::SurveyRead:Context::SurveyApproach;
     if(e.lateLocal&&e.lateRequest)return e.lateReported?Context::LateReported:e.lateReleased?(e.lateLink?Context::LateLink:Context::LateReleased):Context::LateRequest;
     if(e.atCourt){
         if(e.works){
@@ -53,6 +54,9 @@ inline constexpr Record Records[]={
     {"late.contact.released","SCHNEIDER: Ellen is safe. Check the service link beside her station.\nSCHNEIDER: The original return route stays open.","BIG BOSS: Continue the investigation, Snake."},
     {"late.contact.link","SCHNEIDER: Both service link stations are open.\nSCHNEIDER: Return to the scientist on Building Two's second floor.","BIG BOSS: Continue the investigation, Snake."},
     {"late.contact.reported","SCHNEIDER: Madnar acknowledged the release. No technical instructions recorded.","BIG BOSS: Continue the investigation, Snake."},
+    {"desert2.approach","SCHNEIDER: The ridge is north; service posts run south.\nSCHNEIDER: Both lead east. Check the signs.","BIG BOSS: Proceed east. The old mast should mark the approach."},
+    {"desert2.read","SCHNEIDER: The survey marker records two passable routes.\nSCHNEIDER: The old mast is out of service.","BIG BOSS: Continue east towards Building Three."},
+    {"desert2.arrival","SCHNEIDER: This is the Building Three threshold.\nSCHNEIDER: The western return remains open.","BIG BOSS: Continue your investigation, Snake."},
 };
 constexpr const Record& Read(Context c){return Records[static_cast<unsigned>(c)];}
 }

@@ -206,7 +206,9 @@ The packages below are design review units, not a new assertion of story order. 
 - Read or ignore command; both retain ordinary input and viable return
 - Measure wrong turns, landmark recognition and return time
 
-**Next implementation action:** Source map trace and comparative navigation study; greybox distinct landmarks.
+**Implementation update:** [Desert II survey](DESERT_II_SURVEY.md) adds two landmark routes, physical optional compass and persistent survey notes with paired local radio. Original poison, oxygen and false-order trigger remain unbound.
+
+**Next implementation action:** Verify original source route and diving equipment; native evaluate route readability and return.
 
 ## late.water — Flooded sector — breathing space
 

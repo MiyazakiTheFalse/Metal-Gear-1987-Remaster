@@ -1123,6 +1123,9 @@ FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
     E.lateReleased=LateContact::Has(LateContacts,LateContact::Released);
     E.lateReported=LateContact::Has(LateContacts,LateContact::Reported);
     E.lateLink=LateContact::Has(LateContacts,LateContact::LinkOpen);
+    E.survey=E.atCourt&&bB2Admitted&&B2Drain::Has(WorksProgress,B2Drain::OnSecond)&&DesertTwo::Local(P.X,P.Y,P.Z);
+    E.surveySeen=DesertTwo::Has(DesertTwoProgress,DesertTwo::North)||DesertTwo::Has(DesertTwoProgress,DesertTwo::South);
+    E.surveyArrival=DesertTwo::Has(DesertTwoProgress,DesertTwo::Arrival);
     E.works=bB2Admitted&&B2Drain::District(P.X,P.Y,P.Z);
     E.basement=B2Drain::Basement(P.X,P.Y,P.Z);
     E.antenna=B2Drain::Has(WorksProgress,B2Drain::Antenna);

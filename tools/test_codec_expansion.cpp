@@ -9,6 +9,11 @@ int main(){
     late.lateLink=true;assert(Select(late)==Context::LateLink);
     late.lateReported=true;assert(Select(late)==Context::LateReported);
     late.lateLocal=false;assert(Select(late)==Context::None);
+    Evidence survey;survey.atCourt=true;survey.survey=true;
+    assert(Select(survey)==Context::SurveyApproach);
+    survey.surveySeen=true;assert(Select(survey)==Context::SurveyRead);
+    survey.surveyArrival=true;assert(Select(survey)==Context::SurveyArrival);
+    survey.opening=true;assert(Select(survey)==Context::None);
     for(unsigned n=0;n<16384;++n){
         Evidence e{bool(n&1),bool(n&2),bool(n&4),bool(n&8),bool(n&16),bool(n&32),bool(n&64),bool(n&128),bool(n&256),bool(n&512),bool(n&1024),bool(n&2048),bool(n&4096),bool(n&8192)};
         auto c=Select(e);

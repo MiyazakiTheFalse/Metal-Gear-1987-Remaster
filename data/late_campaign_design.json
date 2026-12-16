@@ -244,7 +244,19 @@
         "Read or ignore command; both retain ordinary input and viable return",
         "Measure wrong turns, landmark recognition and return time"
       ],
-      "next": "Source map trace and comparative navigation study; greybox distinct landmarks."
+      "next": "Source map trace and comparative navigation study; greybox distinct landmarks.",
+      "implementation": {
+        "status": "partial_source_prototype",
+        "scope": "Optional survey extension, compass and earned landmark notes; no poison, oxygen, canonical order or mandatory B3 access",
+        "paths": [
+          "unreal/MGRemaster/Source/MGRemaster/Public/MGDesertTwoRules.h",
+          "unreal/MGRemaster/Source/MGRemaster/Private/MGDesertTwo.cpp",
+          "tools/test_desert_two.cpp",
+          "tools/test_b2_drainage.cpp",
+          "docs/DESERT_II_SURVEY.md"
+        ],
+        "next": "Verify original desert topology, poison/antidote, diving gear and false-order trigger; native route and compass test."
+      }
     },
     {
       "id": "late.water",

@@ -41,7 +41,7 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 | MADNAR | P3 | Madnar, Ellen, resistance and return journey | partial | FIRE, RANK, CODEC |
 | BRAD | P3 | Bloody Brad pair, rocket supply and Card 7 | partial | MADNAR, WEAPONS |
 | TUNNELS | P3 | Dark tunnels, flashlight, body armour and Ellen return | partial | MADNAR, CARDS |
-| DESERT2 | P3 | Second desert, compass, poison, antidote and B3 visit | planned | BRAD, TUNNELS |
+| DESERT2 | P3 | Second desert, compass, poison, antidote and B3 visit | partial | BRAD, TUNNELS |
 | WATER | P3 | Oxygen, underwater routes and air refuge | planned | DESERT2 |
 | DUCK | P3 | Coward Duck and hostages, Card 8 | partial | WATER, RANK |
 | TX55 | P3 | Metal Gear facility and source-verified sabotage | blocked | DUCK, MADNAR, SOURCE |
