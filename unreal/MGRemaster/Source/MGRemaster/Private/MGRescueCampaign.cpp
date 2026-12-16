@@ -24,7 +24,9 @@ AMGRescuePrisoner* AMGGrayFoxMission::FocusedRescue(const AMGPlayerCharacter* Pl
     return nullptr;
 }
 FString AMGGrayFoxMission::GetRescueStatusText() const{
-    const auto P=RescueRank::Summarize(Rescue);
+    // The opening is not revisitable after capture; rescue practice never
+    // includes those three contacts. The utility wing remains a future route.
+    const auto P=RescueRank::Summarize(Rescue,RescueRank::AllowedMask(bOpeningActive,true));
     FString Result=FString::Printf(TEXT("RESCUED %u / INJURED %u / CLASS %u"),P.Rescued,P.Harmed,P.Rank);
     if(P.Rank==4)Result+=TEXT(" / MAX CLASS");
     else if(P.CanPromoteInRegisteredSites)
