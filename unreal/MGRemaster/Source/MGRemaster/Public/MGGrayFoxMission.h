@@ -16,6 +16,7 @@
 #include "MGLateContactRules.h"
 #include "MGBloodyBradRules.h"
 #include "MGDesertTwoRules.h"
+#include "MGFloodedRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -92,6 +93,8 @@ public:
     bool IsBradActive() const {return BradCycle.Active;}
     unsigned GetBradProgress() const {return BradProgress;}
     unsigned GetDesertTwoProgress() const {return DesertTwoProgress;}
+    float GetFloodedAir() const {return float(FloodedBreath.Remaining);}
+    bool IsFloodedWet() const {return bFloodedWet;}
     const AMGFireTrooper* GetFireTrooper() const;
     bool HasB2Admission()const{return bB2Admitted;}
     bool IsB2GateOpen()const{return B2Check.Open;}
@@ -237,6 +240,19 @@ private:
     UPROPERTY(Transient) TArray<class UTextRenderComponent*> BradLabels;
     void CreateBradArena();
     void CreateDesertTwo();
+    void CreateFloodedSector();
+    void TickFlooded(float Dt,AMGPlayerCharacter* Player);
+    bool FloodedReady() const;
+    B2Drain::Use FocusedFlooded(const AMGPlayerCharacter* Player) const;
+    bool InteractFlooded(AMGPlayerCharacter* Player,B2Drain::Use Action);
+    unsigned FloodedProgress=0;
+    Flooded::Breath FloodedBreath;
+    bool bFloodedWet=false;
+    UPROPERTY(Transient) AStaticMeshActor* FloodedGear=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* FloodedRefuge=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* FloodedExit=nullptr;
+    UPROPERTY(Transient) TArray<AStaticMeshActor*> FloodedPads;
+    UPROPERTY(Transient) TArray<class UTextRenderComponent*> FloodedLabels;
     unsigned DesertTwoProgress=0;
     UPROPERTY(Transient) AStaticMeshActor* SurveyCompassCache=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* SurveyNorthPost=nullptr;

@@ -497,6 +497,17 @@ void AMGPrototypeHUD::DrawHUD()
                 DrawText(FString::Printf(TEXT("COMPASS / %s"),Directions[Bearing]),HudGreen,X+8*UiScale,Y+7*UiScale,nullptr,.82f*UiScale,false);
             }
         }
+        if(Flooded::Local(Here.X,Here.Y,Here.Z)){
+            const float X=Width*.32f,Y=Height*.035f,W=Width*.36f;
+            const bool Wet=Mission->IsFloodedWet();
+            const float Air=Mission->GetFloodedAir();
+            DrawRect(HudPanel,X,Y,W,64.f*UiScale);
+            DrawText(Wet?TEXT("FLOODED CROSSING / AIR"):TEXT("DRY REFUGE / AIR FULL"),HudGreen,X+8*UiScale,Y+5*UiScale,nullptr,.8f*UiScale,false);
+            DrawBar(this,X+8*UiScale,Y+26*UiScale,W-16*UiScale,8*UiScale,Air,Air<.25f?HudRed:HudGreen);
+            DrawText(Wet&&Air<.25f?TEXT("LOW AIR / REACH DRY EDGE"):
+                Equip&&Equip->IsItemEquipped(TEXT("OXYGEN"))?TEXT("DIVING AIR EQUIPPED"):TEXT("STANDARD AIR / DRY EDGES OPEN"),
+                FLinearColor::White,X+8*UiScale,Y+42*UiScale,nullptr,.72f*UiScale,false);
+        }
         if(Mission->IsTankEngaged()){
             const float X=Width*.38f,Y=Height*.035f,W=Width*.24f;
             DrawRect(HudPanel,X,Y,W,44.f*UiScale);

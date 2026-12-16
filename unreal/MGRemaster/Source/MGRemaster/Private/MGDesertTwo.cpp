@@ -32,7 +32,7 @@ void AMGGrayFoxMission::CreateDesertTwo(){
     Sign(FVector(54500,-840,Z+145),TEXT("SOUTH / POSTS / EAST"),90);
     Sign(FVector(55650,0,Z+250),TEXT("OLD MAST / OUT OF SERVICE"));
     Sign(FVector(57600,0,Z+160),TEXT("BUILDING 3 / EAST"));
-    Sign(FVector(58400,0,Z+160),TEXT("THRESHOLD / FURTHER ACCESS CLOSED"));
+    Sign(FVector(58400,0,Z+160),TEXT("THRESHOLD / FLOODED SERVICE WING EAST"));
     Sign(FVector(57700,0,Z+130),TEXT("BUILDING 2 / WEST"),0);
     SpawnBlock(TEXT("B2Machine"),FVector(54500,0,Z+100),FVector(1.5,1.5,3.8),false);
     for(int X:{53400,54000,55200,56200})SpawnBlock(TEXT("Station"),FVector(X,-940,Z+30),FVector(.18,.18,2.4),false);
@@ -75,7 +75,7 @@ bool AMGGrayFoxMission::InteractDesertTwo(AMGPlayerCharacter* Player,B2Drain::Us
     }
     Dialogue=Action==Use::SurveyNorth?TEXT("NORTH RIDGE: The old mast is out of service. Both routes meet east."):
         Action==Use::SurveySouth?TEXT("SOUTH POSTS: The old mast is out of service. Both routes meet east."):
-        TEXT("BUILDING 3: Further access pending. Return west through either marked route.");
+        TEXT("BUILDING 3: Flooded service wing ahead. Return west through either marked route.");
     DialogueTimeRemaining=5.f;Player->NotifyFeedback(TEXT("SURVEY / FACT RECORDED"),TEXT("select"));return true;
 }
 TArray<FString> AMGGrayFoxMission::DesertTwoNotes()const{

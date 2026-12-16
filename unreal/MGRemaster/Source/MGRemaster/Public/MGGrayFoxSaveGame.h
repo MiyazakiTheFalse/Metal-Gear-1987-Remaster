@@ -84,6 +84,8 @@ public:
     UPROPERTY(SaveGame)
     uint32 DesertTwoProgress=0;
     UPROPERTY(SaveGame)
+    uint32 FloodedProgress=0;
+    UPROPERTY(SaveGame)
     bool bB2LiftCheckpoint=false;
     UPROPERTY(SaveGame)
     bool bGameMinesOwned=false;
