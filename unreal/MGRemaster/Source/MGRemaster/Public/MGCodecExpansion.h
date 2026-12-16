@@ -1,11 +1,16 @@
 #pragma once
 #include <cstddef>
 namespace CodecExpansion {
-enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving };
-struct Evidence {bool opening=false,atCourt=false,tank=false,tankWon=false,desert=false,card4=false,roofReady=false,detectorRoom=false,detector=false,lookout=false,hindWon=false,deck=false,b2=false,b2Inside=false;};
+enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby };
+struct Evidence {bool opening=false,atCourt=false,tank=false,tankWon=false,desert=false,card4=false,roofReady=false,detectorRoom=false,detector=false,lookout=false,hindWon=false,deck=false,b2=false,b2Inside=false,works=false,worksRoof=false,hold=false,card5=false;};
 constexpr Context Select(Evidence e){
     if(e.opening)return Context::None;
     if(e.atCourt){
+        if(e.works){
+            if(e.worksRoof)return e.card5?Context::Carry:Context::Store;
+            if(e.card5)return Context::Lobby;
+            return e.hold?Context::Held:Context::Works;
+        }
         if(e.b2)return e.b2Inside?Context::B2Receiving:Context::B2Approach;
         if(e.tank)return e.tankWon?Context::TankSecure:Context::TankObserve;
         if(e.desert)return Context::DesertSurvey;
@@ -32,6 +37,11 @@ inline constexpr Record Records[]={
     {"roof.deck","SCHNEIDER: The service catwalk skirts the vents.\nSCHNEIDER: The other crossing is more exposed.","BIG BOSS: The blast suit can help in the wind.\nBIG BOSS: Keep the parachute for departure."},
     {"b2.approach","SCHNEIDER: The personnel entrance has a duty booth.\nSCHNEIDER: There's a screen on the south side.","BIG BOSS: Look like you belong, Snake.\nBIG BOSS: Keep your weapon out of sight."},
     {"b2.receiving","SCHNEIDER: You're in the receiving hall.\nSCHNEIDER: I don't know the revised interior plans.","BIG BOSS: Find the scientist. Keep your cover."},
+    {"b2.works","SCHNEIDER: They weigh every load at the west end.\nSCHNEIDER: Bay One has the hold desk.","BIG BOSS: The lift is beyond the works.\nBIG BOSS: Use the drain walk if you need to."},
+    {"b2.held","SCHNEIDER: The first bay runs round the scale.\nSCHNEIDER: You can pass it on foot.","BIG BOSS: Keep moving. Find the scientist."},
+    {"b2.store","SCHNEIDER: They issue cards across the roof.\nSCHNEIDER: The south lift takes you back down.","BIG BOSS: Check the stores. Then take the south lift."},
+    {"b2.carry","SCHNEIDER: Take the south lift beside the store.","BIG BOSS: Keep the card with you, Snake."},
+    {"b2.lobby","SCHNEIDER: Door Five is east of the lift.","BIG BOSS: Check the lower lobby. Keep your cover."},
 };
 constexpr const Record& Read(Context c){return Records[static_cast<unsigned>(c)];}
 }

@@ -175,15 +175,18 @@ void AMGPrototypeHUD::DrawHUD()
         const bool UpperZone=!OpeningZone&&Player->GetActorLocation().X>11420.;
         const bool CourtZone=Mission&&RoofJourney::Has(Mission->GetRoofJourney(),RoofJourney::AtCourt);
         const FVector SurveyAt=Player->GetActorLocation();
+        const bool WorksZone=CourtZone&&B2Drain::District(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
+        const bool WorksRoof=WorksZone&&B2Drain::Upstairs(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
+        const auto WorksFloor=WorksRoof?B2Drain::RoofFloor:B2Drain::GroundFloor;
         const bool B2Zone=CourtZone&&B2Entry::InArea(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
         const bool TankZone=CourtZone&&TankGame::InArena(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
         const bool DesertZone=CourtZone&&Desert::InSector(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
         const bool RoofZone=UpperZone&&!CourtZone&&Player->GetActorLocation().X>=17750.;
         const bool Security=!OpeningZone&&!UpperZone&&Player->GetActorLocation().X>=5600.;
         const bool Annex=!UpperZone&&!OpeningZone&&Player->GetActorLocation().X>1400.&&!Security;
-        const float Left=B2Zone?float(B2Entry::Start):TankZone?float(TankGame::Start):DesertZone?float(Desert::Start):CourtZone?23000.f:Loft?-8300.f:RoofZone?17750.f:UpperZone?float(UpperWing::MinX):OpeningZone?float(Exterior::MinX):Security?5600.f:Annex?1400.f:-1250.f;
+        const float Left=WorksZone?float(WorksFloor.X-WorksFloor.W/2):B2Zone?float(B2Entry::Start):TankZone?float(TankGame::Start):DesertZone?float(Desert::Start):CourtZone?23000.f:Loft?-8300.f:RoofZone?17750.f:UpperZone?float(UpperWing::MinX):OpeningZone?float(Exterior::MinX):Security?5600.f:Annex?1400.f:-1250.f;
         const bool Landing=Player->GetActorLocation().X>10020.f||(Mission&&Annex3::LandingOpen(Mission->GetAnnexProgress()));
-        const float Span=B2Zone?float(B2Entry::End-B2Entry::Start):TankZone?float(TankGame::End-TankGame::Start):DesertZone?float(Desert::End-Desert::Start):CourtZone?2800.f:Loft?4550.f:RoofZone?float(Roof::End-17750):UpperZone?float(UpperWing::MaxX-UpperWing::MinX):OpeningZone?float(Opening::MaxX-Exterior::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
+        const float Span=WorksZone?float(WorksFloor.W):B2Zone?float(B2Entry::End-B2Entry::Start):TankZone?float(TankGame::End-TankGame::Start):DesertZone?float(Desert::End-Desert::Start):CourtZone?2800.f:Loft?4550.f:RoofZone?float(Roof::End-17750):UpperZone?float(UpperWing::MaxX-UpperWing::MinX):OpeningZone?float(Opening::MaxX-Exterior::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
         const float Half=RoofZone?1400.f:Loft?1420.f:UpperZone?1000.f:OpeningZone?float(Opening::Half):Security?1000.f:Annex?1600.f:500.f;
         const float CentreY=RoofZone?400.f:Loft?2300.f:OpeningZone?float(Opening::CentreY):Annex?-360.f:0.f;
         auto Plot=[&](float X,float Y,float W,float D,FLinearColor Color)
@@ -195,7 +198,25 @@ void AMGPrototypeHUD::DrawHUD()
         };
         const uint32 State=Mission ? Mission->GetServiceFlags() : 0;
         const uint32 Progress=Mission?Mission->GetAnnexProgress():0;
-        if(B2Zone){
+        if(WorksZone){
+            const unsigned Flags=Mission->GetWorksProgress();
+            Plot(WorksFloor.X,0,WorksFloor.W,WorksFloor.D,FLinearColor(.15f,.25f,.28f,1.f));
+            auto WorksRect=[&](B2Drain::Rect R){Plot(R.X,R.Y,R.W,R.D,HudMuted);};
+            if(WorksRoof){
+                for(auto R:B2Drain::RoofWalls)WorksRect(R);
+                if(!B2Drain::Has(Flags,B2Drain::Card)&&SurveyAt.X>40600)
+                    Plot(B2Drain::Locker.X,B2Drain::Locker.Y,90,90,HudGreen);
+            }else{
+                for(auto R:B2Drain::GroundWalls)WorksRect(R);
+                if(!B2Drain::Has(Flags,B2Drain::Card))WorksRect(B2Drain::Shutter);
+                if(Mission->HasWorksMachine()){
+                    Plot(float(Mission->GetWorksCycle().X),0,400,340,HudAmber);
+                    Plot(B2Drain::Desk.X,B2Drain::Desk.Y,90,90,HudGreen);
+                }
+            }
+            const auto LiftControl=B2Drain::Departure(WorksRoof);
+            Plot(LiftControl.X,LiftControl.Y,110,110,HudGreen);
+        }else if(B2Zone){
             Plot((B2Entry::Start+B2Entry::End)*.5f,0,B2Entry::End-B2Entry::Start,2000,FLinearColor(.15f,.25f,.28f,1.f));
             Plot(32980,-360,360,35,HudMuted);
             Plot(B2Entry::Gate,-600,48,800,HudMuted);Plot(B2Entry::Gate,600,48,800,HudMuted);
@@ -412,6 +433,15 @@ void AMGPrototypeHUD::DrawHUD()
     }
 
     if(Mission){
+        const FVector Here=Player->GetActorLocation();
+        if(B2Drain::Ground(Here.X,Here.Y,Here.Z)&&Here.X<38000&&Mission->HasWorksMachine()){
+            const FString Status=Mission->WorksStatus();
+            if(!Status.IsEmpty()){
+                const float X=Width*.33f,Y=Height*.035f;
+                DrawRect(HudPanel,X,Y,Width*.34f,34.f*UiScale);
+                DrawText(Status,HudAmber,X+8*UiScale,Y+7*UiScale,nullptr,.79f*UiScale,false);
+            }
+        }
         if(Mission->IsTankEngaged()){
             const float X=Width*.38f,Y=Height*.035f,W=Width*.24f;
             DrawRect(HudPanel,X,Y,W,44.f*UiScale);

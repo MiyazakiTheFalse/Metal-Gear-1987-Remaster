@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "branch": "campaign/outer-heaven-continuation",
   "scope": "All gaps across the current first act and complete planned campaign. Design register remains placement authority; this is delivery and evidence tracker.",
   "statuses": [
@@ -39,7 +39,7 @@
       "basis": "Supplied Connect2Media 3.3.0 (a1) JAR, compared with the provisional campaign graph and rooftop design",
       "acceptance": "Room/event/item evidence with exact edition; no invented mandatory gates",
       "status": "partial",
-      "evidence": "docs/J2ME_ROOM_AUDIT.md and tools/test_j2me_rooms.py cover 252 populated slots, 600 resolved exits, one terminal exit, 58 pickup rows, 111 radio rows, 44 checkpoints and 75 bindings to 51 scripts. Confirmed active suit check, three distinct parachute checks and courtyard-side Card 4. Next compare actual mobile play at 7/13, 7/10, 7/26 and the three departure rooms, including saves and return variants. Entry conditions and full route order remain open.",
+      "evidence": "docs/J2ME_ROOM_AUDIT.md and tools/test_j2me_rooms.py cover 252 populated slots, 600 resolved exits, one terminal exit, 58 pickup rows, 111 radio rows, 44 checkpoints and 75 bindings to 51 scripts. Confirmed active suit check, three distinct parachute checks and courtyard-side Card 4. Next compare actual mobile play at 7/13, 7/10, 7/26 and the three departure rooms, including saves and return variants. Entry conditions and full route order remain open. Stage 11 reference tests verify the two static approach chains, north lift labels, 13/2 and the separate Card 5 locker 13/27. No playback claim.",
       "verification": "source_checked"
     },
     {
@@ -79,7 +79,7 @@
       "basis": "MSX doors + MGS1 contextual interaction",
       "acceptance": "Wrong card cannot open; earlier cards remain valid; reverse routes",
       "status": "partial",
-      "evidence": "Cards 1–3 prototype; stable Card 4–8 registry entries (unowned), exact numbered availability query. Physical later pickups/doors and persistence remain pending. Native configurable security door actor used by both opening gates; mission-authoritative unlock state disables visibility and collision; later door placement and UE validation pending. The mobile pickups for Cards 1–4 are in 1/27, 3/35, 4/30 and 1/34 respectively. See docs/J2ME_ROOM_AUDIT.md for the return route. Unified four existing numbered doors with exact card-state access and persistent two-sided labels, explicit locked prompts; Cards 1–3 checkpoint before ownership/geometry mutation, failed save preserves cache, Transfer 047 validates opening flags. Card 4 catalogue and design identify separate courtyard room 1/34 via 1/12; physical placement and later cards gated on landing/source verification. Portable regression authored; UE pending. Separate roof detector room, selected-item departure to distinct courtyard sector, corridor and Card 4 room, validated additive checkpoint and provisional reversible maintenance access. Source event conditions, actual parachute animation and native UE verification pending. See docs/ROOF_JOURNEY_DESIGN.md.",
+      "evidence": "Cards 1–5 have physical pickup sites in source. Doors use Cards 1, 2, 3 and 5. Card 4 has a courtyard pickup. The supplied edition places them at 1/27, 3/35, 4/30, 1/34 and 13/27. Return from the court remains independent of collecting Card 4. Card 5 persists across the return circuit and opens Door 05. Cards 6–8 remain unowned catalogue entries. See docs/J2ME_ROOM_AUDIT.md, docs/ROOF_JOURNEY_DESIGN.md and docs/B2_DRAINAGE.md. Native checks remain open.",
       "verification": "source_checked"
     },
     {
@@ -211,8 +211,8 @@
       "basis": "MSX capture + MGS1 prison scene",
       "acceptance": "Actual inventory retained; safe scene/skip; no arbitrary equipment grant",
       "status": "partial",
-      "evidence": "Terminal and checkpoint",
-      "verification": "unverified"
+      "evidence": "Existing inventory snapshot before level travel and fade at the cell. Full scene planned. See cin.03.capture.",
+      "verification": "source_checked"
     },
     {
       "id": "PRISON",
@@ -223,8 +223,8 @@
       "basis": "MSX wall discovery; MGS sound feedback",
       "acceptance": "Different wall acoustics, readable physical action, preserve accessible interaction",
       "status": "partial",
-      "evidence": "Existing breach and dialogue",
-      "verification": "unverified"
+      "evidence": "The rescue, breach and lift interactions update the scene after a successful checkpoint write. See cin.04.fox for the caption and posture change. Acoustic and native checks remain open.",
+      "verification": "source_checked"
     },
     {
       "id": "GUNNER",
@@ -364,7 +364,7 @@
       "basis": "MSX radio + MGS codec presentation",
       "acceptance": "Contacts at appropriate milestones; repeatable intel, no premature spoiler",
       "status": "partial",
-      "evidence": "Two contextual channels Signature authority design: docs/BIG_BOSS_AUTHORITY_DESIGN.md. Early attributed HQ strip and separate factual objective, portable source-gated order policy and tests; no late events activated or source sequence assumed.  Ten new paired contextual conversations (20 alternatives) for rooftop, courtyard, desert and Tank. Stable IDs and pure selection rules; no new unsupported channels or spoilers. Master script coverage register required. Four B2 contextual call variants and four officer captions, tracked in dialogue register. Cinematic slate and shot-by-shot draft bible (32 proposed scene records across s01-s17 plus Transfer 047) linked to structured register and dialogue CSV; all unimplemented beats remain planned, exact source order/engine capture pending.",
+      "evidence": "The two established channels have 17 paired manual contexts, including five for the works and roof. See data/codec_expansion.csv, MGCodecExpansion.h and docs/BIG_BOSS_AUTHORITY_DESIGN.md. The four personnel captions and lane sightline cue use separate events. The cinematic map links draft and source lines. Late scenes and native presentation remain open.",
       "verification": "source_checked"
     },
     {
@@ -439,8 +439,8 @@
       "basis": "MSX B2 progression",
       "acceptance": "Safe alcoves and alternate route, Card 5 physical pickup",
       "status": "partial",
-      "evidence": "Portable rules",
-      "verification": "unverified"
+      "evidence": "Stage 11 source in docs/B2_DRAINAGE.md. Moving proxy, safe bays, optional durable hold, longer drain, north ascent, rooftop loop, south descent, physical Card 5 and Door 05. Portable clearance, motion and rollback tests. Encounter identity, bypass legality, native collision and performance still need verification.",
+      "verification": "source_checked"
     },
     {
       "id": "B2",
@@ -453,9 +453,9 @@
         "CODEC"
       ],
       "basis": "MSX labyrinth + MGS2 industrial interiors",
-      "acceptance": "Door and trap cues, reversible lift, communication recovery",
+      "acceptance": "Door and trap cues, lift return route, communication recovery",
       "status": "partial",
-      "evidence": " Receiving hall and identity checkpoint source prototype; drainage, Card 5, Dozer and further interior pending.",
+      "evidence": "Receiving connects through drainage and the north lift to the separate roof store. Use the south lift to return. The lower lobby after Door 05 is the current boundary. Next map B2 interior, antenna, Card 6 and the false lead before opening the next floor.",
       "verification": "source_checked"
     },
     {
@@ -604,8 +604,8 @@
       "basis": "MGS1 restraint and MGSV handoff",
       "acceptance": "Safe/skip-equivalent sequences, original performances; no lost rewards",
       "status": "partial",
-      "evidence": "12-second subtitle opening",
-      "verification": "unverified"
+      "evidence": "docs/CUTSCENE_IMPLEMENTATION.md locates 32 proposed scenes, checks source hooks and separates seven presentation prototypes from gameplay-only events and unbound designs. cin.11.dozer runs in world. Native footage and late-event evidence outstanding.",
+      "verification": "source_checked"
     },
     {
       "id": "ART",
@@ -632,7 +632,7 @@
       "basis": "MGS alert/codec and boss motif language",
       "acceptance": "Permission-cleared recorded/created assets, mix, captions and engine proof",
       "status": "partial",
-      "evidence": "30 generated placeholder cue definitions, including separate water splashes; final ambient mix and voices pending.",
+      "evidence": "The feedback generator defines 63 placeholder cues, including separate water splashes and four original works cues. The latter are registered in the content manifest. WAV generation checked. Native import, mix, ambience and voices pending.",
       "verification": "source_checked"
     },
     {

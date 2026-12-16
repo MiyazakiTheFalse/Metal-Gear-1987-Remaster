@@ -148,11 +148,18 @@ class ReferenceEdition(unittest.TestCase):
             self.assertEqual(int.from_bytes(group[start:start+2], "big"), size+2)
             return group[start+4:start+4+size].decode("utf-8")
 
-        for message, words in [(48, "STRONG WINDS"), (207, "WIND"), (228, "WINDS"),
+        for message, words in [(116, "ELLEN"), (117, "DAUGHTER"), (135, "LADDER"),
+                               (138, "FOXHOUND"), (139, "100 FLOORS"), (140, "SECOND FLOOR"),
+                               (243, "NORTH"), (244, "SOUTH"), (48, "STRONG WINDS"), (207, "WIND"), (228, "WINDS"),
                                (239, "BASEMENT"), (240, "SECOND FLOOR"), (241, "ROOF")]:
             self.assertIn(words, label(message))
         for room, column, message, keyword in [
                 ((7, 13), 0, 207, "WIND"), ((7, 26), 1, 231, "DETECTOR"),
+                ((13, 0), 2, 243, "HIGHER"), ((8, 30), 2, 244, "LOWER"),
+                ((8, 28), 0, 209, "JAM"), ((9, 4), 3, 260, "VLAD"),
+                ((9, 7), 4, 265, "JENNIFER"), ((11, 2), 0, 210, "TRUCK"),
+                ((14, 1), 0, 211, "LEFT"), ((14, 28), 4, 270, "DUCK"),
+                ((15, 0), 0, 212, "ABORT"), ((15, 7), 3, 264, "BIG BOSS"),
                 ((7, 10), 3, 256, "HIND D"), ((2, 7), 3, 255, "MACHINEGUN KID")]:
             candidate, = [c for c in self.rooms[room]["radio"] if c["column"] == column]
             self.assertEqual(candidate["base_message_id"], message)
@@ -161,7 +168,8 @@ class ReferenceEdition(unittest.TestCase):
                 (46, 0, (4, 35), "BLAST SUIT"), (53, 0, (2, 30), "PARACHUTE"),
                 (52, 0, (7, 26), "DETECTOR"), (56, 0, (1, 27), "CARD 1"),
                 (56, 1, (3, 35), "CARD 2"), (56, 2, (4, 30), "CARD 3"),
-                (56, 3, (1, 34), "CARD 4")]:
+                (56, 3, (1, 34), "CARD 4"), (56, 4, (13, 27), "CARD 5"),
+                (51, 0, (8, 28), "ANTENNA"), (56, 5, (10, 28), "CARD 6")]:
             slots = [key for key, room in self.rooms.items() for p in room["pickups"]
                      if (p["type"], p["variant"]) == (kind, variant)]
             self.assertEqual(slots, [location])
@@ -206,6 +214,35 @@ class ReferenceEdition(unittest.TestCase):
                     self.assertIn((group, dst), [(p["group"], p["slot"]) for p in exits])
         self.assertIn((6, 2), [(p["group"], p["slot"]) for p in self.rooms[7, 13]["exits"]])
         self.assertEqual(self.rooms[7, 10]["actor_types"], [80])
+
+    def test_building_two_static_links(self):
+        # Static exits are candidates. No claim that either route is open in play.
+        for route in [
+            [(5,5),(8,3),(8,0),(8,1),(8,2)],
+            [(8,3),(8,4),(8,5),(8,2)],
+            [(8,2),(12,2),(12,3),(13,0),(13,5),(13,3),(13,2),(13,27)],
+            [(13,27),(13,2),(13,6),(13,28),(12,1),(12,0),(8,30),(8,6),(8,3)],
+            [(8,4),(8,28),(8,4)],
+            [(12,0),(10,31),(10,6),(10,7),(10,4),(10,5),(10,28),(10,5),(10,2),(12,2)],
+            [(15,4),(15,0),(15,1),(15,2),(15,3),(15,5),(15,6),(15,7),(17,0),(17,1),(17,2),(99,3)],
+            [(13,27),(13,2),(13,4),(13,5),(13,1),(12,3),(12,2),(8,2)],
+        ]:
+            for a,b in zip(route,route[1:]):
+                self.assertIn(b,[(e["group"],e["slot"]) for e in self.rooms[a]["exits"]],a)
+        self.assertEqual(self.rooms[8,1]["actor_types"],[79])
+        self.assertEqual(self.rooms[13,27]["pickups"],[{"type":56,"variant":4,"x":72,"y":40}])
+        self.assertEqual(len(self.rooms[13,27]["exits"]),1)
+        pos=0
+        for index in range(34):
+            start=pos+6
+            end=start+int.from_bytes(self.save_table[pos+4:start],"big")
+            if index in (20,23,27,29,31,33):
+                pair,label={20:([8,3],b"1F Entrance"),23:([12,2],b"North Elevator 1F"),
+                            27:([12,3],b"North Elevator R"),29:([12,1],b"South Elevator R"),
+                            31:([12,0],b"South Elevator 1F"),33:([12,0],b"South Elevator B1")}[index]
+                self.assertEqual(self.report["checkpoints"][index]["to"],pair)
+                self.assertIn(label,self.save_table[start:end])
+            pos=end+5
 
     def test_capture_transfer_and_event_guards(self):
         self.assertIn({"script": 9, "mode": 2, "guard_flag": 71}, self.rooms[1, 11]["events"])

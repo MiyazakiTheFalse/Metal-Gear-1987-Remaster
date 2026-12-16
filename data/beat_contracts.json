@@ -2005,6 +2005,147 @@
       "test_evidence": [
         "tools/test_b2_entry.cpp"
       ]
+    },
+    {
+      "id": "b2.works",
+      "kind": "encounter",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Let a machine define passing space. Preserve a longer alternative.",
+      "trigger": "Admitted and local on 1F, sightline cue only when visible",
+      "action": "Observe, pass via a bay, hold the west scale or take the drain",
+      "visual": {
+        "foreshadow": "Striped plate, blade lift and numbered bays",
+        "impact": "Observe, pass via a bay, hold the west scale or take the drain",
+        "aftermath": "The held hull stays in bay 01 with room to pass"
+      },
+      "audio": {
+        "origin": "Double note, motor, reverse and stop",
+        "response": "Local action and phase changes",
+        "non_audio_equivalent": "World marks, caption and interaction prompt"
+      },
+      "timing": {
+        "start_event": "Admitted and local on 1F, sightline cue only when visible",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Only a manual hold during the west stop can save Parked. The cue grants nothing.",
+        "persistence": "Parked survives return. A transient cycle idles away from the lane.",
+        "ai_knowledge": "Local clock and occupancy only. No tracking across rooms."
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Resource-free traversal",
+        "Repeat and failure checks",
+        "Native playtest pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.lift",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Connect the decks in a return loop. North goes up and south goes down.",
+      "trigger": "Face the north control on 1F or the south control on the roof",
+      "action": "E/X while standing with equipment closed",
+      "visual": {
+        "foreshadow": "North and south lift signs with destinations",
+        "impact": "E/X while standing with equipment closed",
+        "aftermath": "Arrive facing the issue route or numbered door"
+      },
+      "audio": {
+        "origin": "Existing confirmation and refusal cues",
+        "response": "Local action and phase changes",
+        "non_audio_equivalent": "World marks, caption and interaction prompt"
+      },
+      "timing": {
+        "start_event": "Face the north control on 1F or the south control on the roof",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Validate support, travel, save and fade. Restore the transform on failure.",
+        "persistence": "OnRoof chooses the landing. The anchor is independent of arbitrary saved coordinates.",
+        "ai_knowledge": "Local clock and occupancy only. No tracking across rooms."
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Resource-free traversal",
+        "Repeat and failure checks",
+        "Native playtest pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.issue",
+      "kind": "pickup",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Keep the physical reward separate from the machine.",
+      "trigger": "Reach the issue locker on the roof",
+      "action": "E/X to take Card 5",
+      "visual": {
+        "foreshadow": "Door 05 seen below, single labelled store above",
+        "impact": "E/X to take Card 5",
+        "aftermath": "Numbered shutter opens on 1F"
+      },
+      "audio": {
+        "origin": "Pickup feedback",
+        "response": "Local action and phase changes",
+        "non_audio_equivalent": "World marks, caption and interaction prompt"
+      },
+      "timing": {
+        "start_event": "Reach the issue locker on the roof",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "AMGEquipmentPickup and mission flag roll back together. Door uses exact bit 5.",
+        "persistence": "Rebuild card ownership before equipped IDs. Restore without duplicating the locker.",
+        "ai_knowledge": "Local clock and occupancy only. No tracking across rooms."
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Resource-free traversal",
+        "Repeat and failure checks",
+        "Native playtest pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

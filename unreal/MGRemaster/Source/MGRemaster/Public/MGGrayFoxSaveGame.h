@@ -67,6 +67,11 @@ public:
     uint32 TankProgress=0;
     UPROPERTY(SaveGame)
     bool bB2Admitted=false;
+    // Additive schema 2. Prior saves have no works milestones or lift journey.
+    UPROPERTY(SaveGame)
+    uint32 B2Works=0;
+    UPROPERTY(SaveGame)
+    bool bB2LiftCheckpoint=false;
     UPROPERTY(SaveGame)
     bool bGameMinesOwned=false;
     UPROPERTY(SaveGame)

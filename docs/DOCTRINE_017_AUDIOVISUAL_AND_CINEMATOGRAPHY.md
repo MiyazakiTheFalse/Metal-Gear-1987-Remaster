@@ -20,4 +20,7 @@ Target quality gates: test 720p and 1080p with both shoulders, readable text, no
 [Doctrine 023](DOCTRINE_023_CHARACTER_PRODUCTION.md) is the character-specific asset and performance gate. [Solid Snake's performance contract](SOLID_SNAKE_PERFORMANCE.md) and [boss roster](../data/boss_performance_contracts.json) govern distinct models, motion, state binding, audio, rights and actual engine sign-off.
 
 ## Cinematic production bible
+
+[Implementation map](CUTSCENE_IMPLEMENTATION.md) links scene IDs to actual event locations and lists missing bindings.
+
 Use [CUTSCENE_BIBLE.md](CUTSCENE_BIBLE.md) and [cutscene_register.json](../data/cutscene_register.json) as the current proposed slate and shot/script contract. All scene additions require stable ID, source or adaptation justification, event trigger, shots, dialogue, assets, handoff and skip/reload acceptance. Prefer in-world staging over forced control. Run `python tools/validate_cutscene_register.py`; native footage and source verification remain separate gates.

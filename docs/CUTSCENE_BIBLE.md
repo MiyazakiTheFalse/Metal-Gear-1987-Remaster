@@ -2,7 +2,9 @@
 
 **Production specification · 16 December 2026 · PC-first**
 
-This is the authoritative proposed cinematic slate and scene script, not a claim that the whole campaign has been built. The existing 12-second opening, capture transition, Fox caption, Transfer 047 insert, parachute fade and personnel check are source prototypes; all additional blocking, dialogue and shots are authored drafts pending review. Use the machine-readable [cutscene register](../data/cutscene_register.json) for stable IDs and production state. The [dialogue register](../data/cutscene_dialogue.csv) includes every scripted line below; use those IDs in the master narrative register. Original-edition dialogue and exact causal order require source playback, especially s12–s17. Do not add invented scenes just to imitate later MGS.
+**[Open the implementation map](CUTSCENE_IMPLEMENTATION.md)** for location, event, C++ owner, persisted result, outstanding work and a specific test for every scene. [Stage 11 route](B2_DRAINAGE.md) and [line evidence](../data/cutscene_dialogue.csv) accompany it.
+
+The slate covers all 32 proposed sequences. Seven have some presentation in C++. The capture event saves the transfer and fades in on arrival. Its full scene is still planned. Use the machine-readable [cutscene register](../data/cutscene_register.json) for stable IDs and production state. The [dialogue register](../data/cutscene_dialogue.csv) includes every scripted line below; use those IDs in the master narrative register. Original-edition dialogue and exact causal order require source playback, especially s12–s17. Do not add invented scenes just to imitate later MGS.
 
 ## Directorial language
 
@@ -24,7 +26,7 @@ Full cinematic: trigger only on validated source event and safe position; commit
 | cin.03.capture | s03 | The door closes | full | planned | 13 |
 | cin.04.fox | s04 | Gray Fox | in_world | source_prototype | 8 |
 | cin.05.quay | s05 | A way out | in_world | planned | 6 |
-| cin.opt.047 | optional | Transfer 047 — departure and return | in_world | source_prototype | 6 |
+| cin.opt.047 | optional | Transfer 047 — departure and return | full | source_prototype | 10 |
 | cin.06.shoot | s06 | Shoot Gunner — recognition | in_world | planned | 5 |
 | cin.06.armoury | s06 | The recovered equipment | in_world | planned | 5 |
 | cin.07.uniform | s07 | The uniform | in_world | planned | 5 |
@@ -34,7 +36,7 @@ Full cinematic: trigger only on validated source event and safe position; commit
 | cin.09.descent | s09 | Parachute departure | transition | source_prototype | 8 |
 | cin.10.tank | s10 | An unequal confrontation | in_world | planned | 6 |
 | cin.10.entry | s10 | Personnel inspection | in_world | source_prototype | 1.2 |
-| cin.11.dozer | s11 | Bulldozer — industrial pressure | in_world | planned | 5 |
+| cin.11.dozer | s11 | Bulldozer — industrial pressure | in_world | source_prototype | 5 |
 | cin.12.impostor | s12 | The wrong man | full | planned | 11 |
 | cin.12.fire | s12 | Fire Trooper | in_world | planned | 3 |
 | cin.12.madnar | s12 | Madnar's condition | full | planned | 15 |
@@ -54,6 +56,8 @@ Full cinematic: trigger only on validated source event and safe position; commit
 
 ## Script and shot breakdown
 
+<a id="cin-01-insertion"></a>
+
 ### cin.01.insertion — Operation Intrude N313
 
 **Stage / mode / status:** s01 · full · source_prototype. **Trigger:** New campaign; briefing not yet complete. **Purpose:** Orient the player; absence of Gray Fox creates the mission's central question.
@@ -71,13 +75,15 @@ Full cinematic: trigger only on validated source event and safe position; commit
 - `cin.01.insertion.l03` **Big Boss:** Snake, this is Operation Intrude N313. Find Gray Fox.
 - `cin.01.insertion.l04` **Snake:** Understood. I'll find a way inside.
 
-**Handoff / skip / persistence:** Existing E/X skip and timed end converge at Brief; follow-on HQ shoreline guidance. Improve save-before-completion semantics in native cinematic adapter.
+**Handoff / skip / persistence:** E/X, timeout and missing camera converge on FinishOpeningIntro. A failed write gives control back with a warning. Brief remains in memory until a later successful checkpoint. An earlier save may replay the opening.
 
 **Production needs:** Snake infiltration rig, shore, distant fortress, camera anchors, radio/subtitles. **Basis:** MGOpeningCampaign.cpp::GetOpeningIntroText; existing 12-second prototype; proposed shot refinements.
 
+<a id="cin-02-prisoner"></a>
+
 ### cin.02.prisoner — A missing operative
 
-**Stage / mode / status:** s02 · in_world · source_prototype. **Trigger:** First eligible prisoner rescue in B1. **Purpose:** Make rescue an intelligence relationship, not just a reward.
+**Stage / mode / status:** s02 · in_world · source_prototype. **Trigger:** Interact with the fixed security-wing informant after Gate 1 while Opening::Intel is unset. **Purpose:** Make rescue an intelligence relationship, not just a reward.
 
 | Beat | Seconds | Camera | Blocking / action | Sound |
 |---|---:|---|---|---|
@@ -88,13 +94,15 @@ Full cinematic: trigger only on validated source event and safe position; commit
 
 - `cin.02.prisoner.l01` **Prisoner:** They moved a FOXHOUND operative to the secret cells.
 
-**Handoff / skip / persistence:** Intel remains in log after rescue; no compulsory camera lock.
+**Handoff / skip / persistence:** Commit Intel before the six-second caption and target removal. A failed write keeps the informant available. The opening log recalls the information. This encounter is separate from rank rescues.
 
 **Production needs:** Prisoner reaction and speech pose. **Basis:** MGOpeningCampaign.cpp prisoner caption; camera/blocking draft.
 
+<a id="cin-03-capture"></a>
+
 ### cin.03.capture — The door closes
 
-**Stage / mode / status:** s03 · full · planned. **Trigger:** Source-appropriate capture trigger; durable confiscation snapshot. **Purpose:** Shift the player's relationship with their equipment; never imply a preventable death or invented choice.
+**Stage / mode / status:** s03 · full · planned. **Trigger:** Use the transfer point after the opening prerequisites, clear of alert, and save the confiscation snapshot before travel. **Purpose:** Shift the player's relationship with their equipment; never imply a preventable death or invented choice.
 
 | Beat | Seconds | Camera | Blocking / action | Sound |
 |---|---:|---|---|---|
@@ -111,6 +119,8 @@ Full cinematic: trigger only on validated source event and safe position; commit
 **Handoff / skip / persistence:** Existing capture saves before level transition; planned scene only after success. Skip/reload produces identical confiscation and prison anchor. No gameplay penalty for skip.
 
 **Production needs:** Capture staging, guard rig, cell, inventory-independent blocking. **Basis:** MGOpeningCampaign.cpp capture transition; full capture scene draft; original trigger playback pending.
+
+<a id="cin-04-fox"></a>
 
 ### cin.04.fox — Gray Fox
 
@@ -131,9 +141,11 @@ Full cinematic: trigger only on validated source event and safe position; commit
 
 **Production needs:** Fox rig, seated pose, restrained speech, accessible captions. **Basis:** MGGrayFoxMission.cpp existing rescue caption; extra dialogue provisional.
 
+<a id="cin-05-quay"></a>
+
 ### cin.05.quay — A way out
 
-**Stage / mode / status:** s05 · in_world · planned. **Trigger:** First successful service lift/quay departure; validated existing escape state. **Purpose:** Show industrial machinery as a functional place, reward player autonomy.
+**Stage / mode / status:** s05 · in_world · planned. **Trigger:** First successful freight lift interaction after reaching the quay and completing the exit breach. **Purpose:** Show industrial machinery as a functional place, reward player autonomy.
 
 | Beat | Seconds | Camera | Blocking / action | Sound |
 |---|---:|---|---|---|
@@ -148,22 +160,30 @@ Full cinematic: trigger only on validated source event and safe position; commit
 
 **Production needs:** Lift motion, machinery, ambient crossfade. **Basis:** Tideworks and existing escape routes; optional remake connective moment.
 
+<a id="cin-opt-047"></a>
+
 ### cin.opt.047 — Transfer 047 — departure and return
 
-**Stage / mode / status:** optional · in_world · source_prototype. **Trigger:** Player voluntarily accepts the existing optional transfer. **Purpose:** Preserve this independent route and its cast without making it mandatory.
+**Stage / mode / status:** optional · full · source_prototype. **Trigger:** A second lift interaction opts into Transfer 047. The camera insert begins on first entry into the freight yard. **Purpose:** Preserve this independent route and its cast without making it mandatory.
 
 | Beat | Seconds | Camera | Blocking / action | Sound |
 |---|---:|---|---|---|
-| 1 | 3 | Use current Transfer 047 insert camera only at its actual authored trigger | Establish route or personnel; respect local progression | Existing freight ambience |
-| 2 | 3 | Return to pawn camera | Keep existing captions and dialogue authored in FreightMode | Local room tone |
+| 1 | 4 | Move in from the yard towards the cab | Show Len at work and let the cab settle | Brake, then radio at one second |
+| 2 | 2.5 | Close view of the manifest | The name becomes legible | Paper at four seconds |
+| 3 | 3.5 | Return to the cab | Len looks up, then return the camera to the pawn | Radio at 6.5 seconds |
 
 **Script**
 
-No new spoken dialogue. Let action and sound carry the moment.
+- `cin.opt.047.l01` **Caption:** [Lift brake engages]
+- `cin.opt.047.l02` **Len:** They told you this was a rescue operation?
+- `cin.opt.047.l03` **Vale:** That's my name.
+- `cin.opt.047.l04` **Len:** Then why did they send it to me yesterday?
 
-**Handoff / skip / persistence:** Existing FreightMode camera insert and checkpoint return remain authoritative; no invented replacement script or mission gate. Import exact existing FreightMode dialogue register into this scene before cinematic revision.
+**Handoff / skip / persistence:** The insert runs up to ten seconds. Space, gamepad A, movement after neutral or a lost subject returns to the pawn. Only FileOutcome can save the independent outcome. Further dialogue remains in FreightMode.
 
-**Production needs:** Existing freight camera, Vale/Len cast and optional mode assets. **Basis:** FreightMode.cpp camera insert; existing dialogue remains in master register. Optional; existing separate mode, not an additional required campaign stage.
+**Production needs:** Existing freight camera, Vale/Len cast and optional mode assets. **Basis:** FreightMode.cpp BeginManifest and FrameManifest, FreightManifest.h ManifestShot. Optional mode with its own camera. The campaign can continue without this transfer.
+
+<a id="cin-06-shoot"></a>
 
 ### cin.06.shoot — Shoot Gunner — recognition
 
@@ -182,6 +202,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 
 **Production needs:** Boss performance contract, native face/pose, safe camera bounds. **Basis:** Comparative original boss; dialogue invented; source and timing pending.
 
+<a id="cin-06-armoury"></a>
+
 ### cin.06.armoury — The recovered equipment
 
 **Stage / mode / status:** s06 · in_world · planned. **Trigger:** Existing recovery transaction succeeds. **Purpose:** Make regained agency tangible without generic inventory montage.
@@ -198,6 +220,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 **Handoff / skip / persistence:** Never reveal transmitter by cinematic unless its source discovery event is verified; existing inventory and clue logic authoritative.
 
 **Production needs:** Equipment handling, generic pouch animation. **Basis:** Recovery and unwanted transmitter mechanics; order unresolved.
+
+<a id="cin-07-uniform"></a>
 
 ### cin.07.uniform — The uniform
 
@@ -216,6 +240,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 
 **Production needs:** Outfit rig, wardrobe animation. **Basis:** Original uniform mechanic with MGS3-inspired context; remake line.
 
+<a id="cin-08-kid"></a>
+
 ### cin.08.kid — Machinegun Kid — a change of pace
 
 **Stage / mode / status:** s08 · in_world · planned. **Trigger:** First actual encounter engagement. **Purpose:** Contrast personality and tempo with Shoot Gunner; preserve fair warning.
@@ -232,6 +258,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 **Handoff / skip / persistence:** No attack or invulnerability granted by scene; skip simply omits optional line.
 
 **Production needs:** Boss rig, gesture, barracks staging. **Basis:** Original boss; new line and performance draft.
+
+<a id="cin-09-roof"></a>
 
 ### cin.09.roof — The horizon
 
@@ -250,6 +278,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 
 **Production needs:** Weather, roof materials, view composition. **Basis:** Remake environmental transition; preserve existing roof route.
 
+<a id="cin-09-hind"></a>
+
 ### cin.09.hind — Hind D — an interruption
 
 **Stage / mode / status:** s09 · in_world · planned. **Trigger:** First local aircraft warning when player reaches lookout. **Purpose:** Make scale felt without stealing sight of danger.
@@ -266,6 +296,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 **Handoff / skip / persistence:** No forced victory or film-only damage; keep detector, departure and Card 4 separate.
 
 **Production needs:** Aircraft mesh, rotor, spatial audio, actual attack cue. **Basis:** Hind candidate 7/10; source placement/requirement unverified.
+
+<a id="cin-09-descent"></a>
 
 ### cin.09.descent — Parachute departure
 
@@ -285,6 +317,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 
 **Production needs:** Parachute rig, roof-to-ground geography, landing animation. **Basis:** MGRoofJourney.cpp transfer; J2ME 7/14 to 1/13 candidate, conditions provisional.
 
+<a id="cin-10-tank"></a>
+
 ### cin.10.tank — An unequal confrontation
 
 **Stage / mode / status:** s10 · in_world · planned. **Trigger:** First view of vehicle post from safe threshold. **Purpose:** Let machinery dominate the composition; the player observes before committing.
@@ -301,6 +335,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 **Handoff / skip / persistence:** No cinematic hit, no camera takeover, no invented combat solution in dialogue.
 
 **Production needs:** Tank mesh, track animation, terrain and yard sound. **Basis:** MGTankArena.cpp course prototype; original encounter relation comparative.
+
+<a id="cin-10-entry"></a>
 
 ### cin.10.entry — Personnel inspection
 
@@ -319,22 +355,26 @@ No new spoken dialogue. Let action and sound carry the moment.
 
 **Production needs:** Booth attendant performance, shutter motion, existing caption. **Basis:** MGB2Entry.cpp and data/b2_officer_dialogue.csv.
 
+<a id="cin-11-dozer"></a>
+
 ### cin.11.dozer — Bulldozer — industrial pressure
 
-**Stage / mode / status:** s11 · in_world · planned. **Trigger:** First safe sightline of the moving obstacle, not arbitrary room entry. **Purpose:** Make the machine a coherent part of B2's infrastructure.
+**Stage / mode / status:** s11 · in_world · source_prototype. **Trigger:** First unobstructed view towards the unparked machine from the safe 1F lane entrance while clear of alert. **Purpose:** Make the machine a coherent part of B2's infrastructure.
 
 | Beat | Seconds | Camera | Blocking / action | Sound |
 |---|---:|---|---|---|
 | 1 | 3 | Player camera from safe entrance | Moving silhouette and safe refuge read before danger | Motor rhythm and environmental warning |
-| 2 | 2 | No cinematic cut | Player controls movement; encounter state owns motion | Industrial ambience |
+| 2 | 2 | No cinematic cut | The player keeps control while the machine follows its own cycle | Industrial ambience |
 
 **Script**
 
-No new spoken dialogue. Let action and sound carry the moment.
+- `cin.11.dozer.l01` **Caption:** [Bulldozer lane. Three numbered passing bays.]
 
-**Handoff / skip / persistence:** No gate, reward or hazard timing from movie; source-verified encounter and Card 5 stay separate.
+**Handoff / skip / persistence:** The sightline cue is optional and once per loaded world. The player can walk away immediately. The scale desk owns the saved hold and the separate roof locker owns Card 5.
 
-**Production needs:** Vehicle rig, drainage, warning cues. **Basis:** Original comparative Bulldozer; exact B2 route pending.
+**Production needs:** Instanced vehicle and blade proxy, three marked bays, four generated sound cues and text equivalents. Native presentation pending. **Basis:** MGB2Drainage.cpp TickDrainage and B2_DRAINAGE.md. Static room links support the junction. The machine and access predicates remain provisional.
+
+<a id="cin-12-impostor"></a>
 
 ### cin.12.impostor — The wrong man
 
@@ -356,6 +396,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 
 **Production needs:** Impostor and Snake performances, safe staging. **Basis:** Comparative original false lead; dialogue and order provisional.
 
+<a id="cin-12-fire"></a>
+
 ### cin.12.fire — Fire Trooper
 
 **Stage / mode / status:** s12 · in_world · planned. **Trigger:** Actual safe encounter introduction. **Purpose:** Show distinct opponent silhouette and environment before danger.
@@ -371,6 +413,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 **Handoff / skip / persistence:** Only observed encounter cue; no frozen player during danger.
 
 **Production needs:** Boss rig, distinct motion and original audio. **Basis:** Original boss; remake line, order subject to audit.
+
+<a id="cin-12-madnar"></a>
 
 ### cin.12.madnar — Madnar's condition
 
@@ -393,6 +437,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 
 **Production needs:** Madnar/Snake rig, laboratory/cell staging. **Basis:** Comparative Madnar/Ellen dependency; original remake wording.
 
+<a id="cin-12-brad"></a>
+
 ### cin.12.brad — The BRADs
 
 **Stage / mode / status:** s12 · in_world · planned. **Trigger:** First safe actual encounter reveal. **Purpose:** Establish difference between human guards and engineered opponents.
@@ -409,6 +455,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 **Handoff / skip / persistence:** Do not add an invented mandatory cinematic or equipment requirement.
 
 **Production needs:** BRAD rigs, silhouette and state-driven audio. **Basis:** Comparative boss identity; actual source room and gate pending.
+
+<a id="cin-12-resistance"></a>
 
 ### cin.12.resistance — A voice from inside
 
@@ -427,6 +475,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 **Handoff / skip / persistence:** Separate actual introductions at verified triggers; never imply they join simultaneously. Skip still records earned contact. These are optional first-call lines, not a mandatory camera scene.
 
 **Production needs:** Codec portrait, original voice, contact-list UI. **Basis:** Doctrine 015; frequencies/prisoner dependencies unverified.
+
+<a id="cin-13-ellen"></a>
 
 ### cin.13.ellen — Ellen
 
@@ -448,6 +498,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 
 **Production needs:** Ellen and Snake rig, accessible rescue blocking. **Basis:** Comparative Ellen rescue dependency; exact original route and dialogue pending.
 
+<a id="cin-13-madnar_return"></a>
+
 ### cin.13.madnar_return — The promise
 
 **Stage / mode / status:** s13 · full · planned. **Trigger:** Return to actual Madnar interaction after validated Ellen rescue. **Purpose:** Reward action with earned knowledge, not arbitrary compliance.
@@ -468,6 +520,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 
 **Production needs:** Madnar, Snake, source-verified briefing prop. **Basis:** Comparative rescue-to-cooperation sequence; technical clue blocked pending source.
 
+<a id="cin-14-false_order"></a>
+
 ### cin.14.false_order — A discrepancy
 
 **Stage / mode / status:** s14 · codec · planned. **Trigger:** Verified original contradictory-order event, actual evidence and reversible route available. **Purpose:** Earn the player's doubt without announcing a twist.
@@ -483,6 +537,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 **Handoff / skip / persistence:** Candidate line only; exact original order and consequence source-gated. Physical facts remain truthful, no forced delay or new gate.
 
 **Production needs:** Existing HQ strip, Codec transcript, normal cues. **Basis:** BIG_BOSS_AUTHORITY_DESIGN.md, candidate s14 only.
+
+<a id="cin-15-duck"></a>
 
 ### cin.15.duck — Coward Duck — the people in the room
 
@@ -501,6 +557,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 
 **Production needs:** Hostages, boss performance, clear silhouettes. **Basis:** Comparative original hostage encounter; new line provisional.
 
+<a id="cin-15-escape_intel"></a>
+
 ### cin.15.escape_intel — The way out
 
 **Stage / mode / status:** s15 · in_world · planned. **Trigger:** Verified prisoner rescue with escape clue. **Purpose:** Plant usable, repeatable escape knowledge without spoiling the end.
@@ -517,6 +575,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 **Handoff / skip / persistence:** Actual source-mapped escape directions must replace placeholder; no invented route; save clue independently of hearing.
 
 **Production needs:** Prisoner rig, persistent log. **Basis:** Comparative escape intelligence; exact speaker/route pending.
+
+<a id="cin-16-tx55"></a>
 
 ### cin.16.tx55 — TX-55 revealed
 
@@ -535,6 +595,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 **Handoff / skip / persistence:** No automatic sabotage. Only source-mapped real actions and verified sequence advance; skip returns same safe state.
 
 **Production needs:** TX-55 rig, lab scale, collision-safe anchors. **Basis:** Comparative TX-55 reveal; exact order with final prisoner unverified.
+
+<a id="cin-16-prisoner_reveal"></a>
 
 ### cin.16.prisoner_reveal — The final prisoner
 
@@ -555,6 +617,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 
 **Production needs:** Prisoner, Snake facial performance, factual log. **Basis:** Doctrine 015 / signature authority design; blocked pending source playback.
 
+<a id="cin-17-final_order"></a>
+
 ### cin.17.final_order — The order that must not be obeyed
 
 **Stage / mode / status:** s17 · codec · planned. **Trigger:** Actual source-mapped final directive and available legitimate continuation. **Purpose:** Make the familiar command channel itself the dramatic device.
@@ -571,6 +635,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 **Handoff / skip / persistence:** Example line only. No fake quit dialog, no intercepted real controls, no forced dwell or requirement to listen. Persist source event; silence only after verified refusal/reveal. May precede s16 if source demands.
 
 **Production needs:** Existing interface, repeatable transcript, actual route. **Basis:** BIG_BOSS_AUTHORITY_DESIGN.md; original final order comparative; trigger/order pending.
+
+<a id="cin-17-confront"></a>
 
 ### cin.17.confront — Big Boss
 
@@ -591,6 +657,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 
 **Production needs:** Big Boss and Snake rigs, facial animation, collision-safe arena. **Basis:** Comparative original finale; remake wording; source mapping pending.
 
+<a id="cin-17-escape"></a>
+
 ### cin.17.escape — The escape begins
 
 **Stage / mode / status:** s17 · transition · planned. **Trigger:** Verified irreversible countdown transaction after correct preceding state. **Purpose:** Let the real emergency be distinct from the earlier false order.
@@ -607,6 +675,8 @@ No new spoken dialogue. Let action and sound carry the moment.
 **Handoff / skip / persistence:** Timer starts on actual playable handoff, not movie duration; skip/reload cannot shorten or reset countdown exploitably. Checkpoint before irreversible timer.
 
 **Production needs:** Emergency lighting, timer HUD, original audio. **Basis:** Source escape sequence pending; BIG_BOSS_AUTHORITY_DESIGN.md.
+
+<a id="cin-17-epilogue"></a>
 
 ### cin.17.epilogue — Beyond the fortress
 

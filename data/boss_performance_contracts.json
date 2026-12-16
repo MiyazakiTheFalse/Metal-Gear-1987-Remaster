@@ -115,14 +115,14 @@
       "model": "Tall blunt industrial silhouette, articulated blade and track assembly; distinct from Tank",
       "motion": "Blade motion before advance, deliberate pauses, reverse; keep collision within silhouette",
       "audio": "Diesel-like original synthesis, hydraulic movement and load change; no human speech by default",
-      "phase": "Advance only on valid route; pause visible; exact blade collision check",
+      "phase": "Visible warning, advance, scale stop, reverse warning, return, rest. Yield on obstruction. Whole hull encloses the blade.",
       "guardrail": "No fabricated operator backstory",
       "model_status": "Brief",
       "animation_status": "Brief",
       "voice_status": "Brief",
       "sound_status": "Brief",
-      "runtime_status": "Portable policy only",
-      "approval": "No final asset or packaged evidence"
+      "runtime_status": "MGB2Drainage.cpp uses a local works cycle, marked passing bays, a swept hull and a voluntary stop. Native test pending.",
+      "approval": "Source proxy only. Final rig, blade precision, audio mix and packaged evidence pending."
     },
     {
       "id": "boss.fire_trooper",

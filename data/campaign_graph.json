@@ -180,25 +180,24 @@
       ],
       "layout": "Survey field, supply road, Tank yard and personnel inspection into a separate B2 receiving hall.",
       "recovery": "Truck resupply; return to B1",
-      "status": "Source prototype through B2 receiving; eastern interior remains closed.",
+      "status": "Source prototype through the inspection to receiving and the works entrance.",
       "source_room": null,
       "verification": "Unverified"
     },
     {
       "id": "s11",
       "zone": "B2 1F / roof",
-      "intent": "Drainage, Bulldozer, increased security",
+      "intent": "Read the vehicle lane or use drainage, take the north lift and find Card 5",
       "requires": [
         "s10"
       ],
       "awards": [
-        "card5",
-        "boss_dozer"
+        "card5"
       ],
-      "layout": "Cover, drainage, moving sensors and rooftop stores",
-      "recovery": "Lift hub and safe resource reserve",
-      "status": "Design only",
-      "source_room": null,
+      "layout": "1F lane with three passing bays and parallel drain walk, north lift, roof plant loop, separate issue store, south lift, Door 05 and lower lobby",
+      "recovery": "North lift up, south lift down, either route west. No consumables required.",
+      "status": "Source prototype through the lower lobby. Machine hold is optional pending route verification. Moving sensors and original timing remain open.",
+      "source_room": "8/3, 8/1 candidate, 8/2, 12/2, 12/3, 13/2, 13/27, 13/6, 13/28, 12/1, 12/0 and 8/30",
       "verification": "Unverified"
     },
     {

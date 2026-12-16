@@ -214,18 +214,18 @@
       "pressure": "3/5",
       "narrative": "Renewed pressure",
       "entry_requirements": [
-        "b2_access",
-        "grenade_launcher"
+        "b2_access"
       ],
       "earned": [
-        "card5",
+        "card5"
+      ],
+      "optional": [
         "boss_dozer"
       ],
-      "optional": [],
-      "challenge": "Drainage and moving encounter; safe lift hub",
+      "challenge": "Cross the works or follow the drain, find the separate roof store",
       "learning": "Read movement rhythm, plan retreat",
       "metagame": "Access expands rather than damage inflation",
-      "recovery": "Pre-fight reserve and alternative return",
+      "recovery": "Walk back, retry a hold or use either path without consumables",
       "verification": "Unverified"
     },
     {

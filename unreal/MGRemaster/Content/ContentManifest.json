@@ -421,6 +421,30 @@
       "type": "SoundWave",
       "extension": ".uasset",
       "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/works_double",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/works_reverse",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/works_motor",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/works_stop",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
     }
   ],
   "optional": {

@@ -39,3 +39,17 @@ BIG BOSS: Keep your weapon out of sight.","Source implemented","unreal/MGRemaste
 "b2.receiving.sch","s10","B2 receiving","Manual call; actual location","Schneider","120.79","SCHNEIDER: You're in the receiving hall.
 SCHNEIDER: I don't know the revised interior plans.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
 "b2.receiving.hq","s10","B2 receiving","Manual call; actual location","Big Boss","120.85","BIG BOSS: Find the scientist. Keep your cover.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.works.sch","s11","Drainage 1F","Lane active, manual call","Schneider","120.79","SCHNEIDER: They weigh every load at the west end.
+SCHNEIDER: Bay One has the hold desk.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.works.hq","s11","Drainage 1F","Lane active, manual call","Big Boss","120.85","BIG BOSS: The lift is beyond the works.
+BIG BOSS: Use the drain walk if you need to.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.held.sch","s11","Drainage 1F","Machine held, manual call","Schneider","120.79","SCHNEIDER: The first bay runs round the scale.
+SCHNEIDER: You can pass it on foot.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.held.hq","s11","Drainage 1F","Machine held, manual call","Big Boss","120.85","BIG BOSS: Keep moving. Find the scientist.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.store.sch","s11","B2 roof","Before Card 5, manual call","Schneider","120.79","SCHNEIDER: They issue cards across the roof.
+SCHNEIDER: The south lift takes you back down.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.store.hq","s11","B2 roof","Before Card 5, manual call","Big Boss","120.85","BIG BOSS: Check the stores. Then take the south lift.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.carry.sch","s11","B2 roof","Card 5 collected, manual call","Schneider","120.79","SCHNEIDER: Take the south lift beside the store.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.carry.hq","s11","B2 roof","Card 5 collected, manual call","Big Boss","120.85","BIG BOSS: Keep the card with you, Snake.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.lobby.sch","s11","Drainage 1F","Card 5 collected, manual call","Schneider","120.79","SCHNEIDER: Door Five is east of the lift.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
+"b2.lobby.hq","s11","Drainage 1F","Card 5 collected, manual call","Big Boss","120.85","BIG BOSS: Check the lower lobby. Keep your cover.","Source implemented","unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"

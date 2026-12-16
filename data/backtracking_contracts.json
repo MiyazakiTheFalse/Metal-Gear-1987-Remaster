@@ -414,6 +414,32 @@
         "resources_spent": null,
         "wrong_turns": null
       }
+    },
+    {
+      "id": "bt.b2.issue",
+      "type": "progression",
+      "from": "b2.north_lift",
+      "to": "b2.card5_store",
+      "trigger": "Manual north lift journey from 1F",
+      "reward": "Physical Card 5 opens the lower lobby",
+      "change": "Held vehicle stays parked. Card persists separately.",
+      "signpost": "Door 05 and matching issue-store signs",
+      "return_path": "South lift beside the store, then either ground path west",
+      "status": "Source prototype, UE pending",
+      "tests": [
+        "Both ground branches",
+        "Both roof paths",
+        "No optional hold",
+        "Failed save and reload"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
     }
   ]
 }

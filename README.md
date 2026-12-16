@@ -22,7 +22,11 @@ PC-first, console-oriented modern 3D remake of the supplied Connect2Media **J2ME
 
 ## Current continuous source route
 
-Fresh game now starts with a skippable 12-second briefing, perimeter infiltration and physical equipment acquisition, then captures Snake and hands over to the existing prison slice. After Shoot Gunner the utility wing leads to Machinegun Kid, the parachute store and two reversible roof bridges. Equip the blast suit to cross through exhaust and wind or use the sheltered route. The [lookout](docs/ROOFTOP_TRAVERSAL_DESIGN.md) is the current endpoint. The [mobile audit](docs/J2ME_ROOM_AUDIT.md) documents the three descent checks and the separate courtyard route to Card 4. Existing checkpoints resume; press F10 twice to back up the existing checkpoint and start a new campaign. [Continuity, tests and remaining gaps](docs/OPENING_TO_MACHINEGUN_KID.md). Native UE build and actual gameplay remain unverified.
+[Scene implementation map](docs/CUTSCENE_IMPLEMENTATION.md) · [Shot and script bible](docs/CUTSCENE_BIBLE.md) · [Building 2 works](docs/B2_DRAINAGE.md)
+
+The source route goes from the coast through capture, the cells, quay, annex, barracks, rooftop and courtyard to the desert and personnel inspection. From receiving, take the works lane or follow the drain grilles. Use the north lift with E/X, collect Card 5 in the roof store, then use the south lift to return to Door 05. The lower lobby is the current eastern limit. The optional Transfer 047 begins with a second interaction at the quay lift. The [source audit](docs/J2ME_ROOM_AUDIT.md) distinguishes static evidence from provisional placement. UE 5.9 compilation and playtesting remain open.
+
+Existing checkpoints resume. Press F10 twice within five seconds to back up the current checkpoint and start a fresh campaign. See [early route tests](docs/OPENING_TO_MACHINEGUN_KID.md).
 
 ## Implemented in source
 

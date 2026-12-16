@@ -3546,12 +3546,13 @@
       "arrival": {
         "entry": "Successful personnel inspection",
         "safe_observation": "Protected approach or receiving-side egress",
-        "first_goal": "Enter receiving hall, eastern boundary closed",
+        "first_goal": "Follow the works sign east or return to the personnel shutter",
         "landmark": "Receiving sign and return shutter"
       },
       "topology": {
         "adjacency": [
-          "b2.personnel_approach"
+          "b2.personnel_approach",
+          "b2.drainage"
         ],
         "gates": [
           "Tank victory and owned worn enemy uniform; calm, holstered, stationary, clear local inspection"
@@ -3614,6 +3615,562 @@
       ],
       "test_evidence": [
         "tools/test_b2_entry.cpp"
+      ]
+    },
+    {
+      "id": "b2.drainage",
+      "stage": "B2 1F works entrance",
+      "beat_ids": [
+        "b2.works"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "Receiving east opening at X 34200",
+        "safe_observation": "Drain grilles and lane mouth",
+        "first_goal": "Reach north lift",
+        "landmark": "Drain grilles and lane mouth"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.receiving",
+          "b2.weighbridge",
+          "b2.north_lift"
+        ],
+        "gates": [
+          "Open mouth after personnel admission"
+        ],
+        "choices": [
+          "Choose the protected drain walk or the lane",
+          "Return via b2.receiving"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Drain grilles and lane mouth",
+        "reveal": "Unobstructed view of the machine from safety",
+        "spatial_readability": "Choose the protected drain walk or the lane"
+      },
+      "audio": {
+        "sources": [
+          "Works cycle and spatial cues"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Drain grilles and lane mouth"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Stay clear of the moving lane"
+      },
+      "timing": {
+        "trigger": "Receiving east opening at X 34200",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Reverse via b2.receiving. Retry the interaction locally."
+      },
+      "tests": [
+        "Choose the protected drain walk or the lane",
+        "Return from both directions",
+        "Reload after success and failed writes"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.weighbridge",
+      "stage": "B2 1F lane",
+      "beat_ids": [
+        "b2.works"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "First bay beside X 35200",
+        "safe_observation": "Scale stripes and numbered bays",
+        "first_goal": "Cross to the east or hold the dozer on its scale",
+        "landmark": "Scale stripes and numbered bays"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.drainage",
+          "b2.north_lift"
+        ],
+        "gates": [
+          "Direct works lane via three passing bays"
+        ],
+        "choices": [
+          "Use a passing bay, hold at west dwell or return to the drain",
+          "Return via b2.drainage"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Scale stripes and numbered bays",
+        "reveal": "Three recesses visible from the west",
+        "spatial_readability": "Use a passing bay, hold at west dwell or return to the drain"
+      },
+      "audio": {
+        "sources": [
+          "Works cycle and spatial cues"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Scale stripes and numbered bays"
+        ],
+        "exposure_windows": [
+          "1.6 s warning and 2.4 s west dwell"
+        ],
+        "pressure": "Machine yields on obstruction, never advances through a player"
+      },
+      "timing": {
+        "trigger": "First bay beside X 35200",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Reverse via b2.drainage. Retry the interaction locally."
+      },
+      "tests": [
+        "Use a passing bay, hold at west dwell or return to the drain",
+        "Return from both directions",
+        "Reload after success and failed writes"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.north_lift",
+      "stage": "B2 1F lift junction",
+      "beat_ids": [
+        "b2.lift"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "North ascent at (38200, 520) and south return at (38200, −300)",
+        "safe_observation": "Paired landing marks and door 05",
+        "first_goal": "Reach the roof issue store",
+        "landmark": "Paired landing marks and door 05"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.drainage",
+          "b2.weighbridge",
+          "b2.roof_loop",
+          "b2.lower_lobby"
+        ],
+        "gates": [
+          "Staggered drain walk, independent of the dozer",
+          "Time a crossing or hold the machine on the scale",
+          "North control goes up only. The return arrives from the south lift."
+        ],
+        "choices": [
+          "Lift, inspect closed door or return west",
+          "Return via b2.drainage"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Paired landing marks and door 05",
+        "reveal": "North up to roof. South arrivals only.",
+        "spatial_readability": "Lift, inspect closed door or return west"
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Paired landing marks and door 05"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Stand clear of console"
+      },
+      "timing": {
+        "trigger": "Junction at X 38200",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Reverse via b2.drainage. Retry the interaction locally."
+      },
+      "tests": [
+        "Lift, inspect closed door or return west",
+        "Return from both directions",
+        "Reload after success and failed writes"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.roof_loop",
+      "stage": "B2 Roof plant",
+      "beat_ids": [
+        "b2.lift"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "North lift upstairs, Z 589",
+        "safe_observation": "Petrol bands, plant island",
+        "first_goal": "Circle the plant towards the issue store",
+        "landmark": "Petrol bands, plant island"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.south_lift",
+          "b2.card5_store"
+        ],
+        "gates": [
+          "Manual north lift after destination validation and successful checkpoint"
+        ],
+        "choices": [
+          "Take either side of the plant to the store or the south control",
+          "Return via b2.south_lift"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Petrol bands, plant island",
+        "reveal": "Paths merge at X 40320",
+        "spatial_readability": "Two routes converge at the east junction. The south lift is on the store side of the plant."
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Petrol bands, plant island"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Roof perimeter remains closed"
+      },
+      "timing": {
+        "trigger": "North lift upstairs, Z 589",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Return on the south lift, with or without Card 5."
+      },
+      "tests": [
+        "Follow either path to the south control with the locker untouched",
+        "Return from both directions",
+        "Reload after success and failed writes"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.south_lift",
+      "stage": "B2 roof south lift",
+      "beat_ids": [
+        "b2.lift"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "South console (40320, −820) on the roof",
+        "safe_observation": "Store junction, east of the plant",
+        "first_goal": "Descend to 1F",
+        "landmark": "South lift sign"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.roof_loop",
+          "b2.north_lift"
+        ],
+        "gates": [
+          "Descent after landing and save validation. No Card 5 requirement."
+        ],
+        "choices": [
+          "Return to 1F",
+          "Go back to the store"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Stripe to south console",
+        "reveal": "1F exit beside Door 05",
+        "spatial_readability": "The north arrival has no down control."
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "South lift waiting area"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Stand clear of console"
+      },
+      "timing": {
+        "trigger": "Manual interaction beside the south control",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Retry from the same spot on failure. Ride the north lift again from 1F if the card was missed."
+      },
+      "tests": [
+        "Come back with and without Card 5",
+        "Fail descent and retry",
+        "Reload downstairs and check the upper loop remains reachable"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.card5_store",
+      "stage": "B2 Roof issue store",
+      "beat_ids": [
+        "b2.issue"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "Single east doorway at X 40600",
+        "safe_observation": "Issue 05 console",
+        "first_goal": "Collect Card 5 deliberately",
+        "landmark": "Issue 05 console"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.roof_loop"
+        ],
+        "gates": [
+          "Both sides of the plant lead to a single store entrance"
+        ],
+        "choices": [
+          "Take the card or return later",
+          "Return via b2.roof_loop"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Issue 05 console",
+        "reveal": "Door 05 is downstairs",
+        "spatial_readability": "Take the card or return later"
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Issue 05 console"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "No duplicate card or remote pickup"
+      },
+      "timing": {
+        "trigger": "Single east doorway at X 40600",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Reverse via b2.roof_loop. Retry the interaction locally."
+      },
+      "tests": [
+        "Take the card or return later",
+        "Return from both directions",
+        "Reload after success and failed writes"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.lower_lobby",
+      "stage": "B2 1F lower lobby",
+      "beat_ids": [
+        "b2.issue"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "See B2_DRAINAGE.md for static evidence and provisional UE dimensions.",
+      "arrival": {
+        "entry": "Door 05 at X 38600",
+        "safe_observation": "Numbered signs on both sides",
+        "first_goal": "Confirm access and keep west return",
+        "landmark": "Numbered signs on both sides"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.north_lift"
+        ],
+        "gates": [
+          "Admission and the exact card recovered at the roof locker"
+        ],
+        "choices": [
+          "Enter and return after collecting Card 5",
+          "Return via b2.north_lift"
+        ],
+        "camera_clearance": "Both shoulders and native collision pending"
+      },
+      "visual": {
+        "forewarning": "Numbered signs on both sides",
+        "reveal": "Closed wall at X 39600",
+        "spatial_readability": "Enter and return after collecting Card 5"
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Numbered signs on both sides"
+        ],
+        "exposure_windows": [
+          "No timed input required"
+        ],
+        "pressure": "Next sector unavailable"
+      },
+      "timing": {
+        "trigger": "Door 05 at X 38600",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint"
+        ],
+        "recovery": "Reverse via b2.north_lift. Retry the interaction locally."
+      },
+      "tests": [
+        "Enter and return after collecting Card 5",
+        "Return from both directions",
+        "Reload after success and failed writes"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "tools/test_j2me_rooms.py",
+        "docs/B2_DRAINAGE.md"
       ]
     }
   ]

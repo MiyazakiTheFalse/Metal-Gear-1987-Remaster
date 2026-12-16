@@ -54,7 +54,7 @@
           "text": "Understood. I'll find a way inside."
         }
       ],
-      "handoff": "Existing E/X skip and timed end converge at Brief; follow-on HQ shoreline guidance. Improve save-before-completion semantics in native cinematic adapter.",
+      "handoff": "E/X, timeout and missing camera converge on FinishOpeningIntro. A failed write gives control back with a warning. Brief remains in memory until a later successful checkpoint. An earlier save may replay the opening.",
       "assets": "Snake infiltration rig, shore, distant fortress, camera anchors, radio/subtitles",
       "source": "MGOpeningCampaign.cpp::GetOpeningIntroText; existing 12-second prototype; proposed shot refinements",
       "notes": ""
@@ -65,7 +65,7 @@
       "title": "A missing operative",
       "mode": "in_world",
       "status": "source_prototype",
-      "trigger": "First eligible prisoner rescue in B1",
+      "trigger": "Interact with the fixed security-wing informant after Gate 1 while Opening::Intel is unset",
       "purpose": "Make rescue an intelligence relationship, not just a reward",
       "shots": [
         {
@@ -88,7 +88,7 @@
           "text": "They moved a FOXHOUND operative to the secret cells."
         }
       ],
-      "handoff": "Intel remains in log after rescue; no compulsory camera lock.",
+      "handoff": "Commit Intel before the six-second caption and target removal. A failed write keeps the informant available. The opening log recalls the information. This encounter is separate from rank rescues.",
       "assets": "Prisoner reaction and speech pose",
       "source": "MGOpeningCampaign.cpp prisoner caption; camera/blocking draft",
       "notes": ""
@@ -99,7 +99,7 @@
       "title": "The door closes",
       "mode": "full",
       "status": "planned",
-      "trigger": "Source-appropriate capture trigger; durable confiscation snapshot",
+      "trigger": "Use the transfer point after the opening prerequisites, clear of alert, and save the confiscation snapshot before travel",
       "purpose": "Shift the player's relationship with their equipment; never imply a preventable death or invented choice",
       "shots": [
         {
@@ -194,7 +194,7 @@
       "title": "A way out",
       "mode": "in_world",
       "status": "planned",
-      "trigger": "First successful service lift/quay departure; validated existing escape state",
+      "trigger": "First successful freight lift interaction after reaching the quay and completing the exit breach",
       "purpose": "Show industrial machinery as a functional place, reward player autonomy",
       "shots": [
         {
@@ -226,29 +226,56 @@
       "id": "cin.opt.047",
       "stage": "optional",
       "title": "Transfer 047 — departure and return",
-      "mode": "in_world",
+      "mode": "full",
       "status": "source_prototype",
-      "trigger": "Player voluntarily accepts the existing optional transfer",
+      "trigger": "A second lift interaction opts into Transfer 047. The camera insert begins on first entry into the freight yard",
       "purpose": "Preserve this independent route and its cast without making it mandatory",
       "shots": [
         {
-          "seconds": 3,
-          "camera": "Use current Transfer 047 insert camera only at its actual authored trigger",
-          "action": "Establish route or personnel; respect local progression",
-          "sound": "Existing freight ambience"
+          "seconds": 4,
+          "camera": "Move in from the yard towards the cab",
+          "action": "Show Len at work and let the cab settle",
+          "sound": "Brake, then radio at one second"
         },
         {
-          "seconds": 3,
-          "camera": "Return to pawn camera",
-          "action": "Keep existing captions and dialogue authored in FreightMode",
-          "sound": "Local room tone"
+          "seconds": 2.5,
+          "camera": "Close view of the manifest",
+          "action": "The name becomes legible",
+          "sound": "Paper at four seconds"
+        },
+        {
+          "seconds": 3.5,
+          "camera": "Return to the cab",
+          "action": "Len looks up, then return the camera to the pawn",
+          "sound": "Radio at 6.5 seconds"
         }
       ],
-      "dialogue": [],
-      "handoff": "Existing FreightMode camera insert and checkpoint return remain authoritative; no invented replacement script or mission gate. Import exact existing FreightMode dialogue register into this scene before cinematic revision.",
+      "dialogue": [
+        {
+          "id": "cin.opt.047.l01",
+          "speaker": "Caption",
+          "text": "[Lift brake engages]"
+        },
+        {
+          "id": "cin.opt.047.l02",
+          "speaker": "Len",
+          "text": "They told you this was a rescue operation?"
+        },
+        {
+          "id": "cin.opt.047.l03",
+          "speaker": "Vale",
+          "text": "That's my name."
+        },
+        {
+          "id": "cin.opt.047.l04",
+          "speaker": "Len",
+          "text": "Then why did they send it to me yesterday?"
+        }
+      ],
+      "handoff": "The insert runs up to ten seconds. Space, gamepad A, movement after neutral or a lost subject returns to the pawn. Only FileOutcome can save the independent outcome. Further dialogue remains in FreightMode.",
       "assets": "Existing freight camera, Vale/Len cast and optional mode assets",
-      "source": "FreightMode.cpp camera insert; existing dialogue remains in master register",
-      "notes": "Optional; existing separate mode, not an additional required campaign stage."
+      "source": "FreightMode.cpp BeginManifest and FrameManifest, FreightManifest.h ManifestShot. Optional mode with its own camera.",
+      "notes": "The campaign can continue without this transfer."
     },
     {
       "id": "cin.06.shoot",
@@ -542,8 +569,8 @@
       "stage": "s11",
       "title": "Bulldozer — industrial pressure",
       "mode": "in_world",
-      "status": "planned",
-      "trigger": "First safe sightline of the moving obstacle, not arbitrary room entry",
+      "status": "source_prototype",
+      "trigger": "First unobstructed view towards the unparked machine from the safe 1F lane entrance while clear of alert",
       "purpose": "Make the machine a coherent part of B2's infrastructure",
       "shots": [
         {
@@ -555,14 +582,20 @@
         {
           "seconds": 2,
           "camera": "No cinematic cut",
-          "action": "Player controls movement; encounter state owns motion",
+          "action": "The player keeps control while the machine follows its own cycle",
           "sound": "Industrial ambience"
         }
       ],
-      "dialogue": [],
-      "handoff": "No gate, reward or hazard timing from movie; source-verified encounter and Card 5 stay separate.",
-      "assets": "Vehicle rig, drainage, warning cues",
-      "source": "Original comparative Bulldozer; exact B2 route pending",
+      "dialogue": [
+        {
+          "id": "cin.11.dozer.l01",
+          "speaker": "Caption",
+          "text": "[Bulldozer lane. Three numbered passing bays.]"
+        }
+      ],
+      "handoff": "The sightline cue is optional and once per loaded world. The player can walk away immediately. The scale desk owns the saved hold and the separate roof locker owns Card 5.",
+      "assets": "Instanced vehicle and blade proxy, three marked bays, four generated sound cues and text equivalents. Native presentation pending.",
+      "source": "MGB2Drainage.cpp TickDrainage and B2_DRAINAGE.md. Static room links support the junction. The machine and access predicates remain provisional.",
       "notes": ""
     },
     {

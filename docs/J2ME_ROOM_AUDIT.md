@@ -1,6 +1,6 @@
-# Building 1 in the mobile edition
+# Building 1 and Building 2 in the supplied edition
 
-The supplied Connect2Media v3.3.0 (a1) data supports **wearing the blast suit against wind**. It also places the **detector on the roof** and **Card 4 in a separate room off the courtyard**. Keep those rewards distinct. The current [rooftop prototype](ROOFTOP_TRAVERSAL_DESIGN.md) ends at the lookout. Its two bridges, speed limits and exhaust are design decisions pending playback. The unsupported parachute bridge gate has been removed; departure remains closed.
+The supplied Connect2Media v3.3.0 (a1) data supports **wearing the blast suit against wind**. It also places the **detector on the roof** and **Card 4 in a separate room off the courtyard**. Keep those rewards distinct. The current [rooftop prototype](ROOFTOP_TRAVERSAL_DESIGN.md) continues via the courtyard to Building 2. Its two bridges, speed limits and exhaust are design decisions pending playback. The unsupported parachute bridge gate has been removed; departure now uses an explicit selection and a validated destination.
 
 ## Evidence for the route
 
@@ -29,7 +29,11 @@ The roof exit table has two chains from slot 13 to the detector in 26. One goes 
 | 7/6 | 74 | +84 | [93, 441) | +443 → 1/8 |
 | 7/5 | 75 | +84 | [93, 441) | +443 → 1/7 |
 
-Each transfer sits **outside** the immediately preceding conditional block. The decoder does not simulate other control flow, damage, failure or saving. A nearby equipment check cannot establish a mandatory bridge gate or a safe jump. No new gate or automatic transfer has been added.
+Each transfer sits **outside** the immediately preceding conditional block. The decoder does not simulate other control flow, damage, failure or saving. A nearby equipment check cannot establish a mandatory bridge gate or a safe jump. The current source uses a manually selected parachute and a reversible return.
+
+## Building 2 and the roof store
+
+The [Building 2 route table](B2_DRAINAGE.md) and the private test `test_building_two_static_links` record the two 1F approach chains, distinct north lift checkpoints and both roof directions. Pickup 56 variant 4 resolves to Card 5 at 13/27. The actor type at 8/1 is a candidate. This audit cannot establish a compulsory encounter, the exact drainage geometry or a specific tool requirement.
 
 ## Reproduce locally
 
@@ -41,7 +45,7 @@ python tools/audit_j2me_rooms.py $env:MG_J2ME_ARCHIVE --manifest
 python -m unittest discover -s tools -p test_j2me_rooms.py
 ```
 
-Omit `--manifest` for counts alone. The optional `content/j2me_rooms_v1.json` stays ignored. The archive, bytecode, assets, text and local manifest stay off GitHub. Without the environment variable the synthetic tests run and the four private integration tests skip.
+Omit `--manifest` for counts alone. The optional `content/j2me_rooms_v1.json` stays ignored. The archive, bytecode, assets, text and local manifest stay off GitHub. Without the environment variable the synthetic tests run and the private integration tests skip.
 
 | Input | SHA-256 |
 |---|---|
@@ -66,3 +70,11 @@ The [loader trace](J2ME_BYTECODE_FINDINGS.md), [room reader](../tools/audit_j2me
 1. Enter 7/13 with the suit stowed and selected. Compare movement, contact availability and whether re-entry repeats the event.
 2. Trace the path from 7/10 to the detector and record which exit state returns after pickup.
 3. At each of the three departure rooms compare a stowed and selected parachute. Record the destination, retained equipment, failure behaviour and restart point. Reload at the courtyard and check both legs to the Card 4 room.
+
+## Lift directions and later scene evidence
+
+The room lookup for 13/0 points to English message 243 and the one for 8/30 to 244. These describe ascent on the north lift and descent on the south lift. Checkpoints 27, 29 and 31 match the relevant landings. Although a reverse port exists at the north lift, using it to descend would contradict this guidance. The [works prototype](B2_DRAINAGE.md) models the two directions separately.
+
+Room 8/28 holds the antenna (51, variant 0) and radio row 209. Room 10/28 holds Card 6 (56, variant 5). Check the south basement arrival at 10/31, the routes from 10/6 to 10/5 and the north lift at 10/2. The room graph alone does not establish access requirements. The private tests check both items against the English labels.
+
+The [later scene entries](CUTSCENE_IMPLEMENTATION.md#unbound-proposals) distinguish radio references, text identifiers, room actors, event bindings and actual implemented events. In particular, the apparent final directive at 15/0 is earlier on the static route than the 15/5 → 15/6 checkpoint. Retain provisional stage IDs until a playthrough establishes when each call is available. The east-room encounter at 14/28 and the paired actors at 9/4 have edition-specific names. Confirm identity and sequence before binding them.

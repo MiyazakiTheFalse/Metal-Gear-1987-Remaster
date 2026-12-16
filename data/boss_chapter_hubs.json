@@ -158,27 +158,27 @@
       "zone": "B2 drainage / service approach",
       "purpose": "Spatial pressure before deeper access; contrast vehicle weight with Snake's agility.",
       "requires": [
-        "grenade_launcher"
+        "b2_access"
       ],
-      "award": [
+      "award": [],
+      "optional_award": [
         "boss_dozer"
       ],
-      "optional_award": [],
-      "spokes": "Safe alcoves, visible advancing lane and reversibility; replenish before commitment.",
+      "spokes": "Three bays, west scale hold and longer drain walk. North lift remains available by either route.",
       "intro": {
         "id": "boss.bulldozer.intro",
-        "direction": "Mechanism starts from visible distance; terse radio context optional.",
-        "control": "retain; optional authored safe cinematic later",
+        "direction": "cin.11.dozer, one caption on safe first sight. Phase warnings stay in gameplay.",
+        "control": "Retain camera and movement",
         "commit": "none"
       },
       "outro": {
         "id": "boss.bulldozer.outro",
-        "direction": "Mechanical halt and passage opens toward lift and Card 5 store.",
-        "control": "retain; optional safe scene later",
-        "commit": "gameplay milestone first; no scene-owned reward"
+        "direction": "Held at west stop after a manual request. The player passes through the first bay.",
+        "control": "Retain camera and movement",
+        "commit": "Parked only. Card 5 remains in the rooftop locker."
       },
-      "return_path": "Return to B2 entry and reserve.",
-      "status": "Portable AI",
+      "return_path": "South lift to 1F then west via the lane or the drain.",
+      "status": "Source prototype. Hold optional pending original route verification.",
       "verification": "Unverified"
     },
     {
@@ -361,7 +361,6 @@
       "b2_access"
     ],
     "s11": [
-      "boss_dozer",
       "card5"
     ],
     "s12": [

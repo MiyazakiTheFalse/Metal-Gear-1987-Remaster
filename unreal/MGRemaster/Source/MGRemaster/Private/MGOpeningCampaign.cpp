@@ -153,6 +153,10 @@ void AMGGrayFoxMission::TickOpening(float Dt,AMGPlayerCharacter* Player){
         TickMercenaryStore(Player);
     }
     if(IntroRemaining>0.f){
+        if(!IsValid(OpeningCamera)){
+            FinishOpeningIntro(Player);
+            return;
+        }
         const float Before=IntroRemaining;
         IntroRemaining=FMath::Max(0.f,IntroRemaining-FMath::Max(0.f,Dt));
         if(Before>8.f&&IntroRemaining<=8.f&&IsValid(OpeningCamera)){
@@ -310,14 +314,14 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
             Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / CACHE RETAINED"),TEXT("denied"));
         return true;
     }
-    OpeningProgress=Next;
-    E->SetOpeningCards(Opening::Has(Next,Opening::Card1),Opening::Has(Next,Opening::Card2));
-    if(I==RescuePrisoner){
-        Dialogue=TEXT("PRISONER: They moved a FOXHOUND operative to the secret cells.");
-        DialogueTimeRemaining=6.f;
-    }else Player->NotifyFeedback(I==PickupPistol?TEXT("HANDGUN / OPEN WEAPON WINDOW TO EQUIP"):
-        I==CardOne?(Opening::Gate1(Next)?TEXT("CARD 1 / FIRST GATE OPEN"):TEXT("CARD 1 / LOCATE WEAPON CACHE")):I==CardTwo?TEXT("CARD 2 / TRANSFER ACCESS"):TEXT("RATION ACQUIRED"),TEXT("select"));
+    // cin.02.prisoner is the fixed intel station, separate from the rank sites.
+    if(I!=RescuePrisoner)return false;
+    if(!Keycards::Commit(OpeningProgress,Next,[&]{return SaveOpening(Player);})){
+        Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / SPEAK AGAIN"),TEXT("denied"));
+        return true;
+    }
+    Dialogue=TEXT("PRISONER: They moved a FOXHOUND operative to the secret cells.");
+    DialogueTimeRemaining=6.f;
     RefreshOpening();
-    if(!SaveOpening(Player))Player->NotifyFeedback(TEXT("CHECKPOINT WRITE FAILED"),TEXT("denied"));
     return true;
 }

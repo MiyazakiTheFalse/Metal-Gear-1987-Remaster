@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "scope": "Post-capture Snake world, coarse physical portal abstraction; opening is a separate authored mode transition (opening_route.json), optional Vale separate. Not full J2ME topology.",
+  "scope": "Post-capture Snake world, coarse physical portal abstraction; opening is a separate authored mode transition (opening_route.json), optional Vale separate. Not full J2ME topology. B2 mask bit 0 represents valid passage and bit 1 represents Card 5. Lift edges model a successful voluntary journey. The physical check repeats on re-entry. B2 has one upward journey at the north console and one downward journey at the south console. Both share the 1F junction.",
   "rooms": [
     "prison.snake_cell",
     "prison.gray_fox_cell",
@@ -31,7 +31,14 @@
     "desert.supply_road",
     "desert.vehicle_post",
     "b2.personnel_approach",
-    "b2.receiving"
+    "b2.receiving",
+    "b2.drainage",
+    "b2.weighbridge",
+    "b2.north_lift",
+    "b2.roof_loop",
+    "b2.south_lift",
+    "b2.card5_store",
+    "b2.lower_lobby"
   ],
   "edges": [
     {
@@ -843,6 +850,246 @@
       ],
       "kind": "physical",
       "evidence": "Abstract access after valid admission; actual inward passage rechecks uniform, outward release unconditional"
+    },
+    {
+      "id": "portal.b2.receiving.b2.drainage.out",
+      "from": "b2.receiving",
+      "to": "b2.drainage",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Open mouth after personnel admission"
+    },
+    {
+      "id": "portal.b2.receiving.b2.drainage.back",
+      "from": "b2.drainage",
+      "to": "b2.receiving",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Open mouth after personnel admission"
+    },
+    {
+      "id": "portal.b2.drainage.b2.weighbridge.out",
+      "from": "b2.drainage",
+      "to": "b2.weighbridge",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Direct works lane via three passing bays"
+    },
+    {
+      "id": "portal.b2.drainage.b2.weighbridge.back",
+      "from": "b2.weighbridge",
+      "to": "b2.drainage",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Direct works lane via three passing bays"
+    },
+    {
+      "id": "portal.b2.drainage.b2.north_lift.out",
+      "from": "b2.drainage",
+      "to": "b2.north_lift",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Staggered drain walk, independent of the dozer"
+    },
+    {
+      "id": "portal.b2.drainage.b2.north_lift.back",
+      "from": "b2.north_lift",
+      "to": "b2.drainage",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Staggered drain walk, independent of the dozer"
+    },
+    {
+      "id": "portal.b2.weighbridge.b2.north_lift.out",
+      "from": "b2.weighbridge",
+      "to": "b2.north_lift",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Time a crossing or hold the machine on the scale"
+    },
+    {
+      "id": "portal.b2.weighbridge.b2.north_lift.back",
+      "from": "b2.north_lift",
+      "to": "b2.weighbridge",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Time a crossing or hold the machine on the scale"
+    },
+    {
+      "id": "portal.b2.north_lift.b2.roof_loop.out",
+      "from": "b2.north_lift",
+      "to": "b2.roof_loop",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "lift",
+      "evidence": "Manual north lift after destination validation and successful checkpoint"
+    },
+    {
+      "id": "portal.b2.south_lift.b2.north_lift.down",
+      "from": "b2.south_lift",
+      "to": "b2.north_lift",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "lift",
+      "evidence": "South lift returns to the 1F junction without Card 5. Radio row 244, port chain 13/28 to 8/30."
+    },
+    {
+      "id": "portal.b2.roof_loop.b2.card5_store.out",
+      "from": "b2.roof_loop",
+      "to": "b2.card5_store",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Both sides of the plant lead to a single store entrance"
+    },
+    {
+      "id": "portal.b2.roof_loop.b2.card5_store.back",
+      "from": "b2.card5_store",
+      "to": "b2.roof_loop",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Both sides of the plant lead to a single store entrance"
+    },
+    {
+      "id": "portal.b2.north_lift.b2.lower_lobby.out",
+      "from": "b2.north_lift",
+      "to": "b2.lower_lobby",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Admission and the exact card recovered at the roof locker"
+    },
+    {
+      "id": "portal.b2.north_lift.b2.lower_lobby.back",
+      "from": "b2.lower_lobby",
+      "to": "b2.north_lift",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 3
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Admission and the exact card recovered at the roof locker"
+    },
+    {
+      "id": "portal.b2.roof_loop.b2.south_lift.walk",
+      "from": "b2.roof_loop",
+      "to": "b2.south_lift",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Walk from the roof path to the south control, outside the issue store."
+    },
+    {
+      "id": "portal.b2.south_lift.b2.roof_loop.walk",
+      "from": "b2.south_lift",
+      "to": "b2.roof_loop",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 1
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Walk from the roof path to the south control, outside the issue store."
     }
   ],
   "mode_transitions": [

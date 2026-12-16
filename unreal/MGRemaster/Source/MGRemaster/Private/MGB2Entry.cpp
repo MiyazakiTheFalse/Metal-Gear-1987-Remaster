@@ -12,7 +12,7 @@ void AMGGrayFoxMission::CreateB2Entry(){
     using namespace B2Entry;
     SpawnBlock(TEXT("Annex3Floor"),FVector((Start+End)*.5,0,-150),FVector(14,20,1),true);
     for(int Y:{-990,990})SpawnBlock(TEXT("Annex3Structure"),FVector((Start+End)*.5,Y,90),FVector(14,.4,3.8),true);
-    SpawnBlock(TEXT("Annex3Structure"),FVector(End,0,90),FVector(.4,20,3.8),true);
+    CreateDrainage(); // Owns the split east wall and return opening.
     for(int Y:{-600,600})SpawnBlock(TEXT("Annex3Structure"),FVector(Gate,Y,90),FVector(.48,8,3.8),true);
     auto* Door=GetWorld()->SpawnActor<AMGSecurityDoor>(FVector(Gate,0,90),FRotator::ZeroRotator);
     if(Door){Door->GetStaticMeshComponent()->SetWorldScale3D(FVector(.48,4,3.8));MGFoundry::DressBlock(Door->GetStaticMeshComponent(),TEXT("ServiceShutter"));Door->ApplyUnlockedState(false);B2Gate=Door;}

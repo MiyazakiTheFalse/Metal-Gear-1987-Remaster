@@ -10,6 +10,7 @@
 #include "MGDesertRules.h"
 #include "MGTankRules.h"
 #include "MGB2EntryRules.h"
+#include "MGB2DrainageRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -73,6 +74,10 @@ public:
     int32 GetTankToken()const{return TankToken;}
     bool IsTankEngaged()const;
     bool IsB2Observed(const AMGPlayerCharacter* Player)const;
+    unsigned GetWorksProgress() const {return WorksProgress;}
+    const B2Drain::Cycle& GetWorksCycle() const {return WorksCycle;}
+    bool HasWorksMachine() const;
+    FString WorksStatus() const;
     bool HasB2Admission()const{return bB2Admitted;}
     bool IsB2GateOpen()const{return B2Check.Open;}
     const AMGMachinegunKid* GetMachinegunKid() const;
@@ -176,6 +181,23 @@ private:
     UPROPERTY(Transient) AMGTank* Tank=nullptr;
     UPROPERTY(Transient) TArray<AStaticMeshActor*> TankTiles;
     UPROPERTY(Transient) AStaticMeshActor* TankSupply=nullptr;
+    unsigned WorksProgress=0;
+    B2Drain::Cycle WorksCycle;
+    bool bSawWorksMachine=false;
+    UPROPERTY(Transient) AStaticMeshActor* WorksMachine=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* WorksBlade=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* ScaleDesk=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* LiftDownstairs=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* LiftUpstairs=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* RoofCardBox=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* WorksDoor=nullptr;
+    void CreateDrainage();
+    void RefreshDrainage();
+    void TickDrainage(float Dt,AMGPlayerCharacter* Player);
+    B2Drain::Use FocusedDrainage(const AMGPlayerCharacter* Player)const;
+    FString DrainagePrompt(B2Drain::Use Action)const;
+    bool InteractDrainage(AMGPlayerCharacter* Player,B2Drain::Use Action);
+    bool TravelWorksLift(AMGPlayerCharacter* Player,unsigned Next);
     bool bB2Admitted=false;
     B2Entry::Check B2Check;
     UPROPERTY(Transient) AStaticMeshActor* B2Gate=nullptr;
