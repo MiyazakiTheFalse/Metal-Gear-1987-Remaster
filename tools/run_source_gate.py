@@ -28,6 +28,8 @@ def main():
     parser.add_argument("--compiler", help="Compiler passed to portable C++ suite")
     args = parser.parse_args()
     commands = [[sys.executable, str(ROOT / "tools" / f)] for f in VALIDATORS]
+    # This validator defaults to a path relative to the current directory.
+    commands[VALIDATORS.index("validate_event_ledger.py")].append(str(ROOT / "data/event_ledger.json"))
     # Presentation test imports sibling modules: run test discovery separately
     # from the tools directory so Python puts that directory on sys.path.
     commands.extend([sys.executable, "-m", "unittest", f.removesuffix(".py")] for f in TESTS)
