@@ -2954,7 +2954,7 @@
       "visual": {
         "foreshadow": "Practice-only signs",
         "impact": "Numeric clock and earned marker",
-        "aftermath": "Optional completion; no campaign ending"
+        "aftermath": "Optional completion; no campaign ending Local session result after successful completion write; actual marker(s), active elapsed and remaining seconds, explicit no campaign clear."
       },
       "audio": {
         "origin": "Existing cues",
@@ -2984,7 +2984,8 @@
         "100-second gameplay budget, pause, invalid time, expiry and retreat at 30/60/120 Hz",
         "Finish requires active clock and at least one local marker; failed checkpoint retains retry",
         "Reload never starts a live clock; previous optional completion retained",
-        "No canonical betrayal, sabotage, final duel, escape or ending; native timing and source playback pending"
+        "No canonical betrayal, sabotage, final duel, escape or ending; native timing and source playback pending",
+        "Result unavailable before successful write; expired/abandoned cannot finish; repeat clears; reload does not fabricate timing; numeric pause/urgency and fit."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "source_checked",

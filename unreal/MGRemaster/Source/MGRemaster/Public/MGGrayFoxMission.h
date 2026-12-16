@@ -109,6 +109,7 @@ public:
     FString DuckStatus() const;
     FString TX55Status() const;
     FString EscapeRehearsalStatus() const;
+    const EscapeRehearsal::Run& GetEscapePracticeRun()const{return EscapeRun;}
     FString DuckAimHint(const AActor* Contact) const;
     const AMGFireTrooper* GetFireTrooper() const;
     bool HasB2Admission()const{return bB2Admitted;}

@@ -649,10 +649,35 @@ void AMGPrototypeHUD::DrawHUD()
             DrawText(Mission->TX55Status(),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.72f*UiScale,false);
         }
         if(EscapeRehearsal::Local(Here.X,Here.Y,Here.Z)){
-            const float X=Width*.24f,Y=Height*.035f;
-            DrawRect(HudPanel,X,Y,Width*.52f,44.f*UiScale);
-            DrawText(TEXT("ESCAPE / OPTIONAL PRACTICE"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.8f*UiScale,false);
-            DrawText(Mission->EscapeRehearsalStatus(),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.72f*UiScale,false);
+            using namespace EscapeRehearsal;
+            const auto& Run=Mission->GetEscapePracticeRun();
+            const auto Result=Run.ReadResult();
+            const bool Active=Run.At==State::Running;
+            const float X=Width*.24f,Y=Height*.035f,W=Width*.52f;
+            // Reuse the current encounter panel, no modal, new controls or
+            // fake mission-clear state. Text and bar derive from the same clock.
+            DrawRect(HudPanel,X,Y,W,(Result.Available?86.f:Active?64.f:44.f)*UiScale);
+            auto Fit=[&](const FString& Line,const FLinearColor& Color,float Offset,float Scale){
+                float TW=0.f,TH=0.f;Scale*=UiScale;GetTextSize(Line,TW,TH,nullptr,Scale);
+                if(TW>W-16.f*UiScale&&TW>0.f)Scale*=(W-16.f*UiScale)/TW;
+                DrawText(Line,Color,X+8*UiScale,Y+Offset*UiScale,nullptr,Scale,false);
+            };
+            const auto Urgency=Run.ReadPressure();
+            const auto Tint=Urgency==Pressure::Critical?HudRed:Urgency==Pressure::Urgent?HudAmber:HudGreen;
+            Fit(Result.Available?TEXT("ESCAPE DRILL / RESULT SAVED"):TEXT("ESCAPE / OPTIONAL PRACTICE"),
+                Result.Available?HudGreen:HudAmber,4,.8f);
+            if(Result.Available){
+                const TCHAR* Route=Result.Routes==3?TEXT("BOTH MARKERS"):Result.Routes==1?TEXT("NORTH MARKER"):TEXT("SOUTH MARKER");
+                Fit(FString::Printf(TEXT("%s / %.1f S ACTIVE"),Route,Result.Elapsed),FLinearColor::White,24,.78f);
+                Fit(FString::Printf(TEXT("%.1f S REMAINING / NO CAMPAIGN CLEAR"),Result.Remaining),HudMuted,43,.72f);
+                Fit(TEXT("RETURN WEST / OPTIONAL RETRY"),HudGreen,63,.72f);
+            }else{
+                Fit(Mission->EscapeRehearsalStatus(),FLinearColor::White,23,.72f);
+                if(Active){
+                    DrawBar(this,X+8*UiScale,Y+43*UiScale,W-16*UiScale,4*UiScale,float(Run.Left/Budget),Tint);
+                    Fit(Run.Paused?TEXT("CLOCK PAUSED"):Urgency==Pressure::Critical?TEXT("CRITICAL TIME"):Urgency==Pressure::Urgent?TEXT("TIME LOW"):TEXT("CLOCK RUNNING"),Tint,49,.64f);
+                }
+            }
         }
         if(Mission->IsTankEngaged()){
             const float X=Width*.38f,Y=Height*.035f,W=Width*.24f;

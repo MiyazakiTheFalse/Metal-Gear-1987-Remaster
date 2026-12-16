@@ -353,3 +353,7 @@ The [eleven-case playback plan](SOURCE_FIDELITY_PASS.md) now links the late desi
 ## Comparative design refinement
 
 Read the [field guide](METAL_GEAR_DESIGN_FIELD_GUIDE.md), especially P03, P06–P12 and P20. Prioritise real spatial decision, differentiated encounters, earned knowledge and source-verified outcomes over further serial practice corridors. The existing long 2F expansion remains provisional until native and source review; no new canonical implementation is implied.
+
+### Finale delivery checkpoint — series identity pass
+
+Implemented the optional drill's countdown priority and local saved-result presentation without changing canonical story state. For the actual ending the dependency chain remains: witnessed SF-09 (prisoner/revelation and order timing), SF-10 (actual TX-55 event), SF-11 (confrontation, countdown and successful terminal transition); map observed event order and retry states into existing beat/cutscene/source registers before enabling any mandatory adapter. Preserve command-independent route, honest input/settings, no forced dialogue and a source-mapped pre-countdown checkpoint. Only a durable actual escape can authorise epilogue and final dossier. A rehearsal completion must not supply any of that evidence. Native compilation and packaged playtest are independent blockers. No new speculative duel, cutscene or countdown is bound.

@@ -33,7 +33,7 @@ void AMGGrayFoxMission::CreateEscapeRehearsal(){
     Sign(FVector(75200,880,Z+135),TEXT("NORTH CHECK / OPTIONAL ROUTE"),-90);
     Sign(FVector(75200,-880,Z+135),TEXT("SOUTH CHECK / OPTIONAL ROUTE"),90);
     Sign(FVector(78000,0,Z+180),TEXT("FINISH / CONFIRM EITHER ROUTE FIRST"));
-    Sign(FVector(78400,0,Z+150),TEXT("RETURN WEST / CAMPAIGN ENDING UNBOUND"),0);
+    Sign(FVector(78400,0,Z+150),TEXT("DRILL COMPLETE? RETURN WEST TO RESET"),0);
     for(int X:{73400,74400,75400,76400,77400,78300}){
         auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(X,0,Z+275));
         L->SetIntensity(5600.f);L->SetAttenuationRadius(1500.f);L->SetCastShadows(false);
@@ -58,7 +58,8 @@ void AMGGrayFoxMission::TickEscapeRehearsal(float Dt,AMGPlayerCharacter* Player)
 FString AMGGrayFoxMission::EscapeRehearsalStatus()const{
     using EscapeRehearsal::State;
     switch(EscapeRun.At){
-    case State::Running:return FString::Printf(TEXT("%03d SECONDS / %s"),FMath::CeilToInt(EscapeRun.Left),EscapeRun.Routes?TEXT("ROUTE RECORDED / FINISH EAST"):TEXT("CONFIRM EITHER ROUTE MARKER"));
+    case State::Running:return FString::Printf(TEXT("%03d SEC%s / %s"),FMath::CeilToInt(EscapeRun.Left),
+        EscapeRun.Paused?TEXT(" / PAUSED"):TEXT(""),EscapeRun.Routes?TEXT("FINISH EAST"):TEXT("CHECK EITHER MARKER"));
     case State::Expired:return TEXT("TIME EXPIRED / RETRY WEST");
     case State::Abandoned:return TEXT("PRACTICE CANCELLED / RETRY WEST");
     case State::Finished:return TEXT("PRACTICE COMPLETE / NO CAMPAIGN ENDING");
@@ -94,5 +95,8 @@ bool AMGGrayFoxMission::InteractEscapeRehearsal(AMGPlayerCharacter* Player,B2Dra
     const unsigned Next=EscapeRehearsalProgress|EscapeRehearsal::Completed;
     const bool Saved=Next==EscapeRehearsalProgress?SaveProgress(Player):Keycards::Commit(EscapeRehearsalProgress,Next,[&]{return SaveProgress(Player);});
     if(!Saved){Player->NotifyFeedback(TEXT("RESULT NOT SAVED / RETRY WHILE CLOCK ACTIVE"),TEXT("denied"));return true;}
-    EscapeRun.CommitFinish();Player->NotifyFeedback(TEXT("PRACTICE COMPLETE / NO CAMPAIGN ENDING"),TEXT("select"));return true;
+    // No campaign victory or grade. Session-only timing is exposed only
+    // after the actual completion checkpoint succeeds.
+    EscapeRun.CommitFinish();
+    Player->NotifyFeedback(TEXT("DRILL RESULT SAVED / RETURN WEST"),TEXT("select"));return true;
 }

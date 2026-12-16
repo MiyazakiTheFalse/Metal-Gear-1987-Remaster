@@ -15,17 +15,25 @@ constexpr unsigned Restore(unsigned s,bool admitted,unsigned works){
     return admitted&&B2Drain::Has(works,B2Drain::Card)&&B2Drain::Has(works,B2Drain::Six)&&!(s&~3u)&&Has(s,Ready)?s:0;
 }
 enum class State {Idle,Running,Expired,Abandoned,Finished};
+enum class Pressure{None,Normal,Urgent,Critical};
+struct Result{
+    bool Available=false;
+    unsigned Routes=0;
+    double Elapsed=0.,Remaining=0.;
+};
 struct Run{
     State At=State::Idle;
     unsigned Routes=0;
     double Left=Budget;
+    bool Paused=false;
     bool Begin(bool local,bool ready){
         if(!local||!ready||At==State::Running)return false;
         *this=Run{};At=State::Running;return true;
     }
     void Step(double dt,bool local,bool paused){
         if(At!=State::Running)return;
-        if(!local){At=State::Abandoned;return;}
+        if(!local){At=State::Abandoned;Paused=false;return;}
+        Paused=paused;
         if(paused||!std::isfinite(dt)||dt<=0.)return;
         Left=std::max(0.,Left-dt);
         if(Left<=1.e-8){Left=0.;At=State::Expired;}
@@ -35,6 +43,15 @@ struct Run{
         Routes|=1u<<side;return true;
     }
     bool CanFinish(bool local)const{return At==State::Running&&local&&Routes!=0&&Left>0.;}
-    void CommitFinish(){At=State::Finished;}
+    Pressure ReadPressure()const{
+        if(At!=State::Running)return Pressure::None;
+        return Left<=10.?Pressure::Critical:Left<=30.?Pressure::Urgent:Pressure::Normal;
+    }
+    Result ReadResult()const{
+        if(At!=State::Finished)return {};
+        return {true,Routes&3u,Budget-Left,Left};
+    }
+    // Only the successful owning checkpoint call site may request this.
+    bool CommitFinish(){if(!CanFinish(true))return false;At=State::Finished;Paused=false;return true;}
 };
 }

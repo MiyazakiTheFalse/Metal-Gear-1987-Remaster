@@ -37,4 +37,14 @@ class MissionRecordContract(unittest.TestCase):
         mission=private("MGGrayFoxMission.cpp")
         self.assertIn('TEXT("PARTIAL HISTORY")',mission)
         self.assertIn('TEXT("PRACTICE")',mission)
+    def test_rehearsal_results_are_not_campaign_completion(self):
+        practice=private("MGEscapeRehearsal.cpp")
+        finish=practice.split("if(A!=Use::EscapeFinish)",1)[1]
+        self.assertLess(finish.index("if(!Saved)"),finish.index("EscapeRun.CommitFinish()"))
+        self.assertNotIn("WriteMissionRecord",finish)
+        self.assertNotIn("OpenLevel",finish)
+        hud=private("MGPrototypeHUD.cpp")
+        self.assertIn("Run.ReadResult()",hud)
+        self.assertIn("NO CAMPAIGN CLEAR",hud)
+        self.assertIn("CLOCK PAUSED",hud)
 if __name__=="__main__":unittest.main()
