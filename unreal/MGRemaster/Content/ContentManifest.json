@@ -471,6 +471,12 @@
       "module": "ui_audio"
     },
     {
+      "package": "/Game/Feedback/item_acquired",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "ui_audio"
+    },
+    {
       "package": "/Game/Feedback/radio_incoming",
       "type": "SoundWave",
       "extension": ".uasset",

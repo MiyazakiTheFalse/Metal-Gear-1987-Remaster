@@ -257,7 +257,7 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
             });
             if(Result==InventoryRules::AwardResult::Committed){
                 RefreshOpening();
-                Player->NotifyFeedback(TEXT("SILENCER / EQUIP IN ITEMS FOR HANDGUN"),TEXT("select"));
+                Player->NotifyAcquisition(TEXT("SILENCER / EQUIP IN ITEMS FOR HANDGUN"));
             }else if(Result==InventoryRules::AwardResult::SaveFailed)
                 Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / CACHE RETAINED"),TEXT("denied"));
         }
@@ -295,7 +295,7 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
         }
         E->SetOpeningCards(Opening::Has(Next,Opening::Card1),Opening::Has(Next,Opening::Card2));
         RefreshOpening();
-        Player->NotifyFeedback(I==CardOne?(Opening::Gate1(Next)?TEXT("CARD 1 / FIRST GATE OPEN"):TEXT("CARD 1 / LOCATE WEAPON CACHE")):TEXT("CARD 2 / TRANSFER ACCESS"),TEXT("select"));
+        Player->NotifyAcquisition(I==CardOne?(Opening::Gate1(Next)?TEXT("CARD 1 / FIRST GATE OPEN"):TEXT("CARD 1 / LOCATE WEAPON CACHE")):TEXT("CARD 2 / TRANSFER ACCESS"));
         return true;
     }
     if(I==PickupPistol||I==PickupFood){
@@ -309,7 +309,7 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
         });
         if(Result==InventoryRules::AwardResult::Committed){
             RefreshOpening();
-            Player->NotifyFeedback(I==PickupPistol?TEXT("HANDGUN / OPEN WEAPON WINDOW TO EQUIP"):TEXT("RATION ACQUIRED"),TEXT("select"));
+            Player->NotifyAcquisition(I==PickupPistol?TEXT("HANDGUN / OPEN WEAPON WINDOW TO EQUIP"):TEXT("RATION ACQUIRED"));
         }else if(Result==InventoryRules::AwardResult::SaveFailed)
             Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / CACHE RETAINED"),TEXT("denied"));
         return true;

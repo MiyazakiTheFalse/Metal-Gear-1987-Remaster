@@ -9,6 +9,8 @@ from pathlib import Path
 RATE = 48000
 OUT = Path(__file__).resolve().parents[1] / "build" / "feedback_wav"
 CUES = {
+    # Original brief acquisition punctuation, separate from menu/denial/rescue.
+    "item_acquired": (.46, [(0,.12,390,470,.30),(.13,.12,510,570,.32),(.26,.17,690,710,.22)], .018),
     "radio_incoming": (.52, [(0,.12,610,680,.42),(.19,.12,610,680,.40),(.36,.12,760,700,.28)], .025),
     # Original sparse score accents; quiet gain is assigned in runtime.
     "score_caution": (1.2, [(0,.66,112,108,.34),(.63,.48,156,148,.18)], .04),

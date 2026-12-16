@@ -167,16 +167,16 @@ bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
             });
             if(Result==InventoryRules::AwardResult::Committed){
                 RefreshUpperWing();
-                Player->NotifyFeedback(TEXT("SMG / INDEPENDENT AMMUNITION"),TEXT("select"));
+                Player->NotifyAcquisition(TEXT("SMG / INDEPENDENT AMMUNITION"));
             }else if(Result==InventoryRules::AwardResult::SaveFailed)
                 Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / CACHE RETAINED"),TEXT("denied"));
         }
         return true;
     case BlastPickup:
-        if(CommitUpper(Blast,Player))Player->NotifyFeedback(TEXT("BLAST SUIT / EQUIP AGAINST WIND AND EXHAUST"),TEXT("select"));
+        if(CommitUpper(Blast,Player))Player->NotifyAcquisition(TEXT("BLAST SUIT / EQUIP AGAINST WIND AND EXHAUST"));
         return true;
     case InfraredPickup:
-        if(CommitUpper(Infrared,Player))Player->NotifyFeedback(TEXT("INFRARED / EQUIP TO REVEAL SECURITY BEAM"),TEXT("select"));
+        if(CommitUpper(Infrared,Player))Player->NotifyAcquisition(TEXT("INFRARED / EQUIP TO REVEAL SECURITY BEAM"));
         return true;
     case PowerSwitch:
         if(CommitUpper(PowerOff,Player))Player->NotifyFeedback(TEXT("POWER ISOLATED / FLOOR AND BEAM OFF"),TEXT("select"));
@@ -185,7 +185,7 @@ bool AMGGrayFoxMission::InteractUpper(AMGPlayerCharacter* Player,int32 A){
         if(UpperBeamAlert>0.f){Player->NotifyFeedback(TEXT("LOCAL SECURITY HOLD / WAIT FOR RESET"),TEXT("denied"));return true;}
         return UseReserve(Player,TEXT("UTILITY RESERVE"));
     case ChutePickup:
-        if(CommitUpper(Parachute,Player))Player->NotifyFeedback(TEXT("PARACHUTE RECOVERED / ROOF SERVICE DECK AHEAD"),TEXT("rescue"));
+        if(CommitUpper(Parachute,Player))Player->NotifyAcquisition(TEXT("PARACHUTE RECOVERED / ROOF SERVICE DECK AHEAD"));
         return true;
     default:return false;
     }

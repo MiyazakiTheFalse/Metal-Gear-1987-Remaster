@@ -3,6 +3,7 @@
 #include "MGVentilationRules.h"
 #include "MGPlayerCharacter.h"
 #include "MGEquipmentComponent.h"
+#include "MGKeycardRules.h"
 #include "MGFoundry.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -90,18 +91,20 @@ bool AMGGrayFoxMission::InteractVentilation(AMGPlayerCharacter* Player,int32 Act
     const auto Bit=Action==MaskAction?Opening::GasMask:Action==VentActionUse?Opening::VentOff:Opening::GasRation;
     const auto Next=Opening::Acquire(OpeningProgress,Bit);
     if(Next==OpeningProgress)return true;
-    if(Action==RationAction){
-        if(E->GetRationCount()>=E->GetRationCapacity()){
-            Player->NotifyFeedback(TEXT("RATION CAPACITY FULL / CACHE LEFT IN PLACE"),TEXT("denied"));return true;
-        }
-        if(!E->AwardItem(TEXT("RATION"),1))return false;
+    if(Action==RationAction&&E->GetRationCount()>=E->GetRationCapacity()){
+        Player->NotifyFeedback(TEXT("RATION CAPACITY FULL / CACHE LEFT IN PLACE"),TEXT("denied"));return true;
     }
-    OpeningProgress=Next;
-    E->SetGasMaskOwned(Opening::Has(Next,Opening::GasMask));
+    const auto Result=E->MutateDurably([&]{
+        if(Action==RationAction&&!E->AwardItem(TEXT("RATION"),1))return false;
+        E->SetGasMaskOwned(Opening::Has(Next,Opening::GasMask));
+        return true;
+    },[&]{return Keycards::Commit(OpeningProgress,Next,[&]{return SaveOpening(Player);});});
+    if(Result!=InventoryRules::AwardResult::Committed){
+        Player->NotifyFeedback(TEXT("VENTILATION ACTION NOT SAVED / RETRY"),TEXT("denied"));return true;
+    }
     RefreshOpeningVentilation();
-    Player->NotifyFeedback(Action==MaskAction?TEXT("GAS MASK / EQUIP BEFORE ENTERING"):
-        Action==VentActionUse?TEXT("VENTILATION ISOLATED / SHORTCUT SAFE"):TEXT("EMERGENCY RATION ACQUIRED"),TEXT("select"));
-    if(!SaveOpening(Player))Player->NotifyFeedback(TEXT("CHECKPOINT WRITE FAILED"),TEXT("denied"));
+    if(Action==VentActionUse)Player->NotifyFeedback(TEXT("VENTILATION ISOLATED / SHORTCUT SAFE"),TEXT("select"));
+    else Player->NotifyAcquisition(Action==MaskAction?TEXT("GAS MASK / EQUIP BEFORE ENTERING"):TEXT("EMERGENCY RATION"));
     return true;
 }
 void AMGGrayFoxMission::TickOpeningVentilation(float Dt,AMGPlayerCharacter* Player){

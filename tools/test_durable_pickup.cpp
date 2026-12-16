@@ -49,6 +49,23 @@ int main(){
     int partial=0,writesRejected=0;
     assert(DurableMutation([&]{partial=2;return false;},[&]{++writesRejected;return true;},[&]{partial=0;})==AwardResult::Rejected);
     assert(partial==0&&writesRejected==0);
+    // Ventilation: inventory and milestone commit together before cache/world
+    // refresh. Failed mask/ration/vent writes leave the previous world intact.
+    for(int action=0;action<3;++action){
+        struct Vent{bool Mask;int Rations;};
+        Vent v{false,1};unsigned flags=0,notices=0;
+        for(bool disk:{false,true}){
+            const auto before=v;const auto bit=1u<<action;
+            const auto res=DurableMutation([&]{
+                if(action==0)v.Mask=true;
+                if(action==2)++v.Rations;
+                return true;
+            },[&]{return Keycards::Commit(flags,bit,[&]{return disk;});},[&]{v=before;});
+            if(res==AwardResult::Committed)++notices;
+            assert(flags==(disk?bit:0u)&&notices==unsigned(disk));
+            assert(v.Mask==(disk&&action==0)&&v.Rations==1+int(disk&&action==2));
+        }
+    }
     // Unique item, failed write, retry, duplicate rejection.
     Stock unique{false,0};unsigned flags=0,writes=0;
     auto award=[&]{if(unique.Owned)return false;unique.Owned=true;return true;};

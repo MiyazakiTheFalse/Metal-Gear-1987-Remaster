@@ -1066,6 +1066,15 @@ void AMGPlayerCharacter::NotifyFeedback(const FString& Message, FName CueName)
     if (USoundBase* Sound = LoadObject<USoundBase>(nullptr, *ObjectRef))
         UGameplayStatics::PlaySound2D(this, Sound, 0.65f);
 }
+void AMGPlayerCharacter::NotifyAcquisition(const FString& Message)
+{
+    // The existing feedback slot is deliberately reused: no modal, queue,
+    // automatic equip or reward sound on an unsuccessful transaction.
+    if(IsGameOver()||!Equipment||Message.IsEmpty())return;
+    StopIncomingRadio();
+    StopAtmosphere();
+    NotifyFeedback(FString(TEXT("ACQUIRED / "))+Message,TEXT("item_acquired"));
+}
 void AMGPlayerCharacter::WeaponWindowStart()
 {
     if(bBinocularActive)ExitBinoculars();

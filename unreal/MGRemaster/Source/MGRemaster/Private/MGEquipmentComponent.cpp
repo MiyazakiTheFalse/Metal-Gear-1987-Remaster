@@ -24,8 +24,8 @@ void UMGEquipmentComponent::BeginPlay()
     };
     Items = {
         {FName(TEXT("NONE")), TEXT("NO ITEM"), 0, true, false},
-        {FName(TEXT("RATION")), TEXT("RATION [TEST]"), 1, true, true},
-        {FName(TEXT("CARD1")), TEXT("KEYCARD 1 [TEST]"), 0, false, false},
+        {FName(TEXT("RATION")), TEXT("RATION"), 1, true, true},
+        {FName(TEXT("CARD1")), TEXT("KEYCARD 1"), 0, false, false},
         {FName(TEXT("UNIFORM_FIELD")), TEXT("FIELD FATIGUES"), 0, true, false},
         {FName(TEXT("UNIFORM_MAINT")), TEXT("MAINT. COVERALLS"), 0, false, false},
         {FName(TEXT("UNIFORM_ENEMY")), TEXT("ENEMY UNIFORM"), 0, false, false},
@@ -68,8 +68,8 @@ void UMGEquipmentComponent::BeginPlay()
             ApplyLabels(Weapons); ApplyLabels(Items);
         }
     }
-    // A captured Snake cannot use pre-capture weapons or items. Test entries are
-    // deliberately marked provisional rather than claims about J2ME inventory.
+    // A captured Snake cannot use pre-capture weapons or items.
+    // Catalogue labels are presentation, not proof of J2ME placement.
     SetConfiscated(true);
 }
 

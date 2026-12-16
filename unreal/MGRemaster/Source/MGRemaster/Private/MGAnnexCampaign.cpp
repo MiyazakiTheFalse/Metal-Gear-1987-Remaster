@@ -240,7 +240,7 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
         return true;
     case Recover:
         if(CommitAnnex(Gear,Player))
-            Player->NotifyFeedback(TEXT("EQUIPMENT RECOVERED / CHECK AMMO RESERVE, RB WEAPONS"),TEXT("rescue"));
+            Player->NotifyAcquisition(TEXT("EQUIPMENT RECOVERED / CHECK AMMO RESERVE, RB WEAPONS"));
         return true;
     case Resupply:
         // Retain the existing recovery path for an actor that failed to spawn.
@@ -250,11 +250,11 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
     case TakeCard:
         if(!CanReach(Player,AnnexCard,185))return false;
         if(CameraHoldsAccess(0)){Player->NotifyFeedback(TEXT("LOCKDOWN / EVADE AND WAIT"),TEXT("denied"));return true;}
-        if(CommitAnnex(Card,Player))Player->NotifyFeedback(TEXT("CARD 3 / SECURITY STORE ACCESS"),TEXT("select"));
+        if(CommitAnnex(Card,Player))Player->NotifyAcquisition(TEXT("CARD 3 / SECURITY STORE ACCESS"));
         return true;
     case TakeCharge:
         if(CameraHoldsAccess(1)){Player->NotifyFeedback(TEXT("LOCKDOWN / EVADE AND WAIT"),TEXT("denied"));return true;}
-        if(CommitAnnex(Charge,Player))Player->NotifyFeedback(TEXT("BREACH CHARGE / LOOK FOR ALTERED CONCRETE"),TEXT("select"));
+        if(CommitAnnex(Charge,Player))Player->NotifyAcquisition(TEXT("BREACH CHARGE / LOOK FOR ALTERED CONCRETE"));
         return true;
     case OpenPanel:
         if(!CarriesCharge(AnnexProgress)||!Player->GetEquipment()||!Player->GetEquipment()->HasItem(TEXT("CHARGE")))
@@ -265,7 +265,7 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
         }
         return true;
     case TakeUniform:
-        if(CommitAnnex(Uniform,Player))Player->NotifyFeedback(TEXT("ENEMY UNIFORM / SERVICE RETURN HATCHES OPEN"),TEXT("rescue"));
+        if(CommitAnnex(Uniform,Player))Player->NotifyAcquisition(TEXT("ENEMY UNIFORM / SERVICE RETURN HATCHES OPEN"));
         return true;
     default:return false;
     }

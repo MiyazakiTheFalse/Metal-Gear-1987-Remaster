@@ -814,9 +814,24 @@ void AMGPrototypeHUD::DrawHUD()
         }
 
         const FString Feedback = Equip->GetEquipmentFeedback();
-        if (!Feedback.IsEmpty())
-            DrawText(Feedback, HudAmber, Width * 0.5f - 210.f * UiScale,
-                     Height - 145.f * UiScale, nullptr, 0.9f * UiScale, false);
+        if (!Feedback.IsEmpty()&&!Player->IsCodecOpen()&&!Equip->IsItemWindowOpen()&&!Equip->IsWeaponWindowOpen()){
+            const bool Acquired=Feedback.StartsWith(TEXT("ACQUIRED / "));
+            const float PanelW=FMath::Min(Width-2*Margin,620.f*UiScale);
+            const float X=(Width-PanelW)*.5f,Y=Height-145.f*UiScale;
+            const float Pad=10.f*UiScale;
+            const FString Body=Acquired?Feedback.RightChop(11):Feedback;
+            auto Fit=[&](const FString& Text,float Scale,float AtY,const FLinearColor& Color){
+                float TW=0.f,TH=0.f;GetTextSize(Text,TW,TH,nullptr,Scale);
+                if(TW>PanelW-2*Pad&&TW>0.f)Scale*=(PanelW-2*Pad)/TW;
+                DrawText(Text,Color,X+Pad,AtY,nullptr,Scale,false);
+            };
+            DrawRect(HudPanel,X,Y,PanelW,(Acquired?48.f:28.f)*UiScale);
+            if(Acquired){
+                DrawRect(HudGreen,X,Y,3.f*UiScale,48.f*UiScale);
+                Fit(TEXT("ITEM ACQUIRED"),.72f*UiScale,Y+4*UiScale,HudGreen);
+                Fit(Body,.85f*UiScale,Y+22*UiScale,FLinearColor::White);
+            }else Fit(Body,.83f*UiScale,Y+5*UiScale,HudAmber);
+        }
     }
 
     if (Player->IsCodecOpen())

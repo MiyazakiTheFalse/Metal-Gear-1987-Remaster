@@ -94,7 +94,7 @@ bool AMGGrayFoxMission::InteractExterior(AMGPlayerCharacter* Player,int32 Action
             bWadersOwned=false;Player->GetEquipment()->SetWadersOwned(false);
             Player->NotifyFeedback(TEXT("CHECKPOINT WRITE FAILED / RETRY"),TEXT("denied"));return true;
         }
-        RefreshExterior();Player->NotifyFeedback(TEXT("WADERS / EQUIP BEFORE CROSSING SHALLOWS"),TEXT("select"));return true;
+        RefreshExterior();Player->NotifyAcquisition(TEXT("WADERS / EQUIP BEFORE CROSSING SHALLOWS"));return true;
     }
     if(Action==2&&!bBinocularsOwned){
         auto* P=Cast<AMGEquipmentPickup>(ExteriorBinoculars);
@@ -106,7 +106,7 @@ bool AMGGrayFoxMission::InteractExterior(AMGPlayerCharacter* Player,int32 Action
             if(Result==InventoryRules::AwardResult::SaveFailed)Player->NotifyFeedback(TEXT("OPTICS NOT SAVED / TRY AGAIN"),TEXT("denied"));
             return true;
         }
-        RefreshExterior();Player->NotifyFeedback(TEXT("BINOCULARS / SELECT ITEM AND USE WHILE STILL"),TEXT("select"));return true;
+        RefreshExterior();Player->NotifyAcquisition(TEXT("BINOCULARS / SELECT ITEM AND USE WHILE STILL"));return true;
     }
     if(Action==1){
         Dialogue=TEXT("SUPPLY MANIFEST: Pistol in the inner yard, access card in the north store. Keep to the shore or cross quietly with waders.");

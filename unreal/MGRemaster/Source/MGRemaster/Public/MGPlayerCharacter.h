@@ -107,6 +107,8 @@ public:
     virtual float TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent,
         AController* EventInstigator, AActor* DamageCauser) override;
     void NotifyFeedback(const FString& Message, FName CueName = NAME_None);
+    // Call only after the owning inventory/milestone transaction commits.
+    void NotifyAcquisition(const FString& Message);
 
     float GetVisibilityFactor() const;
     UFUNCTION(BlueprintPure, Category="Equipment")

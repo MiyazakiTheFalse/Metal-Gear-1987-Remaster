@@ -210,7 +210,7 @@ bool AMGGrayFoxMission::InteractBellHouse(AMGPlayerCharacter* Player,EBellUse Us
             return true;
         }
         P->Destroy();LoftBoxCache=nullptr;
-        Player->NotifyFeedback(TEXT("BOX / SELECT ITEM, CROUCH, Y TO HIDE"),TEXT("select"));return true;
+        Player->NotifyAcquisition(TEXT("BOX / SELECT ITEM, CROUCH, Y TO HIDE"));return true;
     }
     if(Use==EBellUse::Release){
         const unsigned Before=OpeningProgress;
