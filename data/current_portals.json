@@ -46,7 +46,8 @@
     "b2.second_floor",
     "b2.thermal_approach",
     "b2.paired_security",
-    "desert2.survey"
+    "desert2.survey",
+    "b3.flooded_service"
   ],
   "edges": [
     {
@@ -1400,6 +1401,36 @@
       ],
       "kind": "physical",
       "evidence": "Optional authored survey extension; no trial, compass or contact note gate."
+    },
+    {
+      "id": "portal.desert2.survey.b3.flooded_service.physical",
+      "from": "desert2.survey",
+      "to": "b3.flooded_service",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 7
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Both continuous dry edges; air kit and optional notes do not gate access."
+    },
+    {
+      "id": "portal.b3.flooded_service.desert2.survey.physical",
+      "from": "b3.flooded_service",
+      "to": "desert2.survey",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 7
+        }
+      ],
+      "kind": "physical",
+      "evidence": "Both continuous dry edges; air kit and optional notes do not gate access."
     }
   ],
   "mode_transitions": [

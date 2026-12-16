@@ -238,7 +238,9 @@ The packages below are design review units, not a new assertion of story order. 
 - No audio, reduced effects, camera near ceiling and water transition
 - Measure route choice, first warning comprehension and recovery success
 
-**Next implementation action:** Trace water and oxygen source; validate air budget and clearance before runtime.
+**Implementation update:** [Flooded sector](FLOODED_SECTOR.md) adds an optional equippable air kit, two progressively longer marked wet crossings, continuous dry edges, air HUD and earned dry checkpoint refuges. This is a walking-based traversal rehearsal, not a swimming implementation.
+
+**Next implementation action:** Trace source water and oxygen locations, native validate traversal and implement the true swimming controller separately.
 
 ## late.duck — Coward Duck — restraint is the challenge
 

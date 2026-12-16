@@ -4802,7 +4802,7 @@
       "provenance": "remake_adaptation_pending_j2me",
       "implementation_status": "source_prototype",
       "verification_status": "source_checked",
-      "constraints": "Compressed 2F-height prototype, not original geography. No poison, canonical order, oxygen or mandatory access gate.",
+      "constraints": "Compressed 2F-height prototype, not original geography. No poison, canonical order, oxygen or mandatory access gate. Survey locality ends at X 58800.",
       "arrival": {
         "entry": "East of paired security at X 52000",
         "safe_observation": "Western equipment pocket",
@@ -4811,7 +4811,8 @@
       },
       "topology": {
         "adjacency": [
-          "b2.paired_security"
+          "b2.paired_security",
+          "b3.flooded_service"
         ],
         "gates": [
           "Existing Card 6 floor access only"
@@ -4820,7 +4821,8 @@
           "North ridge",
           "South service posts",
           "Inspect either marker or threshold",
-          "Return west with or without compass"
+          "Return west with or without compass",
+          "Continue east into optional flooded service wing, or return west"
         ],
         "camera_clearance": "Both shoulders and landscape scale pending UE"
       },
@@ -4876,6 +4878,94 @@
         "tools/test_desert_two.cpp",
         "tools/test_b2_drainage.cpp",
         "docs/DESERT_II_SURVEY.md"
+      ]
+    },
+    {
+      "id": "b3.flooded_service",
+      "stage": "B3 flooded service approach",
+      "beat_ids": [
+        "b3.flooded_crossing"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "constraints": "Flat-floor traversal rehearsal, not finished underwater locomotion or confirmed original topology. No mandatory gear, hostage, card or story award.",
+      "arrival": {
+        "entry": "East of B3 survey threshold at X 58800",
+        "safe_observation": "Dry equipment pocket before both marked crossings",
+        "first_goal": "Choose short training crossing or dry edge; obtain optional air kit",
+        "landmark": "Two marked wet rectangles separated by dry checkpoint refuge"
+      },
+      "topology": {
+        "adjacency": [
+          "desert2.survey"
+        ],
+        "gates": [
+          "Existing Card 6 access only"
+        ],
+        "choices": [
+          "Short crossing with ordinary air",
+          "Equip air kit for long crossing",
+          "Either continuous dry outer edge",
+          "Return and refill at any dry spot"
+        ],
+        "camera_clearance": "Native water/camera test pending"
+      },
+      "visual": {
+        "forewarning": "Signed wet boundaries and visible dry edges",
+        "reveal": "Air HUD and low-air warning; dry refuge before long crossing",
+        "spatial_readability": "Separated short and long wet rectangles; no submerged checkpoint"
+      },
+      "audio": {
+        "sources": [
+          "Existing local selection, denial and damage cues"
+        ],
+        "occlusion": "Water audio and native mix pending",
+        "non_audio_equivalent": "Boundary signs and air bar with text"
+      },
+      "risk": {
+        "safe_points": [
+          "West equipment pocket",
+          "Both dry edges",
+          "Intermediate refuge",
+          "East vestibule"
+        ],
+        "exposure_windows": [
+          "Continuous wet occupancy reduces air; damage only after exhaustion"
+        ],
+        "pressure": "No combat, current or mandatory water exposure"
+      },
+      "timing": {
+        "trigger": "Valid local floor and visible markers; wet occupancy",
+        "hint_policy": "Optional equipment; descriptive air HUD",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Wet/dry and low-air text with meter",
+        "control_plan": "Existing movement, item selector and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Wrong floor",
+          "Missing marker",
+          "Failed checkpoint",
+          "Death/reload"
+        ],
+        "recovery": "Air refills on dry ground; earned safe dry positions restore; otherwise existing lift anchor"
+      },
+      "tests": [
+        "Both dry edges independently passable without kit, including return to B2",
+        "Minimum prototype walking speed: 800 cm crossing with base air; 1800 cm crossing with equipped kit",
+        "30/60/120 Hz depletion, damage cadence, nonfinite time, dry refill and no refill from changing item",
+        "Failed gear/notes checkpoint rollback, invalid state, wrong floor and earned dry-only restore",
+        "Native water presentation, actual movement, controls and both shoulders pending"
+      ],
+      "test_evidence": [
+        "tools/test_flooded.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/FLOODED_SECTOR.md"
       ]
     }
   ]

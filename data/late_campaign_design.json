@@ -282,7 +282,19 @@
         "No audio, reduced effects, camera near ceiling and water transition",
         "Measure route choice, first warning comprehension and recovery success"
       ],
-      "next": "Trace water and oxygen source; validate air budget and clearance before runtime."
+      "next": "Trace water and oxygen source; validate air budget and clearance before runtime.",
+      "implementation": {
+        "status": "partial_source_prototype",
+        "scope": "Flat-floor flooded traversal rehearsal, equippable air kit and dry checkpoints; no actual swimming or canonical gear/hostage event",
+        "paths": [
+          "unreal/MGRemaster/Source/MGRemaster/Public/MGFloodedRules.h",
+          "unreal/MGRemaster/Source/MGRemaster/Private/MGFloodedSector.cpp",
+          "tools/test_flooded.cpp",
+          "tools/test_b2_drainage.cpp",
+          "docs/FLOODED_SECTOR.md"
+        ],
+        "next": "Native test water surface and locomotion; verify original oxygen and submerged topology; prototype true swimming only after movement and collision acceptance."
+      }
     },
     {
       "id": "late.duck",

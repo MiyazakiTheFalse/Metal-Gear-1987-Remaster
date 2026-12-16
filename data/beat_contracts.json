@@ -2744,6 +2744,56 @@
         "tools/test_b2_drainage.cpp",
         "docs/DESERT_II_SURVEY.md"
       ]
+    },
+    {
+      "id": "b3.flooded_crossing",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Teach air planning through a short crossing, then a longer optional equipment-dependent direct route",
+      "trigger": "Local wet occupancy in valid B3 extension",
+      "action": "Recover optional air kit; choose crossing or dry edge; use dry checkpoint refuges",
+      "visual": {
+        "foreshadow": "Marked wet zones and dry route signs",
+        "impact": "Air meter declines in wet zones, low-air text",
+        "aftermath": "Dry ground restores air; checkpoints retain earned equipment"
+      },
+      "audio": {
+        "origin": "Existing local feedback",
+        "response": "Selection, denial and damage",
+        "non_audio_equivalent": "HUD, signs and meter"
+      },
+      "timing": {
+        "start_event": "Entering marked wet zone",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Durable optional gear and refuge bits; no breath persisted; exact dry region restore only",
+        "persistence": "Equip owned kit after restore; no wet respawn or canonical reward",
+        "ai_knowledge": "No enemy or original story trigger"
+      },
+      "interruptions": [
+        "Leave wet region",
+        "Failed save",
+        "Death/reload",
+        "Missing visual marker"
+      ],
+      "verification": [
+        "Both dry edges independently passable without kit, including return to B2",
+        "Minimum prototype walking speed: 800 cm crossing with base air; 1800 cm crossing with equipped kit",
+        "30/60/120 Hz depletion, damage cadence, nonfinite time, dry refill and no refill from changing item",
+        "Failed gear/notes checkpoint rollback, invalid state, wrong floor and earned dry-only restore",
+        "Native water presentation, actual movement, controls and both shoulders pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_flooded.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/FLOODED_SECTOR.md"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

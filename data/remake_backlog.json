@@ -116,7 +116,7 @@
       "basis": "MSX items; MGS1 and MGSV reconnaissance and concealment",
       "acceptance": "Acquisition, equip, context, cost and meaningful counterplay",
       "status": "partial",
-      "evidence": "Cardboard box: optional 2F packing cache, persistent capture/recovery ownership, crouched slow movement, contextual guard/CCTV concealment and transmitter limitation; original OBJ and rustle cue. Binoculars: first-lorry optional pickup, persistence/recovery, stationary eye-level view, no hidden markers or radar, interruption on movement and danger. Cigarettes: initial campaign personal effects restored after capture; optional safe inspection, no damage, stat, timer, reward or progression change; original cue and native catalogue entry. Endgame callback remains source-gated; engine tests pending. Corrected the southern storage bay to match the marked footprint at (9185, -525). Both edges and adjacent outside positions covered by test_cardboard.cpp. Binoculars now support bounded zoom using existing selection inputs in optical mode, matching look sensitivity and a HUD FOV readout; no new controls, tracking or hidden markers. Portable tests added. Native camera and controller validation pending. Box posture now signals local concealment readiness, exposed storage and alert; movement intent immediately invalidates concealment, damage stows it, and remembered combat prevents recognition reset. Bounded settle clock and portable tests added. Native balance pending. Design proposal: late.water in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
+      "evidence": "Cardboard box: optional 2F packing cache, persistent capture/recovery ownership, crouched slow movement, contextual guard/CCTV concealment and transmitter limitation; original OBJ and rustle cue. Binoculars: first-lorry optional pickup, persistence/recovery, stationary eye-level view, no hidden markers or radar, interruption on movement and danger. Cigarettes: initial campaign personal effects restored after capture; optional safe inspection, no damage, stat, timer, reward or progression change; original cue and native catalogue entry. Endgame callback remains source-gated; engine tests pending. Corrected the southern storage bay to match the marked footprint at (9185, -525). Both edges and adjacent outside positions covered by test_cardboard.cpp. Binoculars now support bounded zoom using existing selection inputs in optical mode, matching look sensitivity and a HUD FOV readout; no new controls, tracking or hidden markers. Portable tests added. Native camera and controller validation pending. Box posture now signals local concealment readiness, exposed storage and alert; movement intent immediately invalidates concealment, damage stows it, and remembered combat prevents recognition reset. Bounded settle clock and portable tests added. Native balance pending. Design proposal: late.water in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Flooded service source prototype: optional diving air item, two marked crossings, dry side bypasses, dry-only checkpoint restore, portable breath/geometry tests. Actual swimming and original oxygen placement unverified.",
       "verification": "source_checked",
       "creative_design": [
         "late.water"
@@ -571,7 +571,7 @@
       "basis": "MSX navigation + MGSV landscape readability",
       "acceptance": "Supplier before hazard; map landmarks, no blind lock",
       "status": "partial",
-      "evidence": "Design proposal: late.desert in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Desert II provisional 68 m survey extension, two landmark routes, actual optional compass and heading, durable survey facts and paired radio contexts; original desert geometry, false order, poison, antidote and diving gear unbound. Native verification pending.",
+      "evidence": "Design proposal: late.desert in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Desert II provisional 68 m survey extension, two landmark routes, actual optional compass and heading, durable survey facts and paired radio contexts; original desert geometry, false order, poison, antidote and diving gear unbound. Native verification pending. Flooded service source prototype: optional diving air item, two marked crossings, dry side bypasses, dry-only checkpoint restore, portable breath/geometry tests. Actual swimming and original oxygen placement unverified.",
       "verification": "unverified",
       "creative_design": [
         "late.desert"
@@ -587,9 +587,9 @@
       ],
       "basis": "MSX flooded sector + MGS2 swimming",
       "acceptance": "Readable oxygen; return, equipment and failure tests",
-      "status": "planned",
-      "evidence": "Design proposal: late.water in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion.",
-      "verification": "unverified",
+      "status": "partial",
+      "evidence": "Design proposal: late.water in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Flooded service source prototype: optional diving air item, two marked crossings, dry side bypasses, dry-only checkpoint restore, portable breath/geometry tests. Actual swimming and original oxygen placement unverified.",
+      "verification": "source_checked",
       "creative_design": [
         "late.water"
       ]
