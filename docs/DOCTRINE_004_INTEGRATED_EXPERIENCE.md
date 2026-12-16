@@ -64,3 +64,7 @@ Every critical sound clue needs a non-audio route (surface wear, subtitles/capti
 ## Interaction depth gate
 
 Apply [Doctrine 024](DOCTRINE_024_INTERACTION_DEPTH.md) to each beat: identify the player decision, interacting existing systems, discoverable evidence, genuine alternatives, consequence and recovery. Reject redundant input or content whose only benefit is quantity. Record a counterexample and test it alongside the intended solution.
+
+### Location arrival integration
+
+Doctrine 025 MGS-27: the physical location's first calm arrival may briefly replace the existing mission heading after stable occupancy. Dialogue, threat, equipment, camera transitions and real mission feedback own priority; arrival does not alter control, time, state or save. A repeated room, crossing a minor hazard threshold or turning a switch is not a new chapter. See Doctrine 003 for timing and native acceptance.

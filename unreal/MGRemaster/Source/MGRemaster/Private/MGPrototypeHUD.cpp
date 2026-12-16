@@ -502,11 +502,22 @@ void AMGPrototypeHUD::DrawHUD()
     }
     if (Mission)
     {
-        DrawRect(HudPanel, Margin, Margin + 113.f * UiScale,
-                 FMath::Min(540.f * UiScale, Width - 2.f * Margin), 112.f * UiScale);
-        DrawText(FString::Printf(TEXT("MISSION / %s"), *Mission->GetPhaseText()),
-                 HudGreen, Margin + 12.f * UiScale,
-                 Margin + 120.f * UiScale, nullptr, 0.75f * UiScale, false);
+        const float MissionW=FMath::Min(540.f * UiScale, Width - 2.f * Margin);
+        DrawRect(HudPanel,Margin,Margin+113.f*UiScale,MissionW,112.f*UiScale);
+        // An arrival accent replaces only the existing heading, never objectives,
+        // interaction prompts, boss warnings or the player's view.
+        const FString Arrival=Mission->GetArrivalTitle();
+        const bool ArrivalVisible=!Arrival.IsEmpty()&&!Player->IsCodecOpen()&&!Player->IsMissionLogVisible()&&
+            !Player->IsBinocularActive()&&!Player->HasIncomingRadioOffer()&&
+            !(Equip&&(Equip->IsItemWindowOpen()||Equip->IsWeaponWindowOpen()))&&MaxThreat==0;
+        const FString Heading=ArrivalVisible?FString(TEXT("AREA / "))+Arrival:
+            FString::Printf(TEXT("MISSION / %s"),*Mission->GetPhaseText());
+        float HeadW=0.f,HeadH=0.f,HeadScale=(ArrivalVisible?.85f:.75f)*UiScale;
+        GetTextSize(Heading,HeadW,HeadH,nullptr,HeadScale);
+        if(HeadW>MissionW-24.f*UiScale&&HeadW>0.f)HeadScale*=(MissionW-24.f*UiScale)/HeadW;
+        if(ArrivalVisible)DrawRect(HudGreen,Margin,Margin+113.f*UiScale,3.f*UiScale,24.f*UiScale);
+        DrawText(Heading,ArrivalVisible?FLinearColor::White:HudGreen,Margin+12.f*UiScale,
+            Margin+120.f*UiScale,nullptr,HeadScale,false);
         const FString Order=Mission->GetCommandOrderText();
         // Orders share a stable channel label from the beginning. Local facts
         // retain a separate line and cannot be rewritten by the command voice.

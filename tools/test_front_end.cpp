@@ -1,9 +1,39 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGFrontEndRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGFailureRules.h"
 #include <cassert>
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGLocationIdentityRules.h"
 #include <initializer_list>
 int main(){
     using namespace FrontEnd;
+    for(int hz:{30,60,120}){
+        using namespace LocationIdentity;
+        const float dt=1.f/hz;
+        Arrival a;
+        a.Step(dt,Id::None,false);assert(!a.Seeded);
+        a.Step(dt,Id::Coast,true);assert(a.Seeded&&!a.Left);
+        for(int i=0;i<hz/3;++i)a.Step(dt,Id::Perimeter,true);
+        a.Step(dt,Id::Coast,true);assert(!a.Left&&!(a.Seen&Bit(Id::Perimeter)));
+        for(int i=0;i<hz;++i)a.Step(dt,Id::Perimeter,true);
+        assert(a.Shown==Id::Perimeter&&a.Left>0);
+        a.Step(dt,Id::Perimeter,false);assert(!a.Left);
+        for(int i=0;i<hz*5;++i)a.Step(dt,Id::Perimeter,true);
+        assert(a.Shown==Id::None);
+        for(int i=0;i<hz;++i)a.Step(dt,Id::Security,false);
+        assert((a.Seen&Bit(Id::Security))&&!a.Left);
+        for(int i=0;i<hz*3;++i)a.Step(dt,Id::Security,true);
+        assert(!a.Left); // no deferred presentation after danger or dialogue
+        for(int i=0;i<hz;++i)a.Step(dt,Id::Coast,true);
+        assert(!a.Left); // revisit
+        for(int i=0;i<hz;++i)a.Step(dt,Id::Roof,true);
+        assert(a.Shown==Id::Roof);
+        for(int i=0;i<hz*3;++i)a.Step(dt,Id::Roof,true);
+        assert(!a.Left&&a.Shown==Id::None);
+        a.Step(10.f,Id::Courtyard,true);assert(!a.Left); // no hitch-triggered arrival
+        for(int i=0;i<hz;++i)a.Step(dt,Id::Courtyard,true);
+        assert(a.Shown==Id::Courtyard);
+        a.Step(dt,Id::None,true);assert(!a.Left);
+        Arrival reload;reload.Step(dt,Id::Courtyard,true);assert(!reload.Left);
+    }
     for(int h:{480,720,800,900,1080,2160}){
         using L=Failure::Layout;
         assert(h*(L::Record+L::RecordRows*L::RecordStep)<h*L::Menu);

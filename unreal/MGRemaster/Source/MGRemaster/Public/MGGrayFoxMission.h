@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "MGDifficultyRules.h"
 #include "MGMissionRecordRules.h"
+#include "MGLocationIdentityRules.h"
 #include "GameFramework/Actor.h"
 #include "MGInventoryRules.h"
 #include "MGRescueRankRules.h"
@@ -68,6 +69,7 @@ public:
     TArray<FString> GetMissionRecordLines()const;
     void RecordMissionEvent(MissionRecord::Event Event);
     FString GetPhaseText() const;
+    FString GetArrivalTitle() const;
     void RestartMission();
     void StartNewCampaign();
     bool ResolvePrisoner(AMGRescuePrisoner* Prisoner,AMGPlayerCharacter* Player,bool Harm);
@@ -122,6 +124,9 @@ private:
     FString SaveSlot=TEXT("GrayFoxSliceV1");
     Difficulty::Mode CampaignDifficulty=Difficulty::Mode::Normal;
     MissionRecord::State Record;
+    LocationIdentity::Arrival LocationArrival;
+    LocationIdentity::Id ReadLocationIdentity(const FVector& P) const;
+    void TickLocationIdentity(float Dt,const AMGPlayerCharacter* Player);
     RescueRank::State Rescue;
     bool bUnwantedTransmitter=false;
     UPROPERTY(Transient) TArray<AMGRescuePrisoner*> RescuePrisoners;

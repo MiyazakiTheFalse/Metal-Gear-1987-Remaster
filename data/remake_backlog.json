@@ -165,7 +165,7 @@
       "basis": "MSX backtracking + MGS1 Shadow Moses/MGS2 Big Shell",
       "acceptance": "Multi-level connections, clear landmarks, meaningful reverse routes, compatible saves",
       "status": "partial",
-      "evidence": "First two physical levels, service lift, two stairways, linked 02 door and persistent yard return. 135 static states and 24 model trips. More floors, UE platform movement and playtest evidence outstanding. docs/B1_BELL_HOUSE.md",
+      "evidence": "First two physical levels, service lift, two stairways, linked 02 door and persistent yard return. 135 static states and 24 model trips. More floors, UE platform movement and playtest evidence outstanding. docs/B1_BELL_HOUSE.md Major area identity uses existing local floor predicates and committed sector flags. Existing lift/return movement unchanged; native location boundaries and label fit pending.",
       "verification": "source_checked"
     },
     {
@@ -660,7 +660,7 @@
       "basis": "MGS1 restraint and MGSV handoff",
       "acceptance": "Safe/skip-equivalent sequences, original performances; no lost rewards",
       "status": "partial",
-      "evidence": "docs/CUTSCENE_IMPLEMENTATION.md locates 32 proposed scenes, checks source hooks and separates seven presentation prototypes from gameplay-only events and unbound designs. cin.11.dozer runs in world. Native footage and late-event evidence outstanding. Design proposal: late.final in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. cin.06.shoot and cin.08.kid now source presentation prototypes with two bound original observed captions; nine prototypes, 15/47 caption matches; native footage and VO pending.",
+      "evidence": "docs/CUTSCENE_IMPLEMENTATION.md locates 32 proposed scenes, checks source hooks and separates seven presentation prototypes from gameplay-only events and unbound designs. cin.11.dozer runs in world. Native footage and late-event evidence outstanding. Design proposal: late.final in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. cin.06.shoot and cin.08.kid now source presentation prototypes with two bound original observed captions; nine prototypes, 15/47 caption matches; native footage and VO pending. MGS-27 source: calm first arrival typography in existing mission heading; stable major physical regions, no extra camera or wait; retain actual transfer fade and dialogue priority. Native composition pending.",
       "verification": "source_checked",
       "creative_design": [
         "late.final"

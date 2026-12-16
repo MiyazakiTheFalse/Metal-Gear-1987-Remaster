@@ -356,7 +356,7 @@
       "visual": {
         "foreshadow": "Exit landmark established before escape",
         "impact": "Completion notification follows actual checkpoint transaction",
-        "aftermath": "Environment remains readable after success"
+        "aftermath": "Environment remains readable after success Optional calm arrival heading for a newly reached major area; no extra overlay, lock or travel delay."
       },
       "audio": {
         "origin": "Threat audio only if guards actually engaged",
@@ -1294,7 +1294,7 @@
       "visual": {
         "foreshadow": "Authored approach and landmarks",
         "impact": "Safe refuge, supply consoles, Card 1, ration",
-        "aftermath": "Committed state, forward access and reversible route where appropriate"
+        "aftermath": "Committed state, forward access and reversible route where appropriate Optional calm arrival heading for a newly reached major area; no extra overlay, lock or travel delay."
       },
       "audio": {
         "origin": "Existing feedback and local boss cues",
@@ -1700,7 +1700,7 @@
       "visual": {
         "foreshadow": "Locked shutter by supplies, stripe to the lift, three labelled entrances",
         "impact": "The platform carries the player between physical floors. A clock faces the upper exit.",
-        "aftermath": "The office lamp, prompts, radar and usable passage reflect the saved release."
+        "aftermath": "The office lamp, prompts, radar and usable passage reflect the saved release. Optional calm arrival heading for a newly reached major area; no extra overlay, lock or travel delay."
       },
       "audio": {
         "origin": "Spatial metal cue at the lift brake or the opening yard shutter",
@@ -1838,7 +1838,7 @@
       "visual": {
         "foreshadow": "Distinct locker and departure sign",
         "impact": "Validated sector transfer with brief fade",
-        "aftermath": "Courtyard checkpoint and separate Card 4 pickup"
+        "aftermath": "Courtyard checkpoint and separate Card 4 pickup Optional calm arrival heading for a newly reached major area; no extra overlay, lock or travel delay."
       },
       "audio": {
         "origin": "Existing interaction cue",
@@ -1887,7 +1887,7 @@
       "visual": {
         "foreshadow": "Logistics surface and survey sign before hazard",
         "impact": "Local world and radar echoes",
-        "aftermath": "Spent hazard vanishes for current attempt; route remains open"
+        "aftermath": "Spent hazard vanishes for current attempt; route remains open Optional calm arrival heading for a newly reached major area; no extra overlay, lock or travel delay."
       },
       "audio": {
         "origin": "Detector cue in existing feedback path",

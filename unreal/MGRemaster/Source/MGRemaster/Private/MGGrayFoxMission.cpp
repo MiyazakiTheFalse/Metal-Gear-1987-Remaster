@@ -1311,6 +1311,7 @@ void AMGGrayFoxMission::Tick(float Dt)
     if(bOpeningActive){
         DialogueTimeRemaining=FMath::Max(0.f,DialogueTimeRemaining-Dt);
         TickOpening(Dt,Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0)));
+        TickLocationIdentity(Dt,RecordPlayer);
         return;
     }
     ElapsedSinceBeat += FMath::Max(0.f, Dt);
@@ -1367,6 +1368,7 @@ void AMGGrayFoxMission::Tick(float Dt)
             }
         }
     }
+    TickLocationIdentity(Dt,RecordPlayer);
 }
 
 void AMGGrayFoxMission::StartNewCampaign()
@@ -1378,4 +1380,92 @@ void AMGGrayFoxMission::RestartMission()
     if(bCheckpointReadOnly)return;
     UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,
         CheckpointSlots::IsPractice(GetWorld())?FString(TEXT("RescuePractice")):FString::Printf(TEXT("CampaignRetry?Difficulty=%d"),int(CampaignDifficulty)));
+}
+
+LocationIdentity::Id AMGGrayFoxMission::ReadLocationIdentity(const FVector& P) const
+{
+    using Id=LocationIdentity::Id;
+    if(!bPlayerInitialised||bCheckpointReadOnly)return Id::None;
+    if(bOpeningActive){
+        if(P.Y>=1000)return Id::BellHouse;
+        if(P.X<-9600)return Id::Coast;
+        return P.X<-7200?Id::Perimeter:Id::Security;
+    }
+    const bool Court=RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt);
+    if(bB2Admitted&&Court){
+        if(B2Drain::Has(WorksProgress,B2Drain::OnSecond)){
+            if(EscapeRehearsal::Local(P.X,P.Y,P.Z))return Id::Rehearsal;
+            if(TX55::Local(P.X,P.Y,P.Z))return Id::Observation;
+            if(Duck::Local(P.X,P.Y,P.Z))return Id::Detention;
+            if(Flooded::Local(P.X,P.Y,P.Z))return Id::Flooded;
+            if(DesertTwo::Local(P.X,P.Y,P.Z))return Id::DesertTwo;
+            if(B2Drain::Second(P.X,P.Y,P.Z))return Id::B2Second;
+        }
+        if(B2Drain::Basement(P.X,P.Y,P.Z))return Id::B2Basement;
+        if(B2Drain::Upstairs(P.X,P.Y,P.Z))return Id::B2Roof;
+        if(B2Drain::Ground(P.X,P.Y,P.Z))return Id::B2Works;
+    }
+    if(Court){
+        if(B2Entry::InArea(P.X,P.Y,P.Z))return Id::B2Receiving;
+        if(TankGame::InArena(P.X,P.Y,P.Z)||Desert::InSector(P.X,P.Y,P.Z))return Id::DesertOne;
+        if(RoofJourney::InCourt(P.X,P.Y,P.Z))return Id::Courtyard;
+        return Id::None;
+    }
+    if(Annex3::LandingOpen(AnnexProgress)&&P.X>=Roof::DeckStart&&P.X<=Roof::End)return Id::Roof;
+    if(Annex3::LandingOpen(AnnexProgress)&&P.X>10020&&P.X<Roof::DeckStart)return Id::Utility;
+    if((Flags&MG_FOX_LEFT_PRISON)&&P.X>=5600&&P.X<=10020)return Id::Annex;
+    if((Flags&MG_FOX_EXIT_WALL_BREACHED)&&P.X>=1400&&P.X<5600)return Id::Tideworks;
+    if(P.X<1400)return Id::Prison;
+    return Id::None;
+}
+void AMGGrayFoxMission::TickLocationIdentity(float Dt,const AMGPlayerCharacter* Player)
+{
+    if(!Player||Player->IsTitleScreen()||Player->IsGameOver()||Player->GetHealth()<=0.f){
+        LocationArrival.Clear();return;
+    }
+    const auto* E=Player->GetEquipment();
+    const auto Local=ReadLocationIdentity(Player->GetActorLocation());
+    // Leave existing arrival fades, camera handoff, dialogue, danger cues and
+    // the checkpoint transaction alone. Never take control for a location card.
+    const bool Quiet=!IsOpeningIntro()&&!ServiceCar.Moving&&!bUnderAlert&&
+        !IsAnnexBossActive()&&!IsTankEngaged()&&!BradCycle.Active&&!DuckTrial.Active&&
+        EscapeRun.At!=EscapeRehearsal::State::Running&&
+        !(GetHind()&&GetHind()->IsEngaged())&&!ThermalCycle.Enabled&&!bFloodedWet&&!bGasWarning&&
+        !ArrivalSave.Pending()&&!VictorySave.Pending()&&DialogueTimeRemaining<=0.f&&
+        !Player->IsCodecOpen()&&!Player->IsMissionLogVisible()&&!Player->IsBinocularActive()&&
+        !Player->IsAiming()&&!Player->IsEvading()&&!Player->HasIncomingRadioOffer()&&
+        Player->GetPerformanceHurt()<=0.f&&Player->GetPerformanceRecoil()<=0.f&&
+        (!E||(!E->IsItemWindowOpen()&&!E->IsWeaponWindowOpen()&&E->GetEquipmentFeedback().IsEmpty()))&&
+        Player->ReadSecurityPresentation().Threat==0;
+    LocationArrival.Step(Dt,Local,Quiet);
+}
+FString AMGGrayFoxMission::GetArrivalTitle() const
+{
+    using Id=LocationIdentity::Id;
+    // Deliberately use local physical names rather than future events,
+    // objectives, boss identities, plot revelations or claimed canon.
+    switch(LocationArrival.Shown){
+    case Id::Coast:return TEXT("OUTER HEAVEN / COAST");
+    case Id::Perimeter:return TEXT("BUILDING 1 / PERIMETER");
+    case Id::Security:return TEXT("BUILDING 1 / SECURITY WING");
+    case Id::BellHouse:return TEXT("BUILDING 1 / BELL HOUSE");
+    case Id::Prison:return TEXT("BUILDING 1 / DETENTION");
+    case Id::Tideworks:return TEXT("TIDEWORKS / SERVICE COMPLEX");
+    case Id::Annex:return TEXT("BUILDING 1 / SECURITY ANNEX");
+    case Id::Utility:return TEXT("BUILDING 1 / UPPER SERVICE WING");
+    case Id::Roof:return TEXT("BUILDING 1 / ROOF");
+    case Id::Courtyard:return TEXT("BUILDING 1 / COURTYARD");
+    case Id::DesertOne:return TEXT("DESERT I / SUPPLY ROAD");
+    case Id::B2Receiving:return TEXT("BUILDING 2 / RECEIVING");
+    case Id::B2Works:return TEXT("BUILDING 2 / WORKS");
+    case Id::B2Roof:return TEXT("BUILDING 2 / ROOF");
+    case Id::B2Basement:return TEXT("BUILDING 2 / BASEMENT");
+    case Id::B2Second:return TEXT("BUILDING 2 / EAST SERVICE WING");
+    case Id::DesertTwo:return TEXT("DESERT II / SURVEY APPROACH");
+    case Id::Flooded:return TEXT("BUILDING 3 / FLOODED SERVICE WING");
+    case Id::Detention:return TEXT("BUILDING 3 / DETENTION TRIAL");
+    case Id::Observation:return TEXT("BUILDING 3 / OBSERVATION GALLERY");
+    case Id::Rehearsal:return TEXT("BUILDING 3 / ESCAPE REHEARSAL");
+    default:return FString();
+    }
 }
