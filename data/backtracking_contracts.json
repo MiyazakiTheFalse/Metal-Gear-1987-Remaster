@@ -491,6 +491,33 @@
         "resources_spent": null,
         "wrong_turns": null
       }
+    },
+    {
+      "id": "bt.late.contacts",
+      "type": "progression",
+      "from": "b2.second_floor",
+      "to": "upper.roof_store",
+      "trigger": "Optional local scientist request after Card 6",
+      "reward": "Protected contact release and return report in separate journal",
+      "change": "Release proxy removed only after save; no rank, gear or canonical intel award",
+      "signpost": "Scientist station, courtyard maintenance stair, protected contact sign and repeatable radio",
+      "return_path": "Existing B2 lifts, receiving, desert, courtyard maintenance stair and B1 roof route in both directions; no shortcut yet",
+      "status": "Source prototype, native and source playback pending",
+      "tests": [
+        "No Card 6 or request, no release",
+        "Both existing return routes; no thermal trial or radio requirement",
+        "Failed checkpoint, reload, repeat and corrupted flags",
+        "No rank, card, supply or sabotage award; no premature reveal",
+        "Native interaction and both shoulders pending"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
     }
   ]
 }

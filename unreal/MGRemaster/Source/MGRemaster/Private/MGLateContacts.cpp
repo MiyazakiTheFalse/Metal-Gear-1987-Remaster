@@ -65,11 +65,21 @@ FString AMGGrayFoxMission::LateContactPrompt(LateContact::Action A)const{
 }
 FString AMGGrayFoxMission::LateContactSummary()const{
     using namespace LateContact;
-    if(Has(LateContacts,Reported))return TEXT("Contact reported safe. Scientist's technical briefing remains pending.");
+    if(Has(LateContacts,Reported))return TEXT("Madnar has acknowledged Ellen's release. No technical instructions recorded.");
     if(Has(LateContacts,Released))return TEXT("Ellen released. Return to the scientist on Building 2's second floor.");
-    if(Has(LateContacts,Request))return TEXT("Madnar asks for Ellen. Return via the lifts, courtyard maintenance stair and B1 upper service wing.");
+    if(Has(LateContacts,Request))return TEXT("Madnar asks for Ellen.\nReturn via the courtyard maintenance stair to B1 upper service wing.");
     if(Has(LateContacts,Note))return TEXT("Interview desk: records and pump hall have separate exits. The contact's identity is unconfirmed.");
     return FString();
+}
+TArray<FString> AMGGrayFoxMission::GetLateContactIntelLines() const{
+    using namespace LateContact;
+    TArray<FString> Lines;
+    if(Has(LateContacts,Note))Lines.Add(TEXT("CONTACT NOTE: Interview room connects to pumps and records; identity unconfirmed."));
+    if(Has(LateContacts,Request)){
+        TArray<FString> SummaryLines;LateContactSummary().ParseIntoArrayLines(SummaryLines);
+        for(const auto& L:SummaryLines)Lines.Add(FString(TEXT("CONTACT: "))+L);
+    }
+    return Lines;
 }
 bool AMGGrayFoxMission::InteractLateContact(AMGPlayerCharacter* Player,LateContact::Action A){
     using namespace LateContact;

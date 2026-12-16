@@ -1876,7 +1876,8 @@
       "id": "upper.roof_store",
       "stage": "Victory reward",
       "beat_ids": [
-        "upper.parachute"
+        "upper.parachute",
+        "b1.ellen_contact"
       ],
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "source_checked",
@@ -1901,7 +1902,8 @@
           "Inspect deck",
           "Return west",
           "Refill specialist charges before future encounter",
-          "Collect launcher and replenish specialist stock before aircraft encounter"
+          "Collect launcher and replenish specialist stock before aircraft encounter",
+          "After Card 6 and request, return to the protected contact on south side; no rank or equipment award"
         ],
         "camera_clearance": "UE capsule, both shoulders and line trace required"
       },
@@ -1953,12 +1955,16 @@
         "No duplicate pickups",
         "Legacy and invalid provenance restore no specialist stock",
         "Capped refill; rejected contact, blocked aim and failed save retain charges",
-        "Existing parachute cache and main corridor remain accessible"
+        "Existing parachute cache and main corridor remain accessible",
+        "Optional contact is local, repeatable and does not change existing route"
       ],
       "test_evidence": [
         "tools/test_roof_rules.cpp",
         "tools/test_opening_upper.cpp",
-        "tools/test_j2me_rooms.py"
+        "tools/test_j2me_rooms.py",
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/MADNAR_ELLEN_CONTACTS.md"
       ]
     },
     {
@@ -4418,7 +4424,8 @@
       "id": "b2.contact_room",
       "stage": "B2 basement interview room",
       "beat_ids": [
-        "b2.pump_hall"
+        "b2.pump_hall",
+        "b2.interview_note"
       ],
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "unverified",
@@ -4440,7 +4447,8 @@
         ],
         "choices": [
           "Return to the pump hall",
-          "Exit into records"
+          "Exit into records",
+          "Inspect the desk for an optional factual note; neither exit changes"
         ],
         "camera_clearance": "Both shoulders and native collision pending"
       },
@@ -4485,19 +4493,24 @@
       "tests": [
         "Leave via the records doorway",
         "Leave via the east opening",
-        "Check no encounter or radio fact fires"
+        "Check no encounter or radio fact fires",
+        "Optional contact is local, repeatable and does not change existing route"
       ],
       "test_evidence": [
         "tools/test_b2_drainage.cpp",
         "tools/test_j2me_rooms.py",
-        "docs/B2_DRAINAGE.md"
+        "docs/B2_DRAINAGE.md",
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/MADNAR_ELLEN_CONTACTS.md"
       ]
     },
     {
       "id": "b2.second_floor",
       "stage": "B2 second-floor east service wing",
       "beat_ids": [
-        "b2.second_lift"
+        "b2.second_lift",
+        "b2.scientist_contact"
       ],
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "unverified",
@@ -4520,7 +4533,8 @@
         ],
         "choices": [
           "Take north or south service walk",
-          "Return to 1F without further action"
+          "Return to 1F without further action",
+          "Speak to provisional scientist in quiet north-east alcove; return via existing lift"
         ],
         "camera_clearance": "UE both shoulders pending"
       },
@@ -4567,11 +4581,15 @@
       "tests": [
         "Both branches in both directions",
         "No Card 6, wrong floor, corrupt flags, blocked destination and failed save",
-        "Reload at second-floor arrival and use return lift"
+        "Reload at second-floor arrival and use return lift",
+        "Optional contact is local, repeatable and does not change existing route"
       ],
       "test_evidence": [
         "tools/test_b2_drainage.cpp",
-        "docs/B2_SECOND_FLOOR.md"
+        "docs/B2_SECOND_FLOOR.md",
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/MADNAR_ELLEN_CONTACTS.md"
       ]
     },
     {

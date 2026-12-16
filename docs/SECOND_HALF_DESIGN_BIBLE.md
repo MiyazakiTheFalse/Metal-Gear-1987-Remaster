@@ -78,7 +78,9 @@ The packages below are design review units, not a new assertion of story order. 
 - Skip, interrupt and reload at every confirmed interaction
 - Test whether players identify inconsistency without an explicit tutorial
 
-**Next implementation action:** Record source playback before binding scene; retain existing room.
+**Implementation update:** Optional factual desk observation is now checkpointed; neither exit changes, and script 14 remains unbound.
+
+**Next implementation action:** Record source playback before binding the original scene.
 
 ## late.madnar — Madnar — a person, not a quest dispenser
 
@@ -108,7 +110,9 @@ The packages below are design review units, not a new assertion of story order. 
 - Skip scene and reload; journal reproduces actual earned facts
 - Measure whether player can state why returning matters
 
-**Next implementation action:** Verify 9/27 and conditional responses; design lab footprint after source trace.
+**Implementation update:** A [provisional local contact chain](MADNAR_ELLEN_CONTACTS.md) now provides a quiet 2F station, durable request and repeatable report. This is not a verified 9/27 event.
+
+**Next implementation action:** Verify 9/27 and conditional responses; native test the station.
 
 ## late.brad — Bloody Brad — two machines, one spatial problem
 
@@ -168,7 +172,9 @@ The packages below are design review units, not a new assertion of story order. 
 - Rescue before/after request where source permits; harm, reload, skip and repeated interaction
 - Compare new route length and recognition against original outbound; no mandatory replay of cleared fights
 
-**Next implementation action:** Source trace 4/29 and underground route, map actual connection to existing B1.
+**Implementation update:** A provisional protected-contact release uses the existing B1 upper route and returns to the scientist. No original rescue, rank, armour, technical intel or shortcut is granted.
+
+**Next implementation action:** Source trace 4/29 and underground route; map and validate a shorter return.
 
 ## late.desert — Desert II — navigation and competing evidence
 

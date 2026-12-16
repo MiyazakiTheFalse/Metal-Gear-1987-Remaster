@@ -2443,6 +2443,156 @@
         "tools/test_b2_drainage.cpp",
         "docs/FIRE_TROOPER_TRIAL.md"
       ]
+    },
+    {
+      "id": "b2.interview_note",
+      "kind": "interaction",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Record observed exits without inventing impostor consequence",
+      "trigger": "Basement desk after descent",
+      "action": "Inspect desk; both exits remain",
+      "visual": {
+        "foreshadow": "Signed local station, safe observation and existing room exits",
+        "impact": "Short authored subtitle and checkpoint acknowledgement",
+        "aftermath": "Repeatable factual contact journal; existing routes unchanged"
+      },
+      "audio": {
+        "origin": "Existing selection/denied cue",
+        "response": "Local feedback; no final VO claimed",
+        "non_audio_equivalent": "Subtitle, prompt and contact journal"
+      },
+      "timing": {
+        "start_event": "Explicit E/X at local station",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Validate floor, progression and calm; save next separate optional-contact bits; rollback on failure",
+        "persistence": "Additive schema-2 field; no canonical story, rank or sabotage award",
+        "ai_knowledge": "No new enemy, forced camera or source event"
+      },
+      "interruptions": [
+        "Retreat",
+        "Failed save",
+        "Reload",
+        "Repeated interaction"
+      ],
+      "verification": [
+        "No Card 6 or request, no release",
+        "Both existing return routes; no thermal trial or radio requirement",
+        "Failed checkpoint, reload, repeat and corrupted flags",
+        "No rank, card, supply or sabotage award; no premature reveal",
+        "Native interaction and both shoulders pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/MADNAR_ELLEN_CONTACTS.md"
+      ]
+    },
+    {
+      "id": "b2.scientist_contact",
+      "kind": "interaction",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Establish provisional request and acknowledge report",
+      "trigger": "Card 6; actual B2 2F alcove",
+      "action": "Speak, revisit after release",
+      "visual": {
+        "foreshadow": "Signed local station, safe observation and existing room exits",
+        "impact": "Short authored subtitle and checkpoint acknowledgement",
+        "aftermath": "Repeatable factual contact journal; existing routes unchanged"
+      },
+      "audio": {
+        "origin": "Existing selection/denied cue",
+        "response": "Local feedback; no final VO claimed",
+        "non_audio_equivalent": "Subtitle, prompt and contact journal"
+      },
+      "timing": {
+        "start_event": "Explicit E/X at local station",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Validate floor, progression and calm; save next separate optional-contact bits; rollback on failure",
+        "persistence": "Additive schema-2 field; no canonical story, rank or sabotage award",
+        "ai_knowledge": "No new enemy, forced camera or source event"
+      },
+      "interruptions": [
+        "Retreat",
+        "Failed save",
+        "Reload",
+        "Repeated interaction"
+      ],
+      "verification": [
+        "No Card 6 or request, no release",
+        "Both existing return routes; no thermal trial or radio requirement",
+        "Failed checkpoint, reload, repeat and corrupted flags",
+        "No rank, card, supply or sabotage award; no premature reveal",
+        "Native interaction and both shoulders pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/MADNAR_ELLEN_CONTACTS.md"
+      ]
+    },
+    {
+      "id": "b1.ellen_contact",
+      "kind": "interaction",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Give the return journey a human consequence",
+      "trigger": "Card 6 and request; actual B1 upper store",
+      "action": "Release protected contact; return to scientist",
+      "visual": {
+        "foreshadow": "Signed local station, safe observation and existing room exits",
+        "impact": "Short authored subtitle and checkpoint acknowledgement",
+        "aftermath": "Repeatable factual contact journal; existing routes unchanged"
+      },
+      "audio": {
+        "origin": "Existing selection/denied cue",
+        "response": "Local feedback; no final VO claimed",
+        "non_audio_equivalent": "Subtitle, prompt and contact journal"
+      },
+      "timing": {
+        "start_event": "Explicit E/X at local station",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Validate floor, progression and calm; save next separate optional-contact bits; rollback on failure",
+        "persistence": "Additive schema-2 field; no canonical story, rank or sabotage award",
+        "ai_knowledge": "No new enemy, forced camera or source event"
+      },
+      "interruptions": [
+        "Retreat",
+        "Failed save",
+        "Reload",
+        "Repeated interaction"
+      ],
+      "verification": [
+        "No Card 6 or request, no release",
+        "Both existing return routes; no thermal trial or radio requirement",
+        "Failed checkpoint, reload, repeat and corrupted flags",
+        "No rank, card, supply or sabotage award; no premature reveal",
+        "Native interaction and both shoulders pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/MADNAR_ELLEN_CONTACTS.md"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

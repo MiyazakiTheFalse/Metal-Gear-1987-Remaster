@@ -218,9 +218,9 @@
         "boss_fire",
         "boss_brad"
       ],
-      "layout": "Optional antenna recess off the 1F drain. Behind Door 05 the south lift goes down to the pump hall. Both sides of the island reach the records room. Card 6 opens a reversible 2F lift; two service walks converge at an optional thermal rehearsal with two safe edge routes and a reserved east security endpoint. A manually activated Fire Trooper trial uses the existing thermal cycle, with a bounded handgun reserve.",
+      "layout": "Optional antenna recess off the 1F drain. Behind Door 05 the south lift goes down to the pump hall. Both sides of the island reach the records room. Card 6 opens a reversible 2F lift; two service walks converge at an optional thermal rehearsal with two safe edge routes and a reserved east security endpoint. A manually activated Fire Trooper trial uses the existing thermal cycle, with a bounded handgun reserve. A quiet 2F contact alcove and optional basement observation note introduce a separate authored contact chain.",
       "recovery": "North lift to 1F without either pickup. Ground signs and HQ remain available. 2F return lift reaches the 1F junction without another reward.",
-      "status": "Source prototype through Card 6, 2F thermal approach and optional Fire Trooper trial. Original boss victory, impostor and scientist events remain unbound.",
+      "status": "Source prototype through Card 6, thermal approach, optional Fire Trooper and provisional scientist contact. Original encounter/story triggers unbound.",
       "source_room": "8/28, 12/0, 10/31, 10/6, 10/5, 10/28, 10/29, 10/2 and 12/2; 9/27 scientist contact candidate (static only)",
       "verification": "Unverified",
       "creative_design": [
@@ -243,9 +243,9 @@
         "body_armour",
         "sabotage_intel"
       ],
-      "layout": "Card 6 opens prior inaccessible cells; dark passage returns to B2",
+      "layout": "Card 6 opens prior inaccessible cells; dark passage returns to B2 Current provisional contact is in the B1 upper service wing via the existing maintenance stair; no claim about original room placement.",
       "recovery": "Permanent return shortcut; repeatable essential intel",
-      "status": "Design only",
+      "status": "Provisional optional return-and-report contact route uses existing B1/B2 connections. Canonical Ellen rescue, armour, underground shortcut and sabotage briefing remain unbound.",
       "source_room": null,
       "verification": "Unverified",
       "creative_design": [

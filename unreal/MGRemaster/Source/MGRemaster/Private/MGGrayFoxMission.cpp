@@ -1069,7 +1069,6 @@ FString AMGGrayFoxMission::GetMissionLogText() const
         TEXT("Yard return open by the lift. The supply passage works both ways.");
     if(bOpeningActive)return Opening::Has(OpeningProgress,Opening::Intel)?TEXT("Prisoner intel: Gray Fox was moved to the secret cells."):TEXT("Operation Intrude N313: locate Gray Fox and investigate Outer Heaven.");
     if (!(Flags & MG_FOX_RESCUED)) return FString();
-    if(LateContacts)return LateContactSummary();
     if(CurrentLocation.X>=5600&&(Flags&MG_FOX_LEFT_PRISON)){
         const FString Lead=TransferOutcome?FString(UTF8_TO_TCHAR(Freight::Lead(TransferOutcome))):FString(TEXT("Gray Fox: locate the scientist. Transfer 047 optional."));
         return GetObjectiveText()+TEXT(" / ")+Lead;
@@ -1103,7 +1102,7 @@ FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
     const auto P=CurrentLocation;
     // Retain the basement static rule; optional facts are read only on manual calls.
     if(!bOpeningActive&&LateContact::Has(LateContacts,LateContact::Request)&&
-       (LateContact::LabContact(P.X,P.Y,P.Z)||LateContact::B1Contact(P.X,P.Y,P.Z))){
+       ((E.atCourt&&LateContact::LabContact(P.X,P.Y,P.Z))||(!E.atCourt&&LateContact::B1Contact(P.X,P.Y,P.Z)))){
         if(Channel==0)return FString(TEXT("SCHNEIDER: "))+LateContactSummary();
         return TEXT("BIG BOSS: Continue the investigation, Snake.");
     }

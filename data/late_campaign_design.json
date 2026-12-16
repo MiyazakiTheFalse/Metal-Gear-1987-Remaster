@@ -74,7 +74,19 @@
         "Skip, interrupt and reload at every confirmed interaction",
         "Test whether players identify inconsistency without an explicit tutorial"
       ],
-      "next": "Record source playback before binding scene; retain existing room."
+      "next": "Record source playback before binding scene; retain existing room.",
+      "implementation": {
+        "status": "partial_source_prototype",
+        "scope": "Optional authored contacts and factual observation only; source story triggers and rewards unbound",
+        "paths": [
+          "unreal/MGRemaster/Source/MGRemaster/Private/MGLateContacts.cpp",
+          "unreal/MGRemaster/Source/MGRemaster/Public/MGLateContactRules.h",
+          "tools/test_late_contacts.cpp",
+          "tools/test_b2_drainage.cpp",
+          "docs/MADNAR_ELLEN_CONTACTS.md"
+        ],
+        "next": "Playback-verify original contact and causal order; native test current provisional route; map underground connection before binding canonical story."
+      }
     },
     {
       "id": "late.madnar",
@@ -104,7 +116,19 @@
         "Skip scene and reload; journal reproduces actual earned facts",
         "Measure whether player can state why returning matters"
       ],
-      "next": "Verify 9/27 and conditional responses; design lab footprint after source trace."
+      "next": "Verify 9/27 and conditional responses; design lab footprint after source trace.",
+      "implementation": {
+        "status": "partial_source_prototype",
+        "scope": "Optional authored contacts and factual observation only; source story triggers and rewards unbound",
+        "paths": [
+          "unreal/MGRemaster/Source/MGRemaster/Private/MGLateContacts.cpp",
+          "unreal/MGRemaster/Source/MGRemaster/Public/MGLateContactRules.h",
+          "tools/test_late_contacts.cpp",
+          "tools/test_b2_drainage.cpp",
+          "docs/MADNAR_ELLEN_CONTACTS.md"
+        ],
+        "next": "Playback-verify original contact and causal order; native test current provisional route; map underground connection before binding canonical story."
+      }
     },
     {
       "id": "late.brad",
@@ -164,7 +188,19 @@
         "Rescue before/after request where source permits; harm, reload, skip and repeated interaction",
         "Compare new route length and recognition against original outbound; no mandatory replay of cleared fights"
       ],
-      "next": "Source trace 4/29 and underground route, map actual connection to existing B1."
+      "next": "Source trace 4/29 and underground route, map actual connection to existing B1.",
+      "implementation": {
+        "status": "partial_source_prototype",
+        "scope": "Optional authored contacts and factual observation only; source story triggers and rewards unbound",
+        "paths": [
+          "unreal/MGRemaster/Source/MGRemaster/Private/MGLateContacts.cpp",
+          "unreal/MGRemaster/Source/MGRemaster/Public/MGLateContactRules.h",
+          "tools/test_late_contacts.cpp",
+          "tools/test_b2_drainage.cpp",
+          "docs/MADNAR_ELLEN_CONTACTS.md"
+        ],
+        "next": "Playback-verify original contact and causal order; native test current provisional route; map underground connection before binding canonical story."
+      }
     },
     {
       "id": "late.desert",

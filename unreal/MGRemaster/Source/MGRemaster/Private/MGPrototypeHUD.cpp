@@ -432,7 +432,8 @@ void AMGPrototypeHUD::DrawHUD()
         const FString Intel = Mission->GetMissionLogText();
         if (Player->IsMissionLogVisible() && !Player->IsCodecOpen())
         {
-            const auto RescueIntel=Mission->GetRescueIntelLines();
+            auto RescueIntel=Mission->GetRescueIntelLines();
+            RescueIntel.Append(Mission->GetLateContactIntelLines());
             const float Row=19.f*UiScale;
             const float PanelHeight=(RescueIntel.Num()+2)*Row+12.f*UiScale;
             const float Top=Height-126.f*UiScale-PanelHeight;
