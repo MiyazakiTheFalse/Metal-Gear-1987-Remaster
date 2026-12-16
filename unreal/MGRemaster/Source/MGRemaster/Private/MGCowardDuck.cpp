@@ -34,7 +34,7 @@ void AMGGrayFoxMission::CreateDuckArena(){
     Sign(FVector(65700,-650,Z+135),TEXT("SOUTH OBSERVATION"));
     for(unsigned I=0;I<2;++I){auto P=Duck::Hostage[I];Sign(FVector(P.X,P.Y,Z+145),I==0?TEXT("CONTACT A / PROTECTED"):TEXT("CONTACT B / PROTECTED"));}
     DuckLabel=Sign(FVector(67200,0,Z+220),TEXT("STANDBY"));
-    Sign(FVector(68400,0,Z+180),TEXT("FUTURE ACCESS / CLOSED"));
+    Sign(FVector(68400,0,Z+180),TEXT("TX-55 / OBSERVATION WING EAST"));
     for(int X:{65200,66200,67200,68200}){
         auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(X,0,Z+275));L->SetIntensity(5200.f);
         L->SetAttenuationRadius(1400.f);L->SetCastShadows(false);AddInstanceComponent(L);L->RegisterComponent();

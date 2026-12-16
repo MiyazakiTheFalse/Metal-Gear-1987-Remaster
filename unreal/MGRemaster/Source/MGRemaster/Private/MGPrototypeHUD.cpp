@@ -514,6 +514,12 @@ void AMGPrototypeHUD::DrawHUD()
             DrawText(TEXT("COWARD DUCK / OPTIONAL RESCUE TRIAL"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.76f*UiScale,false);
             DrawText(Mission->DuckStatus(),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.72f*UiScale,false);
         }
+        if(TX55::Local(Here.X,Here.Y,Here.Z)){
+            const float X=Width*.25f,Y=Height*.035f;
+            DrawRect(HudPanel,X,Y,Width*.50f,44.f*UiScale);
+            DrawText(TEXT("TX-55 / OBSERVATION ONLY"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.8f*UiScale,false);
+            DrawText(Mission->TX55Status(),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.72f*UiScale,false);
+        }
         if(Mission->IsTankEngaged()){
             const float X=Width*.38f,Y=Height*.035f,W=Width*.24f;
             DrawRect(HudPanel,X,Y,W,44.f*UiScale);

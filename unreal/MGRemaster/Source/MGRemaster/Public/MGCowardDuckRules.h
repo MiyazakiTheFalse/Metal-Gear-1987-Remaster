@@ -10,7 +10,7 @@ inline constexpr Point Hostage[]={{66800,-280},{66800,280}};
 inline constexpr Point Target[]={{67200,0},{67200,650},{67200,-650}};
 enum Bit:unsigned { Ready=1, Victory=2, RescueA=4, RescueB=8 };
 constexpr bool Has(unsigned s,Bit b){return (s&b)!=0;}
-constexpr bool Local(double x,double y,double z){return x>=Start&&B2Drain::Second(x,y,z);}
+constexpr bool Local(double x,double y,double z){return x>=Start&&x<68600&&B2Drain::Second(x,y,z);}
 constexpr unsigned Restore(unsigned s,bool admitted,unsigned works){
     if(!admitted||!B2Drain::Has(works,B2Drain::Card)||!B2Drain::Has(works,B2Drain::Six)||(s&~15u))return 0;
     if(!Has(s,Ready))return 0;

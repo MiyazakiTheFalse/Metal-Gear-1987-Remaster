@@ -18,6 +18,7 @@
 #include "MGDesertTwoRules.h"
 #include "MGFloodedRules.h"
 #include "MGCowardDuckRules.h"
+#include "MGTX55SurveyRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -98,6 +99,7 @@ public:
     bool IsFloodedWet() const {return bFloodedWet;}
     bool HandleDuckShot(AMGPlayerCharacter* Player,AActor* Contact);
     FString DuckStatus() const;
+    FString TX55Status() const;
     FString DuckAimHint(const AActor* Contact) const;
     const AMGFireTrooper* GetFireTrooper() const;
     bool HasB2Admission()const{return bB2Admitted;}
@@ -246,6 +248,18 @@ private:
     void CreateDesertTwo();
     void CreateFloodedSector();
     void CreateDuckArena();
+    void CreateTX55Survey();
+    void TickTX55(float Dt,AMGPlayerCharacter* Player);
+    void RefreshTX55();
+    bool TX55Ready() const;
+    B2Drain::Use FocusedTX55(const AMGPlayerCharacter* Player) const;
+    bool InteractTX55(AMGPlayerCharacter* Player,B2Drain::Use Action);
+    unsigned TX55Progress=0;
+    TX55::Cycle TX55Cycle;
+    UPROPERTY(Transient) AStaticMeshActor* TX55Chart=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* TX55Core=nullptr;
+    UPROPERTY(Transient) TArray<AStaticMeshActor*> TX55Stations;
+    UPROPERTY(Transient) TArray<class UTextRenderComponent*> TX55Labels;
     void TickDuck(float Dt,AMGPlayerCharacter* Player);
     void RefreshDuck();
     bool DuckReady() const;

@@ -43,12 +43,12 @@ inline constexpr Rect RoofWalls[]={
 };
 inline constexpr Rect Shutter{Gate,0,48,400};
 // 2F is a separate east-wing blockout, reached only by a manual lift.
-inline constexpr int SecondZ=300, SecondStart=42200, SecondEnd=68600;
+inline constexpr int SecondZ=300, SecondStart=42200, SecondEnd=73000;
 inline constexpr Point ToSecond{39100,620}, SecondArrival{42500,0}, SecondReturn{42500,-600}, SecondLookout{45300,0};
-inline constexpr Rect SecondFloor{55400,0,26400,2000};
+inline constexpr Rect SecondFloor{57600,0,30800,2000};
 inline constexpr Rect SecondWalls[]={
     {SecondStart,0,40,2000},{SecondEnd,0,40,2000},
-    {55400,-980,26400,40},{55400,980,26400,40},
+    {57600,-980,30800,40},{57600,980,30800,40},
     {43700,0,1000,760},{44800,-650,40,660},{44800,650,40,660},
     {46800,0,500,220},
     {48200,-750,40,500},{48200,750,40,500},
@@ -58,7 +58,9 @@ inline constexpr Rect SecondWalls[]={
     {57900,-750,40,500},{57900,750,40,500},
     {58800,-750,40,500},{58800,750,40,500},
     {64800,-750,40,500},{64800,750,40,500},
-    {66100,0,500,320},{67600,0,300,260}
+    {66100,0,500,320},{67600,0,300,260},
+    {68600,-750,40,500},{68600,750,40,500},
+    {71000,0,1400,760}
 };
 constexpr Rect Console(Point p){return {p.X,p.Y,70,70};}
 constexpr bool Ground(double x,double y,double z){
@@ -89,7 +91,7 @@ constexpr unsigned Restore(unsigned saved,bool admitted,bool atCourt){
     if(!atCourt||(floors&&(floors&(floors-1u))))saved&=~unsigned(OnRoof|Below|OnSecond);
     return saved;
 }
-enum class Use { None, Hold, Up, Down, TakeCard, Locked, TakeAntenna, Descend, Ascend, TakeSix, To2F, From2F, LockedSix, VentHeat, FireTrial, FireReserve, BradTrial, BradReserve, SurveyCompass, SurveyNorth, SurveySouth, SurveyThreshold, WaterGear, WaterRefuge, WaterExit, DuckStart, DuckReserve, DuckRescueA, DuckRescueB };
+enum class Use { None, Hold, Up, Down, TakeCard, Locked, TakeAntenna, Descend, Ascend, TakeSix, To2F, From2F, LockedSix, VentHeat, FireTrial, FireReserve, BradTrial, BradReserve, SurveyCompass, SurveyNorth, SurveySouth, SurveyThreshold, WaterGear, WaterRefuge, WaterExit, DuckStart, DuckReserve, DuckRescueA, DuckRescueB, TxChart, TxNorth, TxSouth, TxEast };
 constexpr bool Allowed(Use action,unsigned flags,bool admitted,bool local,bool up,bool atStop,bool below=false,bool second=false){
     if(!admitted||!local||Restore(flags,true,true)!=flags||up!=Has(flags,OnRoof))return false;
     if(below!=Has(flags,Below)||second!=Has(flags,OnSecond))return false;
