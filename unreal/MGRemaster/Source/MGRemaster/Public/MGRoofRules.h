@@ -3,6 +3,8 @@
 namespace Roof {
 inline constexpr int DeckStart=17800,BridgeStart=19000,BridgeEnd=19700,End=21500;
 inline constexpr int ExposedY=0,ShelteredY=650,Width=400;
+// Reference paths between central thresholds, not measured shortest paths.
+constexpr int CentrelineLength(bool sheltered){return BridgeEnd-BridgeStart+(sheltered?2*ShelteredY:0);}
 struct Rect{int X,Y,W,D;};
 inline constexpr Rect Floors[]={{18400,0,1200,2000},{19350,0,700,400},{19350,650,700,400},{20600,0,1800,2000}};
 inline constexpr Rect Parapets[]={{19000,-600,40,800},{19000,325,40,250},{19000,925,40,150},{21500,0,40,2000}};

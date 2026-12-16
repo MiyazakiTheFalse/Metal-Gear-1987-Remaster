@@ -26,6 +26,17 @@ struct State {
         Left-=dt;if(Left<=0.f){Mode=Phase::Patrol;Left=0.f;}return false;
     }
 };
+inline constexpr float RestSeconds=2.2f;
+struct Routine {
+    bool East=true;float Left=0.f;
+    void Interrupt(){Left=0.f;}
+    bool Step(float dt,bool arrived){
+        if(Left>0.f){Left=std::max(0.f,Left-dt);return true;}
+        if(!arrived)return false;
+        if(East){East=false;Left=RestSeconds;return true;}
+        East=true;return false;
+    }
+};
 constexpr double ClampX(double x){return std::clamp(x,10290.,11310.);}
 constexpr double ClampY(double y){return std::clamp(y,330.,1150.);}
 }

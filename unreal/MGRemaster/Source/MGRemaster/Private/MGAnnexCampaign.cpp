@@ -133,7 +133,7 @@ int32 AMGGrayFoxMission::FocusedAnnex(const AMGPlayerCharacter* Player) const {
 FString AMGGrayFoxMission::AnnexPrompt(int32 A) const {
     switch(A){
     case BasementLogAction:return TEXT("E / X   Read service return diagram (optional)");
-    case KennelLogAction:return TEXT("E / X   Read handler's maintenance log (optional)");
+    case KennelLogAction:return TEXT("E / X   Read duty log");
     case LandingReserveAction:return TEXT("E / X   Check ammunition reserve");
     case LandingBriefAction:return TEXT("E / X   Read upper-floor service directory");
     case Recover:return TEXT("E / X   Recover confiscated equipment");
@@ -189,7 +189,7 @@ bool AMGGrayFoxMission::InteractAnnex(AMGPlayerCharacter* Player,int32 A){
         DialogueTimeRemaining=8.f;return true;
     case KennelLogAction:
         if(!LandingOpen(AnnexProgress)||Player->GetActorLocation().Y<=40||!CanReach(Player,KennelDirectory,180))return false;
-        Dialogue=TEXT("HANDLER LOG: Utility switch isolates floor AND beam. Roof exhaust: use the blast suit or stay on the side verges.");
+        Dialogue=TEXT("HANDLER LOG: Dog returns to its bed between rounds. It reacts to nearby movement and unfamiliar people; a uniform will not fool it.");
         DialogueTimeRemaining=8.f;return true;
     case LandingReserveAction:
         if(!LandingOpen(AnnexProgress))return false;

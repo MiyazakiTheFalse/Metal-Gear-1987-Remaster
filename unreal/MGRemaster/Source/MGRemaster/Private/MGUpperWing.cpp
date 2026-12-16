@@ -231,8 +231,7 @@ FString AMGGrayFoxMission::UpperObjective() const{
     if(!Has(UpperProgress,Blast))return TEXT("Explore utility wing. Locate blast suit.");
     if(!Has(UpperProgress,Infrared))return TEXT("Locate infrared goggles in the north store.");
     if(!Has(UpperProgress,KidDefeated))return TEXT("Cross the security wing. Defeat Machinegun Kid.");
-    if(!Has(UpperProgress,Parachute))return CurrentLocation.X>=Roof::DeckStart
-        ? TEXT("Return west to the store for the parachute.") : TEXT("Recover the parachute beyond the arena.");
     if(CurrentLocation.X>=Roof::BridgeEnd)return TEXT("Lookout reached. Descent closed. Return west by either bridge.");
+    if(!Has(UpperProgress,Parachute)&&CurrentLocation.X<Roof::DeckStart)return TEXT("Recover the parachute in the store for later departure.");
     return TEXT("Cross either roof bridge to the lookout.");
 }

@@ -593,11 +593,11 @@
       "any": [
         {
           "annex": 32,
-          "upper": 16
+          "upper": 8
         }
       ],
       "kind": "physical",
-      "evidence": "Reversible source geometry; engine traversal unverified"
+      "evidence": "Victory access; parachute reserved for departure; original gate unverified"
     },
     {
       "id": "portal.roof.lookout.back",
@@ -606,11 +606,11 @@
       "any": [
         {
           "annex": 32,
-          "upper": 16
+          "upper": 8
         }
       ],
       "kind": "physical",
-      "evidence": "Reversible source geometry; engine traversal unverified"
+      "evidence": "Victory access; parachute reserved for departure; original gate unverified"
     }
   ],
   "mode_transitions": [

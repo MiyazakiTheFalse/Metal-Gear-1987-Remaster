@@ -29,7 +29,9 @@ inline constexpr Block Blocks[]={
 // This is remake-authored geometry, not the source game's verified rooftop.
 constexpr bool InRoofBlast(double x,double y){return x>17920&&x<18880&&y>-340&&y<340;}
 constexpr float RoofExposureDamage(bool suitEquipped){return suitEquipped?0.f:8.f;}
-constexpr bool RoofReady(unsigned s){return Has(s,Parachute)&&Valid(s);}
+// Source audit places parachute checks at departure, not bridges.
+constexpr bool RoofReady(unsigned s){return Valid(s)&&Has(s,KidDefeated);}
+constexpr bool DescentPrepared(unsigned s,bool equipped){return RoofReady(s)&&Has(s,Parachute)&&equipped;}
 constexpr bool InHazard(double x,double y){return x>13100&&x<13700&&y>-340&&y<340;}
 // The beam detects a crossing in either direction, including a long frame.
 // Use actual segment intersection, not a per-frame proximity hit.

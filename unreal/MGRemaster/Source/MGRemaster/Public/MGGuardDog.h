@@ -21,7 +21,8 @@ private:
     UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Dog",meta=(AllowPrivateAccess="true")) UStaticMeshComponent* Body;
     DogRules::State Response;
     FVector EvidenceAt=FVector::ZeroVector;
-    bool bDown=false,bEast=true;
+    bool bDown=false;
+    DogRules::Routine Routine;
     void MoveTo(const FVector& At,float Speed,float Dt);
     void Cue(const TCHAR* Name);
 };

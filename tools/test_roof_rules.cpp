@@ -12,7 +12,9 @@ int main() {
     // Exercise the mission's real gate, including invalid saves.
     constexpr unsigned won = U::Blast | U::Infrared | U::KidDefeated;
     static_assert(U::RoofReady(won | U::Parachute));
-    static_assert(!U::RoofReady(won) && !U::RoofReady(U::Parachute));
+    static_assert(U::RoofReady(won) && !U::RoofReady(U::Parachute));
+    static_assert(!U::DescentPrepared(won,true)&&!U::DescentPrepared(won|U::Parachute,false)&&U::DescentPrepared(won|U::Parachute,true));
+    static_assert(CentrelineLength(false)==700&&CentrelineLength(true)==2000);
     static_assert(!U::RoofReady(won | U::Parachute | 64u));
     static_assert(Exhaust(18400,0,-11) && !Exhaust(18400,400,-11) && !Exhaust(18400,0,440));
     static_assert(Exposed(19350,0,-11) && !Exposed(19350,650,-11) && !Exposed(19350,0,440));
@@ -21,7 +23,7 @@ int main() {
     assert(!Gust(0) && !Gust(4.99) && Gust(5) && Gust(7.99) && !Gust(8) && Gust(13));
     assert(!Gust(-1) && !Gust(std::numeric_limits<double>::infinity()));
 
-    // Ownership unlocks progression. Active selection, independently, protects.
+    // Barracks victory unlocks roof access. Active selection independently protects.
     const Wind calm = ReadWind(4.99,false);
     const Wind gust = ReadWind(5,false);
     const Wind equipped = ReadWind(5,true);

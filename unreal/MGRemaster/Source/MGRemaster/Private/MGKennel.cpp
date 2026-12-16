@@ -10,6 +10,9 @@ void AMGGrayFoxMission::CreateKennel(){
     SpawnBlock(TEXT("Annex3Structure"),FVector(10800,1250,90),FVector(12,.4,3.8),true);
     // Continuous open observation strip; no new obstacle in the dog's route.
     SpawnBlock(TEXT("Station"),FVector(10550,155,-97),FVector(2.8,2,.04),false);
+    // Non-colliding kennel fixtures: bed at actual patrol turn and water tray.
+    SpawnBlock(TEXT("Station"),FVector(11150,820,-95),FVector(1.65,.82,.08),false);
+    SpawnBlock(TEXT("Station"),FVector(11230,1140,-92),FVector(.65,.42,.14),false);
     KennelDirectory=SpawnBlock(TEXT("Station"),FVector(11050,1080,-38),FVector(.7,.7,1.24),true);
     if(KennelDirectory)MGFoundry::DressConsole(KennelDirectory->GetStaticMeshComponent(),2,false);
     auto Sign=[this](const FVector& At,float Yaw,const TCHAR* Label){
@@ -19,7 +22,7 @@ void AMGGrayFoxMission::CreateKennel(){
         T->SetWorldSize(19.f);T->SetText(FText::FromString(Label));T->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         AddInstanceComponent(T);T->RegisterComponent();
     };
-    Sign(FVector(10550,-20,205),-90,TEXT("KENNEL / OPTIONAL"));
+    Sign(FVector(10550,-20,205),-90,TEXT("CANINE SECURITY / HANDLERS ONLY"));
     Sign(FVector(11050,1040,100),-90,TEXT("HANDLER LOG"));
     for(int Y:{240,980}){
         auto* L=NewObject<UPointLightComponent>(this);

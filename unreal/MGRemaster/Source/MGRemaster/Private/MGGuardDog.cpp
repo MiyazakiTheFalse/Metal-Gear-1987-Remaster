@@ -60,14 +60,15 @@ void AMGGuardDog::Tick(float Dt){
         Cue(TEXT("dog_lunge"));UGameplayStatics::ApplyDamage(Player,10.f,nullptr,this,UDamageType::StaticClass());
         return;
     }
+    if(Response.Mode!=DogRules::Phase::Patrol)Routine.Interrupt();
     if(Response.Mode==DogRules::Phase::Recover)return;
     if(Response.Mode==DogRules::Phase::Warn||Response.Mode==DogRules::Phase::Search){
         if(Dist>105.||!Evidence)MoveTo(EvidenceAt,Response.Mode==DogRules::Phase::Warn?145.f:110.f,Dt);
         return;
     }
-    const FVector Goal(bEast?11150:10450,820,Here.Z);
-    if(FVector::Dist2D(Goal,Here)<25.)bEast=!bEast;
-    else MoveTo(Goal,95.f,Dt);
+    const FVector Goal(Routine.East?11150:10450,820,Here.Z);
+    if(Routine.Step(Dt,FVector::Dist2D(Goal,Here)<25.))return;
+    MoveTo(FVector(Routine.East?11150:10450,820,Here.Z),95.f,Dt);
 }
 float AMGGuardDog::TakeDamage(float Amount,const FDamageEvent& Event,AController* Instigator,AActor* Causer){
     if(bDown||Amount<=0.f||!Cast<AMGPlayerCharacter>(Causer))return 0.f;

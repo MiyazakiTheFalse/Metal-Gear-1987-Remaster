@@ -57,7 +57,7 @@ def validate():
                         assert ("upper.barracks" in reached)==bool(a&32 and u&3==3)
                         assert ("upper.roof_store" in reached)==bool(a&32 and u&8)
                         assert ("upper.roof_deck" in reached)==bool(a&32 and u&8)
-                        assert ("upper.roof_lookout" in reached)==bool(a&32 and u&16)
+                        assert ("upper.roof_lookout" in reached)==bool(a&32 and u&8)
                         for room in reached:assert p["rooms"][0] in reach(p,room,m,s,a,crew,u)
                         count+=1
     return count

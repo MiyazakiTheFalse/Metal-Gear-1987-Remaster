@@ -37,6 +37,8 @@ void AMGGrayFoxMission::CreateRoof(){
     for(int X=19080;X<19700;X+=120)SpawnBlock(TEXT("Station"),FVector(X,0,-97),FVector(.12,3.6,.04),false);
     // Future Hind platform: separated cover and reserve, closed far edge.
     for(int Y:{-550,550})SpawnBlock(TEXT("Annex3Structure"),FVector(20300,Y,10),FVector(2.2,2,2.2),true);
+    // Sheltered arrival beside a machinery screen. Central line retains clear lookout.
+    SpawnBlock(TEXT("Annex3Structure"),FVector(19980,870,30),FVector(3.6,.28,2.6),true);
     RoofReserve=SpawnBlock(TEXT("Station"),FVector(20050,-700,-38),FVector(.7,.7,1.24),true);
     if(RoofReserve)MGFoundry::DressConsole(RoofReserve->GetStaticMeshComponent(),1,false);
     auto Sign=[this](const FVector& At,float Yaw,const TCHAR* Text){
@@ -45,10 +47,10 @@ void AMGGrayFoxMission::CreateRoof(){
         T->SetText(FText::FromString(Text));T->SetCollisionEnabled(ECollisionEnabled::NoCollision);AddInstanceComponent(T);T->RegisterComponent();return T;
     };
     Sign(FVector(17900,0,200),180,TEXT("HOT EXHAUST / SUIT OR SIDE VERGE"));
-    RoofWindSign=Sign(FVector(18960,0,220),180,TEXT("PARACHUTE / WEST STORE"));
-    RoofWindReturnSign=Sign(FVector(19740,0,220),0,TEXT("PARACHUTE / WEST STORE"));
-    Sign(FVector(18960,650,220),180,TEXT("SHELTERED CROSSING"));
-    Sign(FVector(19740,650,220),0,TEXT("SHELTERED CROSSING"));
+    RoofWindSign=Sign(FVector(18960,0,220),180,TEXT("MAIN CATWALK"));
+    RoofWindReturnSign=Sign(FVector(19740,0,220),0,TEXT("MAIN CATWALK"));
+    Sign(FVector(18960,650,220),180,TEXT("SERVICE CATWALK / WINDBREAK"));
+    Sign(FVector(19740,650,220),0,TEXT("SERVICE CATWALK / WINDBREAK"));
     Sign(FVector(21500,0,245),180,TEXT("LOOKOUT / DESCENT CLOSED"));
     Sign(FVector(20050,-700,100),180,TEXT("ROOF RESERVE"));
     for(int X:{18200,18800,20000,21200}){
@@ -80,7 +82,7 @@ void AMGGrayFoxMission::TickRoof(float Dt,AMGPlayerCharacter* Player){
     if(Exposed&&(!bRoofExposed||Changed))
         Player->NotifyFeedback(Weather,Wind.Gusting?TEXT("roof_creak"):TEXT("roof_wind"));
     if(Open!=bRoofSignsOpen||(Open&&Changed)){
-        const FText Label=FText::FromString(Open?Weather:TEXT("PARACHUTE / WEST STORE"));
+        const FText Label=FText::FromString(Open?Weather:TEXT("MAIN CATWALK"));
         for(auto* Sign:{RoofWindSign,RoofWindReturnSign})
             if(IsValid(Sign))Sign->SetText(Label);
     }

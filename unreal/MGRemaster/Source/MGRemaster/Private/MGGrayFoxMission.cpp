@@ -855,7 +855,7 @@ FString AMGGrayFoxMission::GetPacingHint() const
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>11420){
         if(CurrentLocation.X<14400)return TEXT("Power switch or side walkway. Equipment in both stores.");
         if(!UpperWing::Has(UpperProgress,UpperWing::KidDefeated))return TEXT("Avoid suppression. Counter during reload. Reserve west.");
-        if(CurrentLocation.X>=Roof::DeckStart)return TEXT("Equip the blast suit against wind and exhaust, or take the verge and sheltered bridge.");
+        if(CurrentLocation.X>=Roof::DeckStart)return TEXT("Suit for the direct catwalk, or follow the sheltered service catwalk.");
         return TEXT("Parachute store east. Return west at any time.");
     }
     const uint32 Level = GetHintLevel();
