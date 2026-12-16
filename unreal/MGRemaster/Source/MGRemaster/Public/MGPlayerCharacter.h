@@ -20,6 +20,7 @@ class USpringArmComponent;
 class UCameraComponent;
 class UStaticMeshComponent;
 class UMGEquipmentComponent;
+class UAudioComponent;
 
 UCLASS()
 class MGREMASTER_API AMGPlayerCharacter : public ACharacter
@@ -49,6 +50,7 @@ public:
     int32 GetTransceiverChannel() const { return TransceiverChannel; }
     float GetEquipmentTimeScale() const { return EquipmentTimeScale; }
     float GetNoiseFactor() const;
+    StealthFeedback::SecurityRead ReadSecurityPresentation() const;
     StealthFeedback::Surface GetFootstepSurface() const;
     float GetHealth() const { return Health; }
     bool IsGameOver()const{return FailureFlow.Active();}
@@ -168,6 +170,10 @@ private:
     float RoofSpeedLimit=Roof::NoWindLimit;
     float SplashRemaining=0.f;
     StealthFeedback::Stride FootstepStride;
+    StealthFeedback::Atmosphere Atmosphere;
+    TWeakObjectPtr<UAudioComponent> AtmosphereSound;
+    void StopAtmosphere();
+    void TickAtmosphere(float Dt);
     bool bCodecOpen = false;
     bool bIsProne = false;
     bool bPendingProne = false;

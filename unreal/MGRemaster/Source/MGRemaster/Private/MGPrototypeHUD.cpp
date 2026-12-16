@@ -200,33 +200,11 @@ void AMGPrototypeHUD::DrawHUD()
              Margin + 12.f * UiScale, Margin + 62.f * UiScale,
              nullptr, 0.78f * UiScale, false);
 
-    // Actual guard awareness drives radar vs threat overlay.
-    int32 MaxThreat = 0;
-    float MaxSuspicion = 0.f;
-    float Recovery = 0.f;
-    bool bAttackWarning=false;
-    for (TActorIterator<AMGGuardActor> Guard(GetWorld()); Guard; ++Guard)
-    {
-        if (Guard->IsIncapacitated()||!SecurityResponse::SameFloor(Guard->GetActorLocation().Z-Player->GetActorLocation().Z)) continue;
-        const int32 LocalThreat=static_cast<int32>(Guard->GetAwarenessState());
-        if(LocalThreat>MaxThreat){MaxThreat=LocalThreat;Recovery=0.f;MaxSuspicion=0.f;}
-        if(LocalThreat==MaxThreat){
-            Recovery=FMath::Max(Recovery,Guard->GetRecoveryRemaining());
-            MaxSuspicion=FMath::Max(MaxSuspicion,Guard->GetSuspicion());
-        }
-        bAttackWarning|=Guard->IsWindingUpAttack();
-    }
-
-    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It){
-        if(!It->IsLocalTo(Player))continue;
-        const int32 Local=int32(It->Threat());
-        if(Local>MaxThreat){MaxThreat=Local;Recovery=0.f;MaxSuspicion=0.f;}
-        if(Local==MaxThreat){Recovery=FMath::Max(Recovery,It->Recovery());MaxSuspicion=FMath::Max(MaxSuspicion,It->Suspicion());}
-    }
-    for(TActorIterator<AMGGuardDog> It(GetWorld());It;++It){
-        const int32 Local=int32(It->Threat());
-        if(Local>MaxThreat){MaxThreat=Local;Recovery=0.f;MaxSuspicion=1.f;}
-    }
+    // One presentation read for radar and adaptive audio; no extra knowledge.
+    const auto Security=Player->ReadSecurityPresentation();
+    const int32 MaxThreat=int32(Security.Threat);
+    const float MaxSuspicion=Security.Suspicion,Recovery=Security.Recovery;
+    const bool bAttackWarning=Security.Attack;
     const float RadarSize = 170.f * UiScale;
     const float RadarX = Width - Margin - RadarSize;
     const float RadarY = Margin;

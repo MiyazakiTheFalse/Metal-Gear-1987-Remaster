@@ -17,6 +17,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
+#include "Components/AudioComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -131,6 +132,7 @@ void AMGPlayerCharacter::BeginPlay()
 
 void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    StopAtmosphere();
     // Ensure a checkpoint restart cannot inherit a slowed or paused world.
     if (GetWorld())
     {
@@ -144,6 +146,7 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if(IsGameOver()||bTitleScreen)return;
+    TickAtmosphere(DeltaSeconds);
     if(bBinocularActive){
         if(!Binoculars::Continue(true,CanUseBinoculars(),FMath::Abs(MoveForwardIntent)>.1f||FMath::Abs(MoveRightIntent)>.1f,IsCombatAlertActive()))
             ExitBinoculars();
@@ -384,6 +387,7 @@ void AMGPlayerCharacter::SetOpeningCinematic(bool Active)
     if(Active&&bBinocularActive)ExitBinoculars();
     if(bOpeningCinematic==Active)return;
     bOpeningCinematic=Active;
+    if(Active)StopAtmosphere();
     if(Controller){Controller->SetIgnoreMoveInput(Active);Controller->SetIgnoreLookInput(Active);}
     if(Active){
         GetCharacterMovement()->StopMovementImmediately();
@@ -1379,6 +1383,60 @@ void AMGPlayerCharacter::ConfirmGameOver(){
         Practice?FString(TEXT("RescuePractice")):FString::Printf(TEXT("CampaignRetry?Difficulty=%d"),int(CampaignDifficulty));
     UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,Options);
 }
+StealthFeedback::SecurityRead AMGPlayerCharacter::ReadSecurityPresentation() const
+{
+    StealthFeedback::SecurityRead Read;
+    if(!GetWorld())return Read;
+    for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It){
+        if(It->IsIncapacitated()||!SecurityResponse::SameFloor(It->GetActorLocation().Z-GetActorLocation().Z))continue;
+        Read.Add(It->GetAwarenessState(),It->GetRecoveryRemaining(),It->GetSuspicion());
+        Read.Attack|=It->IsWindingUpAttack();
+    }
+    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)
+        if(It->IsLocalTo(this))Read.Add(It->Threat(),It->Recovery(),It->Suspicion());
+    for(TActorIterator<AMGGuardDog> It(GetWorld());It;++It)
+        if(It->Threat()>Read.Threat)Read.Add(It->Threat(),0.f,1.f);
+    return Read;
+}
+
+void AMGPlayerCharacter::StopAtmosphere()
+{
+    if(AtmosphereSound.IsValid())AtmosphereSound->Stop();
+    AtmosphereSound.Reset();
+    Atmosphere={};
+}
+
+void AMGPlayerCharacter::TickAtmosphere(float Dt)
+{
+    const bool Selecting=Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen());
+    if(!IsLocallyControlled()||Health<=0.f||bOpeningCinematic||bCodecOpen||Selecting){
+        StopAtmosphere();return;
+    }
+    // Existing boss/encounter warning cues have priority; no competing score.
+    const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass()));
+    if(Mission&&(Mission->IsAnnexBossActive()||Mission->IsTankEngaged()||Mission->IsBradActive())){
+        StopAtmosphere();return;
+    }
+    for(TActorIterator<AMGHindD> It(GetWorld());It;++It)
+        if(It->IsEngaged()){StopAtmosphere();return;}
+    const auto Read=ReadSecurityPresentation();
+    const auto Decision=Atmosphere.Step(Dt,Read.Threat,true);
+    if(Decision.Stop&&AtmosphereSound.IsValid()){AtmosphereSound->Stop();AtmosphereSound.Reset();}
+    if(Read.Attack||CombatNoiseTimer>0.f||QuietShotTimer>0.f||HurtVisualTimer>0.f){
+        if(AtmosphereSound.IsValid()){AtmosphereSound->Stop();AtmosphereSound.Reset();}
+        return;
+    }
+    using StealthFeedback::Accent;
+    const TCHAR* Key=Decision.Play==Accent::Caution?TEXT("score_caution"):
+        Decision.Play==Accent::Alert?TEXT("score_alert"):
+        Decision.Play==Accent::Search?TEXT("score_search"):
+        Decision.Play==Accent::Relief?TEXT("score_relief"):nullptr;
+    if(!Key||AtmosphereSound.IsValid())return;
+    const FString Ref=FString::Printf(TEXT("/Game/Feedback/%s.%s"),Key,Key);
+    if(auto* Sound=LoadObject<USoundBase>(nullptr,*Ref))
+        AtmosphereSound=UGameplayStatics::SpawnSound2D(this,Sound,.16f,1.f,0.f,nullptr,false,true);
+}
+
 bool AMGPlayerCharacter::IsCombatAlertActive() const
 {
     if (!GetWorld()) return false;
@@ -1404,6 +1462,7 @@ void AMGPlayerCharacter::ApplyMenuTimeState()
     if (!GetWorld()) return;
     const bool bSelecting = Equipment &&
         (Equipment->IsWeaponWindowOpen() || Equipment->IsItemWindowOpen());
+    if(bSelecting)StopAtmosphere();
     const float Desired = (!bCodecOpen && bSelecting) ?
         FMath::Clamp(EquipmentTimeScale, 0.10f, 1.0f) : 1.0f;
     // Global time dilation affects AI, movement and physics together.
@@ -1434,6 +1493,7 @@ void AMGPlayerCharacter::ToggleCodec()
     CloseEquipmentWindows();
     ApplyMenuTimeState();
     bCodecOpen = true;
+    StopAtmosphere();
     // Retain the last tuned contact for this deployment, but resolve a fresh call.
     ReceiveCodecTranscript();
     CodecStatus = TEXT("TRANSCEIVER ACTIVE — CHANGE CHANNEL Q / RS; CLOSE C / START");
