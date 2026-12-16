@@ -3798,7 +3798,8 @@
           "b2.drainage",
           "b2.weighbridge",
           "b2.roof_loop",
-          "b2.lower_lobby"
+          "b2.lower_lobby",
+          "b2.second_floor"
         ],
         "gates": [
           "Staggered drain walk, independent of the dozer",
@@ -4115,7 +4116,8 @@
       "topology": {
         "adjacency": [
           "b2.north_lift",
-          "b2.pump_hall"
+          "b2.pump_hall",
+          "b2.second_floor"
         ],
         "gates": [
           "Admission and the exact card recovered at the roof locker"
@@ -4489,6 +4491,86 @@
         "tools/test_b2_drainage.cpp",
         "tools/test_j2me_rooms.py",
         "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.second_floor",
+      "stage": "B2 second-floor east service wing",
+      "beat_ids": [
+        "b2.second_lift"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional remake layout. Source candidate 9/27 reserved for later playback-verified contact; no encounter or scientist interaction.",
+      "arrival": {
+        "entry": "1F Card 06 reader (39100, 620) to 2F (42500, 0, 289)",
+        "safe_observation": "West lift lobby with clear space and signs",
+        "first_goal": "Survey the east security wing",
+        "landmark": "Return lift south of arrivals"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.lower_lobby",
+          "b2.north_lift"
+        ],
+        "gates": [
+          "Exact earned Card 6, manual lift, destination clearance and durable save"
+        ],
+        "choices": [
+          "Take north or south service walk",
+          "Return to 1F without further action"
+        ],
+        "camera_clearance": "UE both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Card 06 sign at the lower lobby",
+        "reveal": "Lit service walks around solid plant island",
+        "spatial_readability": "Both paths meet at closed east security wing; signed return lift"
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Lift lobby",
+          "Either side of the service island"
+        ],
+        "exposure_windows": [
+          "No forced timed input"
+        ],
+        "pressure": "Exploration only; Fire Trooper not yet bound"
+      },
+      "timing": {
+        "trigger": "Manual E/X at signed lift station",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint",
+          "Blocked destination"
+        ],
+        "recovery": "Return lift to 1F junction; failed move or save restores original floor"
+      },
+      "tests": [
+        "Both branches in both directions",
+        "No Card 6, wrong floor, corrupt flags, blocked destination and failed save",
+        "Reload at second-floor arrival and use return lift"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "docs/B2_SECOND_FLOOR.md"
       ]
     }
   ]

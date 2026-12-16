@@ -2300,6 +2300,52 @@
         "tools/test_j2me_rooms.py",
         "docs/B2_DRAINAGE.md"
       ]
+    },
+    {
+      "id": "b2.second_lift",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Reward Card 6 with new explorable floor, always preserve retreat",
+      "trigger": "Manual lift at (39100, 620) after Card 6",
+      "action": "E/X on 1F reader and signed 2F return control",
+      "visual": {
+        "foreshadow": "2F / CARD 06 sign",
+        "impact": "Brief lift fade after checkpoint",
+        "aftermath": "Two service walks and a signed return lift"
+      },
+      "audio": {
+        "origin": "Lift feedback",
+        "response": "Local action and phase changes",
+        "non_audio_equivalent": "World marks, caption and interaction prompt"
+      },
+      "timing": {
+        "start_event": "Manual Card 6 lift",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Validate clearance, move, commit floor, save; undo move and flag on failed save",
+        "persistence": "Additive floor bit mutually exclusive with roof and basement; requires Card 5 and 6",
+        "ai_knowledge": "No encounter activation"
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Both branches in both directions",
+        "No Card 6, wrong floor, corrupt flags, blocked destination and failed save",
+        "Reload at second-floor arrival and use return lift"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "docs/B2_SECOND_FLOOR.md"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

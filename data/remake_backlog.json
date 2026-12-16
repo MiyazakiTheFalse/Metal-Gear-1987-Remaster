@@ -455,7 +455,7 @@
       "basis": "MSX labyrinth + MGS2 industrial interiors",
       "acceptance": "Door and trap cues, lift return route, communication recovery",
       "status": "partial",
-      "evidence": "Source connects the 1F antenna recess, Door 05, south descent, two routes to the separate Card 6 locker and north return. HQ and signs remain available if the antenna was missed. Two exits and a desk reserve 10/29. Verify script 14 and the outcome in playback before binding cin.12.impostor. Second floor and native validation pending.",
+      "evidence": "Source connects the 1F antenna recess, Door 05, south descent, two routes to the separate Card 6 locker and north return. HQ and signs remain available if the antenna was missed. Two exits and a desk reserve 10/29. Verify script 14 and the outcome in playback before binding cin.12.impostor. Second floor and native validation pending. Card 6 now unlocks a reversible second-floor lift and two service walks around a solid island. Signed return, checkpoint floor validation and radar/objective coverage implemented. 9/27 and Fire Trooper remain source-gated. Portable geometry and state tests added. Native checks pending.",
       "verification": "source_checked"
     },
     {

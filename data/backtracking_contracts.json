@@ -466,6 +466,31 @@
         "resources_spent": null,
         "wrong_turns": null
       }
+    },
+    {
+      "id": "bt.b2.second",
+      "type": "progression",
+      "from": "b2.lower_lobby",
+      "to": "b2.second_floor",
+      "trigger": "Manual Card 06 lift",
+      "reward": "New second-floor exploration and reserved approach to later encounters",
+      "change": "Earned Card 6 opens the lift; no additional equipment or scene gate",
+      "signpost": "2F / CARD 06 and return-lift signs",
+      "return_path": "South control in the 2F west lobby returns to the 1F junction",
+      "status": "Source prototype, UE pending",
+      "tests": [
+        "Both branches in both directions",
+        "No Card 6, wrong floor, corrupt flags, blocked destination and failed save",
+        "Reload at second-floor arrival and use return lift"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
     }
   ]
 }

@@ -32,7 +32,8 @@ def validate():
     assert len(p["edges"])==len({e["id"] for e in p["edges"]})
     # Only the roof and basement lift circuits are directional. All other portal links must still be symmetric.
     lifts={("b2.north_lift","b2.roof_loop"),("b2.south_lift","b2.north_lift"),
-           ("b2.lower_lobby","b2.pump_hall"),("b2.pump_hall","b2.north_lift")}
+           ("b2.lower_lobby","b2.pump_hall"),("b2.pump_hall","b2.north_lift"),
+           ("b2.lower_lobby","b2.second_floor"),("b2.second_floor","b2.north_lift")}
     assert {(e["from"],e["to"]) for e in p["edges"]
             if e["kind"]=="lift" and e["from"].startswith("b2.")}==lifts
     for e in p["edges"]:
@@ -87,16 +88,18 @@ def validate():
     # Admission permits both works paths. A held machine never gates the lift or card.
     works={"b2.drainage","b2.weighbridge","b2.north_lift","b2.roof_loop","b2.south_lift","b2.card5_store","b2.radio_recess"}
     lower={"b2.lower_lobby","b2.pump_hall","b2.records","b2.contact_room"}
-    for flags in range(4):
+    second={"b2.second_floor"}
+    for flags in (0,1,3,7):
         def explore(graph,origin):
             return reach(graph,origin,63,255,63,False,24,10,flags)
         seen=explore(p,"b2.personnel_approach")
         assert (works & seen)==(works if flags&1 else set())
-        assert (seen & lower)==(lower if flags==3 else set())
+        assert (seen & lower)==(lower if flags&3==3 else set())
+        assert (seen & second)==(second if flags==7 else set())
         if flags&1:
-            for name in works | (lower if flags==3 else set()):
+            for name in works | (lower if flags&3==3 else set()) | (second if flags==7 else set()):
                 assert "b2.receiving" in explore(p,name)
-            if flags==3:
+            if flags&3==3:
                 # Optional branches must never block travel.
                 for optional in ("b2.radio_recess","b2.records","b2.contact_room"):
                     cut=dict(p,edges=[e for e in p["edges"] if optional not in (e["from"],e["to"])])
@@ -104,7 +107,8 @@ def validate():
                     assert "b2.receiving" in explore(cut,"b2.pump_hall")
             # Removing either lift must break just that direction of the circuit.
             for origin,target in lifts:
-                if flags!=3 and (origin in lower or target in lower):continue
+                if flags!=7 and (origin in second or target in second):continue
+                if flags&3!=3 and (origin in lower or target in lower):continue
                 cut=dict(p,edges=[e for e in p["edges"] if (e["from"],e["to"])!=(origin,target)])
                 assert target not in explore(cut,origin)
                 assert origin in explore(cut,target)

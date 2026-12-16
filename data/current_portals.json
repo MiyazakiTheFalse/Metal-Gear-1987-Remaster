@@ -42,7 +42,8 @@
     "b2.radio_recess",
     "b2.pump_hall",
     "b2.records",
-    "b2.contact_room"
+    "b2.contact_room",
+    "b2.second_floor"
   ],
   "edges": [
     {
@@ -1244,6 +1245,36 @@
       ],
       "kind": "physical",
       "evidence": "Static connection to 10/29. No cinematic or trap event."
+    },
+    {
+      "id": "portal.b2.lower_lobby.b2.second_floor.lift",
+      "from": "b2.lower_lobby",
+      "to": "b2.second_floor",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 7
+        }
+      ],
+      "kind": "lift",
+      "evidence": "Provisional Card 6 lift circuit; return to existing first-floor arrival."
+    },
+    {
+      "id": "portal.b2.second_floor.b2.north_lift.lift",
+      "from": "b2.second_floor",
+      "to": "b2.north_lift",
+      "any": [
+        {
+          "annex": 32,
+          "upper": 24,
+          "roof": 2,
+          "b2": 7
+        }
+      ],
+      "kind": "lift",
+      "evidence": "Provisional Card 6 lift circuit; return to existing first-floor arrival."
     }
   ],
   "mode_transitions": [
