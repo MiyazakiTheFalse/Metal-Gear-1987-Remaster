@@ -142,7 +142,9 @@ The packages below are design review units, not a new assertion of story order. 
 - Fault-inject intermediate credit, shutdown and card award
 - First-time player identifies which unit is active and where retreat is
 
-**Next implementation action:** Supplier and source weapon audit, then paired greybox and economy model.
+**Implementation update:** The [paired security trial](BLOODY_BRAD_PAIR.md) provides two independently disabled proxies, lead pressure and partner exchange, a local specialist reserve and atomic stock/credit persistence. No original rocket dependency or Card 7 is bound.
+
+**Next implementation action:** Confirm original supplier, weapon, pair identity and Card 7; native tune and verify the actual encounter before binding progression.
 
 ## late.ellen — Ellen — the return journey changes the fortress
 

@@ -158,7 +158,19 @@
         "Fault-inject intermediate credit, shutdown and card award",
         "First-time player identifies which unit is active and where retreat is"
       ],
-      "next": "Supplier and source weapon audit, then paired greybox and economy model."
+      "next": "Supplier and source weapon audit, then paired greybox and economy model.",
+      "implementation": {
+        "status": "partial_source_prototype",
+        "scope": "2F paired security arena and explicitly optional trial, durable separate credits, local existing specialist store; no canonical reward",
+        "paths": [
+          "unreal/MGRemaster/Source/MGRemaster/Public/MGBloodyBradRules.h",
+          "unreal/MGRemaster/Source/MGRemaster/Private/MGBloodyBrad.cpp",
+          "tools/test_bloody_brad.cpp",
+          "tools/test_b2_drainage.cpp",
+          "docs/BLOODY_BRAD_PAIR.md"
+        ],
+        "next": "Verify edition-specific weapon, pair identity, resistance supplier and Card 7 location; native tune room, phase readability and actor presentation before binding canonical consequence."
+      }
     },
     {
       "id": "late.ellen",

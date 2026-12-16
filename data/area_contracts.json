@@ -4624,7 +4624,7 @@
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "source_checked",
       "implementation_status": "source_prototype",
-      "constraints": "Optional original-extension thermal rehearsal and manually activated boss proxy; no verified mandatory source event.",
+      "constraints": "Optional original-extension thermal rehearsal and manually activated boss proxy; no verified mandatory source event. Thermal cycle remains confined to X < 48200; paired pressure cannot overlap.",
       "arrival": {
         "entry": "East of the previous 2F endpoint at X 45800",
         "safe_observation": "West vestibule and continuous safe north/south edges",
@@ -4633,7 +4633,8 @@
       },
       "topology": {
         "adjacency": [
-          "b2.second_floor"
+          "b2.second_floor",
+          "b2.paired_security"
         ],
         "gates": [
           "Existing Card 6 floor access only"
@@ -4650,7 +4651,7 @@
       "visual": {
         "forewarning": "Persistent north/south boundary pads and text labels",
         "reveal": "Warning, hot, cooling and clear text; safe edges independent of colour",
-        "spatial_readability": "Central barrier and visible dry east refuge; no boss or door beyond reserved approach"
+        "spatial_readability": "Central barrier, dry east refuge and narrow central passage into separate optional paired security area"
       },
       "audio": {
         "sources": [
@@ -4702,6 +4703,92 @@
         "docs/FIRE_THERMAL_APPROACH.md",
         "tools/test_fire_trooper.cpp",
         "docs/FIRE_TROOPER_TRIAL.md"
+      ]
+    },
+    {
+      "id": "b2.paired_security",
+      "stage": "B2 2F paired security wing",
+      "beat_ids": [
+        "b2.brad_trial"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "constraints": "Optional authored trial, not verified original boss room; no canonical Card 7 or source weapon claim.",
+      "arrival": {
+        "entry": "East of thermal refuge, X 48200",
+        "safe_observation": "West pocket with signed trial and specialist stations",
+        "first_goal": "Survey the two marked lanes or activate paired trial",
+        "landmark": "Two mirrored unit stations and central machine divider"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.thermal_approach"
+        ],
+        "gates": [
+          "Existing Card 6 access; no extra progression gate"
+        ],
+        "choices": [
+          "Take either dry edge and return",
+          "Recover/refill existing specialist tool outside active trial",
+          "Manually activate, retreat or resume independent credits"
+        ],
+        "camera_clearance": "Native both shoulders and traces pending"
+      },
+      "visual": {
+        "forewarning": "Separate N/S labels and marked lane boundaries",
+        "reveal": "One lead signals then pressures, opposite unit exposes panel on exchange",
+        "spatial_readability": "Opaque central divider, continuous outer edges, dry rear observation space"
+      },
+      "audio": {
+        "sources": [
+          "Existing selection, impact and denial cues"
+        ],
+        "occlusion": "Native mix and bespoke machine effects pending",
+        "non_audio_equivalent": "Lane and actor state labels, independent HUD credits"
+      },
+      "risk": {
+        "safe_points": [
+          "West reserve",
+          "Both dry edges",
+          "Rear refuge"
+        ],
+        "exposure_windows": [
+          "Only current lead's active marked lane with continuous visible contact"
+        ],
+        "pressure": "No overlapping attack; retreat clears both live actors, earned credits persist"
+      },
+      "timing": {
+        "trigger": "Manual E/X trial with usable existing specialist stock",
+        "hint_policy": "Optional HUD and signs",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Phase and unit names in words",
+        "control_plan": "Normal movement, E/X, established specialist aim contact"
+      },
+      "failure": {
+        "interrupts": [
+          "Missing presentation actor",
+          "Retreat",
+          "Death/reload",
+          "Blocked contact",
+          "Save failure"
+        ],
+        "recovery": "Leave west to reset pressure; return with stock; failed transaction restores stock and credit"
+      },
+      "tests": [
+        "Both dry edges and both station approaches with actor and sector clearance",
+        "Independent two-credit unit states; partner exchange and survivor phase; wrong-floor/blocked-contact rejection",
+        "30/60/120 Hz, no contact damage without active visible marked lane",
+        "Durable specialist stock and credit rollback; retreat and reload; completed units never reappear",
+        "No mandatory gate, Card 7, rank, or source-story award; native camera, animation and input pending"
+      ],
+      "test_evidence": [
+        "tools/test_bloody_brad.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/BLOODY_BRAD_PAIR.md"
       ]
     }
   ]

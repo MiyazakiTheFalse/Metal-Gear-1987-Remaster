@@ -2644,6 +2644,57 @@
         "tools/validate_campaign_balance.py",
         "docs/B1_B2_SERVICE_LINK.md"
       ]
+    },
+    {
+      "id": "b2.brad_trial",
+      "kind": "encounter",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Read a pair's alternation and target its exposed partner rather than damage both indiscriminately",
+      "trigger": "Manual trial start, actual 2F, earned Card 6, existing specialist tool and stock",
+      "action": "Observe lead signal, leave marked pressure lane, contact exposed partner during exchange; repeat until each unit has two credits",
+      "visual": {
+        "foreshadow": "N/S labels and distinct pressure footprints",
+        "impact": "Panel open during exchange; credit HUD updates after durable write",
+        "aftermath": "Independently disabled unit hides and loses collision; survivor remains; no story reward"
+      },
+      "audio": {
+        "origin": "Existing local feedback",
+        "response": "Selection, denial and impact cues",
+        "non_audio_equivalent": "State labels and independent credit counters"
+      },
+      "timing": {
+        "start_event": "Explicit trial start",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Existing specialist stock spend and BradProgress commit together; reject invalid contacts without spending",
+        "persistence": "Additive optional checkpoint field; each unit independently retired; restore at inactive phase",
+        "ai_knowledge": "Only actual local visible lane pressure, no hidden tracking"
+      },
+      "interruptions": [
+        "Retreat",
+        "Wrong floor",
+        "Missing marker",
+        "Failed save",
+        "Reload"
+      ],
+      "verification": [
+        "Both dry edges and both station approaches with actor and sector clearance",
+        "Independent two-credit unit states; partner exchange and survivor phase; wrong-floor/blocked-contact rejection",
+        "30/60/120 Hz, no contact damage without active visible marked lane",
+        "Durable specialist stock and credit rollback; retreat and reload; completed units never reappear",
+        "No mandatory gate, Card 7, rank, or source-story award; native camera, animation and input pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_bloody_brad.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/BLOODY_BRAD_PAIR.md"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",
