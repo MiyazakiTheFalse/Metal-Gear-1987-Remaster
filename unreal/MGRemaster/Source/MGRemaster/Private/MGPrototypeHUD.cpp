@@ -204,7 +204,11 @@ void AMGPrototypeHUD::DrawHUD()
             const unsigned Flags=Mission->GetWorksProgress();
             Plot(WorksFloor.X,0,WorksFloor.W,WorksFloor.D,FLinearColor(.15f,.25f,.28f,1.f));
             auto WorksRect=[&](B2Drain::Rect R){Plot(R.X,R.Y,R.W,R.D,HudMuted);};
-            if(WorksSecond){for(auto R:B2Drain::SecondWalls)WorksRect(R);}
+            if(WorksSecond){
+                for(auto R:B2Drain::SecondWalls)WorksRect(R);
+                for(auto R:{FireSector::North,FireSector::South})Plot(R.X,R.Y,R.W,R.D,HudMuted);
+                if(SurveyAt.X>=FireSector::Start)Plot(FireSector::Vent.X,FireSector::Vent.Y,90,90,HudGreen);
+            }
             else if(WorksBelow){
                 for(auto R:B2Drain::BasementWalls)WorksRect(R);
                 if(!B2Drain::Has(Flags,B2Drain::Six)&&SurveyAt.X<36500)
@@ -453,6 +457,14 @@ void AMGPrototypeHUD::DrawHUD()
         const FVector Here=Player->GetActorLocation();
         if(B2Drain::Ground(Here.X,Here.Y,Here.Z)&&Here.X<38000&&Mission->HasWorksMachine()){
             const FString Status=Mission->WorksStatus();
+            if(!Status.IsEmpty()){
+                const float X=Width*.33f,Y=Height*.035f;
+                DrawRect(HudPanel,X,Y,Width*.34f,34.f*UiScale);
+                DrawText(Status,HudAmber,X+8*UiScale,Y+7*UiScale,nullptr,.79f*UiScale,false);
+            }
+        }
+        if(FireSector::InApproach(Here.X,Here.Y,Here.Z)){
+            const FString Status=Mission->ThermalStatus();
             if(!Status.IsEmpty()){
                 const float X=Width*.33f,Y=Height*.035f;
                 DrawRect(HudPanel,X,Y,Width*.34f,34.f*UiScale);

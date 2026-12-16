@@ -977,7 +977,7 @@ FString AMGGrayFoxMission::GetObjectiveText() const
     if(!Has(AnnexProgress,Charge))return TEXT("Search the security store for a breach charge.");
     if(!Has(AnnexProgress,Breach))return TEXT("Find the repaired panel in the east wall.");
     if(!Has(AnnexProgress,Uniform))return TEXT("Inspect the concealed equipment room.");
-    if(bB2Admitted&&B2Drain::Second(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Survey the east security wing. The return lift stays available.");
+    if(bB2Admitted&&B2Drain::Second(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Survey the thermal service wing. Safe edges and return lift stay open.");
     if(bB2Admitted&&B2Drain::Basement(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))
         return B2Drain::Has(WorksProgress,B2Drain::Six)?TEXT("Card 6 secured. Return to 1F by the north lift."):
             TEXT("Search the records room west of the pumps.");
@@ -1005,7 +1005,7 @@ FString AMGGrayFoxMission::GetPacingHint() const
     if(bOpeningActive&&CurrentLocation.X<-9600)return bWadersOwned?TEXT("Equip waders for the shallow route; the dry road remains open."):TEXT("Lorry 01 holds optional waders. Observe the road patrol before crossing.");
     if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y))return Opening::Has(OpeningProgress,Opening::VentOff)?TEXT("Ventilation isolated. Both exits lead back to security."):TEXT("Gas mask equipped protects you. Both airlocks remain open.");
     if(bOpeningActive)return IsOpeningIntro()?TEXT("E / X   Skip briefing"):TEXT("Observe patrols. Use cover and check supply consoles.");
-    if(bB2Admitted&&B2Drain::Second(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Both service walks lead east. Return lift on the south side of arrivals.");
+    if(bB2Admitted&&B2Drain::Second(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Read sector signs before crossing; use either safe edge. Return lift to the west.");
     if(bB2Admitted&&B2Drain::Basement(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))
         return B2Drain::Has(WorksProgress,B2Drain::Antenna)?TEXT("Call Schneider or follow the floor stripes."):
             TEXT("Radio spares in the 1F drain. The north lift works without them.");

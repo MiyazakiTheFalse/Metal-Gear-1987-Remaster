@@ -79,7 +79,8 @@ void AMGGrayFoxMission::CreateDrainage(){
     Sign(42500,-820,D::SecondZ+140,90,TEXT("RETURN LIFT / 1F"));
     Sign(43100,700,D::SecondZ+140,-90,TEXT("NORTH SERVICE WALK"));
     Sign(43100,-700,D::SecondZ+140,90,TEXT("SOUTH SERVICE WALK"));
-    Sign(45400,0,D::SecondZ+180,180,TEXT("EAST SECURITY WING / CLOSED"));
+    Sign(45400,0,D::SecondZ+180,180,TEXT("THERMAL SERVICE WING / SAFE EDGES"));
+    CreateThermalApproach();
     // The space is present, but neither exit substitutes for a verified event.
     Station(D::ContactDesk,-D::Rise,1);
     WorksDoor=CreateNumberedDoor(FVector(D::Gate,0,90),FVector(.48,4,3.8),5);
@@ -156,6 +157,7 @@ FString AMGGrayFoxMission::WorksStatus()const{
 
 void AMGGrayFoxMission::TickDrainage(float Dt,AMGPlayerCharacter* Player){
     namespace D=B2Drain;
+    TickThermalApproach(Dt,Player);
     if(!Player||!bB2Admitted||!HasWorksMachine()||WorksCycle.At==D::Phase::Held)return;
     const FVector P=Player->GetActorLocation();
     const bool Local=RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&D::Ground(P.X,P.Y,P.Z)
@@ -199,7 +201,11 @@ B2Drain::Use AMGGrayFoxMission::FocusedDrainage(const AMGPlayerCharacter* Player
     const bool Up=D::Upstairs(P.X,P.Y,P.Z);
     const bool Below=D::Basement(P.X,P.Y,P.Z),Second=D::Second(P.X,P.Y,P.Z);
     if(!D::District(P.X,P.Y,P.Z)||Up!=D::Has(WorksProgress,D::OnRoof)||Below!=D::Has(WorksProgress,D::Below)||Second!=D::Has(WorksProgress,D::OnSecond))return D::Use::None;
-    if(Second)return CanReach(Player,SecondDown,175.f)?D::Use::From2F:D::Use::None;
+    if(Second){
+        if(CanReach(Player,SecondDown,175.f))return D::Use::From2F;
+        if(ThermalReady()&&FireSector::InApproach(P.X,P.Y,P.Z)&&CanReach(Player,HeatVent,175.f))return D::Use::VentHeat;
+        return D::Use::None;
+    }
     if(Below){
         if(CanReach(Player,BasementUp,175.f))return D::Use::Ascend;
         if(!D::Has(WorksProgress,D::Six)&&CanReach(Player,LowerCardBox,175.f))return D::Use::TakeSix;
@@ -232,6 +238,7 @@ FString AMGGrayFoxMission::DrainagePrompt(B2Drain::Use Action)const{
     case Use::To2F:return TEXT("E / X   Card 06 lift to second floor");
     case Use::From2F:return TEXT("E / X   Return lift to first floor");
     case Use::LockedSix:return TEXT("CARD 06 REQUIRED / BASEMENT RECORDS");
+    case Use::VentHeat:return ThermalCycle.CanRedirect()?TEXT("E / X   Redirect next heat cycle"):TEXT("VENT / WAIT FOR CLEAR OR COOLING");
     case Use::Locked:return TEXT("CARD 05 / ISSUE STORE ON ROOF");
     default:return FString();
     }
@@ -242,6 +249,14 @@ bool AMGGrayFoxMission::InteractDrainage(AMGPlayerCharacter* Player,B2Drain::Use
     if(!Player||!Player->GetEquipment()||Player->GetHealth()<=0.f||bCheckpointReadOnly
        ||Action==D::Use::None||Action!=FocusedDrainage(Player))return false;
     const FVector P=Player->GetActorLocation();
+    if(Action==D::Use::VentHeat){
+        if(!ThermalCycle.Redirect())Player->NotifyFeedback(DrainagePrompt(Action),TEXT("denied"));
+        else{
+            RefreshThermalLabels();
+            Player->NotifyFeedback(ThermalCycle.NextNorth?TEXT("NEXT HEAT / NORTH SECTOR"):TEXT("NEXT HEAT / SOUTH SECTOR"),TEXT("select"));
+        }
+        return true;
+    }
     const unsigned Next=D::Next(Action,WorksProgress,bB2Admitted,true,D::Upstairs(P.X,P.Y,P.Z),WorksCycle.OnScale(),D::Basement(P.X,P.Y,P.Z),D::Second(P.X,P.Y,P.Z));
     if(Action==D::Use::To2F&&!Player->GetEquipment()->HasKeycard(6)){Player->NotifyFeedback(TEXT("CARD 06 REQUIRED"),TEXT("denied"));return true;}
     if(Next==WorksProgress){Player->NotifyFeedback(DrainagePrompt(Action),TEXT("denied"));return true;}

@@ -1,4 +1,5 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGB2DrainageRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGFireSectorRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGKeycardRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGInventoryRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
@@ -238,13 +239,15 @@ static void layout(){
             if(p.X<=SecondStart||p.X>=SecondEnd||std::abs(p.Y)>=1000)return false;
             auto hit=[&](Rect r){return std::abs(p.X-r.X)<=r.W/2+35&&std::abs(p.Y-r.Y)<=r.D/2+35;};
             for(auto w:SecondWalls)if(hit(w))return false;
-            if(hit(Console(SecondReturn)))return false;
-            if(p.X>43100&&p.X<44300&&(north?p.Y<0:p.Y>0))return false;
+            if(hit(Console(SecondReturn))||hit(Console(FireSector::Vent)))return false;
+            // Both edge routes must remain valid even if both sectors are excluded.
+            if(hit(FireSector::North)||hit(FireSector::South))return false;
+            if(((p.X>43100&&p.X<44300)||(p.X>=46200&&p.X<=47400))&&(north?p.Y<0:p.Y>0))return false;
             return true;
         };
         auto reach=[&](Point start,Point end){
             std::queue<Point> q; q.push(start);
-            std::vector<bool> seen(181*101);
+            std::vector<bool> seen((SecondFloor.W/20+1)*101);
             while(!q.empty()){auto p=q.front();q.pop();if(!valid(p))continue;
                 if(p.X==end.X&&p.Y==end.Y)return true;
                 const auto i=((p.X-SecondStart)/20)*101+(p.Y+1000)/20;
@@ -256,6 +259,8 @@ static void layout(){
         // All points on a common 20cm grid; return interaction pad is clear.
         assert(reach({42500,0},{45300,0}));
         assert(reach({45300,0},{42500,-460}));
+        assert(reach({42500,0},FireSector::EastRefuge));
+        assert(reach(FireSector::EastRefuge,{42500,-460}));
     }
     static_assert(Ground(38200,200,-11)&&!Upstairs(38200,200,-11));
     static_assert(Upstairs(38200,200,589)&&!Ground(38200,200,589));
@@ -268,7 +273,39 @@ static void layout(){
     B2WorksArt::Deck(draw,false);B2WorksArt::Deck(draw,true);B2WorksArt::LowerDeck(draw);B2WorksArt::Pumps(draw);
     assert(parts>300);
 }
+static void thermal(){
+    namespace F=FireSector;
+    using F::Phase;
+    static_assert(F::InSector(true,46800,400,289)&&!F::InSector(false,46800,400,289));
+    static_assert(!F::InSector(true,46800,400,-11)&&!F::InSector(true,46800,800,289));
+    for(int hz:{30,60,120}){
+        F::Cycle c;const double dt=1./hz;
+        assert(!c.Redirect());
+        assert(!c.Step(dt,true,46000,0,289)&&c.Enabled);
+        assert(c.Redirect()&&!c.NextNorth&&!c.Redirect());
+        auto advance=[&](Phase goal,double x,double y){
+            for(int i=0;i<hz*15&&c.At!=goal;++i)assert(!c.Step(dt,true,x,y,289));
+            assert(c.At==goal);
+        };
+        advance(Phase::Warning,46000,0);assert(!c.IsNorth&&!c.Redirect());
+        advance(Phase::Hot,46000,0);assert(!c.Redirect());
+        // An exposure shorter than the contact interval cannot harm.
+        for(int i=0;i<hz/2;++i)assert(!c.Step(dt,true,46800,-400,289));
+        assert(!c.Step(dt,true,46800,-800,289)&&c.Exposure==0.);
+        int hits=0;
+        for(int i=0;i<hz&&c.At==Phase::Hot;++i)hits+=c.Step(dt,true,46800,-400,289);
+        assert(hits==1);
+        assert(!c.Step(dt,true,46800,400,289)&&c.Exposure==0.);
+        advance(Phase::Cooling,46000,0);
+        assert(c.Redirect()&&!c.NextNorth);
+        assert(!c.Step(dt,false,42500,0,289)&&!c.Enabled&&c.At==Phase::Clear&&!c.Queued&&c.NextNorth);
+        assert(!c.Step(dt,true,46000,0,289)); // fresh readable cycle after retreat or reload
+        assert(!c.Step(30.,true,46800,400,289)&&c.At==Phase::Clear);
+        assert(!c.Step(std::numeric_limits<double>::quiet_NaN(),true,46800,400,289));
+        assert(!c.Step(dt,true,46800,400,589)&&!c.Enabled);
+    }
+}
 int main(){
-    states();motion();layout();
-    std::puts("B2 drainage and basement: three floors, both lift circuits, antenna, Cards 5/6 and clearance checks passed.");
+    states();motion();layout();thermal();
+    std::puts("B2: four floors, lift circuits, Cards 5/6, both thermal edge routes and heat-state checks passed.");
 }

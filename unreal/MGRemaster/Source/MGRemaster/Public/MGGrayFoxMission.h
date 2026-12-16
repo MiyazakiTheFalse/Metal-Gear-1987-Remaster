@@ -12,6 +12,7 @@
 #include "MGTankRules.h"
 #include "MGB2EntryRules.h"
 #include "MGB2DrainageRules.h"
+#include "MGFireSectorRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -81,6 +82,7 @@ public:
     const B2Drain::Cycle& GetWorksCycle() const {return WorksCycle;}
     bool HasWorksMachine() const;
     FString WorksStatus() const;
+    FString ThermalStatus() const;
     bool HasB2Admission()const{return bB2Admitted;}
     bool IsB2GateOpen()const{return B2Check.Open;}
     const AMGMachinegunKid* GetMachinegunKid() const;
@@ -200,6 +202,14 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* BasementUp=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* SecondUp=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* SecondDown=nullptr;
+    FireSector::Cycle ThermalCycle;
+    UPROPERTY(Transient) AStaticMeshActor* HeatVent=nullptr;
+    UPROPERTY(Transient) TArray<AStaticMeshActor*> HeatPads;
+    UPROPERTY(Transient) TArray<class UTextRenderComponent*> HeatLabels;
+    bool ThermalReady() const;
+    void CreateThermalApproach();
+    void TickThermalApproach(float Dt,AMGPlayerCharacter* Player);
+    void RefreshThermalLabels();
     void CreateDrainage();
     void RefreshDrainage();
     void TickDrainage(float Dt,AMGPlayerCharacter* Player);
