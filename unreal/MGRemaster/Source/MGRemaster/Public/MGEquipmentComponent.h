@@ -89,6 +89,11 @@ public:
     int32 GetSmgRounds() const;
     void RestoreSmg(bool Owned,int32 Ammo);
     bool IsSmgEquipped() const;
+    bool HasGameMines() const;
+    int32 GetGameMineStock() const;
+    bool IsGameMineEquipped() const;
+    void RestoreGameMines(bool Owned,int32 Stock);
+    bool CommitTankCredit(unsigned& Progress,TFunctionRef<bool()> Save);
     int32 GetLauncherCapacity() const;
     int32 GetLauncherRounds() const;
     bool IsLauncherEquipped() const;

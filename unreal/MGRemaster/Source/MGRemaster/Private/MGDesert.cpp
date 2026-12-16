@@ -14,7 +14,8 @@ void AMGGrayFoxMission::CreateDesert(){
     SpawnBlock(TEXT("Annex3Floor"),FVector(Floor.X,Floor.Y,-150),FVector(Floor.W*.01,Floor.D*.01,1),true);
     for(int Y:{-990,990})SpawnBlock(TEXT("Annex3Structure"),FVector(27700,Y,-5),FVector(38,.2,1.9),true);
     for(int Y:{-600,600})SpawnBlock(TEXT("Annex3Structure"),FVector(Start,Y,0),FVector(.4,8,2),true);
-    SpawnBlock(TEXT("Annex3Structure"),FVector(End,0,90),FVector(.4,20,3.8),true);
+    for(int Y:{-600,600})SpawnBlock(TEXT("Annex3Structure"),FVector(End,Y,90),FVector(.4,8,3.8),true);
+    CreateTankArena();
     // The logistics road is legible as a continuous surface, not a painted
     // solution arrow. The broken central surface gives a separate survey choice.
     SpawnBlock(TEXT("Station"),FVector(27700,-740,-96),FVector(36,4.4,.04),false);
@@ -37,7 +38,7 @@ void AMGGrayFoxMission::CreateDesert(){
     };
     Sign(FVector(26120,0,175),180,TEXT("PERIMETER / SURVEY AREA"));
     Sign(FVector(27200,-610,125),90,TEXT("SUPPLY LORRY"));
-    Sign(FVector(29560,0,210),180,TEXT("EAST SECURITY CHECKPOINT / CLOSED"));
+    Sign(FVector(29560,0,210),180,TEXT("EAST VEHICLE POST"));
     // Detector echoes are non-colliding visual affordances only.
     for(auto P:Tiles){
         auto* A=SpawnBlock(TEXT("Station"),FVector(P.X,P.Y,-94),FVector(1.55,1.55,.04),false);

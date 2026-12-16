@@ -2,6 +2,7 @@
 #include "MGRescueRankRules.h"
 #include "MGInventoryRules.h"
 #include "MGSpecialistRules.h"
+#include "MGTankRules.h"
 #include "MGPersonalKitRules.h"
 #include "MGEquipmentCatalogRow.h"
 
@@ -17,7 +18,8 @@ void UMGEquipmentComponent::BeginPlay()
         {FName(TEXT("NONE")), TEXT("NO WEAPON"), 0, true, false},
         {FName(TEXT("HANDGUN")), TEXT("HANDGUN"), 8, true, false},
         {FName(TEXT("SMG")), TEXT("SUBMACHINE GUN"), 0, false, false},
-        {FName(TEXT("GRENADE_LAUNCHER")), TEXT("GRENADE LAUNCHER"), 0, false, false}
+        {FName(TEXT("GRENADE_LAUNCHER")), TEXT("GRENADE LAUNCHER"), 0, false, false},
+        {FName(TEXT("MINE")), TEXT("MINE"), 0, false, false}
     };
     Items = {
         {FName(TEXT("NONE")), TEXT("NO ITEM"), 0, true, false},
@@ -338,7 +340,7 @@ bool UMGEquipmentComponent::AwardWeapon(FName Id, int32 Ammo)
         if (E.Id == Id && Id != FName(TEXT("NONE")))
         {
             const int32 Next=InventoryRules::AddClamped(E.Quantity,Ammo,
-                Id==FName(TEXT("HANDGUN"))?GetAmmoCapacity():Id==FName(TEXT("SMG"))?GetSmgCapacity():Id==FName(TEXT("GRENADE_LAUNCHER"))?GetLauncherCapacity():0);
+                Id==FName(TEXT("HANDGUN"))?GetAmmoCapacity():Id==FName(TEXT("SMG"))?GetSmgCapacity():Id==FName(TEXT("GRENADE_LAUNCHER"))?GetLauncherCapacity():Id==FName(TEXT("MINE"))?int32(TankGame::Capacity):0);
             if(E.bOwned&&Next<=E.Quantity)return false;
             E.bOwned=true; E.Quantity=Next; return true;
         }
@@ -456,4 +458,26 @@ void UMGEquipmentComponent::RestoreLauncher(bool Owned,int32 Ammo){
 InventoryRules::AwardResult UMGEquipmentComponent::SpendLauncherDurably(TFunctionRef<bool()> Save){
     if(!IsLauncherEquipped())return InventoryRules::AwardResult::Rejected;
     return Specialist::Spend(Weapons[EquippedWeapon].Quantity,true,Save);
+}
+
+bool UMGEquipmentComponent::HasGameMines()const{
+    for(const auto& E:Weapons)if(E.Id==FName(TEXT("MINE")))return E.bOwned&&!bConfiscated;
+    return false;
+}
+int32 UMGEquipmentComponent::GetGameMineStock()const{
+    for(const auto& E:Weapons)if(E.Id==FName(TEXT("MINE")))return E.Quantity;
+    return 0;
+}
+bool UMGEquipmentComponent::IsGameMineEquipped()const{
+    return Weapons.IsValidIndex(EquippedWeapon)&&Weapons[EquippedWeapon].Id==FName(TEXT("MINE"))&&IsAvailable(Weapons[EquippedWeapon]);
+}
+void UMGEquipmentComponent::RestoreGameMines(bool Owned,int32 Stock){
+    for(auto& E:Weapons)if(E.Id==FName(TEXT("MINE"))){E.bOwned=Owned;E.Quantity=TankGame::RestoreStock(true,Owned,Stock);}
+    SanitizeSelections();
+}
+bool UMGEquipmentComponent::CommitTankCredit(unsigned& Progress,TFunctionRef<bool()> Save){
+    if(!HasGameMines())return false;
+    for(auto& E:Weapons)if(E.Id==FName(TEXT("MINE")))
+        return TankGame::Credit(Progress,E.Quantity,true,Save);
+    return false;
 }

@@ -62,6 +62,13 @@ public:
     bool bHindDefeated=false;
     UPROPERTY(SaveGame)
     uint32 RoofJourneyState=0;
+    // Additive game-only Tank encounter fields; validated against landing.
+    UPROPERTY(SaveGame)
+    uint32 TankProgress=0;
+    UPROPERTY(SaveGame)
+    bool bGameMinesOwned=false;
+    UPROPERTY(SaveGame)
+    int32 GameMineStock=0;
     // Additive schema 2: old checkpoints default to empty selections.
     UPROPERTY(SaveGame)
     FName EquippedWeaponId=NAME_None;

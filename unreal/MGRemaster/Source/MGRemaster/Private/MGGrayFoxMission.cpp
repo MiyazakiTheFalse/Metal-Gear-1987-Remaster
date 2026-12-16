@@ -21,6 +21,7 @@
 #include "MGSpecialistRules.h"
 #include "MGCommandRules.h"
 #include "MGHindD.h"
+#include "MGTank.h"
 #include "MGGrayFoxSaveGame.h"
 #include "MGPlayerCharacter.h"
 #include "Components/StaticMeshComponent.h"
@@ -240,6 +241,7 @@ FString AMGGrayFoxMission::InteractionPrompt(const AMGPlayerCharacter* Player) c
     if(bOpeningActive&&IsOpeningIntro())return OpeningPrompt(Player);
     if(FocusedRescue(Player))return TEXT("E / X   Rescue prisoner / optional intelligence");
     if(bOpeningActive)return OpeningPrompt(Player);
+    if(const int32 T=FocusedTank(Player);T!=INDEX_NONE)return TankPrompt(T);
     if(FocusedDesert(Player))return TEXT("E / X   Check lorry ammunition");
     const int32 JourneyAction=FocusedRoofJourney(Player);
     if(JourneyAction!=INDEX_NONE)return RoofJourneyPrompt(JourneyAction);
@@ -371,6 +373,10 @@ void AMGGrayFoxMission::BeginPlay()
                     bLauncherOwned=Stock.Owned;SavedLauncherAmmo=Stock.Rounds;
                     bHindDefeated=UpperWing::RoofReady(UpperProgress)&&bLauncherOwned&&Save->bHindDefeated;
                     RoofJourneyState=RoofJourney::Restore(Legacy?0u:Save->RoofJourneyState,UpperWing::RoofReady(UpperProgress),UpperWing::Has(UpperProgress,UpperWing::Parachute));
+                    const bool Landed=RoofJourney::Has(RoofJourneyState,RoofJourney::Landed);
+                    bSavedGameMines=!Legacy&&Landed&&Save->bGameMinesOwned;
+                    SavedGameMineStock=TankGame::RestoreStock(Landed,bSavedGameMines,Save->GameMineStock);
+                    TankProgress=TankGame::RestoreProgress(Landed,bSavedGameMines,Save->TankProgress);
                 }
             }
             SavedUniform=Wardrobe::Valid(Save->WornUniform,bSavedMaintenance,Annex3::Has(AnnexProgress,Annex3::Uniform))
@@ -471,6 +477,7 @@ void AMGGrayFoxMission::InitializePlayerIfReady()
     if(Player->GetEquipment()){
         Player->GetEquipment()->RestoreSmg(UpperWing::Has(UpperProgress,UpperWing::Smg),SavedSmgAmmo);
         Player->GetEquipment()->RestoreLauncher(bLauncherOwned,SavedLauncherAmmo);
+        Player->GetEquipment()->RestoreGameMines(bSavedGameMines,SavedGameMineStock);
         if(RoofJourney::Has(RoofJourneyState,RoofJourney::Detector))Player->GetEquipment()->AwardItem(TEXT("MINE_DETECTOR"),1);
         if(RoofJourney::Has(RoofJourneyState,RoofJourney::Card4))Player->GetEquipment()->AwardItem(TEXT("CARD4"),1);
         Player->GetEquipment()->RestoreEquippedIds(SavedWeaponId,SavedItemId);
@@ -529,6 +536,11 @@ bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedH
     Save->bLauncherOwned=Launcher.Owned;Save->LauncherAmmo=Launcher.Rounds;
     Save->bHindDefeated=UpperWing::RoofReady(UpperProgress)&&Launcher.Owned&&bHindDefeated;
     Save->RoofJourneyState=RoofJourney::Restore(RoofJourneyState,UpperWing::RoofReady(UpperProgress),UpperWing::Has(UpperProgress,UpperWing::Parachute));
+    const bool Landed=RoofJourney::Has(Save->RoofJourneyState,RoofJourney::Landed);
+    const auto* MineEquipment=Player?Player->GetEquipment():nullptr;
+    Save->bGameMinesOwned=Landed&&(MineEquipment?MineEquipment->HasGameMines():bSavedGameMines);
+    Save->GameMineStock=TankGame::RestoreStock(Landed,Save->bGameMinesOwned,MineEquipment?MineEquipment->GetGameMineStock():SavedGameMineStock);
+    Save->TankProgress=TankGame::RestoreProgress(Landed,Save->bGameMinesOwned,TankProgress);
     if(Player&&Player->GetEquipment()){
         Save->EquippedWeaponId=Player->GetEquipment()->GetEquippedWeaponId();
         Save->EquippedItemId=Player->GetEquipment()->GetEquippedItemId();
@@ -553,6 +565,7 @@ bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedH
         UE_LOG(LogTemp, Warning, TEXT("Gray Fox: could not save mission checkpoint"));return false;
     }
     SavedAnnexAmmo=NextAmmo;SavedAnnexRations=NextRations;SavedChaff=NextChaff;SavedSmgAmmo=NextSmg;SavedLauncherAmmo=Launcher.Rounds;
+    bSavedGameMines=Save->bGameMinesOwned;SavedGameMineStock=Save->GameMineStock;
     return true;
 }
 
@@ -643,6 +656,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
     if(bOpeningActive&&IsOpeningIntro())return InteractOpening(Player);
     if(auto* Prisoner=FocusedRescue(Player))return ResolvePrisoner(Prisoner,Player,false);
     if(bOpeningActive)return InteractOpening(Player);
+    if(const int32 T=FocusedTank(Player);T!=INDEX_NONE)return InteractTank(Player,T);
     if(FocusedDesert(Player))return InteractDesert(Player);
     const int32 JourneyAction=FocusedRoofJourney(Player);
     if(JourneyAction!=INDEX_NONE)return InteractRoofJourney(Player,JourneyAction);
@@ -713,7 +727,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
             if(!SaveProgress(Player)){Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));return true;}
             const auto* Saved=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
             if (!Saved || !Freight::CompletedRescue(Saved->SchemaVersion,Saved->MissionFlags,Saved->ServiceFlags)
-                || Saved->bOpeningCampaign!=bOpeningCampaign || Saved->OpeningProgress!=OpeningProgress || Saved->RescuedPrisoners!=Rescue.Rescued || Saved->HarmedPrisoners!=Rescue.Harmed || Saved->bUnwantedTransmitter!=bUnwantedTransmitter || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->bMercenariesDefeated!=bMercenariesDefeated || Saved->bBinocularsOwned!=bBinocularsOwned || Saved->bCardboardOwned!=bCardboardOwned || Saved->bSilencerOwned!=bSilencerOwned || Saved->SmgAmmo!=SavedSmgAmmo || Saved->bLauncherOwned!=bLauncherOwned || Saved->LauncherAmmo!=SavedLauncherAmmo || Saved->bHindDefeated!=bHindDefeated || Saved->RoofJourneyState!=RoofJourneyState || (Player->GetEquipment()&&(Saved->EquippedWeaponId!=Player->GetEquipment()->GetEquippedWeaponId()||Saved->EquippedItemId!=Player->GetEquipment()->GetEquippedItemId())) || Saved->UpperProgress!=UpperProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
+                || Saved->bOpeningCampaign!=bOpeningCampaign || Saved->OpeningProgress!=OpeningProgress || Saved->RescuedPrisoners!=Rescue.Rescued || Saved->HarmedPrisoners!=Rescue.Harmed || Saved->bUnwantedTransmitter!=bUnwantedTransmitter || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->bMercenariesDefeated!=bMercenariesDefeated || Saved->bBinocularsOwned!=bBinocularsOwned || Saved->bCardboardOwned!=bCardboardOwned || Saved->bSilencerOwned!=bSilencerOwned || Saved->SmgAmmo!=SavedSmgAmmo || Saved->bLauncherOwned!=bLauncherOwned || Saved->LauncherAmmo!=SavedLauncherAmmo || Saved->bHindDefeated!=bHindDefeated || Saved->RoofJourneyState!=RoofJourneyState || Saved->TankProgress!=TankProgress || Saved->bGameMinesOwned!=bSavedGameMines || Saved->GameMineStock!=SavedGameMineStock || (Player->GetEquipment()&&(Saved->EquippedWeaponId!=Player->GetEquipment()->GetEquippedWeaponId()||Saved->EquippedItemId!=Player->GetEquipment()->GetEquippedItemId())) || Saved->UpperProgress!=UpperProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
             {
                 Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));
                 return true;
@@ -741,7 +755,7 @@ void AMGGrayFoxMission::UpdateGuardAlert()
 {
     bUnderAlert = false;
     if (!GetWorld()) return;
-    if(IsValid(Hind)&&Hind->IsEngaged()){bUnderAlert=true;return;}
+    if(IsTankEngaged()||(IsValid(Hind)&&Hind->IsEngaged())){bUnderAlert=true;return;}
     for(TActorIterator<AMGGuardDog> It(GetWorld());It;++It)if(It->Threat()>=3){bUnderAlert=true;return;}
     for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)if(It->Threat()>=3){bUnderAlert=true;return;}
     for (TActorIterator<AMGGuardActor> It(GetWorld()); It; ++It)
@@ -799,6 +813,7 @@ FString AMGGrayFoxMission::GetPhaseText() const
         return TEXT("B1 / CLEAN-AIR VESTIBULE");
     }
     if(bOpeningActive)return CurrentLocation.X<-7200?TEXT("OUTER HEAVEN / PERIMETER"):CurrentLocation.X<-5200?TEXT("SECURITY WING"):TEXT("TRANSFER CORRIDOR");
+    if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&TankGame::InArena(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("DESERT I / VEHICLE POST");
     if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&Desert::InSector(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("DESERT I / SUPPLY ROAD");
     if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt))return TEXT("B1 / COURTYARD");
     if(RoofJourney::InDetector(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("ROOF / SURVEY STORE");
@@ -879,6 +894,7 @@ FString AMGGrayFoxMission::GetObjectiveText() const
     if(!Has(AnnexProgress,Charge))return TEXT("Search the security store for a breach charge.");
     if(!Has(AnnexProgress,Breach))return TEXT("Find the repaired panel in the east wall.");
     if(!Has(AnnexProgress,Uniform))return TEXT("Inspect the concealed equipment room.");
+    if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&TankGame::InArena(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TankProgress>=TankGame::Goals?TEXT("Vehicle post secure. B2 entrance ahead."):TEXT("Observe the vehicle post. The supply lorry carries mines.");
     if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&Desert::InSector(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Survey the supply road. East checkpoint ahead.");
     if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt))return RoofJourney::Has(RoofJourneyState,RoofJourney::Card4)?TEXT("Card 4 secured. Survey the courtyard or return."):TEXT("Search the service rooms for Card 4.");
     if(CurrentLocation.X>11420)return UpperObjective();
@@ -892,6 +908,7 @@ FString AMGGrayFoxMission::GetPacingHint() const
     if(bOpeningActive&&CurrentLocation.X<-9600)return bWadersOwned?TEXT("Equip waders for the shallow route; the dry road remains open."):TEXT("Lorry 01 holds optional waders. Observe the road patrol before crossing.");
     if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y))return Opening::Has(OpeningProgress,Opening::VentOff)?TEXT("Ventilation isolated. Both exits lead back to security."):TEXT("Gas mask equipped protects you. Both airlocks remain open.");
     if(bOpeningActive)return IsOpeningIntro()?TEXT("E / X   Skip briefing"):TEXT("Observe patrols. Use cover and check supply consoles.");
+    if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&TankGame::InArena(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Read the vehicle movement. Return west for supplies.");
     if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&Desert::InSector(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Survey with detector; lorry on south road. Return west freely.");
     if(RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt))return TEXT("East service passage. West maintenance return.");
     if(Annex3::LandingOpen(AnnexProgress)&&CurrentLocation.X>11420){
@@ -1082,6 +1099,7 @@ void AMGGrayFoxMission::Tick(float Dt)
         CurrentLocation=Player->GetActorLocation();
         TickUpperWing(Dt,Player);
         TickDesert(Player);
+        TickTank(Dt,Player);
         if(IsValid(AnnexBoss)&&AnnexBoss->IsDefeated()&&!Annex3::Has(AnnexProgress,Annex3::Defeated))CommitAnnex(Annex3::Defeated,Player);
         if ((Flags & MG_FOX_EXIT_WALL_BREACHED) && !(Flags & MG_FOX_LEFT_PRISON))
             CommitService(Gallery::Enter(ServiceFlags,CurrentLocation.X,CurrentLocation.Y),Player);

@@ -8,6 +8,7 @@
 #include "MGRoofRules.h"
 #include "MGRoofJourneyRules.h"
 #include "MGDesertRules.h"
+#include "MGTankRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -19,6 +20,7 @@ class UPointLightComponent;
 class ACameraActor;
 class AMGMachinegunKid;
 class AMGHindD;
+class AMGTank;
 class AMGRescuePrisoner;
 
 /**
@@ -65,6 +67,10 @@ public:
     uint32 GetUpperProgress() const {return UpperProgress;}
     uint32 GetRoofJourney() const {return RoofJourneyState;}
     uint32 GetDesertSpent()const{return DesertSpent;}
+    uint32 GetTankProgress()const{return TankProgress;}
+    const AMGTank* GetTank()const;
+    int32 GetTankToken()const{return TankToken;}
+    bool IsTankEngaged()const;
     const AMGMachinegunKid* GetMachinegunKid() const;
     const AMGHindD* GetHind() const;
     uint32 GetAnnexProgress() const { return AnnexProgress; }
@@ -157,6 +163,20 @@ private:
     uint32 DesertShown=0;
     UPROPERTY(Transient) TArray<AStaticMeshActor*> DesertMarkers;
     UPROPERTY(Transient) AStaticMeshActor* DesertReserve=nullptr;
+    unsigned TankProgress=0;
+    bool bSavedGameMines=false;
+    int32 SavedGameMineStock=0;
+    int32 TankToken=INDEX_NONE;
+    bool bTankContactPaid=false,bTankEngaged=false;
+    TankGame::Cycle TankCycle;
+    UPROPERTY(Transient) AMGTank* Tank=nullptr;
+    UPROPERTY(Transient) TArray<AStaticMeshActor*> TankTiles;
+    UPROPERTY(Transient) AStaticMeshActor* TankSupply=nullptr;
+    void CreateTankArena();
+    void TickTank(float Dt,AMGPlayerCharacter* Player);
+    int32 FocusedTank(const AMGPlayerCharacter* Player)const;
+    FString TankPrompt(int32 Action)const;
+    bool InteractTank(AMGPlayerCharacter* Player,int32 Action);
     void CreateDesert();
     void TickDesert(AMGPlayerCharacter* Player);
     bool FocusedDesert(const AMGPlayerCharacter* Player)const;

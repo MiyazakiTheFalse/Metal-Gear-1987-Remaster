@@ -949,6 +949,9 @@ void AMGPlayerCharacter::FireStun()
         NotifyFeedback(TEXT("HOLD AIM BEFORE FIRING"), TEXT("denied"));
         return;
     }
+    if(Equipment&&Equipment->IsGameMineEquipped()){
+        NotifyFeedback(TEXT("MINE / INTERACT AT A GAME CONTACT MARKER"),TEXT("denied"));return;
+    }
     if(Equipment&&Equipment->IsLauncherEquipped()){
         FHitResult Contact;bool bBlocked=false;
         const bool bHit=ResolveAim(Contact,bBlocked);
@@ -1249,6 +1252,7 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
 bool AMGPlayerCharacter::IsCombatAlertActive() const
 {
     if (!GetWorld()) return false;
+    for(TActorIterator<AMGGrayFoxMission> It(GetWorld());It;++It)if(It->IsTankEngaged())return true;
     for(TActorIterator<AMGHindD> It(GetWorld());It;++It)if(It->IsEngaged())return true;
     for(TActorIterator<AMGGuardDog> It(GetWorld());It;++It)if(It->Threat()>=3)return true;
     for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)if(It->Threat()>=3)return true;
