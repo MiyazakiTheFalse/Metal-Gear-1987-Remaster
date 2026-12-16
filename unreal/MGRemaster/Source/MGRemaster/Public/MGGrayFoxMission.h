@@ -40,6 +40,7 @@ public:
     uint32 GetServiceFlags() const { return ServiceFlags; }
     FString InteractionPrompt(const AMGPlayerCharacter* Player) const;
     FString GetObjectiveText() const;
+    FString GetCommandOrderText() const;
     FString GetPacingHint() const;
     FString GetRecentDialogue() const;
     // Optional 1995-era transceiver: dialogue is remake-authored, not original transcription.

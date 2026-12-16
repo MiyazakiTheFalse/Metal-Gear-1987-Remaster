@@ -1765,6 +1765,55 @@
       ],
       "implementation_status": "source_prototype",
       "verification_status": "source_checked"
+    },
+    {
+      "id": "narrative.command_authority",
+      "kind": "narrative",
+      "provenance": "remake_expansion_pending_j2me",
+      "intent": "Earn trust in the command interface and distinguish orders from factual mission state without spoiling betrayal.",
+      "trigger": "Player initialised, valid checkpoint and current mission stage",
+      "action": "Read optional HQ order and separate local objective; continue normally",
+      "visual": {
+        "foreshadow": "Stable neutral HQ strip from first playable scene",
+        "impact": "Broad stage-appropriate order; no change to actual affordances",
+        "aftermath": "Local facts and interaction prompts remain readable"
+      },
+      "audio": {
+        "origin": "Existing optional Codec; no compulsory cue",
+        "response": "Ordinary repeatable command dialogue",
+        "non_audio_equivalent": "Order text, local facts and transcript"
+      },
+      "timing": {
+        "start_event": "Current validated mission state",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Read-only order selection; late events require verified source adapter",
+        "persistence": "Derive early guidance from existing mission flags; no new fields",
+        "ai_knowledge": "No inferred tracking; observed report required for future location claim"
+      },
+      "interruptions": [
+        "Skip radio",
+        "Reload",
+        "Backtrack",
+        "Pause or exit",
+        "Read log"
+      ],
+      "verification": [
+        "All portable order combinations",
+        "No spoilers",
+        "No change in actual route access",
+        "Readable HUD and transcript",
+        "Later order integration gated on source playback"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_command_rules.cpp"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

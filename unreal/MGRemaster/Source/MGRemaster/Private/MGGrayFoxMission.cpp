@@ -19,6 +19,7 @@
 #include "MGSecurityCamera.h"
 #include "MGEquipmentComponent.h"
 #include "MGSpecialistRules.h"
+#include "MGCommandRules.h"
 #include "MGHindD.h"
 #include "MGGrayFoxSaveGame.h"
 #include "MGPlayerCharacter.h"
@@ -803,6 +804,22 @@ FString AMGGrayFoxMission::GetPhaseText() const
     }
 }
 
+FString AMGGrayFoxMission::GetCommandOrderText() const
+{
+    Command::Evidence E;
+    E.ready=bPlayerInitialised&&!bCheckpointReadOnly;
+    E.opening=bOpeningActive;
+    E.foxRescued=(Flags&MG_FOX_RESCUED)!=0;
+    E.escapedPrison=(Flags&MG_FOX_LEFT_PRISON)!=0;
+    // No late flags are supplied until the source-gated finale exists.
+    switch(Command::Read(E)){
+    case Command::Order::LocateFox:return TEXT("Locate Gray Fox.");
+    case Command::Order::RegainFreedom:return TEXT("Regain your freedom.");
+    case Command::Order::FindScientist:return TEXT("Find the scientist.");
+    default:return FString();
+    }
+}
+
 FString AMGGrayFoxMission::GetObjectiveText() const
 {
     if(bCheckpointReadOnly)return TEXT("Checkpoint backup failed. Back up the save manually before restarting.");
@@ -933,7 +950,7 @@ FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
         if(UpperWing::Has(UpperProgress,UpperWing::KidDefeated)){
             if(Channel==0)return TEXT("SCHNEIDER: The outer walkway skirts the vents. Follow it to the sheltered crossing.");
             if(!UpperWing::Has(UpperProgress,UpperWing::Parachute))
-                return TEXT("BIG BOSS: Recover the parachute in the store before the roof.");
+                return TEXT("BIG BOSS: Recover the parachute before you attempt to leave the roof.");
             return TEXT("BIG BOSS: Keep the parachute packed. Wear the blast suit to cross in the wind.");
         }
         if(Channel==0)return TEXT("SCHNEIDER: The security floor can be isolated. Use the goggles to see the beam.");

@@ -331,9 +331,14 @@ void AMGPrototypeHUD::DrawHUD()
         DrawText(FString::Printf(TEXT("MISSION / %s"), *Mission->GetPhaseText()),
                  HudGreen, Margin + 12.f * UiScale,
                  Margin + 120.f * UiScale, nullptr, 0.75f * UiScale, false);
+        const FString Order=Mission->GetCommandOrderText();
+        // Orders share a stable channel label from the beginning. Local facts
+        // retain a separate line and cannot be rewritten by the command voice.
+        if(!Order.IsEmpty())
+            DrawText(FString(TEXT("HQ / "))+Order,HudMuted,Margin+12.f*UiScale,Margin+140.f*UiScale,nullptr,.76f*UiScale,false);
         DrawText(Mission->GetObjectiveText(), FLinearColor::White,
-                 Margin + 12.f * UiScale, Margin + 149.f * UiScale,
-                 nullptr, 0.88f * UiScale, false);
+                 Margin + 12.f * UiScale, Margin + (Order.IsEmpty()?149.f:160.f) * UiScale,
+                 nullptr, 0.84f * UiScale, false);
         const FString Action = Player->IsCodecOpen() ? FString() : Mission->InteractionPrompt(Player);
         const FString Hint = Action.IsEmpty() ? Mission->GetPacingHint() : Action;
         if (!Hint.IsEmpty())
