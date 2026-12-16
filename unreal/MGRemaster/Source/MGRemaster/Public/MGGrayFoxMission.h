@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "MGDifficultyRules.h"
+#include "MGMissionRecordRules.h"
 #include "GameFramework/Actor.h"
 #include "MGInventoryRules.h"
 #include "MGRescueRankRules.h"
@@ -64,6 +65,8 @@ public:
     FString GetTransceiverDialogue(int32 Channel) const;
     bool HasIncomingTransceiverPrompt() const;
     FString GetMissionLogText() const;
+    TArray<FString> GetMissionRecordLines()const;
+    void RecordMissionEvent(MissionRecord::Event Event);
     FString GetPhaseText() const;
     void RestartMission();
     void StartNewCampaign();
@@ -118,6 +121,7 @@ private:
     bool bCheckpointReadOnly=false;
     FString SaveSlot=TEXT("GrayFoxSliceV1");
     Difficulty::Mode CampaignDifficulty=Difficulty::Mode::Normal;
+    MissionRecord::State Record;
     RescueRank::State Rescue;
     bool bUnwantedTransmitter=false;
     UPROPERTY(Transient) TArray<AMGRescuePrisoner*> RescuePrisoners;

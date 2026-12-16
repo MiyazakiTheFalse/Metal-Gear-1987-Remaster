@@ -220,7 +220,10 @@ float AMGGuardActor::TakeDamage(float DamageAmount, const FDamageEvent& DamageEv
     const float Accepted=Super::TakeDamage(DamageAmount,DamageEvent,EventInstigator,DamageCauser);
     ReactToContact(DamageCauser);
     Health=FMath::Max(0.f,Health-DamageAmount);
-    if(Health<=0.f){EnterDownPose();bIncapacitated=true;SetActorTickEnabled(false);}
+    if(Health<=0.f){
+        if(auto* P=Cast<AMGPlayerCharacter>(DamageCauser))P->RecordMissionEvent(MissionRecord::Event::GuardDefeat);
+        EnterDownPose();bIncapacitated=true;SetActorTickEnabled(false);
+    }
     return Accepted;
 }
 
@@ -237,6 +240,7 @@ void AMGGuardActor::EnterDownPose(){
     RadioReport.Step(.01f,false,true,true);
     EndInvestigation();
     Suspicion=0.f;AwarenessState=0;bCombatMemory=false;RecoveryRemaining=LostSightSeconds=0.f;
+    RecordSight.Observe(false,false);
     AttackWindup=AttackCooldown=StaggerSeconds=0.f;bResting=bReserve=false;
     ProxyBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     CollisionCapsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -379,7 +383,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     ProxyBody->SetRelativeRotation(FMath::RInterpTo(ProxyBody->GetRelativeRotation(),
         StaggerSeconds > 0.f ? FRotator(0.f, 0.f, 12.f) : FRotator::ZeroRotator,
         DeltaSeconds, 9.f));
-    const AMGPlayerCharacter* Player = Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
+    AMGPlayerCharacter* Player = Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
     if (!Player) return;
 
     const FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
@@ -480,6 +484,8 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     // turning a corner; genuine lost contact leads to evasion, then caution.
     AwarenessState=GuardPerception::AdvanceAlert(Result,DeltaSeconds,
         bCombatMemory,LostSightSeconds,RecoveryRemaining);
+    if(RecordSight.Observe(bCombatMemory,Result.sees_player&&AwarenessState==3))
+        Player->RecordMissionEvent(MissionRecord::Event::GuardSight);
     // Reports require uninterrupted actual sight; one completed dispatch per
     // alert/evasion episode. Existing responders are selected, never spawned.
     if(IsMercenary()){
@@ -488,6 +494,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
         const auto Radio=RadioReport.Step(DeltaSeconds,Confirmed,StaggerSeconds>0.f,bCombatMemory);
         if(Radio==SecurityResponse::Event::Start)PlaySecurityCue(TEXT("radio_prepare"),.7f);
         if(Radio==SecurityResponse::Event::Sent){
+            Player->RecordMissionEvent(MissionRecord::Event::Report);
             const FVector Evidence(FMath::GridSnap(LastKnownPlayerPosition.X,200.),FMath::GridSnap(LastKnownPlayerPosition.Y,200.),GetActorLocation().Z);
             AMGGuardActor* Responder=nullptr;
             int BestRank=0,BestIndex=MAX_int32;double BestDistance=1400.;

@@ -13,6 +13,7 @@
 #include "MGRoofRules.h"
 #include "MGFailureRules.h"
 #include "MGFrontEndRules.h"
+#include "MGMissionRecordRules.h"
 #include "MGPlayerCharacter.generated.h"
 
 class USpringArmComponent;
@@ -57,6 +58,7 @@ public:
     const Difficulty::Preferences& GetPreferences()const{return Preferences;}
     const Failure::Flow& GetFailureFlow()const{return FailureFlow;}
     void BeginGameOver(Failure::Reason Reason);
+    void RecordMissionEvent(MissionRecord::Event Event);
     float GetMaxHealth() const {return MaxHealth;}
     void SetRescueClass(unsigned Rank,bool RestoreFull=false);
     void RestoreTransferHealth(float Value) { Health=FMath::IsFinite(Value)?FMath::Clamp(Value,1.f,MaxHealth):MaxHealth; }

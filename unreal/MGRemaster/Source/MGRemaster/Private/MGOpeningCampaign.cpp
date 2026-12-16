@@ -221,6 +221,7 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
     const int32 NextRations=FMath::Clamp(E->GetRationCount(),0,RescueRank::RationCap(Rescue.Class()));
     Save->SchemaVersion=2;
     Save->CampaignDifficulty=uint8(CampaignDifficulty);
+    Save->WriteMissionRecord(Record);
     Save->bOpeningCampaign=true;
     Save->OpeningProgress=OpeningProgress;
     Save->bWadersOwned=bWadersOwned;

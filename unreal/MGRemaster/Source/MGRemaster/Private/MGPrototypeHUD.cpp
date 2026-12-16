@@ -143,10 +143,15 @@ void AMGPrototypeHUD::DrawHUD()
         const TCHAR* Cause=FailureState.Cause==Failure::Reason::Life?TEXT("SNAKE DOWN"):
             FailureState.Cause==Failure::Reason::RequiredHostage?TEXT("REQUIRED HOSTAGE LOST"):TEXT("ESCAPE WINDOW CLOSED");
         DrawText(Cause,FLinearColor::White,Left,Height*.38f,nullptr,1.15f*UiScale,false);
-        DrawText(TEXT("TRANSMISSION LOST"),HudMuted,Left,Height*.44f,nullptr,.92f*UiScale,false);
+        DrawText(TEXT("TRANSMISSION LOST / ATTEMPT RECORD"),HudMuted,Left,Height*.435f,nullptr,.82f*UiScale,false);
+        if(Mission){
+            const auto Lines=Mission->GetMissionRecordLines();
+            for(int32 I=0;I<Lines.Num();++I)
+                DrawText(Lines[I],HudMuted,Left,Height*.46f+I*15.f*UiScale,nullptr,.70f*UiScale,false);
+        }
         for(int I=0;I<2;++I){
             const bool Selected=(I==0)==(FailureState.Selected==Failure::Choice::Continue);
-            const float Y=Height*.55f+I*52.f*UiScale;
+            const float Y=Height*.58f+I*52.f*UiScale;
             DrawRect(Selected?FLinearColor(.12f,.18f,.15f,1.f):HudPanel,Left,Y,PanelW,44.f*UiScale);
             DrawText(I==0?TEXT("CONTINUE  /  LAST CHECKPOINT"):TEXT("EXIT  /  RETURN TO TITLE"),Selected?FLinearColor::White:HudMuted,Left+24.f*UiScale,Y+10.f*UiScale,nullptr,1.f*UiScale,false);
             if(Selected)DrawRect(HudGreen,Left,Y,4.f*UiScale,44.f*UiScale);
@@ -544,6 +549,7 @@ void AMGPrototypeHUD::DrawHUD()
         {
             auto RescueIntel=Mission->GetRescueIntelLines();
             RescueIntel.Append(Mission->GetLateContactIntelLines());
+            RescueIntel.Append(Mission->GetMissionRecordLines());
             const float Row=19.f*UiScale;
             const float PanelHeight=(RescueIntel.Num()+2)*Row+12.f*UiScale;
             const float Top=Height-126.f*UiScale-PanelHeight;

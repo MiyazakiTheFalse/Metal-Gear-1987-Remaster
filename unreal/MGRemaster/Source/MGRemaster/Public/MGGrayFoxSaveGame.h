@@ -2,6 +2,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/SaveGame.h"
 #include "MGInventoryCheckpoint.h"
+#include "MGMissionRecordRules.h"
 #include "MGGrayFoxSaveGame.generated.h"
 
 /** Durable slice state. A production save will extend this with mission inventory. */
@@ -16,6 +17,27 @@ public:
     // Additive: checkpoints written before this field use the original baseline.
     UPROPERTY(SaveGame)
     uint8 CampaignDifficulty=1;
+
+    UPROPERTY(SaveGame)
+    uint32 RecordVersion=0;
+    UPROPERTY(SaveGame)
+    TArray<uint32> RecordCounts;
+    UPROPERTY(SaveGame)
+    double RecordFieldSeconds=0.;
+    UPROPERTY(SaveGame)
+    bool bRecordFromDeployment=false;
+
+    void WriteMissionRecord(const MissionRecord::State& State){
+        RecordVersion=1;RecordCounts.Reset();
+        for(auto Value:State.Counts)RecordCounts.Add(Value);
+        RecordFieldSeconds=State.FieldSeconds;bRecordFromDeployment=State.FromDeployment;
+    }
+    MissionRecord::State ReadMissionRecord()const{
+        if(RecordCounts.Num()!=int32(MissionRecord::N))return {};
+        std::array<unsigned,MissionRecord::N> Values{};
+        for(unsigned I=0;I<MissionRecord::N;++I)Values[I]=RecordCounts[int32(I)];
+        return MissionRecord::State::Restore(RecordVersion,Values,RecordFieldSeconds,bRecordFromDeployment);
+    }
 
     UPROPERTY(SaveGame)
     uint32 ServiceFlags = 0;

@@ -3,6 +3,7 @@
 #include "GameFramework/Actor.h"
 #include "MGSecurityResponseRules.h"
 #include "MGRestraintRules.h"
+#include "MGMissionRecordRules.h"
 #include "Engine/EngineTypes.h"
 #include "MGGuardActor.generated.h"
 
@@ -102,6 +103,7 @@ private:
     float AttackWindup = 0.f;
     // Confirmation memory is distinct from current sight and ordinary sound.
     bool bCombatMemory = false;
+    MissionRecord::SightLatch RecordSight;
     float LostSightSeconds = 0.f;
     float RecoveryRemaining = 0.f;
     float FootstepInvestigationCooldown = 0.f;

@@ -462,6 +462,9 @@ void AMGGrayFoxMission::BeginPlay()
         UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,TEXT("Title?CheckpointUnavailable"));
         return;
     }
+    // Restore only an accepted checkpoint, never an invalid/aborted candidate.
+    if(!ForceOpening&&Existing&&(bHasLoadedSave||bOpeningRestored))Record=Existing->ReadMissionRecord();
+    else Record.FromDeployment=!Practice;
     if(!bHasLoadedSave&&(ForceOpening||bOpeningRestored||!Practice)){
         bOpeningCampaign=bOpeningActive=true;
         if(!bOpeningRestored){OpeningProgress=0;OpeningAmmo=OpeningRations=0;Rescue={};bWadersOwned=false;bBinocularsOwned=false;bSilencerOwned=false;bMercenariesDefeated=false;bCardboardOwned=false;}
@@ -655,6 +658,7 @@ bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedH
     Save->bCrewLine=bCrewLine;
     Save->SchemaVersion=2;
     Save->CampaignDifficulty=uint8(CampaignDifficulty);
+    Save->WriteMissionRecord(Record);
     Save->ServiceFlags=ServiceFlags;
     Save->MissionFlags = Flags;
     Save->CheckpointLocation = Player ? Player->GetActorLocation() : CellStart;
@@ -1131,6 +1135,23 @@ FString AMGGrayFoxMission::GetPacingHint() const
                     : TEXT("Look along the north wall for the single-bar relay.");
 }
 
+void AMGGrayFoxMission::RecordMissionEvent(MissionRecord::Event Event){
+    if(!bPlayerInitialised||bCheckpointReadOnly||!GetWorld())return;
+    Record.Record(Event);
+}
+TArray<FString> AMGGrayFoxMission::GetMissionRecordLines()const{
+    using MissionRecord::Event;
+    const unsigned Seconds=unsigned(Record.FieldSeconds);
+    const TCHAR* Scope=CheckpointSlots::IsPractice(GetWorld())?TEXT("PRACTICE"):
+        Record.FromDeployment?TEXT("DEPLOYMENT"):TEXT("PARTIAL HISTORY");
+    const unsigned Finds=unsigned(bWadersOwned)+unsigned(bBinocularsOwned)+unsigned(bSilencerOwned)+unsigned(bCardboardOwned);
+    return {
+        FString::Printf(TEXT("RECORD / %s   FIELD %02u:%02u:%02u   CLASS %u"),Scope,Seconds/3600,(Seconds/60)%60,Seconds%60,Rescue.Class()),
+        FString::Printf(TEXT("GUARD SIGHTINGS %u   CCTV ALARMS %u   REPORTS %u"),Record.Get(Event::GuardSight),Record.Get(Event::CameraAlarm),Record.Get(Event::Report)),
+        FString::Printf(TEXT("KNOCKOUTS %u   GUARD DEFEATS %u   ROUNDS %u"),Record.Get(Event::Knockout),Record.Get(Event::GuardDefeat),Record.Get(Event::SmallArmsShot)),
+        FString::Printf(TEXT("RESCUED %u   HARMED %u   OPTIONAL KIT %u/4"),RescueRank::Count(Rescue.Rescued),RescueRank::Count(Rescue.Harmed),Finds)
+    };
+}
 FString AMGGrayFoxMission::GetMissionLogText() const
 {
     if(bOpeningActive&&BellHouse::YardOpen(OpeningProgress))return Opening::Has(OpeningProgress,Opening::Intel)?
@@ -1268,7 +1289,13 @@ void AMGGrayFoxMission::Tick(float Dt)
     Super::Tick(Dt);
     InitializePlayerIfReady();
     if (!bPlayerInitialised) return;
-    if(const auto* P=Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0));P&&P->IsGameOver())return;
+    const auto* RecordPlayer=Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0));
+    if(RecordPlayer&&RecordPlayer->IsGameOver())return;
+    if(RecordPlayer&&RecordPlayer->GetHealth()>0.f){
+        const auto* E=RecordPlayer->GetEquipment();
+        Record.Advance(Dt,!IsOpeningIntro()&&!RecordPlayer->IsCodecOpen()&&!RecordPlayer->IsMissionLogVisible()&&
+            (!E||(!E->IsItemWindowOpen()&&!E->IsWeaponWindowOpen())));
+    }
     if(bOpeningActive){
         DialogueTimeRemaining=FMath::Max(0.f,DialogueTimeRemaining-Dt);
         TickOpening(Dt,Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0)));

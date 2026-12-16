@@ -70,6 +70,7 @@ void AMGSecurityCamera::Tick(float Dt){
         !Player->IsBoxCameraConcealed(Before==0,Tracking,Delta.Size2D());
     const float Scan=Surveillance::ScanFactor(Player->GetVisibilityFactor(),Player->IsBoxActive());
     const bool Raised=State.Step(Dt,bWatching,Tracking,Scan);
+    if(Raised)Player->RecordMissionEvent(MissionRecord::Event::CameraAlarm);
     Lamp->SetLightColor(IsDisabled()?FLinearColor(.12,.38,1):Threat()>=2?FLinearColor(1,.045,.025):Threat()==1?FLinearColor(1,.55,.03):FLinearColor(.12,1,.35));
     if(Raised||(!Before&&Threat()==1)){
         const TCHAR* Cue=Raised?TEXT("/Game/Feedback/camera_alarm.camera_alarm"):TEXT("/Game/Feedback/camera_warn.camera_warn");

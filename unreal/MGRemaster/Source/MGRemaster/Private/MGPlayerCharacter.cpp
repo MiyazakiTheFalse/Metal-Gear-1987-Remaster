@@ -1020,6 +1020,7 @@ void AMGPlayerCharacter::FireStun()
         return;
     }
     FireInputState.RecordShot(bSmg);
+    RecordMissionEvent(MissionRecord::Event::SmallArmsShot);
     FireVisualTimer=.16f;
     const bool bQuiet=StealthFeedback::QuietShot(!bSmg,Equipment->IsItemEquipped(TEXT("SILENCER")));
     NotifyFeedback(bSmg?TEXT("SMG FIRED"):bQuiet?TEXT("HANDGUN / QUIET SHOT"):TEXT("HANDGUN FIRED"),
@@ -1034,6 +1035,11 @@ void AMGPlayerCharacter::FireStun()
         UGameplayStatics::ApplyDamage(MuzzleHit.GetActor(),Combat::ShotDamage(bSmg,MuzzleHit.GetActor()->IsA<AMGGuardActor>()),Controller,this,UDamageType::StaticClass());
 }
 
+void AMGPlayerCharacter::RecordMissionEvent(MissionRecord::Event Event){
+    if(!GetWorld()||IsGameOver()||bTitleScreen)return;
+    if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+        Mission->RecordMissionEvent(Event);
+}
 void AMGPlayerCharacter::NotifyFeedback(const FString& Message, FName CueName)
 {
     if (Equipment) Equipment->SetFeedback(Message);
@@ -1252,6 +1258,7 @@ void AMGPlayerCharacter::MeleeAttack()
     {
         const float ComboCredit[3] = {35.f, 35.f, 40.f};
         const bool Down=Target->ApplyUnarmedContact(ComboCredit[MeleeComboStep-1],this);
+        if(Down)RecordMissionEvent(MissionRecord::Event::Knockout);
         NotifyFeedback(Down?TEXT("GUARD DOWN / TEMPORARY"):TEXT("MELEE IMPACT"),TEXT("impact"));
     }
     else{
