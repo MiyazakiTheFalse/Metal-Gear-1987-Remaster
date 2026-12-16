@@ -229,7 +229,14 @@
         "late.madnar",
         "late.brad"
       ],
-      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound."
+      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound.",
+      "source_fidelity_cases": [
+        "SF-01",
+        "SF-02",
+        "SF-03",
+        "SF-04"
+      ],
+      "source_evidence_policy": "Static room candidates only; see data/source_fidelity_cases.json. No implied mandatory event ordering."
     },
     {
       "id": "s13",
@@ -251,7 +258,11 @@
       "creative_design": [
         "late.ellen"
       ],
-      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound."
+      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound.",
+      "source_fidelity_cases": [
+        "SF-05"
+      ],
+      "source_evidence_policy": "Static room candidates only; see data/source_fidelity_cases.json. No implied mandatory event ordering."
     },
     {
       "id": "s14",
@@ -271,7 +282,11 @@
       "creative_design": [
         "late.desert"
       ],
-      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound."
+      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound.",
+      "source_fidelity_cases": [
+        "SF-06"
+      ],
+      "source_evidence_policy": "Static room candidates only; see data/source_fidelity_cases.json. No implied mandatory event ordering."
     },
     {
       "id": "s15",
@@ -294,7 +309,12 @@
         "late.water",
         "late.duck"
       ],
-      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound."
+      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound.",
+      "source_fidelity_cases": [
+        "SF-07",
+        "SF-08"
+      ],
+      "source_evidence_policy": "Static room candidates only; see data/source_fidelity_cases.json. No implied mandatory event ordering."
     },
     {
       "id": "s16",
@@ -314,7 +334,12 @@
       "creative_design": [
         "late.tx55"
       ],
-      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound."
+      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound.",
+      "source_fidelity_cases": [
+        "SF-09",
+        "SF-10"
+      ],
+      "source_evidence_policy": "Static room candidates only; see data/source_fidelity_cases.json. No implied mandatory event ordering."
     },
     {
       "id": "s17",
@@ -334,7 +359,11 @@
       "creative_design": [
         "late.final"
       ],
-      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound."
+      "design_policy": "See SECOND_HALF_DESIGN_BIBLE.md. Proposed staging and mechanics; source-dependent triggers remain unbound.",
+      "source_fidelity_cases": [
+        "SF-11"
+      ],
+      "source_evidence_policy": "Static room candidates only; see data/source_fidelity_cases.json. No implied mandatory event ordering."
     }
   ],
   "connections": [

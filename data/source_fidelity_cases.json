@@ -1,0 +1,635 @@
+{
+  "schema": 1,
+  "jar_sha256": "9e884ba7d935c3e55e286144f54f42fd7d4f550fe5f94fa7d5a910707ccc1229",
+  "policy": "Recorded static claims from repository audit, not fresh archive observations. A match never certifies access, event order, rewards, actor identity or gameplay.",
+  "cases": [
+    {
+      "cards": [
+        6
+      ],
+      "actors": [],
+      "scripts": [
+        [
+          10,
+          29,
+          14
+        ]
+      ],
+      "contacts": [
+        [
+          10,
+          29,
+          90,
+          25
+        ]
+      ],
+      "radio": [],
+      "paths": [
+        [
+          [
+            10,
+            5
+          ],
+          [
+            10,
+            29
+          ],
+          [
+            10,
+            28
+          ]
+        ],
+        [
+          [
+            10,
+            28
+          ],
+          [
+            10,
+            5
+          ],
+          [
+            10,
+            2
+          ],
+          [
+            12,
+            2
+          ]
+        ]
+      ],
+      "id": "SF-01",
+      "fix": [
+        "FIX-006"
+      ],
+      "stage": "s12",
+      "title": "Card 6, false meeting and north basement lift",
+      "rooms": [
+        [
+          10,
+          5
+        ],
+        [
+          10,
+          29
+        ],
+        [
+          10,
+          28
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          12,
+          2
+        ]
+      ],
+      "checks": [
+        "Approach false meeting before and after collecting Card 6; distinguish interaction from room entry.",
+        "Record exactly which door needs Card 6 and whether both return paths remain open."
+      ],
+      "evidence_status": "static_candidate_pending_playback",
+      "reference": "docs/J2ME_ROOM_AUDIT.md; data/cutscene_bindings.json"
+    },
+    {
+      "cards": [],
+      "actors": [
+        [
+          10,
+          2,
+          81,
+          1
+        ]
+      ],
+      "scripts": [
+        [
+          10,
+          2,
+          20
+        ]
+      ],
+      "contacts": [],
+      "radio": [],
+      "paths": [],
+      "id": "SF-02",
+      "fix": [
+        "FIX-016"
+      ],
+      "stage": "s12",
+      "title": "Fire Trooper candidate",
+      "rooms": [
+        [
+          10,
+          2
+        ]
+      ],
+      "checks": [
+        "Confirm encounter identity, floor, start, victory and return access.",
+        "Check ordinary equipment and recovery; do not equate the authored thermal trial with original victory."
+      ],
+      "evidence_status": "static_candidate_pending_playback",
+      "reference": "docs/J2ME_ROOM_AUDIT.md; data/cutscene_bindings.json"
+    },
+    {
+      "cards": [],
+      "actors": [],
+      "scripts": [],
+      "contacts": [
+        [
+          9,
+          27,
+          90,
+          1
+        ],
+        [
+          3,
+          37,
+          87,
+          6
+        ],
+        [
+          9,
+          31,
+          87,
+          18
+        ]
+      ],
+      "radio": [
+        [
+          9,
+          7,
+          265
+        ]
+      ],
+      "paths": [],
+      "id": "SF-03",
+      "fix": [
+        "FIX-017"
+      ],
+      "stage": "s12",
+      "title": "Scientist and independent resistance contacts",
+      "rooms": [
+        [
+          9,
+          27
+        ],
+        [
+          3,
+          37
+        ],
+        [
+          9,
+          31
+        ]
+      ],
+      "checks": [
+        "Record first request and independent contact unlocks; revisit before Ellen rescue.",
+        "After release, return to same scientist and record whether response changes."
+      ],
+      "evidence_status": "static_candidate_pending_playback",
+      "reference": "docs/J2ME_ROOM_AUDIT.md; data/cutscene_bindings.json"
+    },
+    {
+      "cards": [
+        7
+      ],
+      "actors": [
+        [
+          9,
+          4,
+          75,
+          2
+        ]
+      ],
+      "scripts": [
+        [
+          9,
+          4,
+          24
+        ],
+        [
+          9,
+          4,
+          79
+        ]
+      ],
+      "contacts": [],
+      "radio": [
+        [
+          9,
+          4,
+          260
+        ]
+      ],
+      "paths": [],
+      "id": "SF-04",
+      "fix": [
+        "FIX-018",
+        "FIX-006"
+      ],
+      "stage": "s12",
+      "title": "Paired opponent and Card 7",
+      "rooms": [
+        [
+          9,
+          1
+        ],
+        [
+          9,
+          4
+        ],
+        [
+          9,
+          5
+        ]
+      ],
+      "checks": [
+        "Confirm edition-specific identity and actual equipment supplier.",
+        "Record Card 7 award versus physical pickup, before/after encounter and actual numbered door.",
+        "Check whether either approach or return is locked by victory."
+      ],
+      "evidence_status": "static_candidate_pending_playback",
+      "reference": "docs/J2ME_ROOM_AUDIT.md; data/cutscene_bindings.json"
+    },
+    {
+      "cards": [],
+      "actors": [],
+      "scripts": [],
+      "contacts": [
+        [
+          4,
+          29,
+          89,
+          2
+        ],
+        [
+          9,
+          27,
+          90,
+          1
+        ]
+      ],
+      "radio": [],
+      "paths": [],
+      "id": "SF-05",
+      "fix": [
+        "FIX-017"
+      ],
+      "stage": "s13",
+      "title": "Ellen and gallery return",
+      "rooms": [
+        [
+          4,
+          29
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          9,
+          27
+        ]
+      ],
+      "checks": [
+        "Record gallery checkpoint direction and actual route to captive; identify optional equipment and doors.",
+        "Test release, return and scientist report across reload; record any distinct technical briefing state."
+      ],
+      "evidence_status": "static_candidate_pending_playback",
+      "reference": "docs/J2ME_ROOM_AUDIT.md; data/cutscene_bindings.json"
+    },
+    {
+      "cards": [],
+      "actors": [],
+      "scripts": [],
+      "contacts": [],
+      "radio": [
+        [
+          11,
+          2,
+          210
+        ],
+        [
+          14,
+          1,
+          211
+        ]
+      ],
+      "paths": [],
+      "id": "SF-06",
+      "fix": [
+        "FIX-019"
+      ],
+      "stage": "s14",
+      "title": "Desert and two separate HQ calls",
+      "rooms": [
+        [
+          11,
+          2
+        ],
+        [
+          14,
+          1
+        ]
+      ],
+      "checks": [
+        "Compare calls individually and actual choices with radio closed; observe hazard and recovery conditions.",
+        "Find original compass, antidote and diving item by inventory label, not by remake prototype name."
+      ],
+      "evidence_status": "static_candidate_pending_playback",
+      "reference": "docs/J2ME_ROOM_AUDIT.md; data/cutscene_bindings.json"
+    },
+    {
+      "cards": [],
+      "actors": [],
+      "scripts": [],
+      "contacts": [],
+      "radio": [],
+      "paths": [],
+      "id": "SF-07",
+      "fix": [
+        "FIX-020"
+      ],
+      "stage": "s15",
+      "title": "Water approach",
+      "rooms": [
+        [
+          14,
+          0
+        ],
+        [
+          14,
+          3
+        ]
+      ],
+      "checks": [
+        "Locate original oxygen acquisition and submerged topology; record entrance and exit requirements.",
+        "Test return, low resources and reload at safe point; no assumed water or oxygen mechanic."
+      ],
+      "evidence_status": "static_candidate_pending_playback",
+      "reference": "docs/J2ME_ROOM_AUDIT.md; data/cutscene_bindings.json"
+    },
+    {
+      "cards": [
+        8
+      ],
+      "actors": [
+        [
+          14,
+          28,
+          82,
+          1
+        ]
+      ],
+      "scripts": [
+        [
+          14,
+          28,
+          21
+        ],
+        [
+          14,
+          28,
+          49
+        ]
+      ],
+      "contacts": [
+        [
+          14,
+          28,
+          87,
+          20
+        ],
+        [
+          14,
+          28,
+          87,
+          21
+        ],
+        [
+          14,
+          28,
+          87,
+          22
+        ]
+      ],
+      "radio": [
+        [
+          14,
+          28,
+          270
+        ]
+      ],
+      "paths": [],
+      "id": "SF-08",
+      "fix": [
+        "FIX-021",
+        "FIX-006"
+      ],
+      "stage": "s15",
+      "title": "Detention encounter, three contact candidates and Card 8",
+      "rooms": [
+        [
+          14,
+          3
+        ],
+        [
+          14,
+          28
+        ]
+      ],
+      "checks": [
+        "Verify actual encounter identity and three captive outcomes separately; confirm which contact supplies exit information.",
+        "Locate Card 8 physical pickup or event award, verify door access, reload and return."
+      ],
+      "evidence_status": "static_candidate_pending_playback",
+      "reference": "docs/J2ME_ROOM_AUDIT.md; data/cutscene_bindings.json"
+    },
+    {
+      "cards": [],
+      "actors": [],
+      "scripts": [],
+      "contacts": [
+        [
+          15,
+          26,
+          87,
+          23
+        ]
+      ],
+      "radio": [
+        [
+          15,
+          0,
+          212
+        ]
+      ],
+      "paths": [],
+      "id": "SF-09",
+      "fix": [
+        "FIX-004",
+        "FIX-005"
+      ],
+      "stage": "s16",
+      "title": "Prisoner revelation and directive timing",
+      "rooms": [
+        [
+          15,
+          4
+        ],
+        [
+          15,
+          26
+        ],
+        [
+          15,
+          0
+        ]
+      ],
+      "checks": [
+        "Compare prisoner and HQ call order with different entry states; do not infer revelation from proximity.",
+        "Record real trigger and effects before using any late command or story state."
+      ],
+      "evidence_status": "static_candidate_pending_playback",
+      "reference": "docs/J2ME_ROOM_AUDIT.md; data/cutscene_bindings.json"
+    },
+    {
+      "cards": [],
+      "actors": [],
+      "scripts": [
+        [
+          15,
+          6,
+          22
+        ]
+      ],
+      "contacts": [],
+      "radio": [],
+      "paths": [
+        [
+          [
+            15,
+            5
+          ],
+          [
+            15,
+            6
+          ]
+        ]
+      ],
+      "id": "SF-10",
+      "fix": [
+        "FIX-004"
+      ],
+      "stage": "s16",
+      "title": "TX-55 threshold and original event",
+      "rooms": [
+        [
+          15,
+          5
+        ],
+        [
+          15,
+          6
+        ]
+      ],
+      "checks": [
+        "Observe game-specific objective prerequisites, outcome and checkpoint state without assuming the remake display survey is equivalent.",
+        "Record evidence privately for the fictional game interaction, repeat and reload behaviour."
+      ],
+      "evidence_status": "static_candidate_pending_playback",
+      "reference": "docs/J2ME_ROOM_AUDIT.md; data/cutscene_bindings.json"
+    },
+    {
+      "cards": [],
+      "actors": [
+        [
+          15,
+          7,
+          83,
+          1
+        ]
+      ],
+      "scripts": [
+        [
+          15,
+          7,
+          23
+        ],
+        [
+          15,
+          7,
+          59
+        ]
+      ],
+      "contacts": [],
+      "radio": [
+        [
+          15,
+          7,
+          264
+        ]
+      ],
+      "paths": [
+        [
+          [
+            15,
+            7
+          ],
+          [
+            17,
+            0
+          ],
+          [
+            17,
+            1
+          ],
+          [
+            17,
+            2
+          ],
+          [
+            99,
+            3
+          ]
+        ]
+      ],
+      "id": "SF-11",
+      "fix": [
+        "FIX-005"
+      ],
+      "stage": "s17",
+      "title": "Confrontation, escape and terminal boundary",
+      "rooms": [
+        [
+          15,
+          7
+        ],
+        [
+          17,
+          0
+        ],
+        [
+          17,
+          1
+        ],
+        [
+          17,
+          2
+        ]
+      ],
+      "checks": [
+        "Observe confrontation start, result, countdown trigger and retry behaviour as distinct events.",
+        "Verify terminal transition and actual successful completion; a terminal port alone proves neither."
+      ],
+      "evidence_status": "static_candidate_pending_playback",
+      "reference": "docs/J2ME_ROOM_AUDIT.md; data/cutscene_bindings.json"
+    }
+  ]
+}

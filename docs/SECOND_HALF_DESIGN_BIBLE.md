@@ -345,3 +345,7 @@ Normal difficulty, PC keyboard/mouse and physical controller, 720p and handheld 
 ## Source reconciliation gates
 
 The existing macro graph lists s12 awards and a proposed intra-stage order. Current source code already gives Card 6 before the second-floor approach. Do not reorder source events to match this design; reconcile original playback, graph, boss hub, cinematic and journal registers together before binding mandatory gates. The 10/29 false meeting and 9/27 scientist candidate are static only. TX-55 sequence and final countdown remain blocked. Existing 2F lift, floor flags, checkpoints and no-mobile policy remain unchanged.
+
+## Source fidelity handoff
+
+The [eleven-case playback plan](SOURCE_FIDELITY_PASS.md) now links the late design packages to individual fix IDs and recorded candidate rooms. All remain pending observed original gameplay. The optional prototypes continue to be separate from canonical awards.
