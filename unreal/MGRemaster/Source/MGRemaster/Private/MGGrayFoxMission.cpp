@@ -1193,6 +1193,7 @@ FString AMGGrayFoxMission::GetPacingHint() const
 
 void AMGGrayFoxMission::RecordMissionEvent(MissionRecord::Event Event){
     if(!bPlayerInitialised||bCheckpointReadOnly||!GetWorld())return;
+    if(CampaignClear)return;
     Record.Record(Event);
 }
 TArray<FString> AMGGrayFoxMission::GetMissionRecordLines()const{
@@ -1245,6 +1246,7 @@ FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
     if(VictorySave.Pending()||ArrivalSave.Pending())return GetObjectiveText();
     CodecExpansion::Evidence E;
     E.finalDirective=UsesAuthoredLateCards()&&bTX55Disabled;E.finalRefused=FinalProgress!=0;
+    E.finalEscape=CampaignEscapeRun.At==EscapeRehearsal::State::Running;
     E.opening=bOpeningActive;E.atCourt=RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt);
     const auto P=CurrentLocation;
     // Local optional contact calls use the same checked-in paired transcript register.
@@ -1362,6 +1364,7 @@ void AMGGrayFoxMission::Tick(float Dt)
     if (!bPlayerInitialised) return;
     const auto* RecordPlayer=Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0));
     if(RecordPlayer&&RecordPlayer->IsGameOver())return;
+    if(CampaignClear)return;
     if(RecordPlayer&&RecordPlayer->GetHealth()>0.f){
         const auto* E=RecordPlayer->GetEquipment();
         Record.Advance(Dt,!IsOpeningIntro()&&!RecordPlayer->IsCodecOpen()&&!RecordPlayer->IsMissionLogVisible()&&

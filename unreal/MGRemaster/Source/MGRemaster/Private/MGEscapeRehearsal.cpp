@@ -46,7 +46,7 @@ void AMGGrayFoxMission::CreateEscapeRehearsal(){
     Sign(FVector(74200,-740,Z+135),TEXT("SOUTH ROUTE / EAST"));
     Sign(FVector(75200,880,Z+135),UsesAuthoredLateCards()?TEXT("NORTH CHECK / EAST EXIT"):TEXT("NORTH CHECK / OPTIONAL ROUTE"),-90);
     Sign(FVector(75200,-880,Z+135),UsesAuthoredLateCards()?TEXT("SOUTH CHECK / EAST EXIT"):TEXT("SOUTH CHECK / OPTIONAL ROUTE"),90);
-    Sign(FVector(78000,0,Z+180),TEXT("FINISH / CONFIRM EITHER ROUTE FIRST"));
+    Sign(FVector(78000,0,Z+180),UsesAuthoredLateCards()?TEXT("EXTRACTION / CONFIRM EITHER ROUTE FIRST"):TEXT("FINISH / CONFIRM EITHER ROUTE FIRST"));
     Sign(FVector(78400,0,Z+150),UsesAuthoredLateCards()?TEXT("EXTRACTION / EAST EXIT"):TEXT("DRILL COMPLETE? RETURN WEST TO RESET"),0);
     for(int X:{73400,74400,75400,76400,77400,78300}){
         auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(X,0,Z+275));

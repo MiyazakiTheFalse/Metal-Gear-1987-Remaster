@@ -1671,7 +1671,7 @@ void AMGPlayerCharacter::ExitBinoculars(){
 
 void AMGPlayerCharacter::TogglePauseMenu()
 {
-    if(!GetWorld()||IsGameOver()||bTitleScreen)return;
+    if(!GetWorld()||IsGameOver()||bTitleScreen||bCampaignClearScreen)return;
     if(PauseMenu.Active()){ApplyPauseAction(PauseMenu.Back());return;}
     // Do not compete with an authored camera handoff or another pause owner.
     if(bOpeningCinematic||UGameplayStatics::IsGamePaused(this))return;

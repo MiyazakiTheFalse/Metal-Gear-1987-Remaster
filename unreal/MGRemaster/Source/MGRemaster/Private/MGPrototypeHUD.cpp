@@ -285,7 +285,7 @@ void AMGPrototypeHUD::DrawHUD()
             FailureState.Cause==Failure::Reason::RequiredHostage?TEXT("REQUIRED HOSTAGE LOST"):TEXT("ESCAPE WINDOW CLOSED");
         Line(Cause,FLinearColor::White,Left,Height*L::Cause,1.15f*UiScale,PanelW,Height*.045f);
         // Original caption; no recorded voice or forced wait.
-        Line(FailureState.Cause==Failure::Reason::Life?TEXT("BIG BOSS: Come in, Snake. I've lost your signal."):TEXT("HQ / OPERATION CONTACT LOST"),
+        Line(Mission&&Mission->IsTX55Disabled()?TEXT("SCHNEIDER: Snake? Come in."):FailureState.Cause==Failure::Reason::Life?TEXT("BIG BOSS: Come in, Snake. I've lost your signal."):TEXT("HQ / OPERATION CONTACT LOST"),
              HudGreen,Left,Height*L::Radio,.95f*UiScale,PanelW,Height*.05f);
         if(Mission){
             Line(TEXT("TRANSMISSION LOST / ATTEMPT RECORD"),HudMuted,Left,Height*.395f,.72f*UiScale,PanelW,Height*.027f);
