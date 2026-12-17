@@ -13,6 +13,7 @@
 #include "MGKeycardRules.h"
 #include "MGPlayerCharacter.h"
 #include "MGFoundry.h"
+#include "FirstActLookdev.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMeshActor.h"
@@ -57,15 +58,14 @@ void AMGGrayFoxMission::CreateAnnex(){
     // Storage-bay markings are non-colliding; no alternate path or new cover.
     SpawnBlock(TEXT("Station"),FVector(8735,525,-97),FVector(3.3,5.5,.04),false);
     SpawnBlock(TEXT("Station"),FVector(9185,-525,-97),FVector(3.3,5.5,.04),false);
-    // Provisional scene lighting. Lamps reinforce decision points and cover.
-    for(const FVector P:{FVector(5900,0,215),FVector(6300,-470,215),FVector(7100,0,215),
-        FVector(7850,0,215),FVector(8300,0,215),FVector(8750,-450,215),
-        FVector(9160,200,215),FVector(9750,-550,215),FVector(10300,-560,215),FVector(11000,-500,215)}){
+    // Warm armoury/store pools, cool readable arena, stable warning priority.
+    for(const auto S:FirstActLookdev::SecurityLights){
         auto* Light=NewObject<UPointLightComponent>(this);
-        Light->SetWorldLocation(P);Light->SetIntensityUnits(ELightUnits::Lumens);
-        Light->SetIntensity(6200);Light->SetAttenuationRadius(1000);
-        Light->SetLightColor(FLinearColor(.78f,.88f,1.f));Light->SetCastShadows(false);
-        Light->RegisterComponent();
+        Light->SetMobility(EComponentMobility::Movable);Light->SetWorldLocation(FVector(S.X,S.Y,S.Z));
+        Light->SetIntensityUnits(ELightUnits::Lumens);Light->SetIntensity(S.Lumens);Light->SetAttenuationRadius(S.Radius);
+        Light->SetSourceRadius(S.SourceRadius);Light->SetCastShadows(S.Shadow);
+        Light->SetLightColor(FLinearColor::FromSRGBColor(FColor((S.Color>>16)&255,(S.Color>>8)&255,S.Color&255)));
+        AddInstanceComponent(Light);Light->RegisterComponent();
     }
     CreateBasementReturn();
     CreateKennel();

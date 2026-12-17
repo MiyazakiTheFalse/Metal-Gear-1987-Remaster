@@ -6,6 +6,7 @@
 #include "ExteriorArt.h"
 #include "CoastalLookdev.h"
 #include "B1Lookdev.h"
+#include "FirstActLookdev.h"
 #include "SortingFloor.h"
 #include "FreightGait.h"
 #include "TideworksArt.h"
@@ -34,6 +35,7 @@ struct FBatch
     UStaticMesh* Cube;
     TArray<FTransform> Parts[Foundry::Count];
     bool bCoastalLookdev=false,bB1Lookdev=false;
+    FirstActLookdev::Sector Sector=FirstActLookdev::Sector::None;
 
     explicit FBatch(UStaticMeshComponent* InParent)
         : Parent(InParent), Cube(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"))) {}
@@ -56,7 +58,7 @@ struct FBatch
     {
         if (!Cube || !Cube->GetMaterial(0)) return false;
         UMaterialInterface* Coastal=nullptr;
-        if(bCoastalLookdev||bB1Lookdev)
+        if(bCoastalLookdev||bB1Lookdev||Sector!=FirstActLookdev::Sector::None)
             Coastal=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
         for (int32 I=0; I<Foundry::Count; ++I)
         {
@@ -72,7 +74,9 @@ struct FBatch
             const FLinearColor Tint=FLinearColor::FromSRGBColor(RGB(Foundry::Palette[I]));
             Material->SetVectorParameterValue(TEXT("Color"),Tint*(Coastal?1.f:I==Foundry::Lamp?7.f:1.f));
             if(Coastal){
-                const auto S=bB1Lookdev?B1Lookdev::Material(static_cast<Foundry::Finish>(I)):CoastalLookdev::Material(static_cast<Foundry::Finish>(I));
+                const auto Finish=static_cast<Foundry::Finish>(I);
+                const auto S=Sector!=FirstActLookdev::Sector::None?FirstActLookdev::Material(Sector,Finish):
+                    bB1Lookdev?B1Lookdev::Material(Finish):CoastalLookdev::Material(Finish);
                 Material->SetScalarParameterValue(TEXT("Roughness"),S.Roughness);
                 Material->SetScalarParameterValue(TEXT("Metallic"),S.Metallic);
                 Material->SetScalarParameterValue(TEXT("Variation"),S.Variation);
@@ -410,17 +414,20 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     else if (Tag==TEXT("Floor") || Tag==TEXT("AnnexFloor") || Tag==TEXT("LinkFloor") || Tag==TEXT("SortFloor"))
     {
         const FVector Origin=Mesh->GetComponentLocation();
+        Batch.Sector=Tag==TEXT("Floor")?FirstActLookdev::Sector::Prison:
+            Tag==TEXT("AnnexFloor")||Tag==TEXT("LinkFloor")?FirstActLookdev::Sector::Tideworks:FirstActLookdev::Sector::None;
         auto AddLight=[&](int X,int Y,int Z,unsigned Color,int Lumens,int Radius,bool bShadows)
         {
             auto* Light=NewObject<UPointLightComponent>(Mesh->GetOwner());
             Batch.Attach(Light);
             Light->SetRelativeLocation((FVector(X,Y,Z)-Origin)/Mesh->GetComponentScale());
             Light->SetIntensityUnits(ELightUnits::Lumens);
-            Light->SetIntensity(Lumens);
+            const auto T=FirstActLookdev::Tune(Batch.Sector,Lumens,Radius,bShadows);
+            Light->SetIntensity(T.Power);
             Light->SetLightColor(FLinearColor::FromSRGBColor(RGB(Color)));
-            Light->SetAttenuationRadius(Radius);
-            Light->SetSourceRadius(24.f);
-            Light->SetCastShadows(bShadows);
+            Light->SetAttenuationRadius(T.Radius);
+            Light->SetSourceRadius(T.SourceRadius);
+            Light->SetCastShadows(T.Shadow);
             Light->RegisterComponent();
         };
         if (Tag==TEXT("Floor")){
@@ -430,6 +437,21 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         else if(Tag==TEXT("SortFloor")) Sorting::Art(Batch,AddLight);
         else Foundry::Annex(Batch,AddLight,Tag==TEXT("LinkFloor"));
         Batch.Build(-Origin);
+    }
+    else if(Tag==TEXT("Annex3Floor")||Tag==TEXT("Annex3Structure")||Tag==TEXT("Annex3Gate")||Tag==TEXT("WeakWall_Annex")){
+        // Preserve the actual visible collision mesh and existing door actors.
+        // Surface only, never replace a cover silhouette or a gate lifetime.
+        const auto Finish=Tag==TEXT("Annex3Floor")?Foundry::Stone:
+            Tag==TEXT("Annex3Structure")?(Mesh->GetComponentScale().Z>=3.8?Foundry::Petrol:Foundry::Iron):
+            Tag==TEXT("WeakWall_Annex")?Foundry::Zinc:Foundry::Iron;
+        if(auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"))){
+            auto* M=UMaterialInstanceDynamic::Create(Base,Mesh);
+            const auto S=FirstActLookdev::Material(FirstActLookdev::Sector::Security,Finish);
+            M->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Finish])));
+            M->SetScalarParameterValue(TEXT("Roughness"),S.Roughness);M->SetScalarParameterValue(TEXT("Metallic"),S.Metallic);
+            M->SetScalarParameterValue(TEXT("Variation"),S.Variation);M->SetScalarParameterValue(TEXT("Flow"),0.f);
+            M->SetScalarParameterValue(TEXT("Emission"),0.f);Mesh->SetMaterial(0,M);
+        }
     }
     else if (Tag==TEXT("UniformLocker"))
     {
@@ -457,6 +479,7 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     }
     else if (Tag==TEXT("Shutter"))
     {
+        Batch.Sector=FirstActLookdev::Sector::Tideworks;
         Batch(Foundry::Iron,0,0,0,48,280,380);
         for(int Z=-175;Z<190;Z+=25)
             Batch(Foundry::Zinc,0,0,Z,51,278,6);
@@ -466,11 +489,13 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     }
     else if (Tag==TEXT("Bed"))
     {
+        Batch.Sector=FirstActLookdev::Sector::Prison;
         Foundry::Bunk(Batch);
         Batch.Build();
     }
     else if (Tag==TEXT("WeakWall_A") || Tag==TEXT("WeakWall_B"))
     {
+        Batch.Sector=FirstActLookdev::Sector::Prison;
         Foundry::Panel(Batch,Tag==TEXT("WeakWall_A") ? 1 : 2);
         Batch.Build(FVector(0,0,-90));
     }

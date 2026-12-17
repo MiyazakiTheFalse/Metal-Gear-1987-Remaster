@@ -109,3 +109,18 @@ class CampaignPresentation(unittest.TestCase):
         self.assertIn("B1Lookdev::GasColour(Has(OpeningProgress,VentOff))",vent)
         action=vent.split("bool AMGGrayFoxMission::InteractVentilation",1)[1]
         self.assertLess(action.index("Result!=InventoryRules::AwardResult::Committed"),action.index("RefreshOpeningVentilation()"))
+
+    def test_first_act_lookdev_preserves_real_state_owners(self):
+        foundry=(MODULE/"Private/MGFoundry.cpp").read_text(encoding="utf-8")
+        for token in ("Sector::Prison","Sector::Tideworks","Sector::Security","FirstActLookdev::Tune"):
+            self.assertIn(token,foundry)
+        self.assertIn("Group->SetCollisionEnabled(ECollisionEnabled::NoCollision)",foundry)
+        mission=(MODULE/"Private/MGGrayFoxMission.cpp").read_text(encoding="utf-8")
+        self.assertIn("FirstActLookdev::CrewLight(bCrewLine)",mission)
+        self.assertIn("FirstActLookdev::ExitLight((Flags&MG_FOX_RESCUED)!=0",mission)
+        apply=mission.split("bool AMGGrayFoxMission::ApplyAction(",1)[1].split("bool AMGGrayFoxMission::CanReach",1)[0]
+        self.assertLess(apply.index("Keycards::Commit"),apply.index("WeakWall->Destroy()"))
+        self.assertLess(apply.index("Keycards::Commit"),apply.index("EscapeWall->Destroy()"))
+        annex=(MODULE/"Private/MGAnnexCampaign.cpp").read_text(encoding="utf-8")
+        self.assertIn("FirstActLookdev::SecurityLights",annex)
+        self.assertIn("if(Has(AnnexProgress,Defeated))Remove(AnnexVictoryGate)",annex)

@@ -1,10 +1,33 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGAnnexRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGWardrobeRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Private/FirstActLookdev.h"
 #include <cassert>
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGBossTactics.h"
 #include <initializer_list>
 int main(){
     using namespace Annex3;
+    using namespace FirstActLookdev;
+    for(auto sector:{Sector::Prison,Sector::Tideworks,Sector::Security}){
+        for(int i=0;i<Foundry::Count;++i){
+            const auto P=Material(sector,static_cast<Foundry::Finish>(i));
+            assert(P.Flow==0.f&&P.Roughness>=.1f&&P.Roughness<=1.f&&P.Metallic>=0.f&&P.Metallic<=1.f);
+            assert(P.Variation>=0.f&&P.Variation<=.2f);
+            assert((P.Emission>0.f)==(i==Foundry::Lamp));
+        }
+        const auto T=Tune(sector,4000,600,true);
+        assert(T.Power>0&&T.Radius==600&&T.Shadow);
+    }
+    static_assert(SecurityShadows()==2);
+    static_assert(Material(Sector::Prison,Foundry::Stone).Roughness>Material(Sector::Security,Foundry::Stone).Roughness);
+    static_assert(Material(Sector::Tideworks,Foundry::Iron).Metallic>Material(Sector::Prison,Foundry::Iron).Metallic);
+    for(auto L:SecurityLights)assert(L.X>=5600&&L.X<=11400&&std::abs(L.Y)<=1000&&L.Lumens>0&&L.Radius>0);
+    for(int i=0;i<=100;++i){
+        const float fade=i*.01f;
+        assert(ExitLight(false,false,fade)==0.f);
+        assert(ExitLight(true,true,fade)==180.f);
+        assert(ExitLight(true,false,fade)>=0.f&&ExitLight(true,false,fade)<=1250.f);
+    }
+    static_assert(CrewLight(false)==0.f&&CrewLight(true)==1600.f);
     for(float hz:{30.f,60.f,120.f}){
         BossTactics::Recognition r;const float dt=1/hz;
         assert(!r.Step(dt,false,true,true)&&!r.Active());

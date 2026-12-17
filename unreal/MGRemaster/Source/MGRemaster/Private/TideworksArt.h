@@ -129,6 +129,13 @@ template<class B,class L> void Annex(B& Box,L Light,bool Connected=false)
             for(int S : {-1,1})
                 Box(Zinc,R.X+S*(R.W*.5-7),R.Y,R.H*.5-100,12,R.D+4,R.H);
     }
+    // Surface-mounted conduit clamps on the existing overhead pipe runs.
+    // Small original dressing, not an extra switch or climbable obstacle.
+    for(int X:{1670,2270,2870,3470,4070,4670,5270})
+        for(int S:{-1,1}){
+            Box(Zinc,X,S*1020,183,10,45,45);
+            Box(Iron,X,S*1020,207,10,9,23);
+        }
     // Flanged risers at the dogleg and a gauge bank facing the entry.
     for(int S : {-1,1})
     {

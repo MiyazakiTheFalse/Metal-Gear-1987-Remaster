@@ -1,6 +1,7 @@
 #include "MGGrayFoxMission.h"
 #include "MGRescuePrisoner.h"
 #include "MGFoundry.h"
+#include "FirstActLookdev.h"
 #include "Tideworks.h"
 #include "FreightRules.h"
 #include "RescueRounds.h"
@@ -190,7 +191,7 @@ void AMGGrayFoxMission::RefreshService()
 {
     if(IsValid(GalleryWest)&&Gallery::West(ServiceFlags)){GalleryWest->Destroy();GalleryWest=nullptr;}
     if(IsValid(GalleryEast)&&Gallery::East(ServiceFlags,bCrewLine)){GalleryEast->Destroy();GalleryEast=nullptr;}
-    if(LineLamp)LineLamp->SetIntensity(bCrewLine?1600.f:0.f);
+    if(LineLamp)LineLamp->SetIntensity(FirstActLookdev::CrewLight(bCrewLine));
     for (auto& Pair : Shutters)
         if ((Pair.Key & ServiceFlags) && IsValid(Pair.Value))
         {
@@ -1330,7 +1331,7 @@ void AMGGrayFoxMission::Tick(float Dt)
     }
     if(ExitGlow){
         const float Fade=FMath::SmoothStep(0.f,1.35f,RescueSeconds);
-        ExitGlow->SetIntensity((Flags&MG_FOX_EXIT_WALL_BREACHED)?180.f:Fade*1250.f);
+        ExitGlow->SetIntensity(FirstActLookdev::ExitLight((Flags&MG_FOX_RESCUED)!=0,(Flags&MG_FOX_EXIT_WALL_BREACHED)!=0,Fade));
     }
     UpdateGuardAlert();
     AMGPlayerCharacter* Player =
