@@ -46,7 +46,7 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 | DESERT2 | P3 | Second desert, compass, poison, antidote and B3 visit | partial | BRAD, TUNNELS |
 | WATER | P3 | Oxygen, underwater routes and air refuge | partial | DESERT2 |
 | DUCK | P3 | Coward Duck and hostages, Card 8 | partial | WATER, RANK |
-| TX55 | P3 | Metal Gear facility and source-verified sabotage | blocked | DUCK, MADNAR, SOURCE |
+| TX55 | P3 | Metal Gear facility and source-verified sabotage | partial | DUCK, MADNAR, SOURCE |
 | FINAL | P3 | Big Boss, countdown and escape | partial | TX55, SOURCE |
 | CIN | P2 | Opening, capture, boss and narrative cinematics | partial | BUILD |
 | ART | P2 | Snake and all boss character models, rig and animation | partial | BUILD |

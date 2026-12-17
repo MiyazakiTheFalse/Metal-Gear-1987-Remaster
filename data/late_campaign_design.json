@@ -371,13 +371,15 @@
       "next": "Private playback and sequence audit; design cannot authorize binding until evidence exists.",
       "implementation": {
         "status": "partial_source_prototype",
-        "scope": "Authored observation chart and three display records gated by earned Madnar report and Card 8 in campaign; practice unchanged; no sabotage or countdown",
+        "scope": "Authored stationary machine outcome: earned report and Card 8, existing three display records, explicit east-station confirmation, durable disabled flag and committed visual cues; practice remains observation only; no actual escape or original sequence claim",
         "paths": [
           "tools/test_tx55_survey.cpp",
           "tools/test_b2_drainage.cpp",
-          "docs/TX55_OBSERVATION.md"
+          "docs/TX55_OBSERVATION.md",
+          "unreal/MGRemaster/Source/MGRemaster/Public/MGTX55SurveyRules.h",
+          "unreal/MGRemaster/Source/MGRemaster/Private/MGTX55Survey.cpp"
         ],
-        "next": "Design abstract authored sabotage payoff separately from observation and compare exact original event; native test permission, recovery and legacy progress."
+        "next": "Native-test observation and outcome, actual scale and cues; compare original sequence independently; integrate final confrontation and real escape as separate authored dependencies."
       }
     },
     {

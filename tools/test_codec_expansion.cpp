@@ -34,6 +34,9 @@ int main(){
     brief.lateReleased=true;assert(Select(brief)==Context::LateReleased);
     brief.lateLink=true;assert(Select(brief)==Context::LateLink);
     brief.briefingNeeded=false;brief.lateReported=true;assert(Select(brief)==Context::TxChart);
+    brief.txCampaign=true;brief.txChart=true;brief.txComplete=true;assert(Select(brief)==Context::TxConfirm);
+    brief.txDisabled=true;assert(Select(brief)==Context::TxOffline);
+    brief.txCampaign=false;assert(Select(brief)==Context::TxComplete);
     Evidence survey;survey.atCourt=true;survey.survey=true;
     assert(Select(survey)==Context::SurveyApproach);
     survey.surveySeen=true;assert(Select(survey)==Context::SurveyRead);
