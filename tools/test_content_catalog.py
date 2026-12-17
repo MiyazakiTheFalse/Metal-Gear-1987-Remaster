@@ -41,7 +41,7 @@ class ContentCatalogTests(unittest.TestCase):
         partial=plan(self.manifest,["title_art"])
         self.assertFalse(partial["complete"])
         self.assertEqual({r["type"] for r in partial["required"]},{"Texture2D"})
-        self.assertEqual(len(partial["required"]),2)
+        self.assertEqual(len(partial["required"]),4)
         full=plan(self.manifest,profile="package")
         self.assertTrue({r["package"] for r in partial["required"]} <= {r["package"] for r in full["required"]})
     def test_equipment_catalog(self):

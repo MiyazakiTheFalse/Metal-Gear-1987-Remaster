@@ -13,6 +13,14 @@ class FrontEndContract(unittest.TestCase):
         binding=player.split("void AMGPlayerCharacter::SetupPlayerInputComponent",1)[1].split("bool AMGPlayerCharacter::CanUseRoofTransfer",1)[0]
         self.assertIn("TitleConfirm",binding.split("Input->BindAxis",1)[0])
         self.assertIn("return;",binding.split("Input->BindAxis",1)[0])
+    def test_title_depth_planes_are_presentation_only(self):
+        hud=read("MGPrototypeHUD.cpp").split("if(Player->IsTitleScreen())",1)[1].split("if(Player->IsCampaignClearScreen()",1)[0]
+        self.assertIn("TitleDepthFar&&TitleDepthNear",hud)
+        self.assertLess(hud.index("DrawTexture(TitleDepthFar"),hud.index("DrawTexture(TitleDepthNear"))
+        self.assertIn("DrawTexture(TitleHero",hud)
+        self.assertIn("ReducedPresentationMotion",hud)
+        self.assertNotIn("SaveProgress(",hud)
+        self.assertNotIn("SpawnActor",hud)
     def test_backup_and_invalid_load_protect_checkpoint(self):
         mission=read("MGGrayFoxMission.cpp")
         begin=mission.split("void AMGGrayFoxMission::BeginPlay()",1)[1].split("void AMGGrayFoxMission::RestoreVisualState()",1)[0]

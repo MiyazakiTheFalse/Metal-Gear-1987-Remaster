@@ -103,6 +103,18 @@ int main(){
     }
     assert(Sample(std::numeric_limits<double>::quiet_NaN(),false).Haze==Sample(0,false).Haze);
     assert(Sample(-5.,false).Sweep==Sample(0,false).Sweep);
+    for(float aspect:{.35f,.75f,1.f,1.25f,2.f,4.f})for(int t=0;t<=320;++t){
+        const auto frame=Sample(t*.1,false);
+        for(bool near:{false,true}){
+            const auto uv=DepthCrop(aspect,frame,near,false),still=DepthCrop(aspect,frame,near,true);
+            assert(uv.U>=0&&uv.V>=0&&uv.U+uv.W<=1&&uv.V+uv.H<=1);
+            assert(std::abs(uv.W/uv.H-aspect)<1e-5f);
+            assert(std::abs(still.U+still.W*.5f-.5f)<1e-6f&&std::abs(still.V+still.H*.5f-.5f)<1e-6f);
+            const auto next=DepthCrop(aspect,Sample(t*.1+Loop,false),near,false);
+            assert(std::abs(next.U-uv.U)<1e-6f&&std::abs(next.V-uv.V)<1e-6f);
+        }
+    }
+    assert(DepthCrop(1.f,Sample(0,false),true,false).U>DepthCrop(1.f,Sample(0,false),false,false).U);
     assert(RowY(0)> .26f&&RowY(5)+RowHeight<.77f);
     for(unsigned m=0;m<128;++m)
         assert(ShowTitle(m&1,m&2,m&4,m&8,m&16,m&32,m&64)==(m==0||(m&1)!=0));

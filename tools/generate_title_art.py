@@ -13,7 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/title_art"
-ASSETS = {"outer_heaven_hero": (1600,1600), "intrude_wordmark": (1600,320)}
+ASSETS = {"outer_heaven_hero": (1600,1600), "intrude_wordmark": (1600,320),
+          "outer_heaven_depth_far": (1600,1600), "outer_heaven_depth_near": (1600,1600)}
 
 class Canvas:
     def __init__(self, w, h, color=(0,0,0,0)):
@@ -49,7 +50,9 @@ class Canvas:
 
 def rgb(r,g,b):return (r,g,b,255)
 
-def hero(w,h):
+def hero(w,h,layer="flat"):
+    if layer not in ("flat","far","near"):
+        raise ValueError("Unknown depth layer")
     a=Canvas(w,h)
     rng=random.Random(1995)
     # Cold maritime sky with graded depth and off-axis light. Continuous tones,
@@ -86,6 +89,12 @@ def hero(w,h):
         a.rect(x,358,9,3,rgb(171,150,94))
     for y in [474,504,569,606]:
         a.line((408,y+30),(943,y-11),2,rgb(55,67,59))
+    # Independent depth planes reuse the same original composition. No weather
+    # strokes on the near plane: they would move with the operative.
+    if layer == "far":
+        return a
+    if layer == "near":
+        a=Canvas(w,h)
     # Foreground cliff and lone operative in an authored, non-copied pose.
     a.poly([(0,790),(86,758),(156,770),(218,737),(310,745),(374,716),(442,742),(529,717),(590,753),(1000,793),(1000,1000),(0,1000)],rgb(11,21,23))
     a.poly([(0,822),(122,797),(219,814),(327,767),(422,786),(571,756),(715,817),(1000,846),(1000,1000),(0,1000)],rgb(7,15,18))
@@ -107,7 +116,8 @@ def hero(w,h):
     # Weather marks and sparse near foliage. Subtle texture, not noise masking UI.
     for i in range(135):
         x=rng.uniform(0,1000);y=rng.uniform(0,820);l=rng.uniform(5,24)
-        a.line((x,y),(x-4,y+l),.7,rgb(49,68,67))
+        if layer == "flat":
+            a.line((x,y),(x-4,y+l),.7,rgb(49,68,67))
     for i in range(65):
         x=rng.uniform(0,1000);y=rng.uniform(875,1010);l=rng.uniform(8,40)
         a.line((x,y),(x+rng.uniform(-11,11),y-l),rng.uniform(1,3),rgb(24,39,36))
@@ -148,7 +158,9 @@ def wordmark(w,h):
 
 def build(output=OUT):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
-    for name,fn in (("outer_heaven_hero",hero),("intrude_wordmark",wordmark)):
+    for name,fn in (("outer_heaven_hero",hero),("intrude_wordmark",wordmark),
+                    ("outer_heaven_depth_far",lambda w,h:hero(w,h,"far")),
+                    ("outer_heaven_depth_near",lambda w,h:hero(w,h,"near"))):
         fn(*ASSETS[name]).save(output/(name+".png"))
     return [output/(name+".png") for name in ASSETS]
 
