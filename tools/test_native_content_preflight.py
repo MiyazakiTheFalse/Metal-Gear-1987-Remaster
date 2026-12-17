@@ -56,7 +56,7 @@ class NativeContentPreflight(unittest.TestCase):
             files=build_art(Path(tmp))
             for path in files:
                 png=path.read_bytes()
-                self.assertEqual(png[:8],b"\\x89PNG\\r\\n\\x1a\\n")
+                self.assertEqual(png[:8],b"\x89PNG\r\n\x1a\n")
                 width,height=ASSETS[path.stem]
                 self.assertEqual(struct.unpack(">II",png[16:24]),(width,height))
                 offset=8;payload=[]
@@ -68,10 +68,17 @@ class NativeContentPreflight(unittest.TestCase):
                     offset+=size+12
                 raw=zlib.decompress(b"".join(payload))
                 self.assertEqual(len(raw),height*(width*4+1))
-                self.assertGreater(len(set(raw)),20)
+                stride=width*4+1
+                alpha=set()
+                for row in range(height):
+                    self.assertEqual(raw[row*stride],0)
+                    alpha.update(raw[row*stride+4:(row+1)*stride:4])
                 if path.stem=="intrude_wordmark":
-                    self.assertIn(0,raw[4:width*4:4])
+                    self.assertEqual(alpha,{0,255})
                     self.assertGreater(raw.count(bytes([255])),1000)
+                else:
+                    self.assertEqual(alpha,{255})
+                    self.assertGreater(len(set(raw)),20)
     def test_required_mesh_import_sources_exist(self):
         for row in plan(load(),profile="package")["required"]:
             if row["type"]=="StaticMesh":
