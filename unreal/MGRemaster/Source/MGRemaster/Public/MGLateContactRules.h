@@ -31,6 +31,16 @@ constexpr unsigned Next(unsigned flags,Action a,bool admitted,unsigned works,boo
     if(a==Action::UnlockLink&&Has(flags,Released))return flags|LinkOpen;
     return flags;
 }
+// Authored observation permission, not a historical sabotage sequence.
+enum class Briefing { Ready, FindScientist, ReleaseEllen, ReturnReport, CardEight };
+constexpr Briefing SurveyBriefing(bool campaign,unsigned contacts,bool admitted,unsigned works,bool cardEight){
+    if(!campaign)return Briefing::Ready;
+    const unsigned earned=Restore(contacts,admitted,works);
+    if(!Has(earned,Request))return Briefing::FindScientist;
+    if(!Has(earned,Released))return Briefing::ReleaseEllen;
+    if(!Has(earned,Reported))return Briefing::ReturnReport;
+    return cardEight?Briefing::Ready:Briefing::CardEight;
+}
 constexpr bool B1Contact(double x,double y,double z){
     return B2Entry::Level(z)&&x>=16780&&x<17400&&y<-400&&y>-1000;
 }

@@ -21,6 +21,15 @@ int main(){
         }
     }
     constexpr unsigned cards=B2Drain::Card|B2Drain::Six;
+    for(unsigned raw=0;raw<64;++raw)for(unsigned works=0;works<128;++works)for(unsigned bits=0;bits<8;++bits){
+        const bool campaign=bits&1,admitted=bits&2,eight=bits&4;
+        const unsigned valid=Restore(raw,admitted,works);
+        const auto expected=!campaign?Briefing::Ready:!Has(valid,Request)?Briefing::FindScientist:!Has(valid,Released)?Briefing::ReleaseEllen:!Has(valid,Reported)?Briefing::ReturnReport:eight?Briefing::Ready:Briefing::CardEight;
+        assert(SurveyBriefing(campaign,raw,admitted,works,eight)==expected);
+    }
+    static_assert(SurveyBriefing(true,Request|Released|Reported,true,cards,true)==Briefing::Ready);
+    static_assert(SurveyBriefing(true,Request|Released,true,cards,true)==Briefing::ReturnReport);
+    static_assert(SurveyBriefing(true,Reported,true,cards,true)==Briefing::FindScientist);
     unsigned state=0,disk=0;
     auto use=[&](Action a,unsigned works,bool success){
         const unsigned next=Next(state,a,true,works,true,true);

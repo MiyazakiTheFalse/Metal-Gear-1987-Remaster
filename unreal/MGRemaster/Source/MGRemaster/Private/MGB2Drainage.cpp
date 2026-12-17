@@ -320,8 +320,8 @@ FString AMGGrayFoxMission::DrainagePrompt(B2Drain::Use Action)const{
     case Use::DuckStart:return Duck::Has(DuckProgress,Duck::Victory)?TEXT("TRIAL COMPLETE / RELEASE CONTACTS"):DuckTrial.Active?TEXT("TRIAL ACTIVE"):(UsesAuthoredLateCards()?TEXT("E / X   Start detention rescue"):TEXT("E / X   Start optional rescue trial"));
     case Use::DuckReserve:return TEXT("E / X   Refill handgun reserve");
     case Use::DuckRescueA:case Use::DuckRescueB:return TEXT("E / X   Release protected contact");
-    case Use::TxChart:return TEXT("E / X   Read display survey chart");
-    case Use::TxNorth:case Use::TxSouth:case Use::TxEast:return TEXT("E / X   Record matching display");
+    case Use::TxChart:return SurveyBriefingState()==LateContact::Briefing::Ready?TEXT("E / X   Read display survey chart"):SurveyBriefingHint();
+    case Use::TxNorth:case Use::TxSouth:case Use::TxEast:return SurveyBriefingState()==LateContact::Briefing::Ready?TEXT("E / X   Record matching display"):SurveyBriefingHint();
     case Use::EscapeStart:return EscapeRun.At==EscapeRehearsal::State::Running?TEXT("REHEARSAL ACTIVE"):TEXT("E / X   Start optional timed route");
     case Use::EscapeNorth:case Use::EscapeSouth:return TEXT("E / X   Confirm route marker");
     case Use::EscapeFinish:return TEXT("E / X   Finish optional rehearsal");

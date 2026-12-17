@@ -25,15 +25,16 @@ constexpr bool PackingAside(bool manualSchneider,bool opening,bool local,bool ow
     return manualSchneider&&opening&&local&&owned&&selected&&quiet;
 }
 inline constexpr char PackingDialogue[]="SNAKE: This box is marked empty.\nSCHNEIDER: That's the inventory description.\nSNAKE: Not if I get in it.";
-enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby,Static,RecordsRoom,ReturnLift,Six,LateRequest,LateReleased,LateLink,LateReported,SurveyApproach,SurveyRead,SurveyArrival,FloodedSearch,FloodedGear,FloodedExit,DuckObserve,DuckRelease,DuckClear,TxChart,TxRecord,TxComplete,EscapeObserve,EscapeComplete, Count };
+enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby,Static,RecordsRoom,ReturnLift,Six,LateRequest,LateReleased,LateLink,LateReported,SurveyApproach,SurveyRead,SurveyArrival,FloodedSearch,FloodedGear,FloodedExit,DuckObserve,DuckRelease,DuckClear,TxChart,TxRecord,TxComplete,EscapeObserve,EscapeComplete,LateMeet, Count };
 struct Evidence {bool opening=false,atCourt=false,tank=false,tankWon=false,desert=false,card4=false,roofReady=false,detectorRoom=false,detector=false,lookout=false,hindWon=false,deck=false,b2=false,b2Inside=false,works=false,worksRoof=false,hold=false,card5=false,basement=false,antenna=false,card6=false,lateLocal=false,lateRequest=false,lateReleased=false,lateReported=false,lateLink=false,survey=false,surveySeen=false,surveyArrival=false;
-    bool flooded=false,floodGear=false,floodExit=false,duck=false,duckWon=false,duckReleased=false,tx=false,txChart=false,txComplete=false,escape=false,escapeComplete=false;
+    bool flooded=false,floodGear=false,floodExit=false,duck=false,duckWon=false,duckReleased=false,tx=false,txChart=false,txComplete=false,escape=false,escapeComplete=false,briefingNeeded=false;
 };
 constexpr Context Select(Evidence e){
     if(e.opening)return Context::None;
     // Existing local rehearsal evidence takes priority over generic courtyard/works advice.
     // Outcomes must be earned; optional trial completion cannot imply canonical victory.
     if(e.atCourt){
+        if(e.briefingNeeded)return !e.lateRequest?Context::LateMeet:!e.lateReleased?Context::LateRequest:e.lateLink?Context::LateLink:Context::LateReleased;
         if(e.flooded)return e.floodExit?Context::FloodedExit:e.floodGear?Context::FloodedGear:Context::FloodedSearch;
         if(e.duck)return e.duckWon?(e.duckReleased?Context::DuckClear:Context::DuckRelease):Context::DuckObserve;
         if(e.tx)return e.txChart?(e.txComplete?Context::TxComplete:Context::TxRecord):Context::TxChart;
@@ -87,7 +88,7 @@ inline constexpr Record Records[]={
     {"late.contact.request","SCHNEIDER: Madnar asks for Ellen.\nSCHNEIDER: Return via the courtyard stair to the B1 upper store.","BIG BOSS: Continue the investigation, Snake."},
     {"late.contact.released","SCHNEIDER: Ellen is safe. Check the service link beside her station.\nSCHNEIDER: The original return route stays open.","BIG BOSS: Continue the investigation, Snake."},
     {"late.contact.link","SCHNEIDER: Both service link stations are open.\nSCHNEIDER: Return to the scientist on Building Two's second floor.","BIG BOSS: Continue the investigation, Snake."},
-    {"late.contact.reported","SCHNEIDER: Madnar acknowledged the release. No technical instructions recorded.","BIG BOSS: Continue the investigation, Snake."},
+    {"late.contact.reported","SCHNEIDER: Madnar acknowledged the release. Check the west observation chart in the development gallery.","BIG BOSS: Continue the investigation, Snake."},
     {"desert2.approach","SCHNEIDER: The ridge is north; service posts run south.\nSCHNEIDER: Both lead east. Check the signs.","BIG BOSS: Proceed east. The old mast should mark the approach."},
     {"desert2.read","SCHNEIDER: The survey marker records two passable routes.\nSCHNEIDER: The old mast is out of service.","BIG BOSS: Continue east towards Building Three."},
     {"desert2.arrival","SCHNEIDER: This is the Building Three threshold.\nSCHNEIDER: The western return remains open.","BIG BOSS: Continue your investigation, Snake."},
@@ -102,6 +103,7 @@ inline constexpr Record Records[]={
     {"tx.complete", "SCHNEIDER: Your observations are recorded. That does not tell us how to disable it.", "BIG BOSS: Keep investigating. That survey alone does not establish a weakness."},
     {"escape.observe", "SCHNEIDER: The marked route has a choice of branches. Walk it first if you want.", "BIG BOSS: This is reconnaissance, not an evacuation order."},
     {"escape.complete", "SCHNEIDER: You have recorded a route. Recheck it if you need to.", "BIG BOSS: Return to the investigation. There is no evacuation order."},
+    {"late.contact.meet","SCHNEIDER: Look for the scientist in the north laboratory, B2 second floor, before the thermal wing.","BIG BOSS: Find out what he knows before you investigate the machine."},
 };
 static_assert(sizeof(Records)/sizeof(Records[0])==static_cast<unsigned>(Context::Count));
 constexpr const Record& Read(Context c){return Records[static_cast<unsigned>(c)];}

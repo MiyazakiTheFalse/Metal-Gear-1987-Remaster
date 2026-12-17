@@ -29,7 +29,7 @@ void AMGGrayFoxMission::CreateLateScientist(){
         MGFoundry::DressConsole(ScientistContact->GetStaticMeshComponent(),1,false);
         auto* Proxy=SpawnBlock(TEXT("Station"),FVector(P.X+85,P.Y,B2Drain::SecondZ-11),FVector(.48,.48,1.78),false);
         if(Proxy)MGFoundry::DressRunner(Proxy->GetStaticMeshComponent());
-        ContactSign(this,FVector(P.X-100,P.Y,B2Drain::SecondZ+142),TEXT("SCIENTIST CONTACT / PROVISIONAL"));
+        ContactSign(this,FVector(P.X-100,P.Y,B2Drain::SecondZ+142),UsesAuthoredLateCards()?TEXT("SCIENTIST / DEVELOPMENT INTELLIGENCE"):TEXT("SCIENTIST CONTACT / PRACTICE"));
     }
 }
 void AMGGrayFoxMission::CreateLateEllen(){
@@ -120,9 +120,24 @@ FString AMGGrayFoxMission::LateContactPrompt(LateContact::Action A)const{
         Has(LateContacts,Request)?TEXT("E / X   Release protected contact / provisional"):TEXT("E / X   Inspect protected contact");
     return FString();
 }
+LateContact::Briefing AMGGrayFoxMission::SurveyBriefingState()const{
+    return LateContact::SurveyBriefing(UsesAuthoredLateCards(),LateContacts,bB2Admitted,WorksProgress,Keycards::Owns(LateCardFlags,8));
+}
+FString AMGGrayFoxMission::SurveyBriefingHint()const{
+    using LateContact::Briefing;
+    switch(SurveyBriefingState()){
+    case Briefing::FindScientist:return TEXT("Meet the scientist at B2 2F north laboratory, west of the thermal wing.");
+    case Briefing::ReleaseEllen:return TEXT("Release Ellen in B1 upper service wing; return via the courtyard stair.");
+    case Briefing::ReturnReport:return TEXT("Report Ellen's release to Madnar on B2 2F; the service link can shorten the return.");
+    case Briefing::CardEight:return TEXT("Madnar's briefing recorded. Earn Card 8 to reach the development gallery.");
+    default:return FString();
+    }
+}
 FString AMGGrayFoxMission::LateContactSummary()const{
     using namespace LateContact;
-    if(Has(LateContacts,Reported))return TEXT("Madnar has acknowledged Ellen's release. No technical instructions recorded.");
+    if(Has(LateContacts,Reported))return UsesAuthoredLateCards()?
+        TEXT("Madnar confirmed Ellen is safe.\nDevelopment survey briefing: read the west chart.\nMatch north triangle, south square, east circle."):
+        TEXT("Madnar has acknowledged Ellen's release. No technical instructions recorded.");
     if(Has(LateContacts,Released))return TEXT("Ellen released. Return to the scientist on Building 2's second floor.");
     if(Has(LateContacts,Request))return TEXT("Madnar asks for Ellen.\nReturn via the courtyard maintenance stair to B1 upper service wing.");
     if(Has(LateContacts,Note))return TEXT("Interview desk: records and pump hall have separate exits. The contact's identity is unconfirmed.");
@@ -132,6 +147,8 @@ TArray<FString> AMGGrayFoxMission::GetLateContactIntelLines() const{
     using namespace LateContact;
     TArray<FString> Lines;
     if(Has(LateContacts,Note))Lines.Add(TEXT("CONTACT NOTE: Interview room connects to pumps and records; identity unconfirmed."));
+    if(UsesAuthoredLateCards()&&B2Drain::Has(WorksProgress,B2Drain::Six)&&!Has(LateContacts,Request))
+        Lines.Add(TEXT("CONTACT: Scientist at B2 2F north laboratory, west of thermal wing."));
     if(Has(LateContacts,Request)){
         TArray<FString> SummaryLines;LateContactSummary().ParseIntoArrayLines(SummaryLines);
         for(const auto& L:SummaryLines)Lines.Add(FString(TEXT("CONTACT: "))+L);
@@ -160,13 +177,17 @@ bool AMGGrayFoxMission::InteractLateContact(AMGPlayerCharacter* Player,LateConta
     }
     if(A==Action::Inspect)Dialogue=TEXT("NOTE: Both passages are open. The identity of this room's occupant is unconfirmed.");
     else if(A==Action::Speak){
-        if(Has(LateContacts,Reported))Dialogue=TEXT("MADNAR: Thank you for getting Ellen out. We can talk again when the briefing is ready.");
+        if(Has(LateContacts,Reported))Dialogue=UsesAuthoredLateCards()?
+            TEXT("MADNAR: Ellen is safe. Thank you. In the development gallery, read the west chart. Match the north triangle, south square and east circle. Observe first; don't interfere with the machine."):
+            TEXT("MADNAR: Thank you for getting Ellen out. We can talk again when the briefing is ready.");
         else Dialogue=TEXT("MADNAR: My daughter Ellen is being held. Please get her out. Then come back.");
     }else if(Has(LateContacts,Released)){
         if(IsValid(EllenProxy)){EllenProxy->Destroy();EllenProxy=nullptr;}
         Dialogue=TEXT("ELLEN: Thank you. Please tell my father I'm safe.");
     }else Dialogue=TEXT("The protected contact is here. Find out who is looking for her.");
     DialogueTimeRemaining=6.f;
-    Player->NotifyFeedback(Next!=Before?TEXT("CONTACT NOTE SAVED"):TEXT("CONTACT / REPEATABLE NOTE"),TEXT("select"));
+    Player->NotifyFeedback(UsesAuthoredLateCards()&&A==Action::Speak&&Has(Next,Reported)?
+        TEXT("DEVELOPMENT BRIEFING / JOURNAL UPDATED"):
+        Next!=Before?TEXT("CONTACT NOTE SAVED"):TEXT("CONTACT / REPEATABLE NOTE"),TEXT("select"));
     return true;
 }

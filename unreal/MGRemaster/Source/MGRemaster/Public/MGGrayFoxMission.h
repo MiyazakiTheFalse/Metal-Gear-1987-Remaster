@@ -244,6 +244,8 @@ private:
     FString LateContactPrompt(LateContact::Action Action) const;
     bool InteractLateContact(AMGPlayerCharacter* Player,LateContact::Action Action);
     FString LateContactSummary() const;
+    LateContact::Briefing SurveyBriefingState() const;
+    FString SurveyBriefingHint() const;
     B2Drain::Cycle WorksCycle;
     bool bSawWorksMachine=false;
     UPROPERTY(Transient) AStaticMeshActor* WorksMachine=nullptr;

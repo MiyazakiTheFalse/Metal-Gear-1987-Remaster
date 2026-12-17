@@ -1085,11 +1085,14 @@ FString AMGGrayFoxMission::GetObjectiveText() const
     if(!Has(AnnexProgress,Breach))return TEXT("Find the repaired panel in the east wall.");
     if(!Has(AnnexProgress,Uniform))return TEXT("Inspect the concealed equipment room.");
     if(bB2Admitted&&EscapeRehearsal::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Optional timed route: start west, confirm either marker, finish east.");
-    if(bB2Admitted&&TX55::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Read the survey chart; record the three matching displays in any order.");
+    if(bB2Admitted&&TX55::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return SurveyBriefingState()==LateContact::Briefing::Ready?TEXT("Read the survey chart; record the three matching displays in any order."):SurveyBriefingHint();
     if(bB2Admitted&&Duck::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Observe the protected contacts. Release them after a clean trial.");
     if(bB2Admitted&&Flooded::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Reach the next dry refuge. Either outer walkway remains safe.");
     if(bB2Admitted&&DesertTwo::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Survey either landmark route to Building 3. Return west.");
-    if(bB2Admitted&&B2Drain::Second(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Survey the thermal and paired security wings. Return lift stays open.");
+    if(bB2Admitted&&B2Drain::Second(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z)){
+        if(UsesAuthoredLateCards()&&!LateContact::Has(LateContacts,LateContact::Reported))return SurveyBriefingHint();
+        return TEXT("Survey the thermal and paired security wings. Return lift stays open.");
+    }
     if(bB2Admitted&&B2Drain::Basement(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))
         return B2Drain::Has(WorksProgress,B2Drain::Six)?TEXT("Card 6 secured. Return to 1F by the north lift."):
             TEXT("Search the records room west of the pumps.");
@@ -1118,7 +1121,7 @@ FString AMGGrayFoxMission::GetPacingHint() const
     if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y))return Opening::Has(OpeningProgress,Opening::VentOff)?TEXT("Ventilation isolated. Both exits lead back to security."):TEXT("Gas mask equipped protects you. Both airlocks remain open.");
     if(bOpeningActive)return IsOpeningIntro()?TEXT("E / X   Skip briefing"):TEXT("Observe patrols. Use cover and check supply consoles.");
     if(bB2Admitted&&EscapeRehearsal::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("The practice clock is separate from the campaign. Return west at any time.");
-    if(bB2Admitted&&TX55::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("The chart is repeatable. Both side routes and the west refuge remain open.");
+    if(bB2Admitted&&TX55::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return SurveyBriefingState()==LateContact::Briefing::Ready?TEXT("The chart is repeatable. Both side routes and the west refuge remain open."):SurveyBriefingHint();
     if(bB2Admitted&&Duck::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Wait for a clear contact; the west reserve and return stay open.");
     if(bB2Admitted&&Flooded::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Equip diving air for the longer marked crossing, or use a dry edge.");
     if(bB2Admitted&&DesertTwo::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Follow the ridge or service posts. Both routes return west.");
@@ -1260,6 +1263,7 @@ FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
     E.duckWon=Duck::Has(DuckProgress,Duck::Victory);
     E.duckReleased=Duck::Has(DuckProgress,Duck::RescueA)&&Duck::Has(DuckProgress,Duck::RescueB);
     E.tx=LateFloor&&TX55::Local(P.X,P.Y,P.Z);
+    E.briefingNeeded=UsesAuthoredLateCards()&&LateFloor&&!E.lateReported&&(E.tx||P.X<45800);
     E.txChart=TX55::Has(TX55Progress,TX55::Brief);
     E.txComplete=TX55::Complete(TX55Progress);
     E.escape=LateFloor&&EscapeRehearsal::Local(P.X,P.Y,P.Z);
