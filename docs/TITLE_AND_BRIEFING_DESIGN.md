@@ -28,3 +28,5 @@ Pause Options uses the same seven operator preferences and renderer as title. A 
 ## Signature title direction — The Birth of a Legend
 
 Binding [Doctrine 026](DOCTRINE_026_DYNAMIC_VISUAL_IDENTITY.md) defines original layered coastal/fortress hero composition, fixed responsive navigation, slow atmospheric loop and later original title score/hero assets. Implemented first graphic title foundation using existing isolated title HUD; no art-driven control delay or save state. Presentation motion is optional. Native and final hero art/wordmark/score/attract film not complete.
+
+Original title theme source prototype: 16-second generated score study, shared Music / Score gain, no overlap with gameplay; requires native import and listening review. This is not the final score or an attract film.

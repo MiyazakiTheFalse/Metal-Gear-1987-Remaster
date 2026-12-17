@@ -82,8 +82,8 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | TOOLS | native | Cigarettes, binoculars, box and existing tools implemented; test actual contexts, camera and concealment. No duplicate implementation. |
 | CIN | native | Review current scripted and source-bound scenes in engine; source gate actual late narrative events. |
 | ART | implementation | Doctrine 026: author original title hero assets and first-act lookdev benchmark; engine import, actual render/rig review and measured performance remain native-gated. |
-| AUDIO | native | Independent score, ring and interface/action cue controls implemented; native import, world-space mix, VO and warning-priority acceptance remain. |
-| MENU | implementation | Doctrine 026 title graphic foundation implemented; create original hero artwork, wordmark and theme, then native title/transition review. Do not rewrite existing menu logic. |
+| AUDIO | native | Original title study, independent score/ring/interface cue controls implemented; native import, loop/mix, world-space mix, VO and warning-priority acceptance remain. |
+| MENU | implementation | Doctrine 026 animated title and original score foundation implemented; create final original hero artwork, wordmark and native title/transition review. Do not rewrite existing menu logic. |
 | EGGS | native | One optional discovery source prototype implemented; test discovery and tone before adding more. |
 | QA | native | Run keyboard/controller acceptance after clean engine build. |
 | PASS_BASELINE | dependency | Await successful native build, source evidence and major campaign acceptance. |

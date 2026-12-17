@@ -483,6 +483,12 @@
       "module": "mission_audio"
     },
     {
+      "package": "/Game/Feedback/title_theme",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
       "package": "/Game/Feedback/score_caution",
       "type": "SoundWave",
       "extension": ".uasset",

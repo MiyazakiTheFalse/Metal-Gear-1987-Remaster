@@ -207,6 +207,9 @@ private:
     int32 QualityPreset = 0;
     Failure::Flow FailureFlow;
     FrontEnd::Flow TitleFlow;
+    TWeakObjectPtr<UAudioComponent> TitleTheme;
+    bool bTitleThemeUnavailable=false;
+    void TickTitleTheme();void StopTitleTheme();
     FrontEnd::PauseFlow PauseMenu;
     void TogglePauseMenu();void PauseUp();void PauseDown();void PauseConfirmPressed();void PauseConfirm();
     void ApplyPauseAction(FrontEnd::PauseAction Action);

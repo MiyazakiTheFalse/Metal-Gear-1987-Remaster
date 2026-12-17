@@ -134,6 +134,7 @@ void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
     StopIncomingRadio();
     StopAtmosphere();
+    StopTitleTheme();
     // Ensure a checkpoint restart cannot inherit a slowed or paused world.
     if (GetWorld())
     {
@@ -146,7 +147,8 @@ void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void AMGPlayerCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if(IsGameOver()||bTitleScreen||PauseMenu.Active())return;
+    if(bTitleScreen){TickTitleTheme();return;}
+    if(IsGameOver()||PauseMenu.Active())return;
     TickIncomingRadio(DeltaSeconds);
     TickAtmosphere(DeltaSeconds);
     if(bBinocularActive){
@@ -1401,6 +1403,7 @@ void AMGPlayerCharacter::TitleConfirm(){
     if(TitleFlow.At==FrontEnd::Page::Options){Preferences.Change(TitleFlow.OptionRow);SavePreferences();return;}
     const auto Action=TitleFlow.Confirm();
     if(Action==FrontEnd::Action::None)return;
+    StopTitleTheme();
     if(Action==FrontEnd::Action::Quit){
         if(auto* PC=Cast<APlayerController>(Controller))UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
         else TitleFlow.Committed=false;
@@ -1691,4 +1694,28 @@ void AMGPlayerCharacter::ApplyPauseAction(FrontEnd::PauseAction Action)
         // Same protected title route as F10; no checkpoint mutation.
         UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,TEXT("Title"));
     }
+}
+
+void AMGPlayerCharacter::StopTitleTheme()
+{
+    if(TitleTheme.IsValid())TitleTheme->Stop();
+    TitleTheme.Reset();
+}
+void AMGPlayerCharacter::TickTitleTheme()
+{
+    // Title music is a local presentation owner, never a deployment timer.
+    if(!bTitleScreen||!IsLocallyControlled()||TitleFlow.Committed||Preferences.ScoreGain()<=0.f){
+        StopTitleTheme();return;
+    }
+    if(TitleTheme.IsValid()&&TitleTheme->IsPlaying()){
+        TitleTheme->SetVolumeMultiplier(.20f*Preferences.ScoreGain());return;
+    }
+    TitleTheme.Reset();
+    if(bTitleThemeUnavailable)return;
+    auto* Sound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Feedback/title_theme.title_theme"));
+    if(!Sound){bTitleThemeUnavailable=true;return;}
+    // Auto-destroy; never persist across level transitions. The original
+    // cue has a quiet seam, not a forced 32-second intro or loading wait.
+    TitleTheme=UGameplayStatics::SpawnSound2D(this,Sound,.20f*Preferences.ScoreGain(),1.f,0.f,nullptr,false,true);
+    if(!TitleTheme.IsValid())bTitleThemeUnavailable=true;
 }

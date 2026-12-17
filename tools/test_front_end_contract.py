@@ -105,7 +105,20 @@ class FrontEndContract(unittest.TestCase):
         hud=read("MGPrototypeHUD.cpp")
         self.assertIn("DrawPreferences(Left,PanelW,.42f,S.OptionRow)",hud)
         self.assertIn("DrawPreferences(X,W,.42f,Pause.OptionRow)",hud)
-        self.assertEqual(hud.count('TEXT("SECURITY MUSIC")'),1)
+        self.assertEqual(hud.count('TEXT("MUSIC / SCORE")'),1)
+    def test_title_score_uses_shared_gain_and_never_blocks_deployment(self):
+        player=read("MGPlayerCharacter.cpp")
+        title=player.split("void AMGPlayerCharacter::TickTitleTheme()",1)[1]
+        self.assertIn("TitleFlow.Committed",title)
+        self.assertIn("Preferences.ScoreGain()<=0.f",title)
+        self.assertIn("SetVolumeMultiplier(.20f*Preferences.ScoreGain())",title)
+        self.assertIn("title_theme.title_theme",title)
+        self.assertIn("bTitleThemeUnavailable",title)
+        self.assertIn("nullptr,false,true",title)
+        confirm=player.split("void AMGPlayerCharacter::TitleConfirm()",1)[1].split("void AMGPlayerCharacter::BeginGameOver",1)[0]
+        self.assertLess(confirm.index("StopTitleTheme()"),confirm.index("OpenLevel"))
+        end=player.split("void AMGPlayerCharacter::EndPlay(",1)[1].split("void AMGPlayerCharacter::Tick(",1)[0]
+        self.assertIn("StopTitleTheme()",end)
     def test_dynamic_title_is_presentation_only_and_motion_is_optional(self):
         player=read("MGPlayerCharacter.cpp")
         self.assertIn('GetBool(Section,TEXT("ReducedPresentationMotion")',player)

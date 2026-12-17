@@ -126,7 +126,7 @@ void AMGPrototypeHUD::DrawHUD()
         const auto& P=Player->GetPreferences();
         const TCHAR* Sens[]={TEXT("LOW"),TEXT("NORMAL"),TEXT("HIGH")};
         const TCHAR* Vol[]={TEXT("MUTE"),TEXT("25%"),TEXT("50%"),TEXT("75%"),TEXT("100%")};
-        const TCHAR* Names[]={TEXT("CAMERA SENSITIVITY"),TEXT("INVERT VERTICAL LOOK"),TEXT("INCOMING HINT PROMPTS"),TEXT("RADAR ASSIST"),TEXT("SECURITY MUSIC"),TEXT("INCOMING RADIO RING"),TEXT("INTERFACE / ACTION CUES"),TEXT("PRESENTATION MOTION")};
+        const TCHAR* Names[]={TEXT("CAMERA SENSITIVITY"),TEXT("INVERT VERTICAL LOOK"),TEXT("INCOMING HINT PROMPTS"),TEXT("RADAR ASSIST"),TEXT("MUSIC / SCORE"),TEXT("INCOMING RADIO RING"),TEXT("INTERFACE / ACTION CUES"),TEXT("PRESENTATION MOTION")};
         const TCHAR* Values[]={Sens[P.Sensitivity],P.InvertY?TEXT("ON"):TEXT("OFF"),P.AutomaticHints?TEXT("ON"):TEXT("OFF"),P.RadarAssist?TEXT("ON"):TEXT("OFF"),Vol[Difficulty::AudioLevel(P.ScoreVolume)],Vol[Difficulty::AudioLevel(P.RadioRingVolume)],Vol[Difficulty::AudioLevel(P.FeedbackVolume)],P.ReducedPresentationMotion?TEXT("REDUCED"):TEXT("FULL")};
         static_assert(UE_ARRAY_COUNT(Names)==Difficulty::OptionCount&&UE_ARRAY_COUNT(Values)==Difficulty::OptionCount);
         DrawText(TEXT("OPERATOR PREFERENCES"),HudGreen,X,Height*(Top-.055f),nullptr,.95f*UiScale,false);

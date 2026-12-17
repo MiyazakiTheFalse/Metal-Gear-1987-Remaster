@@ -42,3 +42,5 @@ Title Options cycles security music, incoming ring and player interface/action f
 ## Dynamic visual identity
 
 [Doctrine 026](DOCTRINE_026_DYNAMIC_VISUAL_IDENTITY.md) defines the binding whole-campaign lookdev, state/motion grammar, title production direction, performance and motion-accessibility gates. This extends existing sector identities rather than replacing them. Source title and actual-state radar accent are the first increment; final hero art, score, lighting, camera, characters and native quality captures remain production work.
+
+Title audio uses the existing original synthesis/import path and the shared Music / Score setting. Separate local title playback is explicitly stopped on deployment or teardown. See Doctrine 026; the original 16-second prototype is not final music.
