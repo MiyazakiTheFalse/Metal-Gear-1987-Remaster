@@ -84,7 +84,7 @@ Areas `tideworks.quay`, `freight.sorting`, `freight.yard` · Beats `freight.sort
 
 ### [cin.06.shoot](CUTSCENE_BIBLE.md#cin-06-shoot) · Shoot Gunner — recognition
 
-**Presentation prototype** · s06 · in world · 5 s target · 1/1 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGPrototypeHUD.cpp#L910)
+**Presentation prototype** · s06 · in world · 5 s target · 1/1 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGPrototypeHUD.cpp#L921)
 
 **Location** Annex boss at (8000, 0), beyond the armoury.
 
@@ -100,7 +100,7 @@ Areas `annex3.shoot_gunner` · Beats `annex3.shoot_gunner`
 
 ### [cin.08.kid](CUTSCENE_BIBLE.md#cin-08-kid) · Machinegun Kid — a change of pace
 
-**Presentation prototype** · s08 · in world · 5 s target · 1/1 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGPrototypeHUD.cpp#L899)
+**Presentation prototype** · s08 · in world · 5 s target · 1/1 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGPrototypeHUD.cpp#L910)
 
 **Location** Barracks X 14400–16700, encounter origin (15900, 0).
 
