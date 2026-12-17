@@ -42,7 +42,7 @@ Areas `opening.coast` · Beats `opening.briefing_and_yard`, `opening.coastal_app
 
 Fixed interaction within 210 cm. The Intel bit and six-second line belong to this station. The five rank sites use a different resolver.
 
-[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L244) · [MGGrayFoxMission.cpp · GetMissionLogText](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L1181)
+[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L244) · [MGGrayFoxMission.cpp · GetMissionLogText](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L1190)
 
 Areas `opening.security` · Beats `opening.security_wing`
 
@@ -50,7 +50,7 @@ Areas `opening.security` · Beats `opening.security_wing`
 
 ### [cin.04.fox](CUTSCENE_BIBLE.md#cin-04-fox) · Gray Fox
 
-**Presentation prototype** · s04 · in world · 8 s target · 1/3 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L731)
+**Presentation prototype** · s04 · in world · 8 s target · 1/3 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L740)
 
 **Location** Adjacent cell proxy (130, 0, −11).
 
@@ -60,7 +60,7 @@ After the breach, E/X within 210 cm commits the rescue flag. Only line 01 plays 
 
 **[Static candidate](J2ME_ROOM_AUDIT.md#contact-candidates)** Room 4/26 · object 88 · index 0 · possible message 115
 
-[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L799) · [MGGrayFoxMission.cpp · ApplyAction](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L696) · [MGGrayFoxMission.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L1325)
+[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L808) · [MGGrayFoxMission.cpp · ApplyAction](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L705) · [MGGrayFoxMission.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L1334)
 
 Areas `prison.gray_fox_cell` · Beats `gray_fox.fox_revelation`
 
@@ -76,7 +76,7 @@ Areas `prison.gray_fox_cell` · Beats `gray_fox.fox_revelation`
 
 Re-read checkpoint before optional travel. ManifestShot starts in the yard. Real camera insert with cuts at 4 and 6.5 s. Four timed captions. Practice cannot file a campaign result.
 
-[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L799) · [FreightMode.cpp · AFreightMode::Tick](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L258) · [FreightMode.cpp · BeginManifest](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L979) · [FreightMode.cpp · FrameManifest](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L994) · [FreightMode.cpp · FileOutcome](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L245)
+[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L808) · [FreightMode.cpp · AFreightMode::Tick](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L258) · [FreightMode.cpp · BeginManifest](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L979) · [FreightMode.cpp · FrameManifest](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L994) · [FreightMode.cpp · FileOutcome](../unreal/MGRemaster/Source/MGRemaster/Private/FreightMode.cpp#L245)
 
 Areas `tideworks.quay`, `freight.sorting`, `freight.yard` · Beats `freight.sorting`, `freight.yard`
 
@@ -156,7 +156,7 @@ Areas `b2.personnel_approach`, `b2.receiving` · Beats `b2.identity`
 
 View direction, an unobstructed camera ray and no alert allow one three-second caption per loaded world. Machine phases own native cues. The two-second follow-through is player time. The desk and roof locker commit separately.
 
-[MGB2Drainage.cpp · TickDrainage](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L200) · [MGB2Drainage.cpp · InteractDrainage](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L336) · [MGB2Drainage.cpp · TravelWorksLift](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L412)
+[MGB2Drainage.cpp · TickDrainage](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L200) · [MGB2Drainage.cpp · InteractDrainage](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L336) · [MGB2Drainage.cpp · TravelWorksLift](../unreal/MGRemaster/Source/MGRemaster/Private/MGB2Drainage.cpp#L413)
 
 Areas `b2.drainage`, `b2.weighbridge` · Beats `b2.works`
 
@@ -174,7 +174,7 @@ Areas `b2.drainage`, `b2.weighbridge` · Beats `b2.works`
 
 Snapshot before OpenLevel, then 0.8 s arrival fade with FromOpeningCapture. The proposed 13-second performance and both lines are absent.
 
-[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L244) · [MGOpeningCampaign.cpp · SaveOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L215) · [MGGrayFoxMission.cpp · InitializePlayerIfReady](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L522)
+[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L244) · [MGOpeningCampaign.cpp · SaveOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L215) · [MGGrayFoxMission.cpp · InitializePlayerIfReady](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L530)
 
 Areas `opening.transfer`, `prison.snake_cell` · Beats `opening.capture`, `gray_fox.capture_and_control`
 
@@ -190,7 +190,7 @@ Areas `opening.transfer`, `prison.snake_cell` · Beats `opening.capture`, `gray_
 
 MG_FOX_ESCAPE commits before the annex refresh. The current checkpoint caption differs from the proposed line. A second interaction is a separate choice.
 
-[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L799) · [MGGrayFoxMission.cpp · ApplyAction](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L696)
+[MGGrayFoxMission.cpp · TryInteract](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L808) · [MGGrayFoxMission.cpp · ApplyAction](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L705)
 
 Areas `tideworks.quay` · Beats `tideworks.quay`, `gray_fox.escape_and_recovery`
 
@@ -222,7 +222,7 @@ Areas `annex3.armoury` · Beats `annex3.recovery`
 
 The cache saves ownership before opening the landing. The wardrobe timer commits the worn outfit separately. A failed change keeps the old outfit. The first-change line and its presentation flag remain pending.
 
-[MGAnnexCampaign.cpp · CommitAnnex](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L151) · [MGPlayerCharacter.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGPlayerCharacter.cpp#L147) · [MGGrayFoxMission.cpp · PersistUniform](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L782)
+[MGAnnexCampaign.cpp · CommitAnnex](../unreal/MGRemaster/Source/MGRemaster/Private/MGAnnexCampaign.cpp#L151) · [MGPlayerCharacter.cpp · Tick](../unreal/MGRemaster/Source/MGRemaster/Private/MGPlayerCharacter.cpp#L147) · [MGGrayFoxMission.cpp · PersistUniform](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L791)
 
 Areas `annex3.uniform_room` · Beats `annex3.hidden_uniform`
 

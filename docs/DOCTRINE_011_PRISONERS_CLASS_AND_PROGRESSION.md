@@ -8,3 +8,5 @@ Rescue transaction: confirm alive and reachable → release once → persist uni
 Test repeated rescue, reload during animation, accidental harm, deliberate bypass, no optional rescues, exact threshold boundaries, maximum rank, capture/restore and Coward Duck rescue. Design must make helping people intrinsically meaningful rather than treating them as XP crates.
 
 17 December owner-approved adaptation: separately documented anonymous optional staff may extend the authored roster without claiming source identity or count. Ten eligible sites now support Class 3. Preserve named story contacts and harm consequences independently; Class 4 requires five further meaningful, placed opportunities, not arbitrary filler. See RESCUE_AND_TRANSMITTER.md.
+
+17 December follow-on: the authored roster now contains fifteen optional eligible sites, including five after Card 7/8 access. Class 4 is attainable without counting named contacts or requiring rescue for completion. Native acceptance and original roster comparison remain outstanding; see RESCUE_AND_TRANSMITTER.md.
