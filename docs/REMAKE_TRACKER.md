@@ -74,7 +74,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | ID | Next gate | Specific remaining action |
 |---|---|---|
 | BUILD | native | Run current UE5.9 diagnostic; fix first fatal compiler or linker error. |
-| SOURCE | source | Obtain exact private J2ME archive and witness SF-01–11; do not promote static hypotheses. |
+| SOURCE | source | Exact private archive recovered and SF-01–11 static candidates matched; witness gameplay and checkpoint cases; do not promote static hypotheses. |
 | INV | native | Verify implemented stock, selection, capture and transfer; generic ownership migration only if a concrete unsupported item requires it. |
 | RANK | source | Verify additional count-eligible prisoners and harm rules; test current five sites natively. |
 | CARDS | source | Cards 1–6 and numbered door system already implemented; verify Cards 7–8 and later door conditions before binding. Native acceptance for existing route. |

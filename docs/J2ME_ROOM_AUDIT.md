@@ -98,3 +98,7 @@ Index 24 is absent, so message 139 may be a conditional reply. Test the same sci
 ## Late progression evidence pass
 
 The [source-fidelity pass](SOURCE_FIDELITY_PASS.md) consolidates eleven playback cases from the existing room and scene audit. `python tools/trace_source_fidelity.py <private-archive>` extracts candidate numbered-card rooms and checks recorded static actor, script, contact, radio and path metadata against the exact edition. It writes only private metadata and a blank observation worksheet into ignored `content/source_fidelity/`. A match does not establish actual event order, rewards or gates. The current session did not have the archive; no new source facts are claimed.
+
+## 17 December static reproduction
+
+The exact private ZIP and inner JAR have been recovered and both recorded SHA-256 digests match. An independent metadata-only recheck reproduced the above counts and all eleven late-campaign static case predicates. See [source fidelity pass](SOURCE_FIDELITY_PASS.md) for method and limitations. No mobile gameplay was executed; Cards 7/8 have no static numbered pickup rows, but event awards remain possible.
