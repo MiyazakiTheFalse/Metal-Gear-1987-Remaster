@@ -69,7 +69,7 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 
 ## Next-action register (not delivery status)
 
-Delivery status measures full acceptance; dispatch gate determines next action. Do not select a partially implemented work package merely because its status is partial. A source or native gate is not an instruction to rewrite existing mechanics.
+Delivery status measures full acceptance; dispatch gate determines next action. Do not select a partially implemented work package merely because its status is partial. A source or native gate is not an instruction to rewrite existing mechanics. Separate implementation from fidelity/native acceptance: a documented, reversible authored adaptation may advance while original-edition verification is pending; never certify it as historical fact. Existing practice and saves remain protected.
 
 | ID | Next gate | Specific remaining action |
 |---|---|---|
@@ -77,7 +77,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | SOURCE | source | Exact private archive recovered and SF-01–11 static candidates matched; witness gameplay and checkpoint cases; do not promote static hypotheses. |
 | INV | native | Verify implemented stock, selection, capture and transfer; generic ownership migration only if a concrete unsupported item requires it. |
 | RANK | source | Verify additional count-eligible prisoners and harm rules; test current five sites natively. |
-| CARDS | source | Cards 1–6 and numbered door system already implemented; verify Cards 7–8 and later door conditions before binding. Native acceptance for existing route. |
+| CARDS | native | Authored Card 7/8 collection and numbered access implemented; native geometry, save, return and legacy recovery acceptance; compare exact-edition acquisition independently. |
 | WEAPONS | source | Existing handgun/SMG/silencer and specialist stock implemented; verify unbound original weapon classes and required encounter use; test balance natively. |
 | TOOLS | native | Cigarettes, binoculars, box and existing tools implemented; test actual contexts, camera and concealment. No duplicate implementation. |
 | CIN | native | Review current scripted and source-bound scenes in engine; source gate actual late narrative events. |

@@ -113,6 +113,9 @@ public:
     uint32 FloodedProgress=0;
     UPROPERTY(SaveGame)
     uint32 DuckProgress=0;
+    // Authored permissions; legacy saves must collect them explicitly.
+    UPROPERTY(SaveGame)
+    uint32 LateCardFlags=0;
     // Optional display survey; never a sabotage or escape milestone.
     UPROPERTY(SaveGame)
     uint32 TX55Progress=0;

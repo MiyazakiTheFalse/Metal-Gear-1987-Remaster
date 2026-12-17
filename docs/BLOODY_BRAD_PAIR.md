@@ -17,3 +17,5 @@ Each accepted contact uses a single durable transaction for existing stock and i
 ## Presentation and acceptance
 
 Current machine silhouettes, phase-dependent pose, separate N/S text markers and HUD are proxies; no final rig, bespoke machine audio or cinematic is claimed. Portable tests cover phase transitions, both independent credit counts, survivor behavior, rejected contact and save rollback; B2 layout tests include stations, unit collision and pressure rectangles. Native acceptance requires actual collision, visibility, floor separation, low-stock and refill, checkpoint restoration, controller and both shoulders. Original playback must establish the exact weapon, resistance supplier, victory and physical Card 7 pickup before a mandatory progression gate can be bound.
+
+17 December authored campaign increment: completed pair enables a separately collected Card 7 at (51500,0) and east shutter at X 52000. This is an authored adaptation, not an original-edition award claim. Practice remains ungated. See LATE_CARD_ACCESS.md.

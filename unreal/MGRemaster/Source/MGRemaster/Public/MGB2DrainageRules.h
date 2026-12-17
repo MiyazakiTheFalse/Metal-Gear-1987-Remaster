@@ -45,6 +45,8 @@ inline constexpr Rect Shutter{Gate,0,48,400};
 // 2F is a separate east-wing blockout, reached only by a manual lift.
 inline constexpr int SecondZ=300, SecondStart=42200, SecondEnd=78600;
 inline constexpr Point ToSecond{39100,620}, SecondArrival{42500,0}, SecondReturn{42500,-600}, SecondLookout{45300,0};
+inline constexpr Point CardSevenSite{51500,0},CardEightSite{68150,0};
+inline constexpr int DoorSevenX=52000,DoorEightX=68600;
 inline constexpr Rect SecondFloor{60400,0,36400,2000};
 inline constexpr Rect SecondWalls[]={
     {SecondStart,0,40,2000},{SecondEnd,0,40,2000},
@@ -93,7 +95,7 @@ constexpr unsigned Restore(unsigned saved,bool admitted,bool atCourt){
     if(!atCourt||(floors&&(floors&(floors-1u))))saved&=~unsigned(OnRoof|Below|OnSecond);
     return saved;
 }
-enum class Use { None, Hold, Up, Down, TakeCard, Locked, TakeAntenna, Descend, Ascend, TakeSix, To2F, From2F, LockedSix, VentHeat, FireTrial, FireReserve, BradTrial, BradReserve, SurveyCompass, SurveyNorth, SurveySouth, SurveyThreshold, WaterGear, WaterRefuge, WaterExit, DuckStart, DuckReserve, DuckRescueA, DuckRescueB, TxChart, TxNorth, TxSouth, TxEast, EscapeStart, EscapeNorth, EscapeSouth, EscapeFinish };
+enum class Use { None, Hold, Up, Down, TakeCard, Locked, TakeAntenna, Descend, Ascend, TakeSix, To2F, From2F, LockedSix, VentHeat, FireTrial, FireReserve, BradTrial, BradReserve, SurveyCompass, SurveyNorth, SurveySouth, SurveyThreshold, WaterGear, WaterRefuge, WaterExit, DuckStart, DuckReserve, DuckRescueA, DuckRescueB, TxChart, TxNorth, TxSouth, TxEast, EscapeStart, EscapeNorth, EscapeSouth, EscapeFinish, TakeSeven, TakeEight, LockedSeven, LockedEight };
 constexpr bool Allowed(Use action,unsigned flags,bool admitted,bool local,bool up,bool atStop,bool below=false,bool second=false){
     if(!admitted||!local||Restore(flags,true,true)!=flags||up!=Has(flags,OnRoof))return false;
     if(below!=Has(flags,Below)||second!=Has(flags,OnSecond))return false;

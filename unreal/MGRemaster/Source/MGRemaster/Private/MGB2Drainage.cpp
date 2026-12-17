@@ -4,6 +4,7 @@
 #include "MGEquipmentPickup.h"
 #include "MGFoundry.h"
 #include "MGKeycardRules.h"
+#include "MGCheckpointSlots.h"
 #include "MGPlayerCharacter.h"
 #include "MGSecurityDoor.h"
 #include "Camera/PlayerCameraManager.h"
@@ -102,6 +103,22 @@ void AMGGrayFoxMission::CreateDrainage(){
         }
         return Box;
     };
+    if(UsesAuthoredLateCards()){
+        auto LateSupply=[&](D::Point P,FName Id,int Card)->AMGEquipmentPickup*{
+            if(Keycards::Owns(LateCardFlags,Card))return nullptr;
+            auto* Box=GetWorld()->SpawnActor<AMGEquipmentPickup>(FVector(P.X,P.Y,D::SecondZ-38),FRotator::ZeroRotator);
+            if(Box){Box->EquipmentId=Id;Box->Quantity=1;
+                Box->GetStaticMeshComponent()->SetWorldScale3D(FVector(.7,.7,1.24));
+                MGFoundry::DressConsole(Box->GetStaticMeshComponent(),3,false);}
+            return Box;
+        };
+        LateCardSeven=LateSupply(D::CardSevenSite,TEXT("CARD7"),7);
+        LateCardEight=LateSupply(D::CardEightSite,TEXT("CARD8"),8);
+        LateDoorSeven=CreateNumberedDoor(FVector(D::DoorSevenX,0,D::SecondZ+90),FVector(.48,10,3.8),7);
+        LateDoorEight=CreateNumberedDoor(FVector(D::DoorEightX,0,D::SecondZ+90),FVector(.48,10,3.8),8);
+        Sign(51500,0,D::SecondZ+145,180,TEXT("ISSUE 07 / PAIR CLEARANCE"));
+        Sign(68150,0,D::SecondZ+145,180,TEXT("ISSUE 08 / CONTACT CLEARANCE"));
+    }
     RoofCardBox=Supply(D::Locker,D::Rise,TEXT("CARD5"),D::Card);
     WorksAntenna=Supply(D::RadioBox,0,TEXT("ANTENNA"),D::Antenna);
     LowerCardBox=Supply(D::CardSixBox,-D::Rise,TEXT("CARD6"),D::Six);
@@ -139,7 +156,24 @@ void AMGGrayFoxMission::CreateDrainage(){
     RefreshDrainage();
 }
 
+bool AMGGrayFoxMission::UsesAuthoredLateCards()const{
+    return bOpeningCampaign&&!CheckpointSlots::IsPractice(GetWorld());
+}
+unsigned AMGGrayFoxMission::ValidLateCards(unsigned Raw)const{
+    return Keycards::LateMask(Raw,UsesAuthoredLateCards()&&bB2Admitted,
+        B2Drain::Has(WorksProgress,B2Drain::Six),Brad::Done(BradProgress),
+        Duck::Has(DuckProgress,Duck::Victory)&&Duck::Has(DuckProgress,Duck::RescueA)&&Duck::Has(DuckProgress,Duck::RescueB));
+}
 void AMGGrayFoxMission::RefreshDrainage(){
+    if(auto* Door=Cast<AMGSecurityDoor>(LateDoorSeven))Door->ApplyCardState(LateCardFlags,true);
+    if(auto* Door=Cast<AMGSecurityDoor>(LateDoorEight))Door->ApplyCardState(LateCardFlags,true);
+    auto RefreshLate=[&](AStaticMeshActor*& Box,int Card){
+        if(!IsValid(Box))return;
+        if(Keycards::Owns(LateCardFlags,Card)){Box->Destroy();Box=nullptr;return;}
+        const bool Available=Keycards::Owns(ValidLateCards(LateCardFlags|Keycards::Bit(Card)),Card);
+        Box->SetActorHiddenInGame(!Available);Box->SetActorEnableCollision(Available);
+    };
+    RefreshLate(LateCardSeven,7);RefreshLate(LateCardEight,8);
     const bool Card=B2Drain::Has(WorksProgress,B2Drain::Card);
     if(auto* Door=Cast<AMGSecurityDoor>(WorksDoor))Door->ApplyCardState(Card?Keycards::Bit(5):0u,bB2Admitted);
     if(B2Drain::Has(WorksProgress,B2Drain::Antenna)&&IsValid(WorksAntenna)){WorksAntenna->Destroy();WorksAntenna=nullptr;}
@@ -216,6 +250,12 @@ B2Drain::Use AMGGrayFoxMission::FocusedDrainage(const AMGPlayerCharacter* Player
     if(!D::District(P.X,P.Y,P.Z)||Up!=D::Has(WorksProgress,D::OnRoof)||Below!=D::Has(WorksProgress,D::Below)||Second!=D::Has(WorksProgress,D::OnSecond))return D::Use::None;
     if(Second){
         if(CanReach(Player,SecondDown,175.f))return D::Use::From2F;
+        if(UsesAuthoredLateCards()){
+            if(!Keycards::Owns(LateCardFlags,7)&&Keycards::Owns(ValidLateCards(LateCardFlags|Keycards::Bit(7)),7)&&CanReach(Player,LateCardSeven,175.f))return D::Use::TakeSeven;
+            if(!Keycards::Owns(LateCardFlags,8)&&Keycards::Owns(ValidLateCards(LateCardFlags|Keycards::Bit(8)),8)&&CanReach(Player,LateCardEight,175.f))return D::Use::TakeEight;
+            if(!Keycards::Owns(LateCardFlags,7)&&CanReach(Player,LateDoorSeven,185.f))return D::Use::LockedSeven;
+            if(!Keycards::Owns(LateCardFlags,8)&&CanReach(Player,LateDoorEight,185.f))return D::Use::LockedEight;
+        }
         if(EscapeRehearsal::Local(P.X,P.Y,P.Z))return FocusedEscapeRehearsal(Player);
         if(TX55::Local(P.X,P.Y,P.Z))return FocusedTX55(Player);
         if(Duck::Local(P.X,P.Y,P.Z))return FocusedDuck(Player);
@@ -261,6 +301,10 @@ FString AMGGrayFoxMission::DrainagePrompt(B2Drain::Use Action)const{
     case Use::Descend:return TEXT("E / X   South lift to basement");
     case Use::Ascend:return TEXT("E / X   North lift to first floor");
     case Use::TakeSix:return TEXT("E / X   Take security card 6");
+    case Use::TakeSeven:return TEXT("E / X   Take security card 7");
+    case Use::TakeEight:return TEXT("E / X   Take security card 8");
+    case Use::LockedSeven:return TEXT("CARD 07 / PAIRED SECURITY ISSUE");
+    case Use::LockedEight:return TEXT("CARD 08 / RELEASE BOTH CONTACTS");
     case Use::To2F:return TEXT("E / X   Card 06 lift to second floor");
     case Use::From2F:return TEXT("E / X   Return lift to first floor");
     case Use::LockedSix:return TEXT("CARD 06 REQUIRED / BASEMENT RECORDS");
@@ -273,7 +317,7 @@ FString AMGGrayFoxMission::DrainagePrompt(B2Drain::Use Action)const{
     case Use::WaterGear:return TEXT("E / X   Recover diving air kit");
     case Use::WaterRefuge:return TEXT("E / X   Save at dry air refuge");
     case Use::WaterExit:return TEXT("E / X   Save at dry exit vestibule");
-    case Use::DuckStart:return Duck::Has(DuckProgress,Duck::Victory)?TEXT("TRIAL COMPLETE / RELEASE CONTACTS"):DuckTrial.Active?TEXT("TRIAL ACTIVE"):TEXT("E / X   Start optional rescue trial");
+    case Use::DuckStart:return Duck::Has(DuckProgress,Duck::Victory)?TEXT("TRIAL COMPLETE / RELEASE CONTACTS"):DuckTrial.Active?TEXT("TRIAL ACTIVE"):(UsesAuthoredLateCards()?TEXT("E / X   Start detention rescue"):TEXT("E / X   Start optional rescue trial"));
     case Use::DuckReserve:return TEXT("E / X   Refill handgun reserve");
     case Use::DuckRescueA:case Use::DuckRescueB:return TEXT("E / X   Release protected contact");
     case Use::TxChart:return TEXT("E / X   Read display survey chart");
@@ -282,7 +326,7 @@ FString AMGGrayFoxMission::DrainagePrompt(B2Drain::Use Action)const{
     case Use::EscapeNorth:case Use::EscapeSouth:return TEXT("E / X   Confirm route marker");
     case Use::EscapeFinish:return TEXT("E / X   Finish optional rehearsal");
     case Use::BradReserve:return bLauncherOwned?TEXT("E / X   Refill specialist stock"):TEXT("E / X   Recover specialist launcher");
-    case Use::BradTrial:return Brad::Done(BradProgress)?TEXT("BRAD TRIAL / COMPLETE"):BradCycle.Active?TEXT("BRAD TRIAL / ACTIVE"):TEXT("E / X   Optional paired trial");
+    case Use::BradTrial:return Brad::Done(BradProgress)?TEXT("BRAD TRIAL / COMPLETE"):BradCycle.Active?TEXT("BRAD TRIAL / ACTIVE"):(UsesAuthoredLateCards()?TEXT("E / X   Engage paired security"):TEXT("E / X   Optional paired trial"));
     case Use::FireTrial:return IsValid(FireTrooperActor)&&FireTrooperActor->IsDefeated()?TEXT("FIRE TRIAL / COMPLETE THIS VISIT"):IsValid(FireTrooperActor)&&FireTrooperActor->IsEngaged()?TEXT("FIRE TRIAL / ACTIVE"):TEXT("E / X   Optional Fire Trooper trial (uses ammo)");
     case Use::Locked:return TEXT("CARD 05 / ISSUE STORE ON ROOF");
     default:return FString();
@@ -294,6 +338,25 @@ bool AMGGrayFoxMission::InteractDrainage(AMGPlayerCharacter* Player,B2Drain::Use
     if(!Player||!Player->GetEquipment()||Player->GetHealth()<=0.f||bCheckpointReadOnly
        ||Action==D::Use::None||Action!=FocusedDrainage(Player))return false;
     const FVector P=Player->GetActorLocation();
+    if(Action==D::Use::LockedSeven||Action==D::Use::LockedEight){
+        Player->NotifyFeedback(DrainagePrompt(Action),TEXT("denied"));return true;
+    }
+    if(Action==D::Use::TakeSeven||Action==D::Use::TakeEight){
+        const int Card=Action==D::Use::TakeSeven?7:8;
+        auto* Box=Cast<AMGEquipmentPickup>(Card==7?LateCardSeven:LateCardEight);
+        const unsigned Next=LateCardFlags|Keycards::Bit(Card);
+        if(bUnderAlert||!Box||ValidLateCards(Next)!=Next){
+            Player->NotifyFeedback(TEXT("ISSUE / CLEAR CONTACT FIRST"),TEXT("denied"));return true;
+        }
+        const auto Result=Box->TryAwardDurably(Player->GetEquipment(),[&]{
+            return Keycards::Commit(LateCardFlags,Next,[&]{return SaveProgress(Player);});
+        });
+        if(Result==InventoryRules::AwardResult::Committed){
+            RefreshDrainage();
+            Player->NotifyAcquisition(Card==7?TEXT("CARD 7 / SURVEY ACCESS OPEN"):TEXT("CARD 8 / DEVELOPMENT WING OPEN"));
+        }else Player->NotifyFeedback(TEXT("PICKUP RETAINED / RETRY"),TEXT("denied"));
+        return true;
+    }
     if(Action==D::Use::EscapeStart||Action==D::Use::EscapeNorth||Action==D::Use::EscapeSouth||Action==D::Use::EscapeFinish)return InteractEscapeRehearsal(Player,Action);
     if(Action==D::Use::TxChart||Action==D::Use::TxNorth||Action==D::Use::TxSouth||Action==D::Use::TxEast)return InteractTX55(Player,Action);
     if(Action==D::Use::DuckStart||Action==D::Use::DuckReserve||Action==D::Use::DuckRescueA||Action==D::Use::DuckRescueB)return InteractDuck(Player,Action);

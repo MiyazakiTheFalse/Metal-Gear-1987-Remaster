@@ -357,3 +357,7 @@ Read the [field guide](METAL_GEAR_DESIGN_FIELD_GUIDE.md), especially P03, P06–
 ### Finale delivery checkpoint — series identity pass
 
 Implemented the optional drill's countdown priority and local saved-result presentation without changing canonical story state. For the actual ending the dependency chain remains: witnessed SF-09 (prisoner/revelation and order timing), SF-10 (actual TX-55 event), SF-11 (confrontation, countdown and successful terminal transition); map observed event order and retry states into existing beat/cutscene/source registers before enabling any mandatory adapter. Preserve command-independent route, honest input/settings, no forced dialogue and a source-mapped pre-countdown checkpoint. Only a durable actual escape can authorise epilogue and final dossier. A rehearsal completion must not supply any of that evidence. Native compilation and packaged playtest are independent blockers. No new speculative duel, cutscene or countdown is bound.
+
+## Authored integration increment — 17 December
+
+Under the revised Doctrine 000 policy, the existing Brad pair and detention encounter now support provisional campaign Card 7/8 collection and numbered access. See [late card access](LATE_CARD_ACCESS.md). Original order and exact acquisition remain unverified; no source or native acceptance promotion. Practice retains optional routes. Subsequent narrative/finale work may proceed as explicitly authored adaptation, subject to its own state and recovery contracts.
