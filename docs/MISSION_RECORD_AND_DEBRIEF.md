@@ -41,3 +41,5 @@ A separate local rehearsal result uses only the actual committed practice run: c
 ## 17 December — authored final report
 
 Separate durable campaign extraction record is the sole gate for the completion screen. The short original text epilogue and report show TX-55 offline, successful extraction, route and active escape seconds, plus existing four scoped record lines (field time, class, sightings, camera alarms, reports, knockouts, guard defeats, rounds, rescued/harmed and optional kit). Discarded attempts excluded, partial history labelled, no universal kill/alert totals, rank grade or invented retries. Freeze record after commit; return to title using existing paused confirm binding without mutating save. Resume from completed checkpoint returns to report. No practice or expired run can open it. This is a source-level text epilogue, not final cinematography/credits or VO. Native validation and exact source ending comparison pending.
+
+FIX-044: final report is frozen; the live clock cannot overwrite the pre-run snapshot except through the proposed extraction transaction. Verify actual slot bytes, discarded attempts and completed reload natively.
