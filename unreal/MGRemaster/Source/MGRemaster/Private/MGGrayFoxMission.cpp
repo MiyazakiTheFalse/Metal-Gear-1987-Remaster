@@ -1491,3 +1491,14 @@ FString AMGGrayFoxMission::GetOptionalTransceiverAside(int32 Channel,const AMGPl
         E&&E->IsItemEquipped(TEXT("CARDBOARD_BOX")),Quiet)
         ?FString(UTF8_TO_TCHAR(CodecExpansion::PackingDialogue)):FString();
 }
+
+bool AMGGrayFoxMission::HasEncounterPresentationPriority(const FVector& P) const
+{
+    // Existing encounter controllers own warning and recovery timing.
+    // Optional trials only own presentation inside their actual sector.
+    return IsAnnexBossActive()||IsTankEngaged()||
+        (GetHind()&&GetHind()->IsEngaged())||IsBradActive()||
+        (ThermalCycle.Enabled&&FireSector::InApproach(P.X,P.Y,P.Z))||
+        (DuckTrial.Active&&Duck::Local(P.X,P.Y,P.Z))||
+        (EscapeRun.At==EscapeRehearsal::State::Running&&EscapeRehearsal::Local(P.X,P.Y,P.Z));
+}

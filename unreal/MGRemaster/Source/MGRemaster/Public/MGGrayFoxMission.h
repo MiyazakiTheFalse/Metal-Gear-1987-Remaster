@@ -119,6 +119,8 @@ public:
     uint32 GetAnnexProgress() const { return AnnexProgress; }
     const AMGShotmaker* GetAnnexBoss() const;
     bool IsAnnexBossActive() const;
+    // Presentation priority only; never changes combat, perception or progression.
+    bool HasEncounterPresentationPriority(const FVector& P) const;
 
 private:
     bool bOpeningCampaign=false,bOpeningActive=false,bOpeningRestored=false;

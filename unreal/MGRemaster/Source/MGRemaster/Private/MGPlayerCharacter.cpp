@@ -1448,11 +1448,9 @@ void AMGPlayerCharacter::TickAtmosphere(float Dt)
     }
     // Existing boss/encounter warning cues have priority; no competing score.
     const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass()));
-    if(Mission&&(Mission->IsAnnexBossActive()||Mission->IsTankEngaged()||Mission->IsBradActive())){
+    if(Mission&&Mission->HasEncounterPresentationPriority(GetActorLocation())){
         StopAtmosphere();return;
     }
-    for(TActorIterator<AMGHindD> It(GetWorld());It;++It)
-        if(It->IsEngaged()){StopAtmosphere();return;}
     const auto Read=ReadSecurityPresentation();
     const auto Decision=Atmosphere.Step(Dt,Read.Threat,true);
     if(Decision.Stop&&AtmosphereSound.IsValid()){AtmosphereSound->Stop();AtmosphereSound.Reset();}

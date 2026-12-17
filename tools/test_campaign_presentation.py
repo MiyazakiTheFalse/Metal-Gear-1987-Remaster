@@ -62,3 +62,18 @@ class CampaignPresentation(unittest.TestCase):
         self.assertEqual(len(used), 4)
         self.assertTrue(used <= set(CUES))
         self.assertTrue({"/Game/Feedback/" + key for key in used} <= packages)
+
+    def test_score_yields_to_existing_encounter_warnings(self):
+        mission=(MODULE/"Private/MGGrayFoxMission.cpp").read_text(encoding="utf-8")
+        priority=mission.split("bool AMGGrayFoxMission::HasEncounterPresentationPriority(",1)[1]
+        for token in ("IsAnnexBossActive()", "IsTankEngaged()", "GetHind()->IsEngaged()",
+                      "IsBradActive()", "ThermalCycle.Enabled&&FireSector::InApproach",
+                      "DuckTrial.Active&&Duck::Local",
+                      "EscapeRun.At==EscapeRehearsal::State::Running&&EscapeRehearsal::Local"):
+            self.assertIn(token,priority)
+        player=(MODULE/"Private/MGPlayerCharacter.cpp").read_text(encoding="utf-8")
+        score=player.split("void AMGPlayerCharacter::TickAtmosphere(",1)[1].split(
+            "bool AMGPlayerCharacter::IsCombatAlertActive()",1)[0]
+        self.assertLess(score.index("HasEncounterPresentationPriority(GetActorLocation())"),
+                        score.index("Atmosphere.Step"))
+        self.assertIn("StopAtmosphere();return;",score)

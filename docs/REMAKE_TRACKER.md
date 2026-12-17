@@ -67,4 +67,35 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 | PASS_LIGHT | P1 | Lighting pass (whole campaign) | planned | PASS_BASELINE |
 | FAILURE | P1 | Game Over, checkpoint Continue, failure taxonomy and series presentation | partial | BUILD, MENU |
 
+## Next-action register (not delivery status)
+
+Delivery status measures full acceptance; dispatch gate determines next action. Do not select a partially implemented work package merely because its status is partial. A source or native gate is not an instruction to rewrite existing mechanics.
+
+| ID | Next gate | Specific remaining action |
+|---|---|---|
+| BUILD | native | Run current UE5.9 diagnostic; fix first fatal compiler or linker error. |
+| SOURCE | source | Obtain exact private J2ME archive and witness SF-01–11; do not promote static hypotheses. |
+| INV | native | Verify implemented stock, selection, capture and transfer; generic ownership migration only if a concrete unsupported item requires it. |
+| RANK | source | Verify additional count-eligible prisoners and harm rules; test current five sites natively. |
+| CARDS | source | Cards 1–6 and numbered door system already implemented; verify Cards 7–8 and later door conditions before binding. Native acceptance for existing route. |
+| WEAPONS | source | Existing handgun/SMG/silencer and specialist stock implemented; verify unbound original weapon classes and required encounter use; test balance natively. |
+| TOOLS | native | Cigarettes, binoculars, box and existing tools implemented; test actual contexts, camera and concealment. No duplicate implementation. |
+| CIN | native | Review current scripted and source-bound scenes in engine; source gate actual late narrative events. |
+| ART | native | Review procedural models and optional rig adapters in engine; commission or create final original rigs after fit/animation baseline. |
+| AUDIO | native | Security score now yields to all existing active encounter controllers; import, mix, VO and warning-priority acceptance in engine. |
+| EGGS | native | One optional discovery source prototype implemented; test discovery and tone before adding more. |
+| QA | native | Run keyboard/controller acceptance after clean engine build. |
+| PASS_BASELINE | dependency | Await successful native build, source evidence and major campaign acceptance. |
+| PASS_NUANCE | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
+| PASS_UX | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
+| PASS_LEVEL | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
+| PASS_CIN | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
+| PASS_PACE | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
+| PASS_DRESS | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
+| PASS_UI | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
+| PASS_ART | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
+| PASS_SOUND | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
+| PASS_LIGHT | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
+| FAILURE | source | Life-depletion Game Over implemented; verify actual required-objective failure triggers before binding; native Continue/Exit acceptance. |
+
 For subsequent passes update the JSON and regenerate this view with `python tools/validate_remake_backlog.py --write`. Run the validator without flags to verify the view. Source-only testing is not UE playtesting.

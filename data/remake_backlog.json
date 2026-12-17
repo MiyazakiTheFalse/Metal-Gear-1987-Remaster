@@ -691,7 +691,7 @@
       "basis": "MGS alert/codec and boss motif language",
       "acceptance": "Permission-cleared recorded/created assets, mix, captions and engine proof",
       "status": "partial",
-      "evidence": "The feedback generator defines 63 placeholder cues, including separate water splashes and four original works cues. The latter are registered in the content manifest. WAV generation checked. Native import, mix, ambience and voices pending. Material-dependent movement noise, bounded spatial footstep cue cadence, three original procedural cues and content manifest; native material/guard/audio verification outstanding. Adaptive source pass: shared radar/security read, four original sparse score accents with state cadence, one relief, suppression and non-overlap. Native WAV import/mix, broader encounter priority and full music controls pending. Source MGS-23: original incoming ring definition and priority over score; native import and mix pending. Original short item_acquired cue registered in UI audio pipeline; native import/mix pending.",
+      "evidence": "The feedback generator defines 63 placeholder cues, including separate water splashes and four original works cues. The latter are registered in the content manifest. WAV generation checked. Native import, mix, ambience and voices pending. Material-dependent movement noise, bounded spatial footstep cue cadence, three original procedural cues and content manifest; native material/guard/audio verification outstanding. Adaptive source pass: shared radar/security read, four original sparse score accents with state cadence, one relief, suppression and non-overlap. Native WAV import/mix, broader encounter priority and full music controls pending. Source MGS-23: original incoming ring definition and priority over score; native import and mix pending. Original short item_acquired cue registered in UI audio pipeline; native import/mix pending. Shared encounter presentation priority now suppresses security score for existing Gunner/Kid, Hind, tank, Brad, local thermal and Duck trials, and running local escape drill; source adapter regression added. Native mix remains open.",
       "verification": "source_checked"
     },
     {
@@ -950,5 +950,106 @@
       "evidence": "Implemented life-zero modal, paused input, non-destructive reload and source-tested state; provisional original synthesized cue. Other failure triggers reserved, not wired; native tests and finished presentation pending. Front-end source flow: isolated title, confirmation and briefing, verified byte backup before New Game, separate practice slot through Transfer 047, Game Over return to title and safe retry. Native input/load/packaging and difficulty/settings pending. Source MGS-01/02: distinct loss-of-contact caption, bounded record and immediate Continue/Exit layout; native font, pause, VO and final animation pending.",
       "verification": "source_checked"
     }
-  ]
+  ],
+  "next_action_policy": {
+    "note": "Delivery status measures full acceptance; dispatch gate determines next action. Do not select a partially implemented work package merely because its status is partial. A source or native gate is not an instruction to rewrite existing mechanics.",
+    "gates": {
+      "BUILD": {
+        "gate": "native",
+        "action": "Run current UE5.9 diagnostic; fix first fatal compiler or linker error."
+      },
+      "SOURCE": {
+        "gate": "source",
+        "action": "Obtain exact private J2ME archive and witness SF-01–11; do not promote static hypotheses."
+      },
+      "INV": {
+        "gate": "native",
+        "action": "Verify implemented stock, selection, capture and transfer; generic ownership migration only if a concrete unsupported item requires it."
+      },
+      "RANK": {
+        "gate": "source",
+        "action": "Verify additional count-eligible prisoners and harm rules; test current five sites natively."
+      },
+      "CARDS": {
+        "gate": "source",
+        "action": "Cards 1–6 and numbered door system already implemented; verify Cards 7–8 and later door conditions before binding. Native acceptance for existing route."
+      },
+      "WEAPONS": {
+        "gate": "source",
+        "action": "Existing handgun/SMG/silencer and specialist stock implemented; verify unbound original weapon classes and required encounter use; test balance natively."
+      },
+      "TOOLS": {
+        "gate": "native",
+        "action": "Cigarettes, binoculars, box and existing tools implemented; test actual contexts, camera and concealment. No duplicate implementation."
+      },
+      "QA": {
+        "gate": "native",
+        "action": "Run keyboard/controller acceptance after clean engine build."
+      },
+      "PASS_BASELINE": {
+        "gate": "dependency",
+        "action": "Await successful native build, source evidence and major campaign acceptance."
+      },
+      "FAILURE": {
+        "gate": "source",
+        "action": "Life-depletion Game Over implemented; verify actual required-objective failure triggers before binding; native Continue/Exit acceptance."
+      },
+      "AUDIO": {
+        "gate": "native",
+        "action": "Security score now yields to all existing active encounter controllers; import, mix, VO and warning-priority acceptance in engine."
+      },
+      "CIN": {
+        "gate": "native",
+        "action": "Review current scripted and source-bound scenes in engine; source gate actual late narrative events."
+      },
+      "ART": {
+        "gate": "native",
+        "action": "Review procedural models and optional rig adapters in engine; commission or create final original rigs after fit/animation baseline."
+      },
+      "EGGS": {
+        "gate": "native",
+        "action": "One optional discovery source prototype implemented; test discovery and tone before adding more."
+      },
+      "PASS_NUANCE": {
+        "gate": "dependency",
+        "action": "Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes."
+      },
+      "PASS_UX": {
+        "gate": "dependency",
+        "action": "Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes."
+      },
+      "PASS_LEVEL": {
+        "gate": "dependency",
+        "action": "Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes."
+      },
+      "PASS_CIN": {
+        "gate": "dependency",
+        "action": "Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes."
+      },
+      "PASS_PACE": {
+        "gate": "dependency",
+        "action": "Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes."
+      },
+      "PASS_DRESS": {
+        "gate": "dependency",
+        "action": "Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes."
+      },
+      "PASS_UI": {
+        "gate": "dependency",
+        "action": "Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes."
+      },
+      "PASS_ART": {
+        "gate": "dependency",
+        "action": "Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes."
+      },
+      "PASS_SOUND": {
+        "gate": "dependency",
+        "action": "Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes."
+      },
+      "PASS_LIGHT": {
+        "gate": "dependency",
+        "action": "Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes."
+      }
+    }
+  }
 }
