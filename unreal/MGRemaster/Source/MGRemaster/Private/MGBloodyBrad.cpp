@@ -27,7 +27,7 @@ void AMGGrayFoxMission::CreateBradArena(){
         return A;
     };
     BradConsole=Station(Brad::Console);BradReserve=Station(Brad::Reserve);
-    Sign(FVector(48600,-820,Z+140),TEXT("OPTIONAL PAIRED TRIAL"));
+    Sign(FVector(48600,-820,Z+140),UsesAuthoredLateCards()?TEXT("PAIRED SECURITY / ACCESS 07"):TEXT("OPTIONAL PAIRED TRIAL"));
     Sign(FVector(48600,820,Z+140),TEXT("SPECIALIST STORE"));
     for(unsigned I=0;I<2;++I){
         const auto P=Brad::Unit[I];const auto R=Brad::Lane[I];
@@ -58,7 +58,7 @@ bool AMGGrayFoxMission::BradVisible(const AMGPlayerCharacter* Player,unsigned Un
         Player->GetActorLocation()+FVector(0,0,40),ECC_Visibility,Q)||Hit.GetActor()==Player;
 }
 FString AMGGrayFoxMission::BradStatus()const{
-    if(Brad::Done(BradProgress))return TEXT("PAIR COMPLETE / NO CAMPAIGN AWARD");
+    if(Brad::Done(BradProgress))return UsesAuthoredLateCards()?TEXT("PAIR CLEAR / ISSUE 07 EAST"):TEXT("PAIR COMPLETE / NO CAMPAIGN AWARD");
     if(!BradCycle.Active)return TEXT("STANDBY");
     const TCHAR* Lead=BradCycle.Lead==0?TEXT("N"):TEXT("S");
     const TCHAR* Target=BradCycle.Target(BradProgress)==0?TEXT("N"):TEXT("S");
@@ -120,7 +120,7 @@ bool AMGGrayFoxMission::InteractBrad(AMGPlayerCharacter* Player,bool Reserve){
     if(!BradReady()||!CanReach(Player,BradConsole,175.f)||!bLauncherOwned||E->GetLauncherRounds()<=0||!BradCycle.Begin(BradProgress,true)){
         Player->NotifyFeedback(TEXT("BRAD / CHECK SPECIALIST STORE OR TRIAL COMPLETE"),TEXT("denied"));return true;
     }
-    RefreshBrad();Player->NotifyFeedback(TEXT("OPTIONAL PAIR / WATCH SIGNAL THEN EXPOSED PARTNER"),TEXT("select"));return true;
+    RefreshBrad();Player->NotifyFeedback(TEXT("PAIR / WATCH SIGNAL THEN EXPOSED PARTNER"),TEXT("select"));return true;
 }
 bool AMGGrayFoxMission::TryBradContact(AMGPlayerCharacter* Player,AActor* Contact,bool Clear){
     auto* E=Player?Player->GetEquipment():nullptr;
@@ -139,6 +139,6 @@ bool AMGGrayFoxMission::TryBradContact(AMGPlayerCharacter* Player,AActor* Contac
     if(Result!=InventoryRules::AwardResult::Committed){
         Player->NotifyFeedback(TEXT("BRAD / STOCK AND CREDIT UNCHANGED / RETRY"),TEXT("denied"));return false;
     }
-    BradCycle.Committed(BradProgress);RefreshBrad();
-    Player->NotifyFeedback(Brad::Done(BradProgress)?TEXT("PAIR COMPLETE / NO CAMPAIGN AWARD"):TEXT("PANEL CREDIT / WATCH NEXT SIGNAL"),TEXT("impact"));return true;
+    BradCycle.Committed(BradProgress);RefreshBrad();RefreshDrainage();
+    Player->NotifyFeedback(Brad::Done(BradProgress)?(UsesAuthoredLateCards()?TEXT("PAIR CLEAR / ISSUE 07 EAST"):TEXT("PAIR COMPLETE / NO CAMPAIGN AWARD")):TEXT("PANEL CREDIT / WATCH NEXT SIGNAL"),TEXT("impact"));return true;
 }

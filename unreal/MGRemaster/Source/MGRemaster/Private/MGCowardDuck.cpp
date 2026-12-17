@@ -27,7 +27,7 @@ void AMGGrayFoxMission::CreateDuckArena(){
     DuckConsole=Station(Duck::Console);DuckReserve=Station(Duck::Reserve);
     DuckOpponent=Proxy(Duck::Target[0],true);
     for(auto P:Duck::Hostage)DuckHostages.Add(Proxy(P,false));
-    Sign(FVector(65000,0,Z+160),TEXT("DETENTION / OPTIONAL TRIAL"));
+    Sign(FVector(65000,0,Z+160),UsesAuthoredLateCards()?TEXT("DETENTION / ACCESS 08"):TEXT("DETENTION / OPTIONAL TRIAL"));
     Sign(FVector(65200,-820,Z+130),TEXT("START / RETRY"));
     Sign(FVector(65200,820,Z+130),TEXT("HANDGUN RESERVE"));
     Sign(FVector(65700,650,Z+135),TEXT("NORTH OBSERVATION"));
@@ -104,7 +104,7 @@ bool AMGGrayFoxMission::InteractDuck(AMGPlayerCharacter* Player,B2Drain::Use A){
     if(!Keycards::Commit(DuckProgress,Next,[&]{return SaveProgress(Player);})){
         Player->NotifyFeedback(TEXT("RELEASE NOT SAVED / RETRY"),TEXT("denied"));return true;
     }
-    RefreshDuck();Player->NotifyFeedback(TEXT("CONTACT RELEASED / NO CAMPAIGN AWARD"),TEXT("rescue"));return true;
+    RefreshDuck();RefreshDrainage();Player->NotifyFeedback(UsesAuthoredLateCards()&&Keycards::Owns(ValidLateCards(LateCardFlags|Keycards::Bit(8)),8)?TEXT("CONTACTS CLEAR / ISSUE 08 EAST"):TEXT("CONTACT RELEASED"),TEXT("rescue"));return true;
 }
 bool AMGGrayFoxMission::HandleDuckShot(AMGPlayerCharacter* Player,AActor* Contact){
     if(!Contact)return false;

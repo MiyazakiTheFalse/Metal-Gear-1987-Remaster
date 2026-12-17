@@ -22,6 +22,25 @@ int main(){
         }
         assert(!Owns(mask,7)&&!Owns(mask,8));
     }
+    for(unsigned raw=0;raw<256;++raw)for(unsigned context=0;context<16;++context){
+        const bool campaign=context&1,six=context&2,pair=context&4,contacts=context&8;
+        const auto valid=LateMask(raw,campaign,six,pair,contacts);
+        assert(LateMask(valid,campaign,six,pair,contacts)==valid);
+        assert(!Owns(valid,7)||(campaign&&six&&pair));
+        assert(!Owns(valid,8)||(Owns(valid,7)&&contacts));
+        assert(!Owns(FieldMask(false,campaign,true,true,true,true,true,six,valid),7));
+        for(int card=7;card<=8;++card){
+            unsigned state=valid;
+            const auto next=CollectLate(state,card,campaign,six,pair,contacts);
+            assert(!Commit(state,next,[]{return false;})&&state==valid);
+            assert(Commit(state,next,[]{return true;})==(next!=valid));
+            assert(state==next);
+            assert(!Commit(state,next,[]{return true;}));
+        }
+    }
+    static_assert(CollectLate(0,8,true,true,true,true)==0);
+    static_assert(CollectLate(0,7,true,true,true,true)==Bit(7));
+    static_assert(CollectLate(Bit(7),8,true,true,true,true)==(Bit(7)|Bit(8)));
     for(unsigned state=0;state<256;++state)for(int card=1;card<=8;++card){
         unsigned s=state,writes=0,next=state|Bit(card);
         assert(!Commit(s,next,[&]{++writes;return false;}));

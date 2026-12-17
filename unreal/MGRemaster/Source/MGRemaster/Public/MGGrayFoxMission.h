@@ -260,6 +260,13 @@ private:
     FireSector::Cycle ThermalCycle;
     Brad::Pair BradCycle;
     unsigned BradProgress=0;
+    unsigned LateCardFlags=0;
+    UPROPERTY(Transient) AStaticMeshActor* LateCardSeven=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* LateCardEight=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* LateDoorSeven=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* LateDoorEight=nullptr;
+    bool UsesAuthoredLateCards() const;
+    unsigned ValidLateCards(unsigned Raw) const;
     UPROPERTY(Transient) AStaticMeshActor* BradConsole=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* BradReserve=nullptr;
     UPROPERTY(Transient) TArray<AStaticMeshActor*> BradUnits;
