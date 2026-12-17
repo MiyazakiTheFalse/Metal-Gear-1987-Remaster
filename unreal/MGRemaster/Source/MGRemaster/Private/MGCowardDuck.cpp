@@ -8,6 +8,8 @@
 #include "Components/PointLightComponent.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/DamageType.h"
 
 void AMGGrayFoxMission::CreateDuckArena(){
     constexpr int Z=B2Drain::SecondZ;
@@ -48,7 +50,10 @@ FString AMGGrayFoxMission::DuckStatus()const{
     if(Duck::Has(DuckProgress,Duck::Victory))return FString::Printf(TEXT("CONTACTS RELEASED / %u OF 2"),unsigned(Duck::Has(DuckProgress,Duck::RescueA))+unsigned(Duck::Has(DuckProgress,Duck::RescueB)));
     if(DuckTrial.Failed)return TEXT("CONTACT HIT / RETURN TO START AND RETRY");
     if(!DuckTrial.Active)return TEXT("STANDBY / START AT WEST STATION");
-    return FString::Printf(TEXT("%u / 3   %s"),DuckTrial.Credits,DuckTrial.At==Duck::Phase::Covered?TEXT("WAIT / PROTECTED"):DuckTrial.At==Duck::Phase::North?TEXT("NORTH / CLEAR CONTACT ONLY"):TEXT("SOUTH / CLEAR CONTACT ONLY"));
+    const TCHAR* Cue=DuckTrial.At==Duck::Phase::Covered?TEXT("WAIT / PROTECTED"):
+        DuckTrial.PressureUsed?(DuckTrial.At==Duck::Phase::North?TEXT("NORTH / RECOVERY"):TEXT("SOUTH / RECOVERY")):
+        (DuckTrial.At==Duck::Phase::North?TEXT("NORTH / WARNING / COVER"):TEXT("SOUTH / WARNING / COVER"));
+    return FString::Printf(TEXT("%u / 3   %s"),DuckTrial.Credits,Cue);
 }
 FString AMGGrayFoxMission::DuckAimHint(const AActor* Contact)const{
     for(auto* H:DuckHostages)if(Contact&&Contact==H)return TEXT("PROTECTED CONTACT / DO NOT FIRE");
@@ -75,6 +80,18 @@ void AMGGrayFoxMission::TickDuck(float Dt,AMGPlayerCharacter* Player){
     const auto Before=DuckTrial.At;const bool Active=DuckTrial.Active,Failed=DuckTrial.Failed;
     DuckTrial.Step(Dt,Local);
     if(Before!=DuckTrial.At||Active!=DuckTrial.Active||Failed!=DuckTrial.Failed)RefreshDuck();
+    if(Local&&DuckTrial.PressureDue()){
+        // Trace after refreshing the actual opponent position. Protected proxies
+        // are not cover and cannot receive damage from the authored pulse.
+        FCollisionQueryParams Q(SCENE_QUERY_STAT(DuckPressureLOS),false,DuckOpponent);
+        for(auto* H:DuckHostages)if(IsValid(H))Q.AddIgnoredActor(H);
+        FHitResult Hit;
+        const bool Visible=!GetWorld()->LineTraceSingleByChannel(Hit,DuckOpponent->GetActorLocation()+FVector(0,0,40),
+            P+FVector(0,0,40),ECC_Visibility,Q)||Hit.GetActor()==Player;
+        const bool Pressure=DuckTrial.ConsumePressure(true,Visible);
+        RefreshDuck();
+        if(Pressure)UGameplayStatics::ApplyDamage(Player,Duck::PressureDamage,nullptr,this,UDamageType::StaticClass());
+    }
 }
 B2Drain::Use AMGGrayFoxMission::FocusedDuck(const AMGPlayerCharacter* Player)const{
     using B2Drain::Use;
@@ -97,7 +114,7 @@ bool AMGGrayFoxMission::InteractDuck(AMGPlayerCharacter* Player,B2Drain::Use A){
         const unsigned Next=DuckProgress|Duck::Ready;
         const bool Saved=Next==DuckProgress?SaveProgress(Player):Keycards::Commit(DuckProgress,Next,[&]{return SaveProgress(Player);});
         if(!Saved||!DuckTrial.Begin(DuckProgress,true)){Player->NotifyFeedback(TEXT("TRIAL NOT STARTED / CHECKPOINT OR STATE"),TEXT("denied"));return true;}
-        RefreshDuck();Player->NotifyFeedback(TEXT("PROTECT BOTH CONTACTS / WAIT FOR OPEN WINDOW"),TEXT("select"));return true;
+        RefreshDuck();Player->NotifyFeedback(TEXT("PROTECT CONTACTS / USE COVER DURING WARNING"),TEXT("select"));return true;
     }
     if(A!=Use::DuckRescueA&&A!=Use::DuckRescueB)return false;
     const unsigned Next=Duck::Rescue(DuckProgress,A==Use::DuckRescueA?0:1);

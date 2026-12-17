@@ -21,6 +21,29 @@ int main(){
         }
         assert(!t.Active);
     }
+    for(int hz:{30,60,120})for(bool visible:{false,true}){
+        Trial t;assert(t.Begin(Ready,true));
+        assert(!t.ConsumePressure(true,true));
+        for(int cycle=0;cycle<4;++cycle){
+            while(t.At==Phase::Covered)t.Step(1./hz,true);
+            double elapsed=0.;
+            while(!t.PressureDue()){assert(t.At!=Phase::Covered&&!t.ConsumePressure(true,true));t.Step(1./hz,true);elapsed+=1./hz;}
+            assert(elapsed>=WarningSeconds-1.e-6&&elapsed<=WarningSeconds+1./hz+1.e-6);
+            assert(!t.ConsumePressure(false,true)&&t.PressureDue());
+            assert(t.ConsumePressure(true,visible)==visible);
+            assert(t.PressureUsed&&!t.ConsumePressure(true,true));
+            assert(t.Credits==0&&!t.Failed);
+            while(t.At!=Phase::Covered){t.Step(1./hz,true);assert(!t.ConsumePressure(true,true));}
+        }
+        t.Step(.1,false);assert(!t.Active&&!t.PressureDue()&&!t.ConsumePressure(true,true));
+        assert(t.Begin(Ready,true)&&!t.PressureUsed);
+        while(t.At==Phase::Covered)t.Step(1./hz,true);
+        t.Apply(t.Hit(Contact::Opponent,true,true));
+        assert(t.Credits==1&&!t.PressureDue()&&!t.ConsumePressure(true,true));
+        while(t.At==Phase::Covered)t.Step(1./hz,true);
+        t.Apply(t.Hit(Contact::Hostage,true,true));
+        assert(t.Failed&&!t.PressureDue()&&!t.ConsumePressure(true,true));
+    }
     unsigned s=Ready;assert(Rescue(s,0)==s);
     assert(!Keycards::Commit(s,s|Victory,[]{return false;})&&s==Ready);
     assert(Keycards::Commit(s,s|Victory,[]{return true;}));
