@@ -3,7 +3,7 @@
 Primary external build target: UE5.9, as recorded in MGRemaster.uproject and the external build audit. Earlier 5.7 references are historical. The integrated campaign is source-only until a real Windows Editor build and playtest pass.
 
 ## Windows workflow
-Use a Visual Studio Developer PowerShell with Python, Rust MSVC and the Windows SDK available. Use the latest accepted stacked campaign head, not PR #16 or main while the finale stack is unmerged. The current source-verified gameplay baseline is PR #27, commit `94e1e0158b1f9eeaed4a1ec0b7fa3be3b4f9ea7c`. Fetch the current audit branch separately from local modifications. From the repository root, obtain the exact commit SHA of the revision you are testing (`git rev-parse HEAD`); verify it against the PR head and use a clean working tree. For the strict baseline diagnostic:
+Use a Visual Studio Developer PowerShell with Python, Rust MSVC and the Windows SDK available. Use the latest accepted stacked campaign head, not PR #16 or main while the finale stack is unmerged. The current source-verified integrated baseline is PR #28, commit `2cbbe9785f23d5237ef5e13c7e6af7d4f83fd849`. Fetch the current audit branch separately from local modifications. From the repository root, obtain the exact commit SHA of the revision you are testing (`git rev-parse HEAD`); verify it against the PR head and use a clean working tree. For the strict baseline diagnostic:
 
 ```powershell
 $Expected = git rev-parse HEAD

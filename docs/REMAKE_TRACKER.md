@@ -6,6 +6,8 @@ The [fix log](../data/fix_log.csv) is the issue-level record; see [triage rules]
 
 Follow Doctrine 000 for acceptance tests, evidence and compatible saves and controls. Reserve done for a packaged playtest with all dependencies complete.
 
+Reviewed source baseline: PR #28 at `2cbbe9785f23d5237ef5e13c7e6af7d4f83fd849` (CI 50131122080: success). Main remains at `551e98b2053661b0e36f7d2b8bfb175954ed1bc0`. Native build: not verified; native playthrough: not verified; packaged: not verified.
+
 | ID | Priority | Work | Status | Dependencies |
 |---|---|---|---|---|
 | BUILD | P0 | Compile current UE5.9 and fix actual errors | blocked | — |
@@ -52,9 +54,9 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 | ART | P2 | Snake and all boss character models, rig and animation | partial | BUILD |
 | AUDIO | P2 | Original VO, spatial sound and adaptive music | partial | BUILD |
 | MENU | P2 | Main menu, New Game/Continue/practice, difficulty, save UI | partial | BUILD |
-| EGGS | P3 | Optional discoveries and series homages | planned | FLOORS |
-| QA | P0 | Full first-act playtest and regression | blocked | BUILD |
-| PASS_BASELINE | P0 | Playable major implementation baseline for refinement passes | planned | BUILD, SOURCE, INV, RANK, CARDS, WEAPONS, TOOLS, GAS, CHARGES, FLOORS, INSERT, EARLY, MERC, CAPTURE, PRISON, GUNNER, TRACKER, BASEMENT, DOGS, SECURITY, DISGUISE, UTILITY, KID, MOVEMENT, CODEC, ROOF, HIND, DESERT1, TANK, DOZER, B2, FIRE, MADNAR, BRAD, TUNNELS, DESERT2, WATER, DUCK, TX55, FINAL, QA, FAILURE |
+| EGGS | P3 | Optional discoveries and series homages | partial | FLOORS |
+| QA | P0 | Full insertion-to-ending playtest and regression | blocked | BUILD |
+| PASS_BASELINE | P0 | Playable major implementation baseline for refinement passes | blocked | BUILD, SOURCE, INV, RANK, CARDS, WEAPONS, TOOLS, GAS, CHARGES, FLOORS, INSERT, EARLY, MERC, CAPTURE, PRISON, GUNNER, TRACKER, BASEMENT, DOGS, SECURITY, DISGUISE, UTILITY, KID, MOVEMENT, CODEC, ROOF, HIND, DESERT1, TANK, DOZER, B2, FIRE, MADNAR, BRAD, TUNNELS, DESERT2, WATER, DUCK, TX55, FINAL, QA, FAILURE |
 | PASS_NUANCE | P1 | Game design nuance pass (whole campaign) | planned | PASS_BASELINE |
 | PASS_UX | P1 | User experience pass (whole campaign) | planned | PASS_BASELINE |
 | PASS_LEVEL | P1 | Level design pass (whole campaign) | planned | PASS_BASELINE |
@@ -69,7 +71,7 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 
 ## Next-action register (not delivery status)
 
-Delivery status measures full acceptance; dispatch gate determines next action. Do not select a partially implemented work package merely because its status is partial. A source or native gate is not an instruction to rewrite existing mechanics. Separate implementation from fidelity/native acceptance: a documented, reversible authored adaptation may advance while original-edition verification is pending; never certify it as historical fact. Existing practice and saves remain protected.
+Delivery status measures full acceptance; dispatch gate determines next action. Do not select a partially implemented work package merely because its status is partial. A source or native gate is not an instruction to rewrite existing mechanics. Separate implementation from fidelity/native acceptance: a documented, reversible authored adaptation may advance while original-edition verification is pending; never certify it as historical fact. Existing practice and saves remain protected. Stage priorities are delivery categories; open P0 defects take precedence (see fix log). Dispatch sequence: BUILD and QA when native host is available; SOURCE when exact-edition playback is available; otherwise take independently implementable work, currently MENU title lookdev, without closing formal passes.
 
 | ID | Next gate | Specific remaining action |
 |---|---|---|
@@ -80,13 +82,46 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | CARDS | native | Authored Card 7/8 collection and numbered access implemented; native geometry, save, return and legacy recovery acceptance; compare exact-edition acquisition independently. |
 | WEAPONS | source | Shared specialist recovery and durable thermal encounter credits implemented; compare unbound original weapon classes and their distinct gameplay purpose before adding new stock; native combat and checkpoint acceptance. |
 | TOOLS | native | Cigarettes, binoculars, box and existing tools implemented; test actual contexts, camera and concealment. No duplicate implementation. |
+| GAS | native | Test mask acquisition, both airlocks, exposure, isolation, optional ration and capture restore; native fog/audio. |
+| CHARGES | source | Verify distinct original abstract game-tool roles not yet bound; no duplicate stock; native test existing breach, mine and specialist transactions. |
+| FLOORS | native | Traverse every actual lift, floor and reverse route, including Bell House and B2; measure clearance and saved-floor recovery. |
+| INSERT | native | Test insertion skip parity, supply truck choices, first patrol sightlines and coastal material/lighting benchmark. |
+| EARLY | native | Test both early numbered gates, optional gas/loft/intel branches and capture at minimum stock. |
+| MERC | native | Test four-guard store, temporary restraint, retreat/bypass, durable silencer and mixed approaches. |
+| CAPTURE | native | Verify actual confiscation/snapshot, scene and skip parity, restore and no arbitrary grant. |
+| PRISON | native | Test audible wall evidence, both breaches, Fox rescue and safe return; review reaction performance. |
+| GUNNER | native | Test unarmed/small-arms alternatives where available, pressure/recovery, empty stock and durable gear recovery; compare original timing separately. |
+| TRACKER | native | Test unwanted transmitter acquisition, local CCTV sensitivity, discard rollback and legacy isolation. |
+| BASEMENT | native | Test kennel avoidance, blast suit store, uniform and optional service-return route; original spiral layout separate. |
+| DOGS | native | Test rest, movement evidence, occlusion, pursuit recovery and handler/rig presentation. |
+| SECURITY | native | Test evidence priorities, ordinary patrols, reporting, camera and body discovery, difficulty and recovery across floors. |
+| DISGUISE | native | Test attire privacy, interrupted change and B2 re-entry inspection with safe egress. |
+| UTILITY | native | Test power/infrared, service loop, hazard, floor-local sound and supplies. |
+| KID | native | Test four-counter encounter, alternative weapons, reserve and chute unlock on both approaches. |
+| MOVEMENT | native | Test stance, roll, prone, cover, restraint and controller input/camera; refine animation from observed defects. |
+| CODEC | native | Test paired registered calls, optional offers, earned briefing, final silence, timer and no-radio progression; original dialogue separate. |
+| ROOF | native | Test wind, bridge, suit, detector, selected parachute and return landing; original sequence separate. |
+| HIND | native | Test distinct rooftop encounter, durable specialist credits, reserve and retreat; source placement separate. |
+| DESERT1 | native | Test detector, vehicle supplies, tank approach and return; actual original topology separate. |
+| TANK | native | Test vehicle pressure, game-tool reserve, saved victory and B2 admission. |
+| DOZER | native | Test machine movement, safe bays, optional hold, rooftop Card 5 and both lift directions. |
+| B2 | source | Verify original impostor event, antenna and late story; native test existing Card 6 route and factual note. Do not invent an extra mandatory gate. |
+| FIRE | native | Test optional thermal encounter, four saved panel credits, dry-edge bypass, reserve and reload; original consequence separate. |
+| MADNAR | native | Test earned request, Ellen release, report, both return routes and no-radio TX-55 briefing; original story separate. |
+| BRAD | native | Test paired credits, reserve and independent Card 7 pickup in campaign; practice optional; original roster/tool separate. |
+| TUNNELS | source | Verify original dark passage, flashlight and armour roles; native test existing two-way earned service shortcut; no duplicate route. |
+| DESERT2 | source | Verify original poison/antidote and false-order/topology; native test existing optional compass and both return paths behind Card 7. |
+| WATER | native | Test optional air kit, both dry edges, oxygen, wet/dry restore and gear switching; true swimming/source geometry remain open. |
+| DUCK | native | Test protected contacts, clean victory and both releases, Card 8 pickup, rollback and practice isolation; missing final opponent rig/pressure and original roster separate. |
+| TX55 | native | Test earned briefing/Card 8, all observation orders, explicit durable disable, actual presentation and reload; original sabotage separately. |
+| FINAL | native | Test refusal, confrontation, protected countdown retry, both extraction routes, committed report and title; finish rig/credits/audio and compare original separately. |
 | CIN | native | Review current scripted and source-bound scenes in engine; source gate actual late narrative events. |
 | ART | native | First-act source lookdev candidates span coast, B1, prison, Tideworks and Gunner. Verify shader import, actual cameras, readability, rigs, performance and captures before wider visual propagation; continue original title asset/scene work under MENU. |
 | AUDIO | native | Original title study, independent score/ring/interface cue controls implemented; native import, loop/mix, world-space mix, VO and warning-priority acceptance remain. |
 | MENU | implementation | Original illustrated title, custom lettering and score source-integrated; native texture import/capture and isolated 3D title lookdev/transition benchmark next. |
 | EGGS | native | One optional discovery source prototype implemented; test discovery and tone before adding more. |
-| QA | native | Run keyboard/controller acceptance after clean engine build. |
-| PASS_BASELINE | dependency | Authored progression reaches final report at source level; run native build and complete the s01–s17 checkpoint/route acceptance matrix, with source comparison separate. |
+| QA | native | Run s01–s17 keyboard/controller acceptance through final report and title after clean UE5.9 build; record failures, both routes and slot integrity. |
+| PASS_BASELINE | dependency | Blocked on native build and s01–s17 playable authored-route acceptance; track original-edition fidelity independently, not as a reason to rewrite implemented mechanics. |
 | PASS_NUANCE | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
 | PASS_UX | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
 | PASS_LEVEL | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |

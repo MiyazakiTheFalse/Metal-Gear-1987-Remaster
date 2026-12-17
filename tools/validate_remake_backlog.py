@@ -30,8 +30,10 @@ def validate(data):
     policy = data["next_action_policy"]
     assert policy["note"]
     gates = policy["gates"]
-    assert set(gates) <= ids
-    assert all(item["id"] in gates for item in items if item["priority"] in ("P0", "P1"))
+    assert set(gates) == ids, "Every work package requires a next-action gate"
+    baseline = data["reviewed_baseline"]
+    assert baseline["source_result"] == "success" and len(baseline["revision"]) == 40
+    assert baseline["native_build"] == "not verified" or baseline["native_build"] == "verified"
     for key, entry in gates.items():
         assert entry["gate"] in ("native", "source", "dependency", "implementation"), key
         assert entry["action"].strip(), key
@@ -61,6 +63,9 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 | ID | Priority | Work | Status | Dependencies |
 |---|---|---|---|---|
 """
+    baseline = data["reviewed_baseline"]
+    intro = intro.replace("| ID | Priority | Work | Status | Dependencies |", 
+        f"Reviewed source baseline: PR #{baseline['pr']} at `{baseline['revision']}` (CI {baseline['source_run']}: {baseline['source_result']}). Main remains at `{baseline['main_revision']}`. Native build: {baseline['native_build']}; native playthrough: {baseline['native_playthrough']}; packaged: {baseline['packaged']}.\n\n| ID | Priority | Work | Status | Dependencies |")
     rows = ["| {id} | {priority} | {title} | {status} | {deps} |".format(
         **item, deps=", ".join(item["depends"]) or "—") for item in data["items"]]
     dispatch = "\n\n## Next-action register (not delivery status)\n\n" + data["next_action_policy"]["note"] + "\n\n| ID | Next gate | Specific remaining action |\n|---|---|---|\n"

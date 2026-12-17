@@ -161,7 +161,7 @@
       "next": "Supplier and source weapon audit, then paired greybox and economy model.",
       "implementation": {
         "status": "partial_source_prototype",
-        "scope": "2F paired security arena and explicitly optional trial, durable separate credits, local existing specialist store; no canonical reward",
+        "scope": "Paired encounter with separate durable credits and reserve; authored campaign victory permits independent Card 7 pickup and east shutter; practice optional; no canonical award claim",
         "paths": [
           "unreal/MGRemaster/Source/MGRemaster/Public/MGBloodyBradRules.h",
           "unreal/MGRemaster/Source/MGRemaster/Private/MGBloodyBrad.cpp",
@@ -169,7 +169,7 @@
           "tools/test_b2_drainage.cpp",
           "docs/BLOODY_BRAD_PAIR.md"
         ],
-        "next": "Verify edition-specific weapon, pair identity, resistance supplier and Card 7 location; native tune room, phase readability and actor presentation before binding canonical consequence."
+        "next": "Test paired credits, reserve and independent Card 7 pickup in campaign; practice optional; original roster/tool separate."
       }
     },
     {
@@ -210,8 +210,6 @@
           "tools/test_late_contacts.cpp",
           "tools/test_b2_drainage.cpp",
           "docs/MADNAR_ELLEN_CONTACTS.md",
-          "tools/test_late_contacts.cpp",
-          "tools/test_b2_drainage.cpp",
           "tools/validate_campaign_balance.py",
           "docs/B1_B2_SERVICE_LINK.md"
         ],
@@ -247,7 +245,7 @@
       "next": "Source map trace and comparative navigation study; greybox distinct landmarks.",
       "implementation": {
         "status": "partial_source_prototype",
-        "scope": "Optional survey extension, compass and earned landmark notes; no poison, oxygen, canonical order or mandatory B3 access",
+        "scope": "Authored Card 7 gates eastern route; optional compass and earned landmark notes; two return paths; poison, antidote and original topology unbound",
         "paths": [
           "unreal/MGRemaster/Source/MGRemaster/Public/MGDesertTwoRules.h",
           "unreal/MGRemaster/Source/MGRemaster/Private/MGDesertTwo.cpp",
@@ -328,7 +326,7 @@
       "next": "Verify hostage count, card and dialogue; prototype line-of-sight cases before actor.",
       "implementation": {
         "status": "partial_source_prototype",
-        "scope": "Optional dry trial; two provisional protected contacts, actual muzzle contact, separate durable victory/release; no opponent attacks or canonical reward",
+        "scope": "Two provisional protected contacts, clean victory and separate releases; authored campaign permits Card 8 pickup after both releases; practice optional; final opponent attacks and canonical reward unverified",
         "paths": [
           "unreal/MGRemaster/Source/MGRemaster/Public/MGCowardDuckRules.h",
           "unreal/MGRemaster/Source/MGRemaster/Private/MGCowardDuck.cpp",
@@ -336,7 +334,7 @@
           "tools/test_b2_drainage.cpp",
           "docs/COWARD_DUCK_TRIAL.md"
         ],
-        "next": "Verify original roster, weapon and Card 8/escape intel; native test sightlines, animation and opponent pressure."
+        "next": "Test protected contacts, clean victory and both releases, Card 8 pickup, rollback and practice isolation; missing final opponent rig/pressure and original roster separate."
       }
     },
     {
@@ -379,7 +377,7 @@
           "unreal/MGRemaster/Source/MGRemaster/Public/MGTX55SurveyRules.h",
           "unreal/MGRemaster/Source/MGRemaster/Private/MGTX55Survey.cpp"
         ],
-        "next": "Native-test observation and outcome, actual scale and cues; compare original sequence independently; integrate final confrontation and real escape as separate authored dependencies."
+        "next": "Test earned briefing/Card 8, all observation orders, explicit durable disable, actual presentation and reload; original sabotage separately."
       }
     },
     {
