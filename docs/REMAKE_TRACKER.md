@@ -97,6 +97,6 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | PASS_ART | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
 | PASS_SOUND | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
 | PASS_LIGHT | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
-| FAILURE | source | Life-depletion Game Over implemented; verify actual required-objective failure triggers before binding; native Continue/Exit acceptance. |
+| FAILURE | source | Life-depletion and authored campaign escape expiry Game Over implemented; verify original required-hostage and escape rules independently; native Continue/Exit and final report acceptance. |
 
 For subsequent passes update the JSON and regenerate this view with `python tools/validate_remake_backlog.py --write`. Run the validator without flags to verify the view. Source-only testing is not UE playtesting.
