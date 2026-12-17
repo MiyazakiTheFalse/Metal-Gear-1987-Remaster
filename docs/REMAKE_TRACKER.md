@@ -76,7 +76,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | BUILD | native | Run current UE5.9 diagnostic; fix first fatal compiler or linker error. |
 | SOURCE | source | Exact private archive recovered and SF-01–11 static candidates matched; witness gameplay and checkpoint cases; do not promote static hypotheses. |
 | INV | native | Verify implemented stock, selection, capture and transfer; generic ownership migration only if a concrete unsupported item requires it. |
-| RANK | implementation | Ten authored eligible sites now support Class 3; design five further credible optional rescue opportunities in later sectors for Class 4, and native-test the current roster and exact-edition comparison. |
+| RANK | native | Fifteen authored eligible sites support Class 4; native-test all routes, clue comprehension, rank changes, harm, checkpoint rollback and practice isolation; compare exact-edition roster independently. |
 | CARDS | native | Authored Card 7/8 collection and numbered access implemented; native geometry, save, return and legacy recovery acceptance; compare exact-edition acquisition independently. |
 | WEAPONS | source | Existing handgun/SMG/silencer and specialist stock implemented; verify unbound original weapon classes and required encounter use; test balance natively. |
 | TOOLS | native | Cigarettes, binoculars, box and existing tools implemented; test actual contexts, camera and concealment. No duplicate implementation. |

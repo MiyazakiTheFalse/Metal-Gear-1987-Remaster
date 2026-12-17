@@ -359,9 +359,17 @@ void AMGGrayFoxMission::BeginPlay()
                 TankGame::RestoreProgress(Landed,Landed&&Save->bGameMinesOwned,Save->TankProgress)>=TankGame::Goals,
                 Annex3::Has(Save->AnnexProgress,Annex3::Uniform),Save->bB2Admitted);
             const unsigned Works=B2Drain::Restore(Save->B2Works,Admitted,RoofJourney::Has(Roof,RoofJourney::AtCourt));
+            // Late card ownership is independently reconstructed before rank;
+            // specialist ownership does not depend on its rank-bounded stock.
+            const bool Six=B2Drain::Has(Works,B2Drain::Six);
+            const unsigned Pair=Brad::Restore(Save->BradProgress,Admitted&&Six&&
+                UpperWing::Has(Save->UpperProgress,UpperWing::KidDefeated)&&Save->bLauncherOwned);
+            const unsigned Detention=Duck::Restore(Save->DuckProgress,Admitted,Works);
+            const unsigned LateCards=Keycards::LateMask(Save->LateCardFlags,OpeningProvenance&&Admitted&&!Practice,
+                Six,Brad::Done(Pair),Duck::Has(Detention,Duck::Victory)&&Duck::Has(Detention,Duck::RescueA)&&Duck::Has(Detention,Duck::RescueB));
             Rescue=RescueRank::Restore(Save->RescuedPrisoners,Save->HarmedPrisoners,
                 RescueRank::AllowedMask(OpeningProvenance,UpperUnlocked,Admitted&&!Practice,
-                    B2Drain::Has(Works,B2Drain::Card),B2Drain::Has(Works,B2Drain::Six)));
+                    B2Drain::Has(Works,B2Drain::Card),Six,Keycards::Owns(LateCards,7),Keycards::Owns(LateCards,8)));
         }
         if(!Legacy&&Save->SchemaVersion==2&&Save->bOpeningCampaign&&Opening::Valid(Save->OpeningProgress)){
             const bool PreCapture=F==0&&R==0&&Save->AnnexProgress==0&&Save->UpperProgress==0;
@@ -639,9 +647,6 @@ bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedH
     const bool AtCourt=RoofJourney::Has(Save->RoofJourneyState,RoofJourney::AtCourt);
     Save->B2Works=B2Drain::Restore(WorksProgress,Save->bB2Admitted,AtCourt);
     if(Save->B2Works!=WorksProgress)return false;
-    const auto RankAllowed=RescueRank::AllowedMask(bOpeningCampaign,Annex3::LandingOpen(AnnexProgress),Save->bB2Admitted&&UsesAuthoredLateCards(),
-        B2Drain::Has(Save->B2Works,B2Drain::Card),B2Drain::Has(Save->B2Works,B2Drain::Six));
-    if(!Rescue.Valid()||((Rescue.Rescued|Rescue.Harmed)&~RankAllowed))return false;
     Save->LateContacts=LateContact::Restore(LateContacts,Save->bB2Admitted,Save->B2Works);
     if(Save->LateContacts!=LateContacts)return false;
     Save->BradProgress=Brad::Restore(BradProgress,Save->bB2Admitted&&Save->bLauncherOwned&&B2Drain::Has(Save->B2Works,B2Drain::Six));
@@ -654,6 +659,10 @@ bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedH
     if(Save->DuckProgress!=DuckProgress)return false;
     Save->LateCardFlags=ValidLateCards(LateCardFlags);
     if(Save->LateCardFlags!=LateCardFlags)return false;
+    const auto RankAllowed=RescueRank::AllowedMask(bOpeningCampaign,Annex3::LandingOpen(AnnexProgress),Save->bB2Admitted&&UsesAuthoredLateCards(),
+        B2Drain::Has(Save->B2Works,B2Drain::Card),B2Drain::Has(Save->B2Works,B2Drain::Six),
+        Keycards::Owns(Save->LateCardFlags,7),Keycards::Owns(Save->LateCardFlags,8));
+    if(!Rescue.Valid()||((Rescue.Rescued|Rescue.Harmed)&~RankAllowed))return false;
     Save->TX55Progress=TX55::Restore(TX55Progress,Save->bB2Admitted,Save->B2Works);
     if(Save->TX55Progress!=TX55Progress)return false;
     Save->EscapeRehearsalProgress=EscapeRehearsal::Restore(EscapeRehearsalProgress,Save->bB2Admitted,Save->B2Works);
