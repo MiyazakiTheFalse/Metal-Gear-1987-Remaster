@@ -71,7 +71,7 @@ Reviewed source baseline: PR #28 at `2cbbe9785f23d5237ef5e13c7e6af7d4f83fd849` (
 
 ## Next-action register (not delivery status)
 
-Delivery status measures full acceptance; dispatch gate determines next action. Do not select a partially implemented work package merely because its status is partial. A source or native gate is not an instruction to rewrite existing mechanics. Separate implementation from fidelity/native acceptance: a documented, reversible authored adaptation may advance while original-edition verification is pending; never certify it as historical fact. Existing practice and saves remain protected. Stage priorities are delivery categories; open P0 defects take precedence (see fix log). Dispatch sequence: BUILD and QA when native host is available; SOURCE when exact-edition playback is available; otherwise take independently implementable work, currently MENU title lookdev, without closing formal passes.
+Delivery status measures full acceptance; dispatch gate determines next action. Do not select a partially implemented work package merely because its status is partial. A source or native gate is not an instruction to rewrite existing mechanics. Separate implementation from fidelity/native acceptance: a documented, reversible authored adaptation may advance while original-edition verification is pending; never certify it as historical fact. Existing practice and saves remain protected. Stage priorities are delivery categories; open P0 defects take precedence (see fix log). Dispatch sequence: BUILD and QA when native host is available; SOURCE when exact-edition playback is available; otherwise take independently implementable work identified by a concrete design/implementation gap; title depth lookdev now awaits native benchmark. Do not repeat an implemented package or close formal passes.
 
 | ID | Next gate | Specific remaining action |
 |---|---|---|
@@ -118,7 +118,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | CIN | native | Review current scripted and source-bound scenes in engine; source gate actual late narrative events. |
 | ART | native | First-act source lookdev candidates span coast, B1, prison, Tideworks and Gunner. Verify shader import, actual cameras, readability, rigs, performance and captures before wider visual propagation; continue original title asset/scene work under MENU. |
 | AUDIO | native | Original title study, independent score/ring/interface cue controls implemented; native import, loop/mix, world-space mix, VO and warning-priority acceptance remain. |
-| MENU | implementation | Original illustrated title, custom lettering and score source-integrated; native texture import/capture and isolated 3D title lookdev/transition benchmark next. |
+| MENU | native | Original title illustration, wordmark, score and independent near/far depth planes source-integrated; native texture import, compositing, reduced-motion capture and frame-time benchmark before 3D title lookdev or further visual propagation. |
 | EGGS | native | One optional discovery source prototype implemented; test discovery and tone before adding more. |
 | QA | native | Run s01–s17 keyboard/controller acceptance through final report and title after clean UE5.9 build; record failures, both routes and slot integrity. |
 | PASS_BASELINE | dependency | Blocked on native build and s01–s17 playable authored-route acceptance; track original-edition fidelity independently, not as a reason to rewrite implemented mechanics. |

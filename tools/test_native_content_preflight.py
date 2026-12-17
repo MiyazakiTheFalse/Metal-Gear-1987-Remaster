@@ -73,9 +73,12 @@ class NativeContentPreflight(unittest.TestCase):
                 for row in range(height):
                     self.assertEqual(raw[row*stride],0)
                     alpha.update(raw[row*stride+4:(row+1)*stride:4])
-                if path.stem=="intrude_wordmark":
+                if path.stem in {"intrude_wordmark","outer_heaven_depth_near"}:
                     self.assertEqual(alpha,{0,255})
                     self.assertGreater(raw.count(bytes([255])),1000)
+                    if path.stem=="outer_heaven_depth_near":
+                        self.assertEqual(raw[4],0) # transparent upper left
+                        self.assertEqual(raw[(height-1)*stride+(width//2)*4+4],255) # foreground reaches bottom
                 else:
                     self.assertEqual(alpha,{255})
                     self.assertGreater(len(set(raw)),20)

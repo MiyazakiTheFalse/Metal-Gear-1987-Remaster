@@ -529,6 +529,18 @@
       "type": "Texture2D",
       "extension": ".uasset",
       "module": "title_art"
+    },
+    {
+      "package": "/Game/Title/outer_heaven_depth_far",
+      "type": "Texture2D",
+      "extension": ".uasset",
+      "module": "title_art"
+    },
+    {
+      "package": "/Game/Title/outer_heaven_depth_near",
+      "type": "Texture2D",
+      "extension": ".uasset",
+      "module": "title_art"
     }
   ],
   "optional": {

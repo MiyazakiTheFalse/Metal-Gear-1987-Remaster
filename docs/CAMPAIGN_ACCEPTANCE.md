@@ -59,3 +59,5 @@ Doctrine 000/024/025/026; specialist 005/009/010/018/019/021; MGS-01/13/17/27; R
 ## P0 native baseline evidence handoff
 
 Source CI for PR #27 passed (50130321638). Use the current integrated head, not the earlier PR #16 checkout. Run the strict diagnostic with the full expected commit SHA and a clean tree. Keep JSON, full console and fresh UBT log; a `baseline_build_candidate` is only compilation evidence. Then prepare complete native content, record the actual revision and input device, and traverse s01–s17 from clean New Game through final report and title. Retain first failing step, save slot, reproduction and screenshot/log; repeat the affected route after a fix. No developer-only teleport or optional practice result substitutes for actual progression. No gameplay, visual or experiential pass is promoted here. Doctrine 000/024/025/026, 007/018/019, REV-ALL-UX/LEVEL/NUANCE.
+
+Title depth candidate: native-test full and missing-layer assets, alpha/overscan at target aspects, motion-off, menu/briefing/Continue latency, controller, and frame-time/texture memory on the actual integrated revision. No formal art or UX pass closure.

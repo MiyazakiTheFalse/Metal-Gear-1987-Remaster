@@ -156,20 +156,31 @@ void AMGPrototypeHUD::DrawHUD()
             bTitleTexturesChecked=true;
             TitleHero=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_hero.outer_heaven_hero"));
             TitleWordmark=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/intrude_wordmark.intrude_wordmark"));
+            TitleDepthFar=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_depth_far.outer_heaven_depth_far"));
+            TitleDepthNear=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_depth_near.outer_heaven_depth_near"));
         }
-        const auto Frame=VisualPresentation::Sample(GetWorld()?GetWorld()->GetRealTimeSeconds():0.,Player->GetPreferences().ReducedPresentationMotion);
+        const bool Reduced=Player->GetPreferences().ReducedPresentationMotion;
+        const auto Frame=VisualPresentation::Sample(GetWorld()?GetWorld()->GetRealTimeSeconds():0.,Reduced);
         if(Hero){
-            if(TitleHero){
+            if(TitleHero||(TitleDepthFar&&TitleDepthNear)){
                 const float X=Width*.53f,Y=Height*.09f,W=Width*.43f,H=Height*.80f;
                 // Preserve artwork proportions, crop centre instead of stretch.
                 const float Aspect=W/H, U=FMath::Min(1.f,Aspect),V=FMath::Min(1.f,1.f/Aspect);
-                DrawTexture(TitleHero,X,Y,W,H,(1.f-U)*.5f,(1.f-V)*.5f,U,V,FLinearColor::White,BLEND_Opaque);
+                const bool Depth=TitleDepthFar&&TitleDepthNear;
+                if(Depth){
+                    const auto Far=VisualPresentation::DepthCrop(Aspect,Frame,false,Reduced);
+                    DrawTexture(TitleDepthFar,X,Y,W,H,Far.U,Far.V,Far.W,Far.H,FLinearColor::White,BLEND_Opaque);
+                }else DrawTexture(TitleHero,X,Y,W,H,(1.f-U)*.5f,(1.f-V)*.5f,U,V,FLinearColor::White,BLEND_Opaque);
                 // Live atmospheric layer above the baked illustration; quiet,
                 // local light sweep, no actual patrol or objective information.
                 for(int I=0;I<7;++I)
                     DrawLine(X+W*.69f,Y+H*.30f,X+W*(.12f+.73f*Frame.Sweep+(I-3)*.008f),Y+H*.67f,
                         FLinearColor(.41f,.48f,.35f,.018f+.005f*(3-FMath::Abs(I-3))),1.5f*UiScale);
                 DrawRect(FLinearColor(.24f,.32f,.27f,.026f+.018f*Frame.Haze),X+W*.04f,Y+H*(.62f+Frame.Drift*.012f),W*.92f,H*.024f);
+                if(Depth){
+                    const auto Near=VisualPresentation::DepthCrop(Aspect,Frame,true,Reduced);
+                    DrawTexture(TitleDepthNear,X,Y,W,H,Near.U,Near.V,Near.W,Near.H,FLinearColor::White,BLEND_Translucent);
+                }
                 DrawRect(FLinearColor(.29f,.39f,.31f,.75f),X,Y,W*.17f,1.f*UiScale);
                 DrawRect(FLinearColor(.29f,.39f,.31f,.75f),X+W*.83f,Y+H,W*.17f,1.f*UiScale);
             }else DrawTitleArt(this,Width,Height,Frame);
