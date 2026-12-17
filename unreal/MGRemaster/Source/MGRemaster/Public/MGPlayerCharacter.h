@@ -58,6 +58,7 @@ public:
     bool IsGameOver()const{return FailureFlow.Active();}
     bool IsTitleScreen()const{return bTitleScreen;}
     const FrontEnd::Flow& GetTitleFlow()const{return TitleFlow;}
+    const FrontEnd::PauseFlow& GetPauseFlow()const{return PauseMenu;}
     void InitializeTitle();
     Difficulty::Mode GetCampaignDifficulty()const{return CampaignDifficulty;}
     void SetCampaignDifficulty(Difficulty::Mode Mode){CampaignDifficulty=Mode;}
@@ -206,6 +207,9 @@ private:
     int32 QualityPreset = 0;
     Failure::Flow FailureFlow;
     FrontEnd::Flow TitleFlow;
+    FrontEnd::PauseFlow PauseMenu;
+    void TogglePauseMenu();void PauseUp();void PauseDown();void PauseConfirm();
+    void ApplyPauseAction(FrontEnd::PauseAction Action);
     Difficulty::Mode CampaignDifficulty=Difficulty::Mode::Normal;
     Difficulty::Preferences Preferences;
     void LoadPreferences();void SavePreferences();

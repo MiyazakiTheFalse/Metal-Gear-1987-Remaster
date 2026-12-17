@@ -35,3 +35,5 @@ New Game selects difficulty before briefing. Options at title adjusts camera sen
 ## Public native-input preflight
 
 The public source gate now includes the full content dependency closure, asset dimensions, source reader synthetic checks and actual temporary synthesis/PCM validation of every required feedback cue. The diagnostic and content preparation entry points run the same native-input preflight before Rust/UBT or writing Unreal Content. No generated WAVs are retained by the tests. These checks cannot certify UE imports, UHT, linking, actual rendering or play. Exact-edition reader checks remain skipped without the private archive. Use the current PR revision and attach the diagnostic report plus complete console log; do not treat a source-gate result as a successful editor build.
+
+Normal deployment pause: Escape / controller Menu. Resume or explicitly confirm Return to Title (unsaved progress discarded, checkpoint preserved). Codec remains optional and nonpausing; equipment selection remains slow-time. Native pause/input testing required.

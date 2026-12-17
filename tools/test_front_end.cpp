@@ -39,6 +39,21 @@ int main(){
         assert(h*(L::Record+L::RecordRows*L::RecordStep)<h*L::Menu);
         assert(h*(L::Menu+L::MenuStep+L::MenuHeight)<h*L::Controls);
     }
+    for(int i=0;i<3;++i){
+        PauseFlow p;
+        assert(!p.Active()&&p.Confirm()==PauseAction::None&&p.Back()==PauseAction::None);
+        assert(p.Open()&&!p.Open()&&p.Selected==0);
+        assert(p.Confirm()==PauseAction::Resume);
+        p.Close();assert(!p.Active());
+        assert(p.Open());p.Move(1);assert(p.Selected==1);
+        assert(p.Confirm()==PauseAction::None&&p.At==PausePage::ConfirmExit);
+        p.Move(-1);assert(p.At==PausePage::ConfirmExit);
+        assert(p.Back()==PauseAction::None&&p.Selected==0&&p.At==PausePage::Menu);
+        p.Move(-1);assert(p.Confirm()==PauseAction::None);
+        assert(p.Confirm()==PauseAction::Exit&&p.At==PausePage::Leaving);
+        assert(p.Confirm()==PauseAction::None&&p.Back()==PauseAction::None);
+        p.Close();assert(!p.Active());
+    }
     using Difficulty::Mode;
     static_assert(Difficulty::Rules(Mode::Easy).Vision<Difficulty::Rules(Mode::Normal).Vision);
     static_assert(Difficulty::Rules(Mode::Hard).Hearing>Difficulty::Rules(Mode::Normal).Hearing);

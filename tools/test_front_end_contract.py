@@ -75,6 +75,27 @@ class FrontEndContract(unittest.TestCase):
         self.assertLess(feedback.index("SetFeedback"),feedback.index("Preferences.FeedbackGain()<=0.f"))
         self.assertIn("0.65f*Preferences.FeedbackGain()",feedback)
         self.assertIn("HasIncomingRadioOffer()",read("MGPrototypeHUD.cpp"))
+    def test_normal_pause_is_separate_from_failure_and_radio(self):
+        player=read("MGPlayerCharacter.cpp")
+        pause=player.split("void AMGPlayerCharacter::TogglePauseMenu()",1)[1].split("void AMGPlayerCharacter::PauseUp()",1)[0]
+        self.assertLess(pause.index("SetGamePaused(this,true)"),pause.index("PauseMenu.Open()"))
+        self.assertIn("IsGameOver()||bTitleScreen",pause)
+        self.assertIn("bOpeningCinematic||UGameplayStatics::IsGamePaused",pause)
+        self.assertIn("CloseEquipmentWindows()",pause)
+        self.assertIn("FireInputState.Release()",pause)
+        binding=player.split("void AMGPlayerCharacter::SetupPlayerInputComponent",1)[1].split("bool AMGPlayerCharacter::CanUseRoofTransfer",1)[0]
+        self.assertIn('BindAction("TitleConfirm",IE_Released,this,&AMGPlayerCharacter::PauseConfirm)',binding)
+        self.assertIn("PauseConfirmBinding.bExecuteWhenPaused=true",binding)
+        apply=player.split("void AMGPlayerCharacter::ApplyPauseAction(",1)[1]
+        self.assertLess(apply.index("SetGamePaused(this,false)"),apply.index("PauseMenu.Close()"))
+        self.assertIn('TEXT("Title")',apply)
+        for forbidden in ("SaveProgress(", "SaveGameToSlot(", "DeleteGameInSlot("):
+            self.assertNotIn(forbidden,apply)
+        codec=player.split("void AMGPlayerCharacter::ToggleCodec()",1)[1].split("\n}",1)[0]
+        self.assertIn("PauseMenu.Active()",codec)
+        hud=read("MGPrototypeHUD.cpp")
+        self.assertLess(hud.index("if(Player->IsGameOver())"),hud.index("if(Player->GetPauseFlow().Active())"))
+        self.assertIn("Unsaved progress will be lost.",hud)
     def test_difficulty_persists_and_preferences_are_independent(self):
         player=read("MGPlayerCharacter.cpp")
         mission=read("MGGrayFoxMission.cpp")

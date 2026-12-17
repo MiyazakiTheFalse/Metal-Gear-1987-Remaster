@@ -4,6 +4,28 @@ namespace FrontEnd {
 constexpr bool ShowTitle(bool title,bool fresh,bool resume,bool practice,bool capture,bool transfer,bool retry){
     return title||!(fresh||resume||practice||capture||transfer||retry);
 }
+// Normal pause is separate from slow equipment selection, the radio and
+// the terminal failure flow. The adapter owns the actual engine pause.
+enum class PausePage {Closed,Menu,ConfirmExit,Leaving};
+enum class PauseAction {None,Resume,Exit};
+struct PauseFlow{
+    PausePage At=PausePage::Closed;
+    int Selected=0;
+    bool Active()const{return At!=PausePage::Closed;}
+    bool Open(){if(Active())return false;At=PausePage::Menu;Selected=0;return true;}
+    void Move(int delta){if(delta&&At==PausePage::Menu)Selected=1-Selected;}
+    PauseAction Back(){
+        if(At==PausePage::ConfirmExit){At=PausePage::Menu;Selected=0;return PauseAction::None;}
+        return At==PausePage::Menu?PauseAction::Resume:PauseAction::None;
+    }
+    PauseAction Confirm(){
+        if(At==PausePage::ConfirmExit){At=PausePage::Leaving;return PauseAction::Exit;}
+        if(At!=PausePage::Menu)return PauseAction::None;
+        if(Selected==0)return PauseAction::Resume;
+        At=PausePage::ConfirmExit;return PauseAction::None;
+    }
+    void Close(){*this=PauseFlow{};}
+};
 enum class Slot {Empty,Readable,Unavailable};
 enum class Item {Continue,NewGame,Practice,Briefing,Options,Quit};
 enum class Page {Menu,ConfirmNew,Difficulty,Briefing,Options,ConfirmQuit};

@@ -182,6 +182,36 @@ void AMGPrototypeHUD::DrawHUD()
         Line(TEXT("Checkpoint data is preserved."),HudMuted,Left,Height*L::Preserved,.8f*UiScale,PanelW,Height*.05f);
         return;
     }
+    if(Player->GetPauseFlow().Active()){
+        const auto& Pause=Player->GetPauseFlow();
+        const float W=FMath::Min(Width-2*Margin,620.f*UiScale),X=(Width-W)*.5f;
+        DrawRect(FLinearColor(.012f,.024f,.025f,.94f),0,0,Width,Height);
+        auto Fit=[&](const FString& Text,const FLinearColor& Color,float Y,float Scale){
+            Scale*=UiScale;float TW=0.f,TH=0.f;GetTextSize(Text,TW,TH,nullptr,Scale);
+            if(TW>W-24.f*UiScale&&TW>0.f)Scale*=(W-24.f*UiScale)/TW;
+            DrawText(Text,Color,X+12.f*UiScale,Height*Y,nullptr,Scale,false);
+        };
+        DrawRect(HudGreen,X,Height*.24f,W,2.f*UiScale);
+        Fit(TEXT("OPERATION INTRUDE N313"),HudMuted,.17f,.9f);
+        Fit(TEXT("PAUSED"),HudGreen,.28f,2.4f);
+        if(Pause.At==FrontEnd::PausePage::ConfirmExit){
+            Fit(TEXT("RETURN TO TITLE?"),HudAmber,.46f,1.2f);
+            Fit(TEXT("Unsaved progress will be lost."),FLinearColor::White,.54f,.95f);
+            Fit(TEXT("Your existing checkpoint will be preserved."),HudMuted,.61f,.85f);
+            Fit(TEXT("ENTER / A: CONFIRM"),HudGreen,.76f,.9f);
+        }else{
+            for(int I=0;I<2;++I){
+                const float Y=.46f+I*.095f;
+                const bool Selected=Pause.Selected==I;
+                DrawRect(Selected?FLinearColor(.12f,.21f,.17f,1.f):HudPanel,X,Height*Y,W,Height*.085f);
+                if(Selected)DrawRect(HudGreen,X,Height*Y,4.f*UiScale,Height*.085f);
+                Fit(I==0?TEXT("RESUME"):TEXT("RETURN TO TITLE"),Selected?FLinearColor::White:HudMuted,Y+.018f,1.05f);
+            }
+            Fit(TEXT("UP / DOWN OR D-PAD  ENTER / A: SELECT"),HudMuted,.76f,.85f);
+        }
+        Fit(Pause.At==FrontEnd::PausePage::ConfirmExit?TEXT("ESC / MENU: CANCEL"):TEXT("ESC / MENU: RESUME"),HudGreen,.86f,.85f);
+        return;
+    }
     if(Mission&&Mission->IsOpeningIntro()){
         DrawRect(FLinearColor::Black,0,0,Width,Height*.13f);
         DrawRect(FLinearColor::Black,0,Height*.77f,Width,Height*.23f);

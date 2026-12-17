@@ -18,3 +18,7 @@ Portable state tests cover title/field route option combinations, selection, dis
 ## Difficulty and Options
 
 New Game now leads through difficulty selection before briefing deployment; Continue restores the saved profile rather than allowing a silent change. Options offers camera sensitivity, invert vertical look, incoming hint prompts and radar assist, saved independently in local user configuration. Up/down and Enter/A navigate/change; Escape/B returns. See Doctrine 018 for exact provisional profile and limitations. Earlier statement that difficulty/settings are entirely unimplemented is superseded.
+
+## Normal field pause — source implementation
+
+Escape or controller Menu opens a real engine pause during ordinary deployment; it does not turn Codec or inventory into a pause or compete with a cinematic/failure screen. Resume returns to the same live simulation. Return to title requires explicit confirmation and warns of unsaved progress; no checkpoint write/delete. Cancel pending equipment selection and held aim/fire/sprint so a release during pause cannot cause a stuck input. Confirm on release to avoid the same controller button becoming melee on resume. Existing posture and encounter state remain; freeze rather than reset timers. Escape/Menu cancels the exit confirmation or resumes. Native verification: input bindings, actual pause and resume during alert, evasion, hazards and timed escape, held triggers, controller A release, title/practice isolation and checkpoint byte preservation. No native acceptance claim.

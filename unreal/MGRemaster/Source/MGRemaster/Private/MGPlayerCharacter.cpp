@@ -146,7 +146,7 @@ void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void AMGPlayerCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if(IsGameOver()||bTitleScreen)return;
+    if(IsGameOver()||bTitleScreen||PauseMenu.Active())return;
     TickIncomingRadio(DeltaSeconds);
     TickAtmosphere(DeltaSeconds);
     if(bBinocularActive){
@@ -372,6 +372,15 @@ void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     FailureNavigateBinding.bExecuteWhenPaused=true;FailureNavigateBinding.bConsumeInput=false;
     auto& FailureConfirmBinding=Input->BindAction("FailureConfirm",IE_Pressed,this,&AMGPlayerCharacter::ConfirmGameOver);
     FailureConfirmBinding.bExecuteWhenPaused=true;FailureConfirmBinding.bConsumeInput=false;
+    auto& PauseToggleBinding=Input->BindAction("PauseMenu",IE_Pressed,this,&AMGPlayerCharacter::TogglePauseMenu);
+    PauseToggleBinding.bExecuteWhenPaused=true;
+    auto& PauseUpBinding=Input->BindAction("TitleUp",IE_Pressed,this,&AMGPlayerCharacter::PauseUp);
+    PauseUpBinding.bExecuteWhenPaused=true;PauseUpBinding.bConsumeInput=false;
+    auto& PauseDownBinding=Input->BindAction("TitleDown",IE_Pressed,this,&AMGPlayerCharacter::PauseDown);
+    PauseDownBinding.bExecuteWhenPaused=true;PauseDownBinding.bConsumeInput=false;
+    // Confirm on release so resuming with controller A cannot also punch.
+    auto& PauseConfirmBinding=Input->BindAction("TitleConfirm",IE_Released,this,&AMGPlayerCharacter::PauseConfirm);
+    PauseConfirmBinding.bExecuteWhenPaused=true;PauseConfirmBinding.bConsumeInput=false;
 }
 bool AMGPlayerCharacter::CanUseRoofTransfer() const
 {
@@ -1399,6 +1408,7 @@ void AMGPlayerCharacter::TitleConfirm(){
 }
 void AMGPlayerCharacter::BeginGameOver(Failure::Reason Reason){
     if(!GetWorld()||!FailureFlow.Start(Reason))return;
+    PauseMenu.Close();
     if(bBinocularActive)ExitBinoculars();
     if(bBoxRequested)ExitBox();
     Uniforms.Cancel();Evasion.Cancel();FireInputState.Release();
@@ -1510,7 +1520,7 @@ void AMGPlayerCharacter::ApplyMenuTimeState()
 
 void AMGPlayerCharacter::ToggleCodec()
 {
-    if(IsGameOver())return;
+    if(IsGameOver()||PauseMenu.Active())return;
     if(bBinocularActive)ExitBinoculars();
     if(bOpeningCinematic)return;
     if(Evasion.Running())return;
@@ -1631,4 +1641,42 @@ void AMGPlayerCharacter::ExitBinoculars(){
     bBinocularActive=false;
     BinocularCamera->Deactivate();FollowCamera->Activate();
     UpdateMovementState();
+}
+
+void AMGPlayerCharacter::TogglePauseMenu()
+{
+    if(!GetWorld()||IsGameOver()||bTitleScreen)return;
+    if(PauseMenu.Active()){ApplyPauseAction(PauseMenu.Back());return;}
+    // Do not compete with an authored camera handoff or another pause owner.
+    if(bOpeningCinematic||UGameplayStatics::IsGamePaused(this))return;
+    if(!UGameplayStatics::SetGamePaused(this,true))return;
+    PauseMenu.Open();
+    // A held input may be released while paused. Cancel only transient
+    // input/selection, never the encounter, posture, checkpoint or timer.
+    CloseEquipmentWindows();
+    FireInputState.Release();bAiming=false;bSprinting=false;
+    MoveForwardIntent=MoveRightIntent=0.f;CoverIntent=0.f;
+    ConsumeMovementInputVector();UpdateMovementState();
+    StopIncomingRadio();StopAtmosphere();
+    ApplyMenuTimeState();
+}
+void AMGPlayerCharacter::PauseUp(){if(PauseMenu.Active()&&!IsGameOver())PauseMenu.Move(-1);}
+void AMGPlayerCharacter::PauseDown(){if(PauseMenu.Active()&&!IsGameOver())PauseMenu.Move(1);}
+void AMGPlayerCharacter::PauseConfirm()
+{
+    if(PauseMenu.Active()&&!IsGameOver())ApplyPauseAction(PauseMenu.Confirm());
+}
+void AMGPlayerCharacter::ApplyPauseAction(FrontEnd::PauseAction Action)
+{
+    if(Action==FrontEnd::PauseAction::None||!PauseMenu.Active()||IsGameOver()||!GetWorld())return;
+    if(!UGameplayStatics::SetGamePaused(this,false)){
+        if(Action==FrontEnd::PauseAction::Exit)PauseMenu.At=FrontEnd::PausePage::ConfirmExit;
+        return;
+    }
+    PauseMenu.Close();
+    ApplyMenuTimeState();
+    if(Action==FrontEnd::PauseAction::Exit){
+        // Same protected title route as F10; no checkpoint mutation.
+        UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,TEXT("Title"));
+    }
 }
