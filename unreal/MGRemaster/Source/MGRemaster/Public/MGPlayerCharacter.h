@@ -56,6 +56,8 @@ public:
     StealthFeedback::Surface GetFootstepSurface() const;
     float GetHealth() const { return Health; }
     bool IsGameOver()const{return FailureFlow.Active();}
+    bool IsCampaignClearScreen()const{return bCampaignClearScreen;}
+    void BeginCampaignClear();
     bool IsTitleScreen()const{return bTitleScreen;}
     const FrontEnd::Flow& GetTitleFlow()const{return TitleFlow;}
     const FrontEnd::PauseFlow& GetPauseFlow()const{return PauseMenu;}
@@ -206,6 +208,7 @@ private:
     float ShoulderSign = 1.f;
     int32 QualityPreset = 0;
     Failure::Flow FailureFlow;
+    bool bCampaignClearScreen=false;
     FrontEnd::Flow TitleFlow;
     TWeakObjectPtr<UAudioComponent> TitleTheme;
     bool bTitleThemeUnavailable=false;

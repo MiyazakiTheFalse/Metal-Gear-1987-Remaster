@@ -37,3 +37,7 @@ The journal uses existing J / D-pad Up: open intelligence, advance through pages
 ## Optional escape drill result — source prototype
 
 A separate local rehearsal result uses only the actual committed practice run: confirmed north/south/both markers, active seconds and remaining seconds. It does not represent campaign results, total clear time, kills or rank. Results are not displayed before the existing completion save succeeds and detailed session timing is never invented on reload. The actual final dossier remains blocked pending source-verified campaign completion. MGS-17, REV-S17-UI/UX/PACE/CIN, FIX-043.
+
+## 17 December — authored final report
+
+Separate durable campaign extraction record is the sole gate for the completion screen. The short original text epilogue and report show TX-55 offline, successful extraction, route and active escape seconds, plus existing four scoped record lines (field time, class, sightings, camera alarms, reports, knockouts, guard defeats, rounds, rescued/harmed and optional kit). Discarded attempts excluded, partial history labelled, no universal kill/alert totals, rank grade or invented retries. Freeze record after commit; return to title using existing paused confirm binding without mutating save. Resume from completed checkpoint returns to report. No practice or expired run can open it. This is a source-level text epilogue, not final cinematography/credits or VO. Native validation and exact source ending comparison pending.

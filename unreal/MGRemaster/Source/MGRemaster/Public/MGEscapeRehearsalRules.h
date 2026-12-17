@@ -49,6 +49,12 @@ constexpr bool Local(double x,double y,double z){return x>=Start&&B2Drain::Secon
 constexpr unsigned Restore(unsigned s,bool admitted,unsigned works){
     return admitted&&B2Drain::Has(works,B2Drain::Card)&&B2Drain::Has(works,B2Drain::Six)&&!(s&~3u)&&Has(s,Ready)?s:0;
 }
+// Packed durable extraction: low two bits are confirmed routes; upper bits
+// are completed active milliseconds, rounded down. Zero is never a clear.
+constexpr unsigned MaxEscapeMs=100000;
+constexpr unsigned RestoreClear(unsigned raw,bool campaign,unsigned finalState){
+    return campaign&&FinalWon(finalState)&&(raw&3u)!=0&&(raw>>2)<MaxEscapeMs?raw:0u;
+}
 enum class State {Idle,Running,Expired,Abandoned,Finished};
 enum class Pressure{None,Normal,Urgent,Critical};
 struct Result{
@@ -85,6 +91,11 @@ struct Run{
     Result ReadResult()const{
         if(At!=State::Finished)return {};
         return {true,Routes&3u,Budget-Left,Left};
+    }
+    unsigned PrepareClear(bool campaign,unsigned finalState,bool local)const{
+        if(!campaign||!FinalWon(finalState)||!CanFinish(local)||!std::isfinite(Left)||Left>Budget)return 0;
+        const unsigned ms=static_cast<unsigned>((Budget-Left)*1000.);
+        return RestoreClear((ms<<2)|(Routes&3u),campaign,finalState);
     }
     // Only the successful owning checkpoint call site may request this.
     bool CommitFinish(){if(!CanFinish(true))return false;At=State::Finished;Paused=false;return true;}

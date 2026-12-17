@@ -44,5 +44,16 @@ int main(){
         Run south;assert(south.Begin(true,true)&&south.Mark(1,true)&&south.CommitFinish());assert(south.ReadResult().Routes==2);
         assert(!loaded.CommitFinish()&&!loaded.ReadResult().Available);
     }
+    for(unsigned raw=0;raw<400008;++raw)for(unsigned final=0;final<6;++final){
+        assert(RestoreClear(raw,false,final)==0);
+        assert(RestoreClear(raw,true,final)==(final==4&&(raw&3u)&&(raw>>2)<MaxEscapeMs?raw:0));
+    }
+    Run actual;assert(!actual.PrepareClear(true,4,true));assert(actual.Begin(true,true));
+    actual.Step(12.5,true,false);assert(actual.Mark(1,true));
+    assert(!actual.PrepareClear(false,4,true)&&!actual.PrepareClear(true,3,true)&&!actual.PrepareClear(true,4,false));
+    const unsigned clear=actual.PrepareClear(true,4,true);assert(clear==((12500u<<2)|2u));
+    unsigned durable=0;assert(!Keycards::Commit(durable,clear,[]{return false;})&&!durable&&actual.CanFinish(true));
+    assert(Keycards::Commit(durable,clear,[]{return true;}));assert(actual.CommitFinish()&&RestoreClear(durable,true,4)==clear);
+    Run expired;assert(expired.Begin(true,true)&&expired.Mark(0,true));expired.Step(Budget,true,false);assert(!expired.PrepareClear(true,4,true));
     static_assert(Local(73400,0,289)&&!Local(72999,0,289)&&!Local(73400,0,-11));
 }

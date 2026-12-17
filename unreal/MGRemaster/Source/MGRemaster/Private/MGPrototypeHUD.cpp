@@ -244,6 +244,28 @@ void AMGPrototypeHUD::DrawHUD()
         }
         return;
     }
+    if(Player->IsCampaignClearScreen()&&Mission&&Mission->IsCampaignCleared()){
+        const float W=FMath::Min(Width-2*Margin,760.f*UiScale),X=(Width-W)*.5f;
+        DrawRect(FLinearColor(.012f,.023f,.023f,1.f),0,0,Width,Height);
+        auto Fit=[&](const FString& Line,const FLinearColor& Color,float Y,float Size){
+            float TW=0,TH=0,S=Size*UiScale;GetTextSize(Line,TW,TH,nullptr,S);if(TW>W&&TW>0)S*=W/TW;
+            DrawText(Line,Color,X,Height*Y,nullptr,S,false);
+        };
+        Fit(TEXT("OPERATION INTRUDE N313 / FINAL REPORT"),HudMuted,.07f,.9f);
+        DrawRect(HudGreen,X,Height*.125f,W,2.f*UiScale);
+        Fit(TEXT("MISSION COMPLETE"),HudGreen,.17f,2.5f);
+        Fit(TEXT("TX-55 OFFLINE / OUTER HEAVEN ESCAPED"),FLinearColor::White,.31f,1.f);
+        Fit(TEXT("SNAKE: The mission is over. The questions aren't."),HudMuted,.36f,.9f);
+        const unsigned Clear=Mission->GetCampaignClear(),Routes=Clear&3u;
+        Fit(FString::Printf(TEXT("EXTRACTION / %s / %.1f ACTIVE SECONDS"),Routes==3?TEXT("BOTH ROUTES"):Routes==1?TEXT("NORTH ROUTE"):TEXT("SOUTH ROUTE"),double(Clear>>2)/1000.),HudGreen,.43f,1.f);
+        const auto Lines=Mission->GetMissionRecordLines();
+        for(int32 I=0;I<FMath::Min(4,Lines.Num());++I)Fit(Lines[I],FLinearColor::White,.50f+.045f*I,.86f);
+        Fit(TEXT("CHECKPOINT RECORD / DISCARDED ATTEMPTS EXCLUDED"),HudMuted,.70f,.8f);
+        DrawRect(HudPanel,X,Height*.78f,W,Height*.075f);
+        Fit(TEXT("ENTER / A   RETURN TO TITLE"),HudGreen,.80f,1.f);
+        Fit(TEXT("FINAL CHECKPOINT PRESERVED"),HudMuted,.90f,.8f);
+        return;
+    }
     if(Player->IsGameOver()){
         const auto& FailureState=Player->GetFailureFlow();
         const float PanelW=FMath::Min(Width-2*Margin,660.f*UiScale);
@@ -263,7 +285,7 @@ void AMGPrototypeHUD::DrawHUD()
             FailureState.Cause==Failure::Reason::RequiredHostage?TEXT("REQUIRED HOSTAGE LOST"):TEXT("ESCAPE WINDOW CLOSED");
         Line(Cause,FLinearColor::White,Left,Height*L::Cause,1.15f*UiScale,PanelW,Height*.045f);
         // Original caption; no recorded voice or forced wait.
-        Line(FailureState.Cause==Failure::Reason::Life?TEXT("BIG BOSS: Come in, Snake. I've lost your signal."):TEXT("HQ / OPERATION CONTACT LOST"),
+        Line(Mission&&Mission->IsTX55Disabled()?TEXT("SCHNEIDER: Snake? Come in."):FailureState.Cause==Failure::Reason::Life?TEXT("BIG BOSS: Come in, Snake. I've lost your signal."):TEXT("HQ / OPERATION CONTACT LOST"),
              HudGreen,Left,Height*L::Radio,.95f*UiScale,PanelW,Height*.05f);
         if(Mission){
             Line(TEXT("TRANSMISSION LOST / ATTEMPT RECORD"),HudMuted,Left,Height*.395f,.72f*UiScale,PanelW,Height*.027f);
@@ -799,10 +821,14 @@ void AMGPrototypeHUD::DrawHUD()
         }
         if(EscapeRehearsal::Local(Here.X,Here.Y,Here.Z)&&Mission->IsFinalCampaignArea()){
             const float X=Width*.24f,Y=Height*.035f,W=Width*.52f;
-            DrawRect(HudPanel,X,Y,W,44.f*UiScale);
-            DrawText(Mission->IsFinalConfrontationActive()?TEXT("BIG BOSS"):TEXT("EAST SERVICE PASSAGE"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.8f*UiScale,false);
+            const auto& Run=Mission->GetCampaignEscapeRun();const bool Active=Run.At==EscapeRehearsal::State::Running;
+            DrawRect(HudPanel,X,Y,W,(Active?64.f:44.f)*UiScale);
+            DrawText(Active?TEXT("ESCAPE / EXTRACTION"):Mission->IsFinalConfrontationActive()?TEXT("BIG BOSS"):TEXT("EAST SERVICE PASSAGE"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.8f*UiScale,false);
             const FString Line=Mission->FinalStatus();float TW=0,TH=0,S=.72f*UiScale;GetTextSize(Line,TW,TH,nullptr,S);if(TW>W-16*UiScale&&TW>0)S*= (W-16*UiScale)/TW;
             DrawText(Line,FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,S,false);
+            if(Active){const auto P=Run.ReadPressure();const auto Tint=P==EscapeRehearsal::Pressure::Critical?HudRed:P==EscapeRehearsal::Pressure::Urgent?HudAmber:HudGreen;
+                DrawBar(this,X+8*UiScale,Y+43*UiScale,W-16*UiScale,4*UiScale,float(Run.Left/EscapeRehearsal::Budget),Tint);
+                DrawText(Run.Paused?TEXT("CLOCK PAUSED"):P==EscapeRehearsal::Pressure::Critical?TEXT("CRITICAL TIME"):P==EscapeRehearsal::Pressure::Urgent?TEXT("TIME LOW"):TEXT("CLOCK RUNNING"),Tint,X+8*UiScale,Y+49*UiScale,nullptr,.64f*UiScale,false);}
         }else if(EscapeRehearsal::Local(Here.X,Here.Y,Here.Z)){
             using namespace EscapeRehearsal;
             const auto& Run=Mission->GetEscapePracticeRun();

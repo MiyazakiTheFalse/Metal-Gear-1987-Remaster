@@ -39,7 +39,7 @@ class MissionRecordContract(unittest.TestCase):
         self.assertIn('TEXT("PRACTICE")',mission)
     def test_rehearsal_results_are_not_campaign_completion(self):
         practice=private("MGEscapeRehearsal.cpp")
-        finish=practice.split("if(A!=Use::EscapeFinish)",1)[1]
+        finish=practice.rsplit("if(A!=Use::EscapeFinish)",1)[1]
         self.assertLess(finish.index("if(!Saved)"),finish.index("EscapeRun.CommitFinish()"))
         self.assertNotIn("WriteMissionRecord",finish)
         self.assertNotIn("OpenLevel",finish)
@@ -47,6 +47,17 @@ class MissionRecordContract(unittest.TestCase):
         self.assertIn("Run.ReadResult()",hud)
         self.assertIn("NO CAMPAIGN CLEAR",hud)
         self.assertIn("CLOCK PAUSED",hud)
+    def test_campaign_clear_owns_committed_extraction_only(self):
+        escape=private("MGEscapeRehearsal.cpp")
+        actual=escape.split("const unsigned Next=CampaignEscapeRun.PrepareClear",1)[1].split("if(A!=Use::EscapeStart)",1)[0]
+        self.assertLess(actual.index("Keycards::Commit(CampaignClear"),actual.index("CampaignEscapeRun.CommitFinish()"))
+        self.assertLess(actual.index("CampaignEscapeRun.CommitFinish()"),actual.index("Player->BeginCampaignClear()"))
+        self.assertIn("BeginGameOver(Failure::Reason::EscapeExpired)",escape)
+        self.assertIn("if(!SaveProgress(Player)||!CampaignEscapeRun.Begin",escape)
+        mission=private("MGGrayFoxMission.cpp")
+        self.assertIn("RestoreClear(Save->CampaignClear",mission)
+        self.assertIn("if(CampaignClear)Player->BeginCampaignClear()",mission)
+        self.assertIn("FINAL CHECKPOINT PRESERVED",private("MGPrototypeHUD.cpp"))
     def test_rescue_failure_consumes_interaction_not_damage(self):
         rescue=private("MGRescueCampaign.cpp")
         self.assertIn("return RescueRank::Outcome(false,Harm).Handled",rescue)

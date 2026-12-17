@@ -37,7 +37,7 @@ int main(){
     brief.txCampaign=true;brief.txChart=true;brief.txComplete=true;assert(Select(brief)==Context::TxConfirm);
     brief.txDisabled=true;assert(Select(brief)==Context::TxOffline);
     brief.txCampaign=false;assert(Select(brief)==Context::TxComplete);
-    Evidence finale;finale.finalDirective=true;assert(Select(finale)==Context::FinalDirective);finale.finalRefused=true;assert(Select(finale)==Context::FinalSilent);finale.opening=true;assert(Select(finale)==Context::None);
+    Evidence finale;finale.finalDirective=true;assert(Select(finale)==Context::FinalDirective);finale.finalRefused=true;assert(Select(finale)==Context::FinalSilent);finale.finalEscape=true;assert(Select(finale)==Context::FinalEscape);finale.opening=true;assert(Select(finale)==Context::None);
     Evidence survey;survey.atCourt=true;survey.survey=true;
     assert(Select(survey)==Context::SurveyApproach);
     survey.surveySeen=true;assert(Select(survey)==Context::SurveyRead);
