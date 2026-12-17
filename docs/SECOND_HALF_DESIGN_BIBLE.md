@@ -367,3 +367,6 @@ The durable request, release and report chain now leads to the development obser
 
 ### Authored TX-55 outcome
 Existing earned briefing, gallery observations and deliberate east-station confirmation now produce a separate durable machine-disabled outcome with state-driven lighting, labels and journal. Practice remains observation only. This is an explicitly original fictional adaptation; exact source sabotage and the actual confrontation/escape/ending remain distinct. See [TX-55 objective](TX55_OBSERVATION.md).
+
+### Authored finale confrontation
+Committed TX-55 outcome now derives the final directive. The ordinary east service access commits refusal and introduces a recoverable Big Boss proxy confrontation. Existing route geometry plus west cover/reserve supports both approaches. Practice remains independent; actual timed escape and final clear remain separate work. See [authority design](BIG_BOSS_AUTHORITY_DESIGN.md).
