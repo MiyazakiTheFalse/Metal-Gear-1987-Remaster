@@ -47,6 +47,22 @@ for module in selection["modules"]:
             audio_importer = runpy.run_path(str(repo / "tools/import_surveillance_audio.py"))["import_cues"]
         audio_importer(audio_names({"required": [row for row in selection["required"]
                                                   if row["module"] == module["id"]]}))
+    elif kind == "title_texture":
+        # Original generated PNGs, not downloaded or embedded licensed art.
+        generated=runpy.run_path(str(repo / "tools/generate_title_art.py"))["build"]()
+        assets.make_directory("/Game/Title")
+        tasks=[]
+        for source in generated:
+            package="/Game/Title/"+source.stem
+            if assets.does_asset_exist(package):
+                continue # preserve artist replacements
+            task=unreal.AssetImportTask()
+            task.filename=str(source);task.destination_path="/Game/Title"
+            task.destination_name=source.stem
+            task.automated=True;task.replace_existing=False;task.save=True
+            tasks.append(task)
+        if tasks:
+            unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
     elif kind == "data_table":
         runpy.run_path(str(repo / "tools/import_equipment_catalog.py"))["prepare_equipment_catalog"](repo)
     elif kind == "map":

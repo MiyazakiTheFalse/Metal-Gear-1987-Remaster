@@ -46,6 +46,32 @@ class NativeContentPreflight(unittest.TestCase):
         self.assertTrue({"game_over","item_acquired","select","denied"} <= names)
         self.assertEqual(found-names,set())
 
+    def test_title_art_is_reproducible_native_input(self):
+        import zlib
+        from generate_title_art import build as build_art, ASSETS
+        selection=plan(load(),["title_art"])
+        self.assertEqual({r["package"] for r in selection["required"]},
+                         {"/Game/Title/"+name for name in ASSETS})
+        with tempfile.TemporaryDirectory(prefix="mg-title-preflight-") as tmp:
+            files=build_art(Path(tmp))
+            for path in files:
+                png=path.read_bytes()
+                self.assertEqual(png[:8],b"\\x89PNG\\r\\n\\x1a\\n")
+                width,height=ASSETS[path.stem]
+                self.assertEqual(struct.unpack(">II",png[16:24]),(width,height))
+                offset=8;payload=[]
+                while offset<len(png):
+                    size=struct.unpack(">I",png[offset:offset+4])[0]
+                    tag=png[offset+4:offset+8];data=png[offset+8:offset+8+size]
+                    self.assertEqual(zlib.crc32(tag+data)&0xffffffff,struct.unpack(">I",png[offset+8+size:offset+12+size])[0])
+                    if tag==b"IDAT":payload.append(data)
+                    offset+=size+12
+                raw=zlib.decompress(b"".join(payload))
+                self.assertEqual(len(raw),height*(width*4+1))
+                self.assertGreater(len(set(raw)),20)
+                if path.stem=="intrude_wordmark":
+                    self.assertIn(0,raw[4:width*4:4])
+                    self.assertGreater(raw.count(bytes([255])),1000)
     def test_required_mesh_import_sources_exist(self):
         for row in plan(load(),profile="package")["required"]:
             if row["type"]=="StaticMesh":

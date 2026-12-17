@@ -127,6 +127,11 @@ class FrontEndContract(unittest.TestCase):
         title=hud.split("if(Player->IsTitleScreen())",1)[1].split("if(Player->IsGameOver())",1)[0]
         self.assertIn("S.At==FrontEnd::Page::Menu&&VisualPresentation::Wide",title)
         self.assertIn("DrawTitleArt(this",title)
+        self.assertIn('outer_heaven_hero.outer_heaven_hero',title)
+        self.assertIn('intrude_wordmark.intrude_wordmark',title)
+        self.assertIn('bTitleTexturesChecked',title)
+        self.assertIn('DrawTexture(TitleHero',title)
+        self.assertIn('DrawTexture(TitleWordmark',title)
         self.assertIn("ReducedPresentationMotion",title)
         self.assertIn("VisualPresentation::RowY(I)",title)
         for forbidden in ("SpawnActor(", "SetGamePaused(", "SaveGameToSlot(", "OpenLevel("):

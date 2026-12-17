@@ -24,6 +24,7 @@
 #include "MGLateCampaignIntegration.h"
 #include "MGVisualPresentationRules.h"
 #include "Engine/Canvas.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
@@ -151,7 +152,28 @@ void AMGPrototypeHUD::DrawHUD()
         const float PanelW=FMath::Min(Hero?Width*.44f:Width-2*Margin,690.f*UiScale);
         const float Left=Hero?Width*.055f:(Width-PanelW)*.5f;
         DrawRect(FLinearColor(.012f,.024f,.025f,1.f),0,0,Width,Height);
-        if(Hero)DrawTitleArt(this,Width,Height,VisualPresentation::Sample(GetWorld()?GetWorld()->GetRealTimeSeconds():0.,Player->GetPreferences().ReducedPresentationMotion));
+        if(!bTitleTexturesChecked){
+            bTitleTexturesChecked=true;
+            TitleHero=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_hero.outer_heaven_hero"));
+            TitleWordmark=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/intrude_wordmark.intrude_wordmark"));
+        }
+        const auto Frame=VisualPresentation::Sample(GetWorld()?GetWorld()->GetRealTimeSeconds():0.,Player->GetPreferences().ReducedPresentationMotion);
+        if(Hero){
+            if(TitleHero){
+                const float X=Width*.53f,Y=Height*.09f,W=Width*.43f,H=Height*.80f;
+                // Preserve artwork proportions, crop centre instead of stretch.
+                const float Aspect=W/H, U=FMath::Min(1.f,Aspect),V=FMath::Min(1.f,1.f/Aspect);
+                DrawTexture(TitleHero,X,Y,W,H,(1.f-U)*.5f,(1.f-V)*.5f,U,V,FLinearColor::White,BLEND_Opaque);
+                // Live atmospheric layer above the baked illustration; quiet,
+                // local light sweep, no actual patrol or objective information.
+                for(int I=0;I<7;++I)
+                    DrawLine(X+W*.69f,Y+H*.30f,X+W*(.12f+.73f*Frame.Sweep+(I-3)*.008f),Y+H*.67f,
+                        FLinearColor(.41f,.48f,.35f,.018f+.005f*(3-FMath::Abs(I-3))),1.5f*UiScale);
+                DrawRect(FLinearColor(.24f,.32f,.27f,.026f+.018f*Frame.Haze),X+W*.04f,Y+H*(.62f+Frame.Drift*.012f),W*.92f,H*.024f);
+                DrawRect(FLinearColor(.29f,.39f,.31f,.75f),X,Y,W*.17f,1.f*UiScale);
+                DrawRect(FLinearColor(.29f,.39f,.31f,.75f),X+W*.83f,Y+H,W*.17f,1.f*UiScale);
+            }else DrawTitleArt(this,Width,Height,Frame);
+        }
         auto TitleLine=[&](const FString& Text,FLinearColor Color,float Y,float Scale){
             Scale*=UiScale;float TW=0.f,TH=0.f;GetTextSize(Text,TW,TH,nullptr,Scale);
             if(TW>PanelW&&TW>0.f)Scale*=PanelW/TW;
@@ -160,7 +182,10 @@ void AMGPrototypeHUD::DrawHUD()
         DrawRect(HudAmber,Left,Height*.12f,PanelW*.19f,3.f*UiScale);
         DrawRect(FLinearColor(.19f,.30f,.26f,1.f),Left+PanelW*.20f,Height*.12f,PanelW*.80f,1.f*UiScale);
         TitleLine(TEXT("FOXHOUND  /  1995  /  CLASSIFIED"),HudMuted,.078f,.83f);
-        TitleLine(TEXT("METAL GEAR"),FLinearColor(.89f,.89f,.81f,1.f),.15f,3.25f);
+        if(TitleWordmark){
+            const float WordW=FMath::Min(PanelW,Height*.52f);
+            DrawTexture(TitleWordmark,Left,Height*.135f,WordW,WordW*.20f,0.f,0.f,1.f,1.f,FLinearColor::White,BLEND_Translucent);
+        }else TitleLine(TEXT("METAL GEAR"),FLinearColor(.89f,.89f,.81f,1.f),.15f,3.25f);
         TitleLine(TEXT("OUTER HEAVEN  /  OPERATION INTRUDE N313"),HudGreen,.26f,.95f);
         if(S.At==FrontEnd::Page::Menu){
             const TCHAR* Labels[]={TEXT("CONTINUE"),TEXT("NEW GAME"),TEXT("RESCUE PRACTICE"),TEXT("MISSION BRIEFING"),TEXT("OPTIONS"),TEXT("EXIT GAME")};
