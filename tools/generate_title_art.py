@@ -13,7 +13,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/title_art"
-ASSETS = {"outer_heaven_hero": (1600,1600), "intrude_wordmark": (1600,320)}
+ASSETS = {"outer_heaven_hero": (1600,1600), "intrude_wordmark": (1600,320),
+          "title_coast_depth": (1600,1600), "title_fortress_depth": (1600,1600),
+          "title_snake_depth": (1600,1600)}
 
 class Canvas:
     def __init__(self, w, h, color=(0,0,0,0)):
@@ -49,7 +51,9 @@ class Canvas:
 
 def rgb(r,g,b):return (r,g,b,255)
 
-def hero(w,h):
+def hero(w,h,layer="flat"):
+    if layer not in {"flat","coast","fortress","snake"}:
+        raise ValueError("unknown title layer")
     a=Canvas(w,h)
     rng=random.Random(1995)
     # Cold maritime sky with graded depth and off-axis light. Continuous tones,
@@ -69,6 +73,8 @@ def hero(w,h):
     for i in range(95):
         y=rng.uniform(673,950);x=rng.uniform(0,1000);length=rng.uniform(12,70)*(y-610)/300
         a.line((x,y),(min(1000,x+length),y-2),rng.uniform(.6,2),rgb(35+rng.randrange(9),53+rng.randrange(9),54+rng.randrange(8)))
+    if layer=="coast":return a
+    if layer!="flat":a=Canvas(w,h)
     # Elevated fortress: directional planes, buttresses, roofs and antenna.
     a.poly([(330,625),(424,551),(870,526),(1000,574),(1000,648),(416,719)],rgb(13,25,27))
     a.poly([(400,565),(448,525),(448,412),(521,380),(521,484),(610,465),(610,330),(694,296),(694,465),(771,435),(821,474),(871,449),(943,486),(943,596),(400,653)],rgb(22,38,39))
@@ -86,6 +92,8 @@ def hero(w,h):
         a.rect(x,358,9,3,rgb(171,150,94))
     for y in [474,504,569,606]:
         a.line((408,y+30),(943,y-11),2,rgb(55,67,59))
+    if layer=="fortress":return a
+    if layer=="snake":a=Canvas(w,h)
     # Foreground cliff and lone operative in an authored, non-copied pose.
     a.poly([(0,790),(86,758),(156,770),(218,737),(310,745),(374,716),(442,742),(529,717),(590,753),(1000,793),(1000,1000),(0,1000)],rgb(11,21,23))
     a.poly([(0,822),(122,797),(219,814),(327,767),(422,786),(571,756),(715,817),(1000,846),(1000,1000),(0,1000)],rgb(7,15,18))
@@ -148,7 +156,10 @@ def wordmark(w,h):
 
 def build(output=OUT):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
-    for name,fn in (("outer_heaven_hero",hero),("intrude_wordmark",wordmark)):
+    for name,fn in (("outer_heaven_hero",hero),("intrude_wordmark",wordmark),
+                    ("title_coast_depth",lambda w,h:hero(w,h,"coast")),
+                    ("title_fortress_depth",lambda w,h:hero(w,h,"fortress")),
+                    ("title_snake_depth",lambda w,h:hero(w,h,"snake"))):
         fn(*ASSETS[name]).save(output/(name+".png"))
     return [output/(name+".png") for name in ASSETS]
 

@@ -14,5 +14,8 @@ public:
 private:
     UPROPERTY(Transient) TObjectPtr<UTexture2D> TitleHero;
     UPROPERTY(Transient) TObjectPtr<UTexture2D> TitleWordmark;
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> TitleCoastDepth;
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> TitleFortressDepth;
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> TitleSnakeDepth;
     bool bTitleTexturesChecked=false;
 };
