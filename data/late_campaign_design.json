@@ -326,7 +326,7 @@
       "next": "Verify hostage count, card and dialogue; prototype line-of-sight cases before actor.",
       "implementation": {
         "status": "partial_source_prototype",
-        "scope": "Two provisional protected contacts, clean victory and separate releases; authored campaign permits Card 8 pickup after both releases; practice optional; final opponent attacks and canonical reward unverified",
+        "scope": "Two provisional protected contacts, telegraphed single local visible pressure per lateral exposure with cover and recovery, clean victory and separate releases; authored campaign permits Card 8 after both releases; practice optional; final rig and canonical attack/reward unverified",
         "paths": [
           "unreal/MGRemaster/Source/MGRemaster/Public/MGCowardDuckRules.h",
           "unreal/MGRemaster/Source/MGRemaster/Private/MGCowardDuck.cpp",
@@ -334,7 +334,7 @@
           "tools/test_b2_drainage.cpp",
           "docs/COWARD_DUCK_TRIAL.md"
         ],
-        "next": "Test protected contacts, clean victory and both releases, Card 8 pickup, rollback and practice isolation; missing final opponent rig/pressure and original roster separate."
+        "next": "Native-test telegraphed exposure pressure, real cover and recovery timing, protected contacts, clean victory and both releases, Card 8 pickup, rollback and practice isolation; original attack pattern, final rig/audio and roster separately."
       }
     },
     {

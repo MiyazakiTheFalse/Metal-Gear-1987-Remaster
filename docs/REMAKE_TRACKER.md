@@ -6,7 +6,7 @@ The [fix log](../data/fix_log.csv) is the issue-level record; see [triage rules]
 
 Follow Doctrine 000 for acceptance tests, evidence and compatible saves and controls. Reserve done for a packaged playtest with all dependencies complete.
 
-Reviewed source baseline: PR #28 at `2cbbe9785f23d5237ef5e13c7e6af7d4f83fd849` (CI 50131122080: success). Main remains at `551e98b2053661b0e36f7d2b8bfb175954ed1bc0`. Native build: not verified; native playthrough: not verified; packaged: not verified.
+Reviewed source baseline: PR #31 at `07657c58a0bcfcfa115e5a7fe70f38101514c235` (CI 50137273667: success). Main remains at `551e98b2053661b0e36f7d2b8bfb175954ed1bc0`. Native build: not verified; native playthrough: not verified; packaged: not verified.
 
 | ID | Priority | Work | Status | Dependencies |
 |---|---|---|---|---|
@@ -112,7 +112,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | TUNNELS | source | Verify original dark passage, flashlight and armour roles; native test existing two-way earned service shortcut; no duplicate route. |
 | DESERT2 | source | Verify original poison/antidote and false-order/topology; native test existing optional compass and both return paths behind Card 7. |
 | WATER | native | Test optional air kit, both dry edges, oxygen, wet/dry restore and gear switching; true swimming/source geometry remain open. |
-| DUCK | native | Test protected contacts, clean victory and both releases, Card 8 pickup, rollback and practice isolation; missing final opponent rig/pressure and original roster separate. |
+| DUCK | native | Native-test telegraphed exposure pressure, real cover and recovery timing, protected contacts, clean victory and both releases, Card 8 pickup, rollback and practice isolation; original attack pattern, final rig/audio and roster separately. |
 | TX55 | native | Test earned briefing/Card 8, all observation orders, explicit durable disable, actual presentation and reload; original sabotage separately. |
 | FINAL | native | Test refusal, confrontation, protected countdown retry, both extraction routes, committed report and title; finish rig/credits/audio and compare original separately. |
 | CIN | native | Review current scripted and source-bound scenes in engine; source gate actual late narrative events. |
