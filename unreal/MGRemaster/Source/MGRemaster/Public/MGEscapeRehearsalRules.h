@@ -8,6 +8,40 @@ inline constexpr int Start=73000;
 inline constexpr Point StartStation{73400,-650},Anchor{73400,0},North{75200,700},South{75200,-700},Finish{78200,0};
 inline constexpr double Budget=100.,SlowSpeed=85.,ConservativeRoute=6500.;
 static_assert(ConservativeRoute/SlowSpeed<Budget);
+// Authored confrontation occupies the west vestibule; practice uses the existing route.
+inline constexpr Point FinalReserve{73400,650},FinalOpponent{74150,0};
+inline constexpr unsigned FinalEntered=1,FinalGoals=3;
+constexpr unsigned RestoreFinal(unsigned raw,bool campaign,bool disabled){
+    return campaign&&disabled&&raw<=FinalEntered+FinalGoals?raw:0;
+}
+constexpr bool FinalWon(unsigned s){return s==FinalEntered+FinalGoals;}
+constexpr bool FinalLocal(double x,double y,double z){return x>=73000&&x<74300&&B2Drain::Second(x,y,z);}
+enum class FinalPhase{Observe,Warning,Pressure,Recover};
+struct Confrontation{
+    bool Active=false,Credited=false,PressureUsed=false;
+    FinalPhase At=FinalPhase::Observe;
+    double Left=1.5;
+    bool Begin(unsigned state,bool local){if(!local||Active||state<FinalEntered||FinalWon(state))return false;*this=Confrontation{};Active=true;return true;}
+    bool Step(double dt,bool local,bool visible){
+        if(!local){*this=Confrontation{};return false;}
+        if(!Active||!std::isfinite(dt)||dt<=0.)return false;
+        Left-=std::min(dt,.1);
+        if(Left<=1.e-8){
+            switch(At){
+            case FinalPhase::Observe:At=FinalPhase::Warning;Left=1.5;break;
+            case FinalPhase::Warning:At=FinalPhase::Pressure;Left=.8;PressureUsed=false;break;
+            case FinalPhase::Pressure:At=FinalPhase::Recover;Left=2.5;Credited=false;break;
+            default:At=FinalPhase::Observe;Left=1.5;break;
+            }
+        }
+        if(At==FinalPhase::Pressure&&visible&&!PressureUsed){PressureUsed=true;return true;}
+        return false;
+    }
+    bool CanCredit(unsigned state,bool local,bool visible)const{
+        return Active&&At==FinalPhase::Recover&&!Credited&&local&&visible&&state>=FinalEntered&&state<FinalEntered+FinalGoals;
+    }
+    void CommitCredit(unsigned state){Credited=true;if(FinalWon(state))Active=false;}
+};
 enum Bit:unsigned{Ready=1,Completed=2};
 constexpr bool Has(unsigned s,Bit b){return (s&b)!=0;}
 constexpr bool Local(double x,double y,double z){return x>=Start&&B2Drain::Second(x,y,z);}

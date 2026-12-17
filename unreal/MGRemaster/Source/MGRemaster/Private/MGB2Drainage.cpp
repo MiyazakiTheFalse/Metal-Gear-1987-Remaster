@@ -323,7 +323,8 @@ FString AMGGrayFoxMission::DrainagePrompt(B2Drain::Use Action)const{
     case Use::TxDisable:return bTX55Disabled?TEXT("TX-55 / OFFLINE / RECORDED"):SurveyBriefingState()==LateContact::Briefing::Ready?TEXT("E / X   Confirm TX-55 objective"):SurveyBriefingHint();
     case Use::TxChart:return SurveyBriefingState()==LateContact::Briefing::Ready?TEXT("E / X   Read display survey chart"):SurveyBriefingHint();
     case Use::TxNorth:case Use::TxSouth:case Use::TxEast:return SurveyBriefingState()==LateContact::Briefing::Ready?TEXT("E / X   Record matching display"):SurveyBriefingHint();
-    case Use::EscapeStart:return EscapeRun.At==EscapeRehearsal::State::Running?TEXT("REHEARSAL ACTIVE"):TEXT("E / X   Start optional timed route");
+    case Use::FinalReserve:return TEXT("E / X   Refill handgun reserve");
+    case Use::EscapeStart:if(UsesAuthoredLateCards())return !bTX55Disabled?TEXT("DEVELOPMENT OBJECTIVE INCOMPLETE"):EscapeRehearsal::FinalWon(FinalProgress)?TEXT("EAST PASSAGE CLEAR"):FinalFight.Active?TEXT("CONTACT ACTIVE"):TEXT("E / X   Continue through service passage");return EscapeRun.At==EscapeRehearsal::State::Running?TEXT("REHEARSAL ACTIVE"):TEXT("E / X   Start optional timed route");
     case Use::EscapeNorth:case Use::EscapeSouth:return TEXT("E / X   Confirm route marker");
     case Use::EscapeFinish:return TEXT("E / X   Finish optional rehearsal");
     case Use::BradReserve:return bLauncherOwned?TEXT("E / X   Refill specialist stock"):TEXT("E / X   Recover specialist launcher");
@@ -359,7 +360,7 @@ bool AMGGrayFoxMission::InteractDrainage(AMGPlayerCharacter* Player,B2Drain::Use
         }else Player->NotifyFeedback(TEXT("PICKUP RETAINED / RETRY"),TEXT("denied"));
         return true;
     }
-    if(Action==D::Use::EscapeStart||Action==D::Use::EscapeNorth||Action==D::Use::EscapeSouth||Action==D::Use::EscapeFinish)return InteractEscapeRehearsal(Player,Action);
+    if(Action==D::Use::EscapeStart||Action==D::Use::EscapeNorth||Action==D::Use::EscapeSouth||Action==D::Use::EscapeFinish||Action==D::Use::FinalReserve)return InteractEscapeRehearsal(Player,Action);
     if(Action==D::Use::TxChart||Action==D::Use::TxNorth||Action==D::Use::TxSouth||Action==D::Use::TxEast||Action==D::Use::TxDisable)return InteractTX55(Player,Action);
     if(Action==D::Use::DuckStart||Action==D::Use::DuckReserve||Action==D::Use::DuckRescueA||Action==D::Use::DuckRescueB)return InteractDuck(Player,Action);
     if(Action==D::Use::WaterGear||Action==D::Use::WaterRefuge||Action==D::Use::WaterExit)return InteractFlooded(Player,Action);
