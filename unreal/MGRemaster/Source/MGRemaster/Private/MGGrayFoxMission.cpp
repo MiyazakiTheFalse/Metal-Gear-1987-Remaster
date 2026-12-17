@@ -1239,9 +1239,8 @@ FString AMGGrayFoxMission::GetRecentDialogue() const
 FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
 {
     if(VictorySave.Pending()||ArrivalSave.Pending())return GetObjectiveText();
-    if(UsesAuthoredLateCards()&&bTX55Disabled&&Channel!=0)return FinalProgress?TEXT("[No response from HQ.]"):TEXT("BIG BOSS: Snake. End the operation.");
-    if(UsesAuthoredLateCards()&&bTX55Disabled&&Channel==0&&EscapeRehearsal::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("SCHNEIDER: The east service passage remains open. Check the west reserve if needed.");
     CodecExpansion::Evidence E;
+    E.finalDirective=UsesAuthoredLateCards()&&bTX55Disabled;E.finalRefused=FinalProgress!=0;
     E.opening=bOpeningActive;E.atCourt=RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt);
     const auto P=CurrentLocation;
     // Local optional contact calls use the same checked-in paired transcript register.

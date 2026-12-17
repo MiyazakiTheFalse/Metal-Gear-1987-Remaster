@@ -262,6 +262,7 @@ static void layout(){
             for(auto p:{Duck::Console,Duck::Reserve,TX55::Chart})if(hit(Console(p)))return false;
             for(auto p:TX55::Stations)if(hit(Console(p)))return false;
             for(auto p:{EscapeRehearsal::StartStation,EscapeRehearsal::North,EscapeRehearsal::South,EscapeRehearsal::Finish})if(hit(Console(p)))return false;
+            if(hit(EscapeRehearsal::FinalCover)||hit(Console(EscapeRehearsal::FinalReserve)))return false;
             if(p.X>74300&&p.X<76100&&(north?p.Y<0:p.Y>0))return false;
             // Force independent wet-zone bypasses, but allow crossing the dry refuge itself.
             if(((p.X>59400&&p.X<60200)||(p.X>60800&&p.X<62600))&&(north?p.Y<0:p.Y>0))return false;
@@ -324,7 +325,8 @@ static void layout(){
         assert(reach({70600,540},{72200,160})&&reach({71400,-540},{72200,160}));
         assert(reach({72200,160},{63400,160}));
         assert(reach({72200,160},EscapeRehearsal::Anchor));
-        assert(reach(EscapeRehearsal::Anchor,{73400,-500}));
+        assert(reach(EscapeRehearsal::Anchor,{73400,-500})&&reach(EscapeRehearsal::Anchor,{73400,500}));
+        assert(reach(EscapeRehearsal::Anchor,{74000,north?500:-500}));
         const Point routeMarker{75200,north?540:-540};
         assert(reach(EscapeRehearsal::Anchor,routeMarker));
         assert(reach(routeMarker,{78200,160}));

@@ -10,6 +10,7 @@ inline constexpr double Budget=100.,SlowSpeed=85.,ConservativeRoute=6500.;
 static_assert(ConservativeRoute/SlowSpeed<Budget);
 // Authored confrontation occupies the west vestibule; practice uses the existing route.
 inline constexpr Point FinalReserve{73400,650},FinalOpponent{74150,0};
+inline constexpr B2Drain::Rect FinalCover{73800,0,180,400};
 inline constexpr unsigned FinalEntered=1,FinalGoals=3;
 constexpr unsigned RestoreFinal(unsigned raw,bool campaign,bool disabled){
     return campaign&&disabled&&raw<=FinalEntered+FinalGoals?raw:0;

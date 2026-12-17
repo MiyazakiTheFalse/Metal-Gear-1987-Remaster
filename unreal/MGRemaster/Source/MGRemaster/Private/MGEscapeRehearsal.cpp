@@ -31,6 +31,8 @@ void AMGGrayFoxMission::CreateEscapeRehearsal(){
     EscapeFinishStation=Station(EscapeRehearsal::Finish);
     if(UsesAuthoredLateCards()){
         FinalReserveActor=Station(EscapeRehearsal::FinalReserve);
+        const auto Cover=EscapeRehearsal::FinalCover;
+        SpawnBlock(TEXT("Annex3Structure"),FVector(Cover.X,Cover.Y,Z+90),FVector(Cover.W*.01,Cover.D*.01,3.8),true);
         FinalOpponentActor=SpawnBlock(TEXT("B2Machine"),FVector(EscapeRehearsal::FinalOpponent.X,0,Z-11),FVector(.6,.6,1.78),false);
         if(FinalOpponentActor){auto* M=FinalOpponentActor->GetStaticMeshComponent();M->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
             M->SetCollisionResponseToAllChannels(ECR_Ignore);M->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);}

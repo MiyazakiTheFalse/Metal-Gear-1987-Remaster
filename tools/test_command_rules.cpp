@@ -18,5 +18,7 @@ int main(){
         // The order is never consulted when resolving real access.
         for(unsigned k=0;k<4;++k)assert(MayAdvance(k&1,k&2)==(k==3));
     }
+    Evidence authored;authored.ready=true;authored.escapedPrison=true;authored.foxRescued=true;authored.authoredFinal=true;authored.finalOrderIssued=true;
+    assert(Read(authored)==Order::Abort);authored.crossedRefusalThreshold=true;assert(Read(authored)==Order::Disconnected);authored.foxRescued=false;assert(Read(authored)==Order::FindScientist);
     for(unsigned k=0;k<8;++k)assert(CanMentionLocation(k&1,k&2,k&4)==(k==7));
 }
