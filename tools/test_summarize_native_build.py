@@ -23,6 +23,23 @@ class NativeReportTests(unittest.TestCase):
         self.assertEqual(report["last_stage"], "preflight")
         self.assertIn("Missing:", report["first_actionable_diagnostic"]["message"])
         self.assertEqual(summarize("MG_STAGE: rust\nerror[E0463]: missing crate\nExit code: 1\n")["last_stage"], "rust")
+    def test_preflight_assertion_precedes_wrapper(self):
+        report = summarize("MG_STAGE: preflight\nFAIL: test_pcm\n"
+                           "AssertionError: expected 44100 Hz, got 22050\n"
+                           "MG_EXCEPTION: Native content input preflight failed.\nExit code: 1\n")
+        self.assertEqual(report["first_actionable_diagnostic"]["line"], 3)
+        self.assertIn("44100", report["first_actionable_diagnostic"]["message"])
+
+    def test_ubt_wrapper_yields_to_fresh_compiler_error(self):
+        text = "MG_STAGE: ubt\nMG_EXCEPTION: Build.bat failed\nExit code: 1\n"
+        report = summarize(text, "Module.cpp(12): error C1083: missing include")
+        self.assertEqual(report["first_actionable_diagnostic"]["log"], "ubt")
+        self.assertIn("C1083", report["first_actionable_diagnostic"]["message"])
+        self.assertIn("MG_EXCEPTION", summarize(text, "Result: Failed")["first_actionable_diagnostic"]["message"])
+        direct = summarize("MG_STAGE: ubt\nFile.cpp(2): error C2039: missing member\nExit code: 6\n",
+                           "Other.cpp(5): error C1083: missing include")
+        self.assertEqual(direct["first_actionable_diagnostic"]["log"], "editor_build")
+
     def test_success_never_certifies_playtest(self):
         report = summarize("MG_STAGE: ubt\nExit code: 0\n")
         self.assertTrue(report["editor_build_succeeded"])
