@@ -529,6 +529,24 @@
       "type": "Texture2D",
       "extension": ".uasset",
       "module": "title_art"
+    },
+    {
+      "package": "/Game/Title/title_coast_depth",
+      "type": "Texture2D",
+      "extension": ".uasset",
+      "module": "title_art"
+    },
+    {
+      "package": "/Game/Title/title_fortress_depth",
+      "type": "Texture2D",
+      "extension": ".uasset",
+      "module": "title_art"
+    },
+    {
+      "package": "/Game/Title/title_snake_depth",
+      "type": "Texture2D",
+      "extension": ".uasset",
+      "module": "title_art"
     }
   ],
   "optional": {
@@ -596,7 +614,7 @@
       "id": "title_art",
       "kind": "title_texture",
       "depends": [],
-      "purpose": "Original title illustration and custom lettering; preserve artist replacements."
+      "purpose": "Original flat title fallback, custom lettering and three authored depth planes; preserve artist replacements."
     },
     {
       "id": "test_map",

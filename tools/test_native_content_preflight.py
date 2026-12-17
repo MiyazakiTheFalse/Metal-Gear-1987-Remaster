@@ -73,12 +73,28 @@ class NativeContentPreflight(unittest.TestCase):
                 for row in range(height):
                     self.assertEqual(raw[row*stride],0)
                     alpha.update(raw[row*stride+4:(row+1)*stride:4])
-                if path.stem=="intrude_wordmark":
+                if path.stem in {"intrude_wordmark","title_fortress_depth","title_snake_depth"}:
                     self.assertEqual(alpha,{0,255})
                     self.assertGreater(raw.count(bytes([255])),1000)
                 else:
                     self.assertEqual(alpha,{255})
                     self.assertGreater(len(set(raw)),20)
+    def test_title_depth_recomposes_existing_art_at_neutral_alignment(self):
+        from generate_title_art import hero
+        w=h=256
+        flat=hero(w,h).data
+        coast=hero(w,h,"coast").data
+        fortress=hero(w,h,"fortress").data
+        near=hero(w,h,"snake").data
+        self.assertEqual(set(coast[3::4]),{255})
+        for plate in (fortress,near):
+            self.assertEqual(set(plate[3::4]),{0,255})
+            self.assertGreater(plate[3::4].count(255),w*h//20)
+        composed=bytearray(coast)
+        for plate in (fortress,near):
+            for p in range(0,len(plate),4):
+                if plate[p+3]:composed[p:p+4]=plate[p:p+4]
+        self.assertEqual(composed,flat)
     def test_required_mesh_import_sources_exist(self):
         for row in plan(load(),profile="package")["required"]:
             if row["type"]=="StaticMesh":

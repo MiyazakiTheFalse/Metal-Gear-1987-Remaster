@@ -13,6 +13,16 @@ class FrontEndContract(unittest.TestCase):
         binding=player.split("void AMGPlayerCharacter::SetupPlayerInputComponent",1)[1].split("bool AMGPlayerCharacter::CanUseRoofTransfer",1)[0]
         self.assertIn("TitleConfirm",binding.split("Input->BindAxis",1)[0])
         self.assertIn("return;",binding.split("Input->BindAxis",1)[0])
+    def test_title_depth_is_cosmetic_atomic_and_layered(self):
+        hud=read("MGPrototypeHUD.cpp")
+        block=hud.split("if(Player->IsTitleScreen())",1)[1].split("if(Player->IsCampaignClearScreen()",1)[0]
+        self.assertIn("TitleCoastDepth&&TitleFortressDepth&&TitleSnakeDepth",block)
+        self.assertIn("if(Layered||TitleHero)",block)
+        self.assertLess(block.index("Plate(TitleCoastDepth"),block.index("Plate(TitleFortressDepth"))
+        self.assertLess(block.index("Plate(TitleFortressDepth"),block.index("Plate(TitleSnakeDepth"))
+        self.assertIn("ReducedPresentationMotion",block)
+        for forbidden in ("SpawnActor","SaveProgress","OpenLevel","SetGamePaused"):
+            self.assertNotIn(forbidden,block)
     def test_backup_and_invalid_load_protect_checkpoint(self):
         mission=read("MGGrayFoxMission.cpp")
         begin=mission.split("void AMGGrayFoxMission::BeginPlay()",1)[1].split("void AMGGrayFoxMission::RestoreVisualState()",1)[0]

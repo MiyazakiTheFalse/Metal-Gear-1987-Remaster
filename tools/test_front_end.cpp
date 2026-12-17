@@ -103,6 +103,19 @@ int main(){
     }
     assert(Sample(std::numeric_limits<double>::quiet_NaN(),false).Haze==Sample(0,false).Haze);
     assert(Sample(-5.,false).Sweep==Sample(0,false).Sweep);
+    for(float aspect:{.4f,.75f,1.f,1.33f,2.5f,4.f})for(int i=0;i<=320;++i){
+        const auto frame=Sample(i*.1,false);
+        for(float depth:{-.012f,.006f,.038f}){
+            const auto c=Crop(aspect,frame.Drift,depth,false),r=Crop(aspect,frame.Drift,depth,true);
+            assert(c.U>=0&&c.V>=0&&c.W>0&&c.H>0&&c.U+c.W<=1.00001f&&c.V+c.H<=1.00001f);
+            assert(std::abs(c.W/c.H-aspect)<1.e-5f);
+            assert(r.U==Crop(aspect,0.,0.,true).U&&r.V==Crop(aspect,1.,0.,true).V);
+            const auto repeat=Crop(aspect,Sample(i*.1+Loop,false).Drift,depth,false);
+            assert(std::abs(repeat.U-c.U)<1.e-6f);
+        }
+    }
+    assert(Crop(1.f,1.f,.038f,false).U>Crop(1.f,1.f,-.012f,false).U);
+    assert(Crop(std::numeric_limits<float>::quiet_NaN(),.5f,0.f,false).W==.94f);
     assert(RowY(0)> .26f&&RowY(5)+RowHeight<.77f);
     for(unsigned m=0;m<128;++m)
         assert(ShowTitle(m&1,m&2,m&4,m&8,m&16,m&32,m&64)==(m==0||(m&1)!=0));

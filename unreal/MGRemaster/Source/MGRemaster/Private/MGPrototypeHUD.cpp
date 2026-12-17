@@ -156,20 +156,40 @@ void AMGPrototypeHUD::DrawHUD()
             bTitleTexturesChecked=true;
             TitleHero=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_hero.outer_heaven_hero"));
             TitleWordmark=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/intrude_wordmark.intrude_wordmark"));
+            TitleCoastDepth=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/title_coast_depth.title_coast_depth"));
+            TitleFortressDepth=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/title_fortress_depth.title_fortress_depth"));
+            TitleSnakeDepth=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/title_snake_depth.title_snake_depth"));
         }
-        const auto Frame=VisualPresentation::Sample(GetWorld()?GetWorld()->GetRealTimeSeconds():0.,Player->GetPreferences().ReducedPresentationMotion);
+        const bool Reduced=Player->GetPreferences().ReducedPresentationMotion;
+        const auto Frame=VisualPresentation::Sample(GetWorld()?GetWorld()->GetRealTimeSeconds():0.,Reduced);
         if(Hero){
-            if(TitleHero){
-                const float X=Width*.53f,Y=Height*.09f,W=Width*.43f,H=Height*.80f;
-                // Preserve artwork proportions, crop centre instead of stretch.
-                const float Aspect=W/H, U=FMath::Min(1.f,Aspect),V=FMath::Min(1.f,1.f/Aspect);
-                DrawTexture(TitleHero,X,Y,W,H,(1.f-U)*.5f,(1.f-V)*.5f,U,V,FLinearColor::White,BLEND_Opaque);
-                // Live atmospheric layer above the baked illustration; quiet,
-                // local light sweep, no actual patrol or objective information.
-                for(int I=0;I<7;++I)
-                    DrawLine(X+W*.69f,Y+H*.30f,X+W*(.12f+.73f*Frame.Sweep+(I-3)*.008f),Y+H*.67f,
-                        FLinearColor(.41f,.48f,.35f,.018f+.005f*(3-FMath::Abs(I-3))),1.5f*UiScale);
-                DrawRect(FLinearColor(.24f,.32f,.27f,.026f+.018f*Frame.Haze),X+W*.04f,Y+H*(.62f+Frame.Drift*.012f),W*.92f,H*.024f);
+            // All three plates or the existing flat fallback; never show a
+            // partially loaded composition. No art actor, scene tick or input gate.
+            const bool Layered=TitleCoastDepth&&TitleFortressDepth&&TitleSnakeDepth;
+            if(Layered||TitleHero){
+                const float X=Width*.53f,Y=Height*.09f,W=Width*.43f,H=Height*.80f,Aspect=W/H;
+                const auto Coast=VisualPresentation::Crop(Aspect,Frame.Drift,-.012f,Reduced);
+                const auto Fortress=VisualPresentation::Crop(Aspect,Frame.Drift,.006f,Reduced);
+                const auto Near=VisualPresentation::Crop(Aspect,Frame.Drift,.038f,Reduced);
+                auto Plate=[&](UTexture2D* Texture,const VisualPresentation::TitleCrop& C,EBlendMode Blend){
+                    DrawTexture(Texture,X,Y,W,H,C.U,C.V,C.W,C.H,FLinearColor::White,Blend);
+                };
+                if(Layered){
+                    Plate(TitleCoastDepth,Coast,BLEND_Opaque);
+                    Plate(TitleFortressDepth,Fortress,BLEND_Translucent);
+                    // Haze and sweep live behind Snake, respecting the near silhouette.
+                    // The tower anchor is transformed with its plate, not fixed to UI.
+                    const float SX=FMath::Clamp((.686f-Fortress.U)/Fortress.W,0.f,1.f);
+                    const float SY=FMath::Clamp((.296f-Fortress.V)/Fortress.H,0.f,1.f);
+                    for(int I=0;I<7;++I)
+                        DrawLine(X+W*SX,Y+H*SY,X+W*(.12f+.73f*Frame.Sweep+(I-3)*.008f),Y+H*.67f,
+                            FLinearColor(.41f,.48f,.35f,.018f+.005f*(3-FMath::Abs(I-3))),1.5f*UiScale);
+                    DrawRect(FLinearColor(.24f,.32f,.27f,.026f+.018f*Frame.Haze),X+W*.04f,Y+H*(.62f+Frame.Drift*.012f),W*.92f,H*.024f);
+                    Plate(TitleSnakeDepth,Near,BLEND_Translucent);
+                }else{
+                    const auto Flat=VisualPresentation::Crop(Aspect,.5f,0.f,true);
+                    Plate(TitleHero,Flat,BLEND_Opaque);
+                }
                 DrawRect(FLinearColor(.29f,.39f,.31f,.75f),X,Y,W*.17f,1.f*UiScale);
                 DrawRect(FLinearColor(.29f,.39f,.31f,.75f),X+W*.83f,Y+H,W*.17f,1.f*UiScale);
             }else DrawTitleArt(this,Width,Height,Frame);
