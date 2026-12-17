@@ -320,6 +320,7 @@ FString AMGGrayFoxMission::DrainagePrompt(B2Drain::Use Action)const{
     case Use::DuckStart:return Duck::Has(DuckProgress,Duck::Victory)?TEXT("TRIAL COMPLETE / RELEASE CONTACTS"):DuckTrial.Active?TEXT("TRIAL ACTIVE"):(UsesAuthoredLateCards()?TEXT("E / X   Start detention rescue"):TEXT("E / X   Start optional rescue trial"));
     case Use::DuckReserve:return TEXT("E / X   Refill handgun reserve");
     case Use::DuckRescueA:case Use::DuckRescueB:return TEXT("E / X   Release protected contact");
+    case Use::TxDisable:return bTX55Disabled?TEXT("TX-55 / OFFLINE / RECORDED"):SurveyBriefingState()==LateContact::Briefing::Ready?TEXT("E / X   Confirm TX-55 objective"):SurveyBriefingHint();
     case Use::TxChart:return SurveyBriefingState()==LateContact::Briefing::Ready?TEXT("E / X   Read display survey chart"):SurveyBriefingHint();
     case Use::TxNorth:case Use::TxSouth:case Use::TxEast:return SurveyBriefingState()==LateContact::Briefing::Ready?TEXT("E / X   Record matching display"):SurveyBriefingHint();
     case Use::EscapeStart:return EscapeRun.At==EscapeRehearsal::State::Running?TEXT("REHEARSAL ACTIVE"):TEXT("E / X   Start optional timed route");
@@ -359,7 +360,7 @@ bool AMGGrayFoxMission::InteractDrainage(AMGPlayerCharacter* Player,B2Drain::Use
         return true;
     }
     if(Action==D::Use::EscapeStart||Action==D::Use::EscapeNorth||Action==D::Use::EscapeSouth||Action==D::Use::EscapeFinish)return InteractEscapeRehearsal(Player,Action);
-    if(Action==D::Use::TxChart||Action==D::Use::TxNorth||Action==D::Use::TxSouth||Action==D::Use::TxEast)return InteractTX55(Player,Action);
+    if(Action==D::Use::TxChart||Action==D::Use::TxNorth||Action==D::Use::TxSouth||Action==D::Use::TxEast||Action==D::Use::TxDisable)return InteractTX55(Player,Action);
     if(Action==D::Use::DuckStart||Action==D::Use::DuckReserve||Action==D::Use::DuckRescueA||Action==D::Use::DuckRescueB)return InteractDuck(Player,Action);
     if(Action==D::Use::WaterGear||Action==D::Use::WaterRefuge||Action==D::Use::WaterExit)return InteractFlooded(Player,Action);
     if(Action==D::Use::SurveyCompass||Action==D::Use::SurveyNorth||Action==D::Use::SurveySouth||Action==D::Use::SurveyThreshold)return InteractDesertTwo(Player,Action);

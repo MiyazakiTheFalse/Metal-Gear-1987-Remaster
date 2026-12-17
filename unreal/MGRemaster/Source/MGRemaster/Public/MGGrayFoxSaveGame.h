@@ -122,6 +122,9 @@ public:
     // Optional display survey; never a sabotage or escape milestone.
     UPROPERTY(SaveGame)
     uint32 TX55Progress=0;
+    // Authored outcome independent of observation, rehearsal and final escape.
+    UPROPERTY(SaveGame)
+    bool bTX55Disabled=false;
     UPROPERTY(SaveGame)
     uint32 EscapeRehearsalProgress=0;
     UPROPERTY(SaveGame)

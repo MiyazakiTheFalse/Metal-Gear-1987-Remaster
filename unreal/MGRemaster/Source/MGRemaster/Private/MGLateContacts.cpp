@@ -158,7 +158,7 @@ TArray<FString> AMGGrayFoxMission::GetLateContactIntelLines() const{
     if(EscapeRehearsal::Has(EscapeRehearsalProgress,EscapeRehearsal::Completed))Lines.Add(TEXT("ESCAPE PRACTICE: Timed route completed; no campaign ending triggered."));
     if(TX55::Has(TX55Progress,TX55::Brief)){
         Lines.Add(TEXT("TX-55 SURVEY: North TRIANGLE; South SQUARE; East CIRCLE."));
-        Lines.Add(TX55::Complete(TX55Progress)?TEXT("TX-55 SURVEY: All display observations recorded; machine remains operational."):TEXT("TX-55 SURVEY: Record any matching display; no sequence required."));
+        Lines.Add(bTX55Disabled?TEXT("TX-55 OBJECTIVE: Machine offline; outcome recorded."):TX55::Complete(TX55Progress)?(UsesAuthoredLateCards()?TEXT("TX-55 SURVEY: All observations recorded; confirm at east station."):TEXT("TX-55 SURVEY: All display observations recorded; machine remains operational.")):TEXT("TX-55 SURVEY: Record any matching display; no sequence required."));
     }
     return Lines;
 }
