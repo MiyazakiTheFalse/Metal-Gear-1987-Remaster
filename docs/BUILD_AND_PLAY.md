@@ -3,10 +3,11 @@
 Primary external build target: UE5.9, as recorded in MGRemaster.uproject and the external build audit. Earlier 5.7 references are historical. The integrated campaign is source-only until a real Windows Editor build and playtest pass.
 
 ## Windows workflow
-Use a Visual Studio Developer PowerShell with Python, Rust MSVC and the Windows SDK available. From a current checkout of `development/card-continuity-source-gate` (PR #16; until merged):
+Use a Visual Studio Developer PowerShell with Python, Rust MSVC and the Windows SDK available. Use the latest accepted stacked campaign head, not PR #16 or main while the finale stack is unmerged. The current source-verified gameplay baseline is PR #27, commit `94e1e0158b1f9eeaed4a1ec0b7fa3be3b4f9ea7c`. Fetch the current audit branch separately from local modifications. From the repository root, obtain the exact commit SHA of the revision you are testing (`git rev-parse HEAD`); verify it against the PR head and use a clean working tree. For the strict baseline diagnostic:
 
 ```powershell
-.\scripts\diagnose_editor_build.ps1 -UnrealRoot 'Z:\Programs\Epic Games\UE_5.9'
+$Expected = git rev-parse HEAD
+.\scripts\diagnose_editor_build.ps1 -UnrealRoot 'Z:\Programs\Epic Games\UE_5.9' -ExpectedRevision $Expected
 ```
 
 If successful:
@@ -39,3 +40,5 @@ The public source gate now includes the full content dependency closure, asset d
 Normal deployment pause: Escape / controller Menu. Resume or explicitly confirm Return to Title (unsaved progress discarded, checkpoint preserved). Codec remains optional and nonpausing; equipment selection remains slow-time. Native pause/input testing required.
 
 Pause > Options provides the same operator preferences without leaving deployment; changes persist in user configuration. Escape/Menu goes back to the pause menu, not directly into gameplay from Options.
+
+Strict diagnostic reports now distinguish an editor build from a baseline candidate: a full expected SHA, matching clean checkout, primary UE5.9 and successful UBT stage are required. A dirty or unpinned exploratory build can still be useful, but cannot certify the integrated revision. The `baseline_build_candidate` field does not certify runtime or packaging. Record both keyboard and controller acceptance separately on the same revision. Do not clean/reset a working directory containing local work just to pass this gate; use another checkout.

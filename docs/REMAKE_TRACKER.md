@@ -73,7 +73,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 
 | ID | Next gate | Specific remaining action |
 |---|---|---|
-| BUILD | native | Run current UE5.9 diagnostic; fix first fatal compiler or linker error. |
+| BUILD | native | Run current UE5.9 diagnostic with full expected revision and clean checkout; attach JSON, console and fresh UBT log; fix first fatal compiler/linker error. |
 | SOURCE | source | Exact private archive recovered and SF-01–11 static candidates matched; witness gameplay and checkpoint cases; do not promote static hypotheses. |
 | INV | native | Verify implemented stock, selection, capture and transfer; generic ownership migration only if a concrete unsupported item requires it. |
 | RANK | native | Fifteen authored eligible sites support Class 4; native-test all routes, clue comprehension, rank changes, harm, checkpoint rollback and practice isolation; compare exact-edition roster independently. |

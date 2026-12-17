@@ -47,6 +47,19 @@ class NativeReportTests(unittest.TestCase):
         self.assertFalse(report["packaged_build_verified"])
         for text in ("Exit code: 0", "MG_STAGE: rust\nExit code: 0", "MG_STAGE: ubt"):
             self.assertFalse(summarize(text)["editor_build_succeeded"])
+    def test_baseline_requires_exact_clean_revision_and_primary_engine(self):
+        sha = "a" * 40
+        def report(revision=sha, expected=sha, tree="clean", engine="5.9.0", code=0):
+            return summarize(f"Revision: {revision}\nExpected revision: {expected}\n"
+                             f"Working tree status: {tree}\nEngine version: {engine}\n"
+                             f"MG_STAGE: ubt\nExit code: {code}\n")
+        result = report()
+        self.assertTrue(result["baseline_build_candidate"])
+        self.assertFalse(result["native_playtest_verified"])
+        for kwargs in ({"revision":"b"*40}, {"tree":"dirty"}, {"tree":"unknown"},
+                       {"expected":""}, {"expected":"a"}, {"engine":"5.7.0"}, {"code":6}):
+            self.assertFalse(report(**kwargs)["baseline_build_candidate"])
+        self.assertTrue(report(tree="dirty")["editor_build_succeeded"])
     def test_unicode_logs(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "log.txt"
