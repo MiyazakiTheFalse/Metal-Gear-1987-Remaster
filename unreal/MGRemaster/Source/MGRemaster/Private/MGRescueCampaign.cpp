@@ -3,6 +3,7 @@
 #include "MGPlayerCharacter.h"
 #include "MGAnnexRules.h"
 #include "MGCheckpointSlots.h"
+#include "MGKeycardRules.h"
 #include "Engine/World.h"
 
 void AMGGrayFoxMission::CreateRescuePrisoners(bool OpeningZone){
@@ -11,6 +12,8 @@ void AMGGrayFoxMission::CreateRescuePrisoners(bool OpeningZone){
     for(const auto& Site:RescueRank::Sites){
         if((Site.Id<3)!=OpeningZone||!Rescue.Pending(Site.Id))continue;
         if(Site.Id>=5&&(!UsesAuthoredLateCards()||!bB2Admitted))continue;
+        if(Site.Id>=10&&!Keycards::Owns(LateCardFlags,7))continue;
+        if(Site.Id==14&&!Keycards::Owns(LateCardFlags,8))continue;
         if(RescuePrisoners.ContainsByPredicate([&](const AMGRescuePrisoner* P){
             return IsValid(P)&&P->GetRescueId()==Site.Id;
         }))continue;
@@ -20,16 +23,21 @@ void AMGGrayFoxMission::CreateRescuePrisoners(bool OpeningZone){
     }
 }
 bool AMGGrayFoxMission::RescueSiteAvailable(unsigned Id,const AMGPlayerCharacter* Player)const{
-    if(!Player||Id>=10)return false;
+    if(!Player||Id>=RescueRank::SiteCount)return false;
     if(Id<5)return true; // Existing actors and their floor/reach contracts unchanged.
     if(!UsesAuthoredLateCards()||!bB2Admitted||!RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt))return false;
     const auto P=Player->GetActorLocation();
-    const unsigned Allowed=RescueRank::AllowedMask(true,true,true,B2Drain::Has(WorksProgress,B2Drain::Card),B2Drain::Has(WorksProgress,B2Drain::Six));
+    const unsigned Allowed=RescueRank::AllowedMask(true,true,true,B2Drain::Has(WorksProgress,B2Drain::Card),B2Drain::Has(WorksProgress,B2Drain::Six),
+        Keycards::Owns(LateCardFlags,7),Keycards::Owns(LateCardFlags,8));
     if(!(Allowed&(1u<<Id)))return false;
     if(Id==5)return B2Drain::Ground(P.X,P.Y,P.Z)&&!B2Drain::Has(WorksProgress,B2Drain::OnRoof)&&!B2Drain::Has(WorksProgress,B2Drain::Below)&&!B2Drain::Has(WorksProgress,B2Drain::OnSecond);
     if(Id==6)return B2Drain::Has(WorksProgress,B2Drain::OnRoof)&&B2Drain::Upstairs(P.X,P.Y,P.Z);
     if(Id==7)return B2Drain::Has(WorksProgress,B2Drain::Below)&&B2Drain::Basement(P.X,P.Y,P.Z);
-    return B2Drain::Has(WorksProgress,B2Drain::OnSecond)&&B2Drain::Second(P.X,P.Y,P.Z);
+    if(!B2Drain::Has(WorksProgress,B2Drain::OnSecond)||!B2Drain::Second(P.X,P.Y,P.Z))return false;
+    if(Id==10||Id==11)return DesertTwo::Local(P.X,P.Y,P.Z);
+    if(Id==12||Id==13)return Flooded::Local(P.X,P.Y,P.Z)&&!Flooded::Wet(P.X,P.Y,P.Z);
+    if(Id==14)return TX55::Local(P.X,P.Y,P.Z);
+    return true;
 }
 AMGRescuePrisoner* AMGGrayFoxMission::FocusedRescue(const AMGPlayerCharacter* Player) const{
     if(!Player||IsOpeningIntro())return nullptr;

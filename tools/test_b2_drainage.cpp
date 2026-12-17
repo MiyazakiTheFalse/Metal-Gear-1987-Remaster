@@ -10,6 +10,7 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGEscapeRehearsalRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGLateCampaignIntegration.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGKeycardRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGRescueRankRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGInventoryRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/B2DrainageArt.h"
@@ -248,6 +249,8 @@ static void layout(){
             if(p.X<=SecondStart||p.X>=SecondEnd||std::abs(p.Y)>=1000)return false;
             auto hit=[&](Rect r){return std::abs(p.X-r.X)<=r.W/2+35&&std::abs(p.Y-r.Y)<=r.D/2+35;};
             for(auto w:SecondWalls)if(hit(w))return false;
+            // Conservative actor footprint, even before any rescue is made.
+            for(auto s:RescueRank::Sites)if(s.Z==SecondZ-11&&hit({s.X,s.Y,70,70}))return false;
             if(hit(Console(SecondReturn))||hit(Console(FireSector::Vent))||hit(Console(FireTrooper::Console))||hit(Console(FireTrooper::Reserve))||hit(Console(LateContact::Scientist))||hit(Console(LateContact::EastLink))||hit({FireTrooper::Actor.X,FireTrooper::Actor.Y,86,86}))return false;
             if(hit(Console(Brad::Console))||hit(Console(Brad::Reserve)))return false;
             for(auto p:Brad::Unit)if(hit({p.X,p.Y,100,100}))return false;
@@ -295,6 +298,13 @@ static void layout(){
         assert(reach({48600,0},{51500,0}));
         assert(reach({51500,0},{42500,-460}));
         assert(reach({51500,0},{52400,-500}));
+        // Both opened-card routes still reach and leave each new optional site.
+        // Approach points are 160 cm from the prisoner centre, within E/X reach.
+        for(auto s:RescueRank::Sites)if(s.Id>=10){
+            const Point approach{s.X,s.Y+(s.Y>0?-160:160)};
+            assert(!Flooded::Wet(s.X,s.Y,s.Z)&&!Flooded::Wet(approach.X,approach.Y,s.Z));
+            assert(reach({51500,0},approach)&&reach(approach,{42500,-460}));
+        }
         assert(reach({51500,0},{54500,north?540:-540}));
         assert(reach({51500,0},{58400,160}));
         assert(reach({58400,160},{42500,-460}));

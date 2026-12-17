@@ -353,6 +353,7 @@ bool AMGGrayFoxMission::InteractDrainage(AMGPlayerCharacter* Player,B2Drain::Use
         });
         if(Result==InventoryRules::AwardResult::Committed){
             RefreshDrainage();
+            CreateRescuePrisoners(false);
             Player->NotifyAcquisition(Card==7?TEXT("CARD 7 / SURVEY ACCESS OPEN"):TEXT("CARD 8 / DEVELOPMENT WING OPEN"));
         }else Player->NotifyFeedback(TEXT("PICKUP RETAINED / RETRY"),TEXT("denied"));
         return true;

@@ -26,12 +26,38 @@ int main(){
     }
     static_assert(AllowedMask(true,true,true,false,false)==(EarlyMask|WorksMask));
     static_assert(AllowedMask(true,true,true,true,false)==(EarlyMask|WorksMask|BasementMask));
-    static_assert(AllowedMask(true,true,true,true,true)==KnownMask);
+    static_assert(AllowedMask(true,true,true,true,true)==BuildingTwoMask);
     static_assert(AllowedMask(false,true,true,true,true)==UpperMask);
     static_assert(AllowedMask(true,false,true,true,true)==OpeningMask);
     static_assert(Summarize(State{EarlyMask,0}).CanPromoteInRegisteredSites);
-    static_assert(State{KnownMask,0}.Class()==3);
+    static_assert(State{BuildingTwoMask,0}.Class()==3);
+    static_assert(AllowedMask(true,true,true,true,true,true,false)==(BuildingTwoMask|SurveyWaterMask));
+    static_assert(AllowedMask(true,true,true,true,true,false,true)==BuildingTwoMask);
+    static_assert(AllowedMask(true,true,true,true,true,true,true)==KnownMask);
+    static_assert(State{KnownMask,0}.Class()==4);
+    static_assert(Summarize(State{BuildingTwoMask,0}).ToNext==5&&Summarize(State{BuildingTwoMask,0}).CanPromoteInRegisteredSites);
+    static_assert(State{KnownMask^1u,1u}.Class()==2);
     static_assert(!Summarize(State{KnownMask,0}).CanPromoteInRegisteredSites);
+    // Every raw 15-bit rescue mask, with both gates and invalid ordering.
+    for(unsigned raw=0;raw<=KnownMask;++raw)for(unsigned gate=0;gate<4;++gate){
+        const auto allowed=AllowedMask(true,true,true,true,true,gate&1,gate&2);
+        const auto state=Restore(raw,KnownMask^raw,allowed);
+        assert(state.Valid()&&((state.Rescued|state.Harmed)==allowed));
+        assert(!(state.Rescued&~allowed)&&!(state.Harmed&~allowed));
+    }
+    for(unsigned gates=0;gates<128;++gates){
+        const auto allowed=AllowedMask(gates&1,gates&2,gates&4,gates&8,gates&16,gates&32,gates&64);
+        auto s=Restore(0,0,allowed);
+        for(unsigned id=0;id<SiteCount;++id){
+            if(!(allowed&(1u<<id)))continue;
+            auto old=s;
+            assert(!ResolveDurably(s,id,false,[]{return false;})&&s.Rescued==old.Rescued&&s.Harmed==old.Harmed);
+            assert(ResolveDurably(s,id,false,[]{return true;}));
+            assert(!ResolveDurably(s,id,false,[]{return true;}));
+            assert(HasIntel(s,id));
+        }
+        assert(Restore(s.Rescued,s.Harmed,allowed).Rescued==s.Rescued);
+    }
     for(unsigned raw=0;raw<1024;++raw)for(unsigned gate=0;gate<8;++gate){
         const auto allowed=AllowedMask(true,true,gate&1,gate&2,gate&4);
         auto state=Restore(raw,0,allowed);
