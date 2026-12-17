@@ -459,16 +459,11 @@ void AMGGrayFoxMission::BeginPlay()
             // Validated local recovery pads; never restore a raw wet or obstructed position.
             if(bB2Admitted&&RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&B2Drain::Has(WorksProgress,B2Drain::OnSecond)){
                 const auto P=Save->CheckpointLocation;
-                const auto Pad=LateCampaign::Resume({LateContacts,BradProgress,DesertTwoProgress,FloodedProgress,DuckProgress,TX55Progress,EscapeRehearsalProgress},
-                    bB2Admitted,true,WorksProgress,bLauncherOwned,P.X,P.Y,P.Z);
+                const LateCampaign::Notes Notes{LateContacts,BradProgress,DesertTwoProgress,FloodedProgress,DuckProgress,TX55Progress,EscapeRehearsalProgress};
+                const auto Pad=UsesAuthoredLateCards()?
+                    LateCampaign::ResumeAuthored(Notes,bB2Admitted,true,WorksProgress,bLauncherOwned,LateCardFlags,P.X,P.Y,P.Z):
+                    LateCampaign::Resume(Notes,bB2Admitted,true,WorksProgress,bLauncherOwned,P.X,P.Y,P.Z);
                 SavedPosition=FVector(Pad.X,Pad.Y,B2Drain::SecondZ-11);
-                if(UsesAuthoredLateCards()){
-                    if(FinalProgress&&EscapeRehearsal::Local(P.X,P.Y,P.Z))SavedPosition=FVector(EscapeRehearsal::Anchor.X,EscapeRehearsal::Anchor.Y,B2Drain::SecondZ-11);
-                    if(P.X>=B2Drain::DoorSevenX&&!Keycards::Owns(LateCardFlags,7))
-                        SavedPosition=FVector(LateCampaign::BradPad.X,LateCampaign::BradPad.Y,B2Drain::SecondZ-11);
-                    else if(P.X>=B2Drain::DoorEightX&&!Keycards::Owns(LateCardFlags,8))
-                        SavedPosition=FVector(Duck::Anchor.X,Duck::Anchor.Y,B2Drain::SecondZ-11);
-                }
             }
             // Only exact, earned service-link landings can override the ordinary anchor.
             if(LateContact::Has(LateContacts,LateContact::LinkOpen)){
@@ -612,6 +607,7 @@ bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedH
     // Never replace the last checkpoint with spent stock and a live boss
     // while its victory is still waiting for the next write attempt.
     if(bCheckpointReadOnly||VictorySave.Pending()||(Player&&Player->IsGameOver()))return false;
+    if(!EscapeRehearsal::CheckpointAllowed(CampaignEscapeRun.At,CampaignClear!=0,Player&&Player->IsCampaignClearScreen()))return false;
     if(bOpeningActive)return SaveOpening(Player);
     UMGGrayFoxSaveGame* Save = Cast<UMGGrayFoxSaveGame>(
         UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
@@ -1491,7 +1487,7 @@ void AMGGrayFoxMission::TickLocationIdentity(float Dt,const AMGPlayerCharacter* 
     // the checkpoint transaction alone. Never take control for a location card.
     const bool Quiet=!IsOpeningIntro()&&!ServiceCar.Moving&&!bUnderAlert&&
         !IsAnnexBossActive()&&!IsTankEngaged()&&!BradCycle.Active&&!DuckTrial.Active&&
-        EscapeRun.At!=EscapeRehearsal::State::Running&&
+        EscapeRun.At!=EscapeRehearsal::State::Running&&CampaignEscapeRun.At!=EscapeRehearsal::State::Running&&!FinalFight.Active&&
         !(GetHind()&&GetHind()->IsEngaged())&&!ThermalCycle.Enabled&&!bFloodedWet&&!bGasWarning&&
         !ArrivalSave.Pending()&&!VictorySave.Pending()&&DialogueTimeRemaining<=0.f&&
         !Player->IsCodecOpen()&&!Player->IsMissionLogVisible()&&!Player->IsBinocularActive()&&

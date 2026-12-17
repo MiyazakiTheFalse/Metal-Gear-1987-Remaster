@@ -86,7 +86,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | MENU | implementation | Original illustrated title, custom lettering and score source-integrated; native texture import/capture and isolated 3D title lookdev/transition benchmark next. |
 | EGGS | native | One optional discovery source prototype implemented; test discovery and tone before adding more. |
 | QA | native | Run keyboard/controller acceptance after clean engine build. |
-| PASS_BASELINE | dependency | Await successful native build, source evidence and major campaign acceptance. |
+| PASS_BASELINE | dependency | Authored progression reaches final report at source level; run native build and complete the s01–s17 checkpoint/route acceptance matrix, with source comparison separate. |
 | PASS_NUANCE | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
 | PASS_UX | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
 | PASS_LEVEL | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
