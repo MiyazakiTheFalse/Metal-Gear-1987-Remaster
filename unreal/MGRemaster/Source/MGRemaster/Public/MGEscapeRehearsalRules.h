@@ -57,6 +57,11 @@ constexpr unsigned RestoreClear(unsigned raw,bool campaign,unsigned finalState){
 }
 enum class State {Idle,Running,Expired,Abandoned,Finished};
 enum class Pressure{None,Normal,Urgent,Critical};
+// A live campaign attempt cannot replace its own safe retry snapshot. The
+// extraction owner temporarily proposes a nonzero validated clear before saving.
+constexpr bool CheckpointAllowed(State state,bool proposedClear,bool reportVisible){
+    return !reportVisible&&(state!=State::Running||proposedClear);
+}
 struct Result{
     bool Available=false;
     unsigned Routes=0;

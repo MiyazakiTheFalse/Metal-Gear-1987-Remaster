@@ -7,6 +7,7 @@
 #include "MGCowardDuckRules.h"
 #include "MGTX55SurveyRules.h"
 #include "MGEscapeRehearsalRules.h"
+#include "MGKeycardRules.h"
 #include <algorithm>
 #include <cmath>
 
@@ -64,6 +65,29 @@ constexpr Point Resume(Notes n,bool admitted,bool atCourt,unsigned works,bool la
     default:break;
     }
     return fallback;
+}
+// The caller supplies validated card ownership, not the raw saved bitmask.
+constexpr Point ResumeAuthored(Notes n,bool admitted,bool atCourt,unsigned works,bool launcher,unsigned cards,double x,double y,double z){
+    const auto fallback=B2Drain::SecondArrival;
+    if(!admitted||!atCourt||!B2Drain::Has(works,B2Drain::OnSecond)||
+       !B2Drain::Has(works,B2Drain::Card)||!B2Drain::Has(works,B2Drain::Six)||
+       B2Drain::Restore(works,admitted,atCourt)!=works||At(x,y,z)==Sector::Outside)return fallback;
+    if(x>=B2Drain::DoorSevenX&&!Keycards::Owns(cards,7))return BradPad;
+    if(x>=B2Drain::DoorEightX&&!Keycards::Owns(cards,8))return Duck::Anchor;
+    const auto existing=Resume(n,admitted,atCourt,works,launcher,x,y,z);
+    if(existing.X!=fallback.X||existing.Y!=fallback.Y)return existing;
+    // A checkpoint earned from other owners (e.g. prisoner or card pickup)
+    // need not have a local observation record. Stay in an accessible dry sector.
+    switch(At(x,y,z)){
+        case Sector::Thermal:return B2Drain::SecondLookout;
+        case Sector::Pair:return BradPad;
+        case Sector::Survey:return SurveyPad;
+        case Sector::Water:return AirKitPad;
+        case Sector::Detention:return Duck::Anchor;
+        case Sector::Machine:return TX55::Anchor;
+        case Sector::Escape:return EscapeRehearsal::Anchor;
+        default:return fallback;
+    }
 }
 inline constexpr double RadarSpan=4800.;
 constexpr double RadarLeft(double x){

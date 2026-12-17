@@ -58,6 +58,12 @@ class MissionRecordContract(unittest.TestCase):
         self.assertIn("RestoreClear(Save->CampaignClear",mission)
         self.assertIn("if(CampaignClear)Player->BeginCampaignClear()",mission)
         self.assertIn("FINAL CHECKPOINT PRESERVED",private("MGPrototypeHUD.cpp"))
+    def test_authored_recovery_and_live_checkpoint_ownership(self):
+        mission=private("MGGrayFoxMission.cpp")
+        self.assertIn("LateCampaign::ResumeAuthored(Notes",mission)
+        save=mission.split("bool AMGGrayFoxMission::SaveProgress(",1)[1]
+        self.assertLess(save.index("CheckpointAllowed("),save.index("CreateSaveGameObject"))
+        self.assertIn("CampaignEscapeRun.At!=EscapeRehearsal::State::Running&&!FinalFight.Active",mission)
     def test_rescue_failure_consumes_interaction_not_damage(self):
         rescue=private("MGRescueCampaign.cpp")
         self.assertIn("return RescueRank::Outcome(false,Harm).Handled",rescue)
