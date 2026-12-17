@@ -24,6 +24,26 @@ int main(){
             else assert(projected.MaxLife-projected.Health==LifeCap(before)-health);
         }
     }
+    static_assert(AllowedMask(true,true,true,false,false)==(EarlyMask|WorksMask));
+    static_assert(AllowedMask(true,true,true,true,false)==(EarlyMask|WorksMask|BasementMask));
+    static_assert(AllowedMask(true,true,true,true,true)==KnownMask);
+    static_assert(AllowedMask(false,true,true,true,true)==UpperMask);
+    static_assert(AllowedMask(true,false,true,true,true)==OpeningMask);
+    static_assert(Summarize(State{EarlyMask,0}).CanPromoteInRegisteredSites);
+    static_assert(State{KnownMask,0}.Class()==3);
+    static_assert(!Summarize(State{KnownMask,0}).CanPromoteInRegisteredSites);
+    for(unsigned raw=0;raw<1024;++raw)for(unsigned gate=0;gate<8;++gate){
+        const auto allowed=AllowedMask(true,true,gate&1,gate&2,gate&4);
+        auto state=Restore(raw,0,allowed);
+        assert(state.Valid()&&!(state.Rescued&~allowed));
+        for(unsigned id=5;id<10;++id){
+            auto next=state;
+            assert(!ResolveDurably(next,id,false,[]{return false;}));
+            assert(next.Rescued==state.Rescued&&next.Harmed==state.Harmed);
+            assert(ResolveDurably(next,id,false,[]{return true;})==state.Pending(id));
+            assert(!ResolveDurably(next,id,false,[]{return true;}));
+        }
+    }
     for(unsigned r=0;r<64;++r)for(unsigned h=0;h<64;++h)for(unsigned flags=0;flags<4;++flags){
         const unsigned allowed=AllowedMask(flags&1,flags&2);
         auto s=Restore(r,h,allowed);

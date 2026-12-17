@@ -3,30 +3,31 @@
 namespace RescueRank {
 // Original five-rescue class cadence; health/capacity are provisional remake
 // tuning. Prototype rank-one caps preserved, not represented as original values.
-inline constexpr unsigned OpeningMask=7u, UpperMask=24u, KnownMask=31u;
+inline constexpr unsigned OpeningMask=7u, UpperMask=24u, EarlyMask=31u;
+inline constexpr unsigned WorksMask=96u, BasementMask=128u, SecondMask=768u, LateMask=992u, KnownMask=1023u;
 constexpr unsigned Count(unsigned mask){
     unsigned n=0;for(;mask;mask>>=1)n+=mask&1u;return n;
 }
-// Keep the shipped site mask separate from the four-class policy. Later
-// source-verified sites can extend the mask without changing the cadence.
+// Authored optional rescue sites extend the mask without changing the cadence.
 constexpr unsigned ClassForCounts(unsigned rescued,unsigned harmed){
     const int promotions=int(std::min(rescued,15u)/5);
     return unsigned(std::clamp(1+promotions-int(std::min(harmed,4u)),1,4));
 }
-constexpr unsigned AllowedMask(bool openingProvenance,bool upperUnlocked){
-    return (openingProvenance?OpeningMask:0u)|(upperUnlocked?UpperMask:0u);
+constexpr unsigned AllowedMask(bool openingProvenance,bool upperUnlocked,bool admitted=false,bool five=false,bool six=false){
+    return (openingProvenance?OpeningMask:0u)|(upperUnlocked?UpperMask:0u)|
+        (openingProvenance&&upperUnlocked&&admitted?(WorksMask|(five?BasementMask:0u)|(five&&six?SecondMask:0u)):0u);
 }
 struct State {
     unsigned Rescued=0,Harmed=0;
     constexpr bool Valid()const{return !((Rescued|Harmed)&~KnownMask)&&!(Rescued&Harmed);}
-    constexpr bool Pending(unsigned id)const{return id<5&&!((Rescued|Harmed)&(1u<<id));}
+    constexpr bool Pending(unsigned id)const{return id<10&&!((Rescued|Harmed)&(1u<<id));}
     constexpr bool Resolve(unsigned id,bool harm){
         if(!Valid()||!Pending(id))return false;
         if(harm)Harmed|=1u<<id;else Rescued|=1u<<id;
         return true;
     }
     constexpr unsigned Class()const{
-        // General cadence; current first act offers five eligible prisoners.
+        // General cadence; current authored campaign offers ten eligible prisoners.
         return ClassForCounts(Count(Rescued),Count(Harmed));
     }
 };
@@ -93,12 +94,18 @@ struct Attempt {
 constexpr Attempt Outcome(bool committed,bool harm){
     return {committed,committed||!harm};
 }
-struct Point {unsigned Id;int X,Y;const char* Intel;};
+struct Point {unsigned Id;int X,Y;const char* Intel;int Z=-11;};
 inline constexpr Point Sites[]={
     {0,-8100,650,"The east door needs both your weapon and Card 1."},
     {1,-6500,-720,"Card 2 is kept in this security wing."},
     {2,-4450,720,"They moved another operative to the secret cells."},
     {3,11850,650,"The north store has optical equipment. Check the power switch."},
-    {4,14000,650,"He cannot keep firing while he reloads. The supply station is west."}
+    {4,14000,650,"He cannot keep firing while he reloads. The supply station is west."},
+    // Anonymous authored staff, distinct from named story contacts.
+    {5,38000,-680,"The roof issue store is reached by the north lift. The south lift returns here.",-11},
+    {6,40000,700,"The lower lobby shutter uses Card 5. The roof store is east.",589},
+    {7,37000,-680,"The basement records and pump hall have separate passages. Return by the north lift.",-611},
+    {8,43300,-680,"The west lift returns to the first floor. Keep it clear.",289},
+    {9,45200,-700,"The marked thermal lanes cycle; the dry edges remain clear. Watch before crossing.",289}
 };
 }
