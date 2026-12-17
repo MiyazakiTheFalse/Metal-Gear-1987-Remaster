@@ -28,6 +28,12 @@ int main(){
     late.lateLink=true;assert(Select(late)==Context::LateLink);
     late.lateReported=true;assert(Select(late)==Context::LateReported);
     late.lateLocal=false;assert(Select(late)==Context::None);
+    Evidence brief;brief.atCourt=true;brief.tx=true;brief.briefingNeeded=true;
+    assert(Select(brief)==Context::LateMeet);
+    brief.lateRequest=true;assert(Select(brief)==Context::LateRequest);
+    brief.lateReleased=true;assert(Select(brief)==Context::LateReleased);
+    brief.lateLink=true;assert(Select(brief)==Context::LateLink);
+    brief.briefingNeeded=false;brief.lateReported=true;assert(Select(brief)==Context::TxChart);
     Evidence survey;survey.atCourt=true;survey.survey=true;
     assert(Select(survey)==Context::SurveyApproach);
     survey.surveySeen=true;assert(Select(survey)==Context::SurveyRead);

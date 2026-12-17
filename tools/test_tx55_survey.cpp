@@ -1,5 +1,6 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGTX55SurveyRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGKeycardRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGLateContactRules.h"
 #include <cassert>
 #include <algorithm>
 #include <initializer_list>
@@ -19,6 +20,16 @@ int main(){
             if(i>=3||p>=3||!Has(r,Brief)||Display(p,i)!=Required[i])assert(n==r);
         }
     }
+    // Legacy observations remain durable, but new campaign actions need the earned report.
+    unsigned contacts=0,oldSurvey=Brief|North;
+    auto mayRead=[&]{return LateContact::SurveyBriefing(true,contacts,true,cards,true)==LateContact::Briefing::Ready;};
+    assert(!mayRead()&&Restore(oldSurvey,true,cards)==oldSurvey);
+    for(auto action:{LateContact::Action::Speak,LateContact::Action::Release,LateContact::Action::Speak}){
+        const auto next=LateContact::Next(contacts,action,true,cards,true,true);
+        assert(!Keycards::Commit(contacts,next,[]{return false;})&&!mayRead());
+        assert(Keycards::Commit(contacts,next,[]{return true;}));
+    }
+    assert(mayRead()&&Restore(oldSurvey,true,cards)==oldSurvey);
     unsigned order[]={0,1,2};
     do{
         unsigned s=ReadChart(0,true,true);assert(s==Brief);

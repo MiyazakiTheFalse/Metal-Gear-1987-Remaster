@@ -31,7 +31,7 @@ void AMGGrayFoxMission::CreateTX55Survey(){
     // A failed visual build leaves the survey interactions independent of art.
     TX55Core=SpawnBlock(TEXT("TX55Reveal"),FVector(TX55::Island.X,TX55::Island.Y,Z),FVector(1,1,1),false);
     Sign(FVector(68760,0,Z+175),TEXT("RESTRICTED DEVELOPMENT / OBSERVATION GALLERY"));
-    Sign(FVector(69000,-840,Z+135),TEXT("SURVEY CHART / READ FIRST"),90);
+    Sign(FVector(69000,-840,Z+135),UsesAuthoredLateCards()?TEXT("SURVEY CHART / SCIENTIST BRIEFING"):TEXT("SURVEY CHART / READ FIRST"),90);
     Sign(FVector(70000,0,Z+240),TEXT("TX-55 / DEVELOPMENT ARTICLE"));
     Sign(FVector(72700,0,Z+180),TEXT("OPTIONAL ESCAPE REHEARSAL / EAST"));
     for(unsigned I=0;I<3;++I){
@@ -76,6 +76,7 @@ void AMGGrayFoxMission::TickTX55(float Dt,AMGPlayerCharacter* Player){
     if(Before!=TX55Cycle.Phase)RefreshTX55();
 }
 FString AMGGrayFoxMission::TX55Status()const{
+    if(SurveyBriefingState()!=LateContact::Briefing::Ready)return SurveyBriefingHint();
     if(!TX55::Has(TX55Progress,TX55::Brief))return TEXT("READ THE WEST SURVEY CHART");
     if(TX55::Complete(TX55Progress))return TEXT("SURVEY COMPLETE / MACHINE OPERATIONAL");
     return FString::Printf(TEXT("N TRIANGLE   S SQUARE   E CIRCLE   /   %u OF 3"),unsigned(TX55::Has(TX55Progress,TX55::North))+unsigned(TX55::Has(TX55Progress,TX55::South))+unsigned(TX55::Has(TX55Progress,TX55::East)));
@@ -92,6 +93,7 @@ bool AMGGrayFoxMission::InteractTX55(AMGPlayerCharacter* Player,B2Drain::Use A){
     using B2Drain::Use;
     if(!Player||Player->GetHealth()<=0.f||bCheckpointReadOnly||!TX55Ready()||FocusedDrainage(Player)!=A)return false;
     if(bUnderAlert){Player->NotifyFeedback(TEXT("SURVEY / BREAK CONTACT FIRST"),TEXT("denied"));return true;}
+    if(SurveyBriefingState()!=LateContact::Briefing::Ready){Player->NotifyFeedback(SurveyBriefingHint(),TEXT("denied"));return true;}
     const unsigned Before=TX55Progress;
     unsigned Next=Before;
     if(A==Use::TxChart)Next=TX55::ReadChart(Before,true,true);
@@ -107,7 +109,7 @@ bool AMGGrayFoxMission::InteractTX55(AMGPlayerCharacter* Player,B2Drain::Use A){
     RefreshTX55();
     if(A==Use::TxChart){
         Dialogue=LateContact::Has(LateContacts,LateContact::Reported)?
-            TEXT("SURVEY NOTE: Madnar acknowledged Ellen's release. Technical briefing unconfirmed. N triangle, S square, E circle."):
+            TEXT("SURVEY NOTE: Madnar confirmed the observation chart. North triangle, south square, east circle. Record in any order."):
             TEXT("SURVEY NOTE: North triangle, south square, east circle. Record matching displays in any order.");
         DialogueTimeRemaining=7.f;
     }
