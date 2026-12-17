@@ -3,7 +3,7 @@
 #include <cmath>
 // Fictional gameplay cadence; seconds are prototype tuning, not weapon specifications.
 namespace FireInput {
-constexpr float HandgunInterval=.38f, SmgInterval=.24f;
+constexpr float HandgunInterval=.38f, SmgInterval=.24f, SpecialistInterval=.85f;
 struct State {
     bool Held=false;
     float Remaining=0.f, ShotRemaining=0.f;
@@ -15,6 +15,8 @@ struct State {
         ShotRemaining=automatic?SmgInterval:HandgunInterval;
         if(Held)Remaining=SmgInterval;
     }
+    // Committed specialist contact shares the same recovery across weapon swaps.
+    void RecordSpecialist(){Held=false;ShotRemaining=SpecialistInterval;}
     bool Step(float dt,bool allowed){
         if(!allowed)Release();
         if(!std::isfinite(dt)||dt<=0.f)return false;

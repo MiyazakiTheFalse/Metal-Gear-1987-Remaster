@@ -112,6 +112,7 @@ public:
     const EscapeRehearsal::Run& GetEscapePracticeRun()const{return EscapeRun;}
     FString DuckAimHint(const AActor* Contact) const;
     const AMGFireTrooper* GetFireTrooper() const;
+    bool CommitFireTrooperCredit(const AMGFireTrooper* Owner,AMGPlayerCharacter* Player,unsigned Next);
     bool HasB2Admission()const{return bB2Admitted;}
     bool IsB2GateOpen()const{return B2Check.Open;}
     const AMGMachinegunKid* GetMachinegunKid() const;
@@ -259,6 +260,7 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* SecondUp=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* SecondDown=nullptr;
     FireSector::Cycle ThermalCycle;
+    unsigned FireTrooperCredits=0;
     Brad::Pair BradCycle;
     unsigned BradProgress=0;
     unsigned LateCardFlags=0;

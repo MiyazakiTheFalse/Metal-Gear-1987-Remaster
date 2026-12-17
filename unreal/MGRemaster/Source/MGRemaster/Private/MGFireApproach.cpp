@@ -2,6 +2,8 @@
 #include "MGFireTrooper.h"
 #include "MGPlayerCharacter.h"
 #include "MGFoundry.h"
+#include "MGEquipmentComponent.h"
+#include "MGKeycardRules.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/PointLightComponent.h"
@@ -49,7 +51,8 @@ void AMGGrayFoxMission::CreateThermalApproach(){
     FireTrialConsole=Station(FireTrooper::Console);FireReserveConsole=Station(FireTrooper::Reserve);
     if(IsValid(FireTrialConsole)&&IsValid(FireReserveConsole))
         FireTrooperActor=GetWorld()->SpawnActor<AMGFireTrooper>(FVector(FireTrooper::Actor.X,FireTrooper::Actor.Y,Z-11),FRotator::ZeroRotator);
-    Sign(46000,930,Z+130,-90,TEXT("OPTIONAL FIRE TROOPER TRIAL"));
+    if(IsValid(FireTrooperActor))FireTrooperActor->RestoreCredits(FireTrooperCredits);
+    Sign(46000,930,Z+130,-90,TEXT("FIRE TROOPER / OPTIONAL SECURITY ENCOUNTER"));
     Sign(45900,500,Z+125,180,TEXT("HANDGUN RESERVE"));
     Sign(46000,-890,Z+125,90,TEXT("VENT / NEXT CYCLE ONLY"));
     Sign(46120,790,Z+110,180,TEXT("NORTH SAFE EDGE"));
@@ -64,6 +67,20 @@ void AMGGrayFoxMission::CreateThermalApproach(){
 }
 
 const AMGFireTrooper* AMGGrayFoxMission::GetFireTrooper()const{return IsValid(FireTrooperActor)?FireTrooperActor:nullptr;}
+
+bool AMGGrayFoxMission::CommitFireTrooperCredit(const AMGFireTrooper* Owner,AMGPlayerCharacter* Player,unsigned Next){
+    if(!Player||Player->GetHealth()<=0.f||bCheckpointReadOnly||!IsValid(FireTrooperActor)||Owner!=FireTrooperActor||!bB2Admitted||
+       !RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)||!B2Drain::Has(WorksProgress,B2Drain::OnSecond)||
+       !B2Drain::Has(WorksProgress,B2Drain::Six))return false;
+    const auto P=Player->GetActorLocation();
+    if(!FireSector::InApproach(P.X,P.Y,P.Z)||!ThermalReady()||!Player->GetEquipment()||
+       !Player->GetEquipment()->HasKeycard(6)||FireTrooper::Restore(Next,true)!=Next)return false;
+    const unsigned Old=FireTrooperCredits;
+    const bool North=Old%3u<2u&&Next==Old+1u;
+    const bool South=Old/3u<2u&&Next==Old+3u;
+    if(!North&&!South)return false;
+    return Keycards::Commit(FireTrooperCredits,Next,[&]{return SaveProgress(Player);});
+}
 
 bool AMGGrayFoxMission::ThermalReady()const{
     return HeatPads.Num()==2&&HeatLabels.Num()==2&&IsValid(HeatPads[0])&&IsValid(HeatPads[1])&&
