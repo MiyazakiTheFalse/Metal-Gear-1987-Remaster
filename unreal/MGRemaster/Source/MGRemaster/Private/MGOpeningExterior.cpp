@@ -7,6 +7,7 @@
 #include "MGOpeningRules.h"
 #include "MGGuardActor.h"
 #include "MGFoundry.h"
+#include "CoastalLookdev.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -60,11 +61,15 @@ void AMGGrayFoxMission::CreateExterior(){
     Sign(FVector(-9746,650,117),0,TEXT("02 / SUPPLIES"));
     Sign(FVector(-9605,390,160),180,TEXT("OUTER HEAVEN / B1"));
     Sign(FVector(-11010,-300,25),180,TEXT("SHALLOWS / WADERS ADVISED"));
-    for(int X:{-11800,-11000,-10200,-9700}){
+    // Stable artistic lighting, not a moving enemy searchlight or an AI input.
+    for(const auto S:CoastalLookdev::Lights){
         auto* L=NewObject<UPointLightComponent>(this);
-        L->SetWorldLocation(FVector(X,0,260));L->SetIntensityUnits(ELightUnits::Lumens);
-        L->SetIntensity(6500);L->SetAttenuationRadius(1100);L->SetCastShadows(false);
-        L->SetLightColor(FLinearColor(.62f,.78f,1.f));L->RegisterComponent();
+        L->SetMobility(EComponentMobility::Movable);
+        L->SetWorldLocation(FVector(S.X,S.Y,S.Z));L->SetIntensityUnits(ELightUnits::Lumens);
+        L->SetIntensity(S.Lumens);L->SetAttenuationRadius(S.Radius);
+        L->SetSourceRadius(S.SourceRadius);L->SetCastShadows(S.Shadow);
+        L->SetLightColor(FLinearColor::FromSRGBColor(FColor((S.Color>>16)&255,(S.Color>>8)&255,S.Color&255)));
+        AddInstanceComponent(L);L->RegisterComponent();
     }
     // Dry crossing watched by a single patrol; keep the insertion refuge distant.
     GetWorld()->SpawnActor<AMGGuardActor>(FVector(-10150,270,-11),FRotator(0,180,0));

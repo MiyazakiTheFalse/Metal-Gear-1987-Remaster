@@ -4,6 +4,7 @@
 #include "BellHouseArt.h"
 #include "B2DrainageArt.h"
 #include "ExteriorArt.h"
+#include "CoastalLookdev.h"
 #include "SortingFloor.h"
 #include "FreightGait.h"
 #include "TideworksArt.h"
@@ -31,6 +32,7 @@ struct FBatch
     UStaticMeshComponent* Parent;
     UStaticMesh* Cube;
     TArray<FTransform> Parts[Foundry::Count];
+    bool bCoastalLookdev=false;
 
     explicit FBatch(UStaticMeshComponent* InParent)
         : Parent(InParent), Cube(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"))) {}
@@ -52,6 +54,9 @@ struct FBatch
     bool Build(FVector Offset=FVector::ZeroVector)
     {
         if (!Cube || !Cube->GetMaterial(0)) return false;
+        UMaterialInterface* Coastal=nullptr;
+        if(bCoastalLookdev)
+            Coastal=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
         for (int32 I=0; I<Foundry::Count; ++I)
         {
             if (Parts[I].IsEmpty()) continue;
@@ -61,10 +66,18 @@ struct FBatch
             Group->SetStaticMesh(Cube);
             Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             Group->SetCanEverAffectNavigation(false);
-            Group->SetCastShadow(I!=Foundry::Lamp);
-            auto* Material=UMaterialInstanceDynamic::Create(Cube->GetMaterial(0),Group);
+            Group->SetCastShadow(I!=Foundry::Lamp&&I!=Foundry::Water);
+            auto* Material=UMaterialInstanceDynamic::Create(Coastal?Coastal:Cube->GetMaterial(0),Group);
             const FLinearColor Tint=FLinearColor::FromSRGBColor(RGB(Foundry::Palette[I]));
-            Material->SetVectorParameterValue(TEXT("Color"),Tint*(I==Foundry::Lamp ? 7.f : 1.f));
+            Material->SetVectorParameterValue(TEXT("Color"),Tint*(Coastal?1.f:I==Foundry::Lamp?7.f:1.f));
+            if(Coastal){
+                const auto S=CoastalLookdev::Material(static_cast<Foundry::Finish>(I));
+                Material->SetScalarParameterValue(TEXT("Roughness"),S.Roughness);
+                Material->SetScalarParameterValue(TEXT("Metallic"),S.Metallic);
+                Material->SetScalarParameterValue(TEXT("Variation"),S.Variation);
+                Material->SetScalarParameterValue(TEXT("Flow"),S.Flow);
+                Material->SetScalarParameterValue(TEXT("Emission"),S.Emission);
+            }
             Group->SetMaterial(0,Material);
             Group->AddInstances(Parts[I],false,false,false);
             Group->RegisterComponent();
@@ -357,6 +370,7 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         B2WorksArt::Blade(Batch);
         Batch.Build();
     }else if(Tag==TEXT("ExteriorFloor")){
+        Batch.bCoastalLookdev=true;
         ExteriorArt::Dress(Batch);
         Batch.Build(-Mesh->GetComponentLocation());
     }else if(Tag==TEXT("ExteriorStructure")||Tag==TEXT("ExteriorWater")||Tag==TEXT("TruckRoof")||

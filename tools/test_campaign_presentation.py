@@ -77,3 +77,21 @@ class CampaignPresentation(unittest.TestCase):
         self.assertLess(score.index("HasEncounterPresentationPriority(GetActorLocation())"),
                         score.index("Atmosphere.Step"))
         self.assertIn("StopAtmosphere();return;",score)
+
+
+    def test_coastal_lookdev_uses_existing_visual_batch_not_perception(self):
+        foundry=(MODULE/"Private/MGFoundry.cpp").read_text(encoding="utf-8")
+        exterior=(MODULE/"Private/MGOpeningExterior.cpp").read_text(encoding="utf-8")
+        self.assertIn('Batch.bCoastalLookdev=true;',foundry)
+        self.assertIn('M_CoastalSurface.M_CoastalSurface',foundry)
+        self.assertIn('Group->SetCollisionEnabled(ECollisionEnabled::NoCollision)',foundry)
+        self.assertIn('Group->SetCanEverAffectNavigation(false)',foundry)
+        self.assertIn('CoastalLookdev::Lights',exterior)
+        self.assertIn('SpawnActor<AMGGuardActor>(FVector(-10150,270,-11)',exterior)
+        manifest=json.loads((ROOT/"unreal/MGRemaster/Content/ContentManifest.json").read_text())
+        self.assertIn({"package":"/Game/Foundry/M_CoastalSurface","type":"MaterialInterface",
+                       "extension":".uasset","module":"surface"},manifest["required"])
+        material=(ROOT/"tools/build_field_material.py").read_text()
+        for prop in ("MP_BASE_COLOR","MP_ROUGHNESS","MP_METALLIC","MP_EMISSIVE_COLOR"):
+            self.assertIn(prop,material)
+        self.assertIn("Preserving existing",material)

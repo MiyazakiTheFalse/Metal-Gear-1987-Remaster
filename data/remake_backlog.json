@@ -179,7 +179,7 @@
       "basis": "MSX approach + MGS1 dock",
       "acceptance": "Safe skip, unarmed start, sightline lesson and enterable supply trucks",
       "status": "partial",
-      "evidence": "Coastal shallow-water approach, two enterable supply lorries, optional persistent waders, distinct splash/noise and speed, dry return to existing yard. True swimming and finished insertion scene, UE playtest pending. docs/B1_COAST.md",
+      "evidence": "Coastal shallow-water approach, two enterable supply lorries, optional persistent waders, distinct splash/noise and speed, dry return to existing yard. True swimming and finished insertion scene, UE playtest pending. docs/B1_COAST.md Doctrine 026 coastal PBR source candidate: separate material/finish profiles, water-only slow modulation, cool/warm practical lighting with two shadow sources, bounded fixture/edge details; original collision/route/AI unchanged. Native shader/capture/performance pending.",
       "verification": "source_checked"
     },
     {
@@ -677,7 +677,7 @@
       "basis": "Original silhouettes + MGS4/V grounded performance",
       "acceptance": "Native imported rigs, distinct motion, LOD, collision and capture approval",
       "status": "partial",
-      "evidence": "Procedural and optional adapters; restored Foundry, Tideworks and Sorting art sink reference semantics; original coastal lorry and water dressing. Native rig and engine art review pending. Equipment Content Drawer module registered; native import pending. Material-dependent movement noise, bounded spatial footstep cue cadence, three original procedural cues and content manifest; native material/guard/audio verification outstanding. Doctrine 026 binding dynamic visual identity; original title graphic foundation with layered motion, responsive menu and shared motion preference; full title hero assets, original music, native capture and first-act visual benchmark pending. Original 1600-square title hero and 1600×320 custom lettering generator, Texture2D module/cook closure, cached aspect-correct HUD and fallback with live atmospheric motion. Native import/capture, final 3D hero and quality signoff pending.",
+      "evidence": "Procedural and optional adapters; restored Foundry, Tideworks and Sorting art sink reference semantics; original coastal lorry and water dressing. Native rig and engine art review pending. Equipment Content Drawer module registered; native import pending. Material-dependent movement noise, bounded spatial footstep cue cadence, three original procedural cues and content manifest; native material/guard/audio verification outstanding. Doctrine 026 binding dynamic visual identity; original title graphic foundation with layered motion, responsive menu and shared motion preference; full title hero assets, original music, native capture and first-act visual benchmark pending. Original 1600-square title hero and 1600×320 custom lettering generator, Texture2D module/cook closure, cached aspect-correct HUD and fallback with live atmospheric motion. Native import/capture, final 3D hero and quality signoff pending. Doctrine 026 coastal PBR source candidate: separate material/finish profiles, water-only slow modulation, cool/warm practical lighting with two shadow sources, bounded fixture/edge details; original collision/route/AI unchanged. Native shader/capture/performance pending.",
       "verification": "source_checked"
     },
     {
@@ -1004,7 +1004,7 @@
       },
       "ART": {
         "gate": "implementation",
-        "action": "Original high-resolution title illustration/wordmark source-integrated; establish first-act PBR material/lighting lookdev benchmark and isolated hero scene; native import/render/rig and measured performance remain gated."
+        "action": "Coastal PBR/lighting lookdev source candidate implemented; verify material import and render benchmark natively, extend scoped material/light identity to B1 yard/Bell House, then benchmark further first-act areas."
       },
       "EGGS": {
         "gate": "native",

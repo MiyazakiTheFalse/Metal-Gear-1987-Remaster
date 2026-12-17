@@ -15,6 +15,12 @@
       "module": "surface"
     },
     {
+      "package": "/Game/Foundry/M_CoastalSurface",
+      "type": "MaterialInterface",
+      "extension": ".uasset",
+      "module": "surface"
+    },
+    {
       "package": "/Game/Feedback/camera_warn",
       "type": "SoundWave",
       "extension": ".uasset",
