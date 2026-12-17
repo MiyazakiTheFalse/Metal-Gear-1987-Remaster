@@ -1,5 +1,6 @@
 #include "MGGrayFoxMission.h"
 #include "MGFoundry.h"
+#include "B1Lookdev.h"
 #include "MGGuardActor.h"
 #include "MGPlayerCharacter.h"
 #include "MGEquipmentComponent.h"
@@ -117,21 +118,27 @@ void AMGGrayFoxMission::CreateBellHouse(){
         Sign(FVector(YardGate.X+Side*32,YardGate.Y,GroundZ+282),Yaw,TEXT("RELEASE / 2F"));
         Sign(FVector(CardGate.X+Side*32,CardGate.Y,LoftZ+282),Yaw,TEXT("CARD 02"));
     }
-    auto Lamp=[this](const FVector& At,FLinearColor Colour){
+    auto Lamp=[this](const FVector& At,FLinearColor Colour,float Power=3900.f,float Radius=730.f,bool Shadow=false){
         auto* L=NewObject<UPointLightComponent>(this);
-        L->SetWorldLocation(At);
-        L->SetIntensityUnits(ELightUnits::Lumens);
-        L->SetIntensity(5300);L->SetAttenuationRadius(780);
-        L->SetCastShadows(false);L->SetLightColor(Colour);
-        L->RegisterComponent();
+        L->SetMobility(EComponentMobility::Movable);L->SetWorldLocation(At);
+        L->SetIntensityUnits(ELightUnits::Lumens);L->SetIntensity(Power);
+        L->SetAttenuationRadius(Radius);L->SetSourceRadius(35.f);
+        L->SetCastShadows(Shadow);L->SetLightColor(Colour);
+        AddInstanceComponent(L);L->RegisterComponent();
         return L;
     };
     const FLinearColor Cool(.68f,.86f,1.f),Warm(1.f,.76f,.42f);
     Lamp(FVector(-8410,1490,212),Warm);Lamp(FVector(-6960,1410,212),Warm);
-    Lamp(FVector(Car.X,Car.Y,725),Cool);Lamp(FVector(-6710,3100,710),Cool);
+    Lamp(FVector(Car.X,Car.Y,725),Cool,4700.f,650.f,true);
+    Lamp(FVector(-6710,3100,710),Cool,4100.f,760.f);
     Lamp(FVector(-5690,2490,710),Warm);Lamp(FVector(-4620,3040,710),Cool);
-    for(int X:{SecurityX,TransferX})Lamp(FVector(X,1520,485),Cool);
-    ReturnLamp=Lamp(FVector(Desk.X,Desk.Y-200,684),Warm);
+    for(int X:{SecurityX,TransferX})Lamp(FVector(X,1520,485),Cool,3600.f,650.f);
+    ReturnLamp=Lamp(FVector(Desk.X,Desk.Y-200,684),Warm,3000.f,550.f);
+    // Small steady landing pools; never blink. Existing door/prompt remains
+    // the non-colour equivalent, and actual interlocks own every transition.
+    LowerLandingLamp=Lamp(FVector(Car.X,LowerLip-55,GroundZ+260),Cool,650.f,230.f);
+    UpperLandingLamp=Lamp(FVector(Car.X,UpperLip+55,LoftZ+260),Cool,650.f,230.f);
+    RefreshBellHouse();
 }
 
 void AMGGrayFoxMission::RefreshBellHouse(){
@@ -139,6 +146,12 @@ void AMGGrayFoxMission::RefreshBellHouse(){
     const bool Ready=IsValid(CarBase)&&IsValid(CarBottomDoor)&&IsValid(CarTopDoor);
     SetBellDoor(CarBottomDoor,Ready&&ServiceCar.Open(false));
     SetBellDoor(CarTopDoor,Ready&&ServiceCar.Open(true));
+    auto UpdateLanding=[&](UPointLightComponent* L,bool Top){
+        if(!IsValid(L))return;
+        const unsigned C=B1Lookdev::LandingColour(B1Lookdev::ReadLanding(ServiceCar,Top,Ready));
+        L->SetLightColor(FLinearColor::FromSRGBColor(FColor((C>>16)&255,(C>>8)&255,C&255)));
+    };
+    UpdateLanding(LowerLandingLamp,false);UpdateLanding(UpperLandingLamp,true);
     if(auto* D=Cast<AMGSecurityDoor>(LoftCardDoor))D->ApplyCardState(Keycards::Existing(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2),false),EastOpen(OpeningProgress));
     SetBellDoor(YardShutter,YardOpen(OpeningProgress));
     if(IsValid(ReturnLamp))ReturnLamp->SetLightColor(YardOpen(OpeningProgress)?

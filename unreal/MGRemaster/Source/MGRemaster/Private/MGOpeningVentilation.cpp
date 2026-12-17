@@ -5,6 +5,7 @@
 #include "MGEquipmentComponent.h"
 #include "MGKeycardRules.h"
 #include "MGFoundry.h"
+#include "B1Lookdev.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -58,17 +59,17 @@ void AMGGrayFoxMission::CreateOpeningVentilation(){
     }
     for(int X:{-6750,-6200,-5650}){
         auto* L=NewObject<UPointLightComponent>(this);
-        L->SetWorldLocation(FVector(X,-1780,235));L->SetIntensityUnits(ELightUnits::Lumens);
-        L->SetIntensity(5800);L->SetAttenuationRadius(850);L->SetCastShadows(false);
-        L->RegisterComponent();GasLamps.Add(L);
+        L->SetMobility(EComponentMobility::Movable);L->SetWorldLocation(FVector(X,-1780,235));L->SetIntensityUnits(ELightUnits::Lumens);
+        L->SetIntensity(4600);L->SetAttenuationRadius(770);L->SetSourceRadius(45.f);L->SetCastShadows(false);
+        AddInstanceComponent(L);L->RegisterComponent();GasLamps.Add(L);
     }
 }
 void AMGGrayFoxMission::RefreshOpeningVentilation(){
     using namespace Opening;
     if(Has(OpeningProgress,GasMask)&&IsValid(GasMaskCache)){GasMaskCache->Destroy();GasMaskCache=nullptr;}
     if(Has(OpeningProgress,GasRation)&&IsValid(GasRationCache)){GasRationCache->Destroy();GasRationCache=nullptr;}
-    for(auto* L:GasLamps)if(IsValid(L))L->SetLightColor(Has(OpeningProgress,VentOff)?
-        FLinearColor(.83f,.91f,1.f):FLinearColor(.72f,.90f,.30f));
+    const unsigned C=B1Lookdev::GasColour(Has(OpeningProgress,VentOff));
+    for(auto* L:GasLamps)if(IsValid(L))L->SetLightColor(FLinearColor::FromSRGBColor(FColor((C>>16)&255,(C>>8)&255,C&255)));
 }
 int32 AMGGrayFoxMission::FocusedVentilation(const AMGPlayerCharacter* Player) const{
     if(!Opening::Gate1(OpeningProgress))return INDEX_NONE;

@@ -18,7 +18,7 @@ The campaign builds its spaces in C++. The stage numbers describe design coverag
 
 ### [cin.01.insertion](CUTSCENE_BIBLE.md#cin-01-insertion) · Operation Intrude N313
 
-**Presentation prototype** · s01 · full · 12 s target · 4/4 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L130), [l02](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L130), [l03](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L131), [l04](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L132)
+**Presentation prototype** · s01 · full · 12 s target · 4/4 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L131), [l02](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L131), [l03](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L132), [l04](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L133)
 
 **Location** Coast spawn (−11800, 0, −11). Camera starts at (−12000, −740, 300).
 
@@ -26,7 +26,7 @@ The campaign builds its spaces in C++. The stage numbers describe design coverag
 
 One camera moves once. Three text windows divide 12 seconds. E/X and timeout release view and input before the Brief write. A failed save leaves a warning and a session-only flag.
 
-[MGOpeningCampaign.cpp · InitializeOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L92) · [MGOpeningCampaign.cpp · GetOpeningIntroText](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L129) · [MGOpeningCampaign.cpp · FinishOpeningIntro](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L134) · [MGOpeningCampaign.cpp · TickOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L145)
+[MGOpeningCampaign.cpp · InitializeOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L93) · [MGOpeningCampaign.cpp · GetOpeningIntroText](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L130) · [MGOpeningCampaign.cpp · FinishOpeningIntro](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L135) · [MGOpeningCampaign.cpp · TickOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L146)
 
 Areas `opening.coast` · Beats `opening.briefing_and_yard`, `opening.coastal_approach`
 
@@ -34,7 +34,7 @@ Areas `opening.coast` · Beats `opening.briefing_and_yard`, `opening.coastal_app
 
 ### [cin.02.prisoner](CUTSCENE_BIBLE.md#cin-02-prisoner) · A missing operative
 
-**Presentation prototype** · s02 · in world · 6 s target · 1/1 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L323)
+**Presentation prototype** · s02 · in world · 6 s target · 1/1 in source · [l01](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L324)
 
 **Location** Security wing (−6100, 650). The earlier workbook groups this line with s03. The C++ station is before capture.
 
@@ -42,7 +42,7 @@ Areas `opening.coast` · Beats `opening.briefing_and_yard`, `opening.coastal_app
 
 Fixed interaction within 210 cm. The Intel bit and six-second line belong to this station. The five rank sites use a different resolver.
 
-[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L243) · [MGGrayFoxMission.cpp · GetMissionLogText](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L1159)
+[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L244) · [MGGrayFoxMission.cpp · GetMissionLogText](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L1159)
 
 Areas `opening.security` · Beats `opening.security_wing`
 
@@ -174,7 +174,7 @@ Areas `b2.drainage`, `b2.weighbridge` · Beats `b2.works`
 
 Snapshot before OpenLevel, then 0.8 s arrival fade with FromOpeningCapture. The proposed 13-second performance and both lines are absent.
 
-[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L243) · [MGOpeningCampaign.cpp · SaveOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L214) · [MGGrayFoxMission.cpp · InitializePlayerIfReady](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L504)
+[MGOpeningCampaign.cpp · InteractOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L244) · [MGOpeningCampaign.cpp · SaveOpening](../unreal/MGRemaster/Source/MGRemaster/Private/MGOpeningCampaign.cpp#L215) · [MGGrayFoxMission.cpp · InitializePlayerIfReady](../unreal/MGRemaster/Source/MGRemaster/Private/MGGrayFoxMission.cpp#L504)
 
 Areas `opening.transfer`, `prison.snake_cell` · Beats `opening.capture`, `gray_fox.capture_and_control`
 

@@ -177,6 +177,8 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* YardShutter=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* ReturnDesk=nullptr;
     UPROPERTY(Transient) UPointLightComponent* ReturnLamp=nullptr;
+    UPROPERTY(Transient) UPointLightComponent* LowerLandingLamp=nullptr;
+    UPROPERTY(Transient) UPointLightComponent* UpperLandingLamp=nullptr;
     enum class EBellUse : uint8 { None, Call, Board, Ride, Busy, Release, Released, Yard, Card, Box };
     void CreateBellHouse();
     void RefreshBellHouse();

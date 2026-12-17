@@ -81,7 +81,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | WEAPONS | source | Existing handgun/SMG/silencer and specialist stock implemented; verify unbound original weapon classes and required encounter use; test balance natively. |
 | TOOLS | native | Cigarettes, binoculars, box and existing tools implemented; test actual contexts, camera and concealment. No duplicate implementation. |
 | CIN | native | Review current scripted and source-bound scenes in engine; source gate actual late narrative events. |
-| ART | implementation | Coastal PBR/lighting lookdev source candidate implemented; verify material import and render benchmark natively, extend scoped material/light identity to B1 yard/Bell House, then benchmark further first-act areas. |
+| ART | implementation | Coastal and B1 yard/Bell House PBR/lighting lookdev source candidates implemented; extend distinct material and practical lighting to prison/Tideworks; native shader, render benchmark, character rigs and measured performance remain gated. |
 | AUDIO | native | Original title study, independent score/ring/interface cue controls implemented; native import, loop/mix, world-space mix, VO and warning-priority acceptance remain. |
 | MENU | implementation | Original illustrated title, custom lettering and score source-integrated; native texture import/capture and isolated 3D title lookdev/transition benchmark next. |
 | EGGS | native | One optional discovery source prototype implemented; test discovery and tone before adding more. |

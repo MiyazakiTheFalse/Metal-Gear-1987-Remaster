@@ -6,6 +6,7 @@
 #include "MGEquipmentComponent.h"
 #include "MGGuardActor.h"
 #include "MGFoundry.h"
+#include "B1Lookdev.h"
 #include "MGSecurityDoor.h"
 #include "MGKeycardRules.h"
 #include "MGEquipmentPickup.h"
@@ -63,13 +64,13 @@ void AMGGrayFoxMission::CreateOpening(){
         if(auto* Guard=GetWorld()->SpawnActor<AMGGuardActor>(FVector(G.X,G.Y,-11),FRotator(0,0,0)))
             Guard->ConfigureOpeningSecurity(I==1);
     }
-    for(int X=-9300;X<=-3900;X+=600){
+    for(const auto S:B1Lookdev::Yard){
         auto* L=NewObject<UPointLightComponent>(this);
-        L->SetWorldLocation(FVector(X,0,230));
-        L->SetIntensityUnits(ELightUnits::Lumens);L->SetIntensity(6800);
-        L->SetAttenuationRadius(1050);L->SetCastShadows(false);
-        L->SetLightColor(X<-7800?FLinearColor(.66f,.82f,1.f):FLinearColor(.92f,.88f,.74f));
-        L->RegisterComponent();
+        L->SetMobility(EComponentMobility::Movable);L->SetWorldLocation(FVector(S.X,S.Y,S.Z));
+        L->SetIntensityUnits(ELightUnits::Lumens);L->SetIntensity(S.Lumens);
+        L->SetAttenuationRadius(S.Radius);L->SetCastShadows(S.Shadow);L->SetSourceRadius(S.SourceRadius);
+        L->SetLightColor(FLinearColor::FromSRGBColor(FColor((S.Color>>16)&255,(S.Color>>8)&255,S.Color&255)));
+        AddInstanceComponent(L);L->RegisterComponent();
     }
     CreateExterior();
     CreateOpeningVentilation();

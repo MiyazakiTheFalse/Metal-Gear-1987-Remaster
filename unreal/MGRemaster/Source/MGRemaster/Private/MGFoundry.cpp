@@ -5,6 +5,7 @@
 #include "B2DrainageArt.h"
 #include "ExteriorArt.h"
 #include "CoastalLookdev.h"
+#include "B1Lookdev.h"
 #include "SortingFloor.h"
 #include "FreightGait.h"
 #include "TideworksArt.h"
@@ -32,7 +33,7 @@ struct FBatch
     UStaticMeshComponent* Parent;
     UStaticMesh* Cube;
     TArray<FTransform> Parts[Foundry::Count];
-    bool bCoastalLookdev=false;
+    bool bCoastalLookdev=false,bB1Lookdev=false;
 
     explicit FBatch(UStaticMeshComponent* InParent)
         : Parent(InParent), Cube(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"))) {}
@@ -55,7 +56,7 @@ struct FBatch
     {
         if (!Cube || !Cube->GetMaterial(0)) return false;
         UMaterialInterface* Coastal=nullptr;
-        if(bCoastalLookdev)
+        if(bCoastalLookdev||bB1Lookdev)
             Coastal=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
         for (int32 I=0; I<Foundry::Count; ++I)
         {
@@ -71,7 +72,7 @@ struct FBatch
             const FLinearColor Tint=FLinearColor::FromSRGBColor(RGB(Foundry::Palette[I]));
             Material->SetVectorParameterValue(TEXT("Color"),Tint*(Coastal?1.f:I==Foundry::Lamp?7.f:1.f));
             if(Coastal){
-                const auto S=CoastalLookdev::Material(static_cast<Foundry::Finish>(I));
+                const auto S=bB1Lookdev?B1Lookdev::Material(static_cast<Foundry::Finish>(I)):CoastalLookdev::Material(static_cast<Foundry::Finish>(I));
                 Material->SetScalarParameterValue(TEXT("Roughness"),S.Roughness);
                 Material->SetScalarParameterValue(TEXT("Metallic"),S.Metallic);
                 Material->SetScalarParameterValue(TEXT("Variation"),S.Variation);
@@ -377,15 +378,30 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
              Tag==TEXT("TruckCab")||Tag==TEXT("TruckWheel")||Tag==TEXT("TruckTrim")){
         Mesh->SetVisibility(false,false);
     }else if(Tag==TEXT("OpeningFloor")){
+        Batch.bB1Lookdev=true;
         BellArt::Interior(Batch);
         Batch.Build(-Mesh->GetComponentLocation());
     }else if(Tag==TEXT("LiftPlatform")){
+        Batch.bB1Lookdev=true;
         BellArt::CarDeck(Batch);
         Batch.Build();
     }else if(Tag==TEXT("ServiceShutter")){
+        Batch.bB1Lookdev=true;
         const FVector Size=Mesh->GetComponentScale()*100.;
         BellArt::Shutter(Batch,Size.X,Size.Y,Size.Z);
         Batch.Build();
+    }else if(Tag==TEXT("VentFloor")||Tag==TEXT("VentStructure")||Tag==TEXT("VentDuct")||Tag==TEXT("VentExtractor")||Tag==TEXT("VentThreshold")){
+        // Same mesh and dimensions; only the surface changes.
+        const auto Finish=Tag==TEXT("VentFloor")?Foundry::Stone:
+            Tag==TEXT("VentStructure")?Foundry::Petrol:Tag==TEXT("VentThreshold")?Foundry::Amber:Foundry::Zinc;
+        if(auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"))){
+            auto* M=UMaterialInstanceDynamic::Create(Base,Mesh);
+            const auto S=B1Lookdev::Material(Finish);
+            M->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Finish])));
+            M->SetScalarParameterValue(TEXT("Roughness"),S.Roughness);M->SetScalarParameterValue(TEXT("Metallic"),S.Metallic);
+            M->SetScalarParameterValue(TEXT("Variation"),S.Variation);M->SetScalarParameterValue(TEXT("Flow"),0.f);
+            M->SetScalarParameterValue(TEXT("Emission"),0.f);Mesh->SetMaterial(0,M);
+        }
     }else if(Tag==TEXT("OpeningStructure")||Tag==TEXT("ServiceWall")||Tag==TEXT("LoftWall")||
              Tag==TEXT("ServiceTread")||Tag==TEXT("LoftFloor")||Tag==TEXT("ReturnFloor")){
         // The opening floor owns the matching instanced visuals.

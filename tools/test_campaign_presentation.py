@@ -95,3 +95,17 @@ class CampaignPresentation(unittest.TestCase):
         for prop in ("MP_BASE_COLOR","MP_ROUGHNESS","MP_METALLIC","MP_EMISSIVE_COLOR"):
             self.assertIn(prop,material)
         self.assertIn("Preserving existing",material)
+
+    def test_b1_visual_state_uses_existing_interlocks_and_commit(self):
+        foundry=(MODULE/"Private/MGFoundry.cpp").read_text(encoding="utf-8")
+        for tag in ("OpeningFloor","LiftPlatform","ServiceShutter"):
+            block=foundry.split('}else if(Tag==TEXT("'+tag+'")){',1)[1]
+            self.assertIn("Batch.bB1Lookdev=true;",block[:120])
+        bell=(MODULE/"Private/MGBellHouse.cpp").read_text(encoding="utf-8")
+        refresh=bell.split("void AMGGrayFoxMission::RefreshBellHouse()",1)[1].split("void AMGGrayFoxMission::TickServiceCar",1)[0]
+        self.assertIn("B1Lookdev::ReadLanding(ServiceCar,Top,Ready)",refresh)
+        self.assertIn("UpdateLanding(LowerLandingLamp,false);UpdateLanding(UpperLandingLamp,true)",refresh)
+        vent=(MODULE/"Private/MGOpeningVentilation.cpp").read_text(encoding="utf-8")
+        self.assertIn("B1Lookdev::GasColour(Has(OpeningProgress,VentOff))",vent)
+        action=vent.split("bool AMGGrayFoxMission::InteractVentilation",1)[1]
+        self.assertLess(action.index("Result!=InventoryRules::AwardResult::Committed"),action.index("RefreshOpeningVentilation()"))

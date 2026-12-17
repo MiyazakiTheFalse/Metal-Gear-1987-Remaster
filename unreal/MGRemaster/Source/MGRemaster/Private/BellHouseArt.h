@@ -44,6 +44,13 @@ template<class B> void Interior(B& Box){
     for(const auto& P:GroundWalls)Bulkhead(Box,P,GroundZ);
     for(const auto& P:LoftWalls)Bulkhead(Box,P,LoftZ);
 
+    // Wall-backed conduit and fixtures within the existing perimeter,
+    // above head level. No new cover, route or detection cue.
+    for(int X:{-9100,-8050,-6550,-4350}){
+        Box(Iron,X,974,230,160,8,28);
+        Box(Lamp,X,967,230,120,4,8);
+        Box(Zinc,X,974,250,160,10,7);
+    }
     // One stripe runs to supplies. Paired marks run to both 02 doors.
     for(int X=-8560;X<=-6760;X+=120)
         Box(Amber,X,1440,GroundZ+.6,102,11,1);
