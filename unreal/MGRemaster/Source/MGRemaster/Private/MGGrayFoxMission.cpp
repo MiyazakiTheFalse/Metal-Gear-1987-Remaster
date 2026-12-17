@@ -429,6 +429,7 @@ void AMGGrayFoxMission::BeginPlay()
                     DuckProgress=Duck::Restore(Save->DuckProgress,bB2Admitted,WorksProgress);
                     LateCardFlags=ValidLateCards(Save->LateCardFlags);
                     TX55Progress=TX55::Restore(Save->TX55Progress,bB2Admitted,WorksProgress);
+                    bTX55Disabled=TX55::RestoreDisabled(Save->bTX55Disabled,UsesAuthoredLateCards(),SurveyBriefingState()==LateContact::Briefing::Ready,TX55Progress);
                     EscapeRehearsalProgress=EscapeRehearsal::Restore(Save->EscapeRehearsalProgress,bB2Admitted,WorksProgress);
                 }
             }
@@ -669,6 +670,8 @@ bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedH
     if(!Rescue.Valid()||((Rescue.Rescued|Rescue.Harmed)&~RankAllowed))return false;
     Save->TX55Progress=TX55::Restore(TX55Progress,Save->bB2Admitted,Save->B2Works);
     if(Save->TX55Progress!=TX55Progress)return false;
+    Save->bTX55Disabled=TX55::RestoreDisabled(bTX55Disabled,UsesAuthoredLateCards(),SurveyBriefingState()==LateContact::Briefing::Ready,Save->TX55Progress);
+    if(Save->bTX55Disabled!=bTX55Disabled)return false;
     Save->EscapeRehearsalProgress=EscapeRehearsal::Restore(EscapeRehearsalProgress,Save->bB2Admitted,Save->B2Works);
     if(Save->EscapeRehearsalProgress!=EscapeRehearsalProgress)return false;
     if(Player&&Save->bB2Admitted&&AtCourt){
@@ -896,7 +899,7 @@ bool AMGGrayFoxMission::TryInteract(AMGPlayerCharacter* Player)
             if(!SaveProgress(Player)){Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));return true;}
             const auto* Saved=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
             if (!Saved || !Saved->StockMapsMatchLegacy() || !Freight::CompletedRescue(Saved->SchemaVersion,Saved->MissionFlags,Saved->ServiceFlags)
-                || Saved->bOpeningCampaign!=bOpeningCampaign || Saved->OpeningProgress!=OpeningProgress || Saved->RescuedPrisoners!=Rescue.Rescued || Saved->HarmedPrisoners!=Rescue.Harmed || Saved->bUnwantedTransmitter!=bUnwantedTransmitter || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->bMercenariesDefeated!=bMercenariesDefeated || Saved->bBinocularsOwned!=bBinocularsOwned || Saved->bCardboardOwned!=bCardboardOwned || Saved->bSilencerOwned!=bSilencerOwned || Saved->SmgAmmo!=SavedSmgAmmo || Saved->bLauncherOwned!=bLauncherOwned || Saved->LauncherAmmo!=SavedLauncherAmmo || Saved->bHindDefeated!=bHindDefeated || Saved->HindCredits!=HindCredits || Saved->RoofJourneyState!=RoofJourneyState || Saved->TankProgress!=TankProgress || Saved->bB2Admitted!=bB2Admitted || Saved->B2Works!=WorksProgress || Saved->LateContacts!=LateContacts || Saved->BradProgress!=BradProgress || Saved->FireTrooperCredits!=FireTrooperCredits || Saved->DesertTwoProgress!=DesertTwoProgress || Saved->FloodedProgress!=FloodedProgress || Saved->DuckProgress!=DuckProgress || Saved->LateCardFlags!=LateCardFlags || Saved->TX55Progress!=TX55Progress || Saved->EscapeRehearsalProgress!=EscapeRehearsalProgress || Saved->bB2LiftCheckpoint || Saved->bGameMinesOwned!=bSavedGameMines || Saved->GameMineStock!=SavedGameMineStock || (Player->GetEquipment()&&(Saved->EquippedWeaponId!=Player->GetEquipment()->GetEquippedWeaponId()||Saved->EquippedItemId!=Player->GetEquipment()->GetEquippedItemId())) || Saved->UpperProgress!=UpperProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
+                || Saved->bOpeningCampaign!=bOpeningCampaign || Saved->OpeningProgress!=OpeningProgress || Saved->RescuedPrisoners!=Rescue.Rescued || Saved->HarmedPrisoners!=Rescue.Harmed || Saved->bUnwantedTransmitter!=bUnwantedTransmitter || Saved->ServiceFlags!=ServiceFlags || Saved->TransferOutcome!=TransferOutcome || Saved->bCopiedSeal!=bCopiedSeal || Saved->bHeardTape!=bHeardTape || Saved->bCrewLine!=bCrewLine || Saved->AnnexProgress!=AnnexProgress || Saved->bMercenariesDefeated!=bMercenariesDefeated || Saved->bBinocularsOwned!=bBinocularsOwned || Saved->bCardboardOwned!=bCardboardOwned || Saved->bSilencerOwned!=bSilencerOwned || Saved->SmgAmmo!=SavedSmgAmmo || Saved->bLauncherOwned!=bLauncherOwned || Saved->LauncherAmmo!=SavedLauncherAmmo || Saved->bHindDefeated!=bHindDefeated || Saved->HindCredits!=HindCredits || Saved->RoofJourneyState!=RoofJourneyState || Saved->TankProgress!=TankProgress || Saved->bB2Admitted!=bB2Admitted || Saved->B2Works!=WorksProgress || Saved->LateContacts!=LateContacts || Saved->BradProgress!=BradProgress || Saved->FireTrooperCredits!=FireTrooperCredits || Saved->DesertTwoProgress!=DesertTwoProgress || Saved->FloodedProgress!=FloodedProgress || Saved->DuckProgress!=DuckProgress || Saved->LateCardFlags!=LateCardFlags || Saved->TX55Progress!=TX55Progress || Saved->bTX55Disabled!=bTX55Disabled || Saved->EscapeRehearsalProgress!=EscapeRehearsalProgress || Saved->bB2LiftCheckpoint || Saved->bGameMinesOwned!=bSavedGameMines || Saved->GameMineStock!=SavedGameMineStock || (Player->GetEquipment()&&(Saved->EquippedWeaponId!=Player->GetEquipment()->GetEquippedWeaponId()||Saved->EquippedItemId!=Player->GetEquipment()->GetEquippedItemId())) || Saved->UpperProgress!=UpperProgress || Saved->AnnexAmmo!=SavedAnnexAmmo || Saved->AnnexRations!=SavedAnnexRations || Saved->AnnexChaff!=SavedChaff || Saved->WornUniform!=Player->GetWornUniform() || Saved->bMaintenanceUniform!=Player->HasMaintenanceUniform() || !FMath::IsNearlyEqual(Saved->TransferReturnHealth,Player->GetHealth()))
             {
                 Player->NotifyFeedback(TEXT("Checkpoint unavailable. Try the lift again."),TEXT("denied"));
                 return true;
@@ -1085,7 +1088,7 @@ FString AMGGrayFoxMission::GetObjectiveText() const
     if(!Has(AnnexProgress,Breach))return TEXT("Find the repaired panel in the east wall.");
     if(!Has(AnnexProgress,Uniform))return TEXT("Inspect the concealed equipment room.");
     if(bB2Admitted&&EscapeRehearsal::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Optional timed route: start west, confirm either marker, finish east.");
-    if(bB2Admitted&&TX55::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return SurveyBriefingState()==LateContact::Briefing::Ready?TEXT("Read the survey chart; record the three matching displays in any order."):SurveyBriefingHint();
+    if(bB2Admitted&&TX55::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return bTX55Disabled?TEXT("TX-55 offline. Find the eastern escape approach."):SurveyBriefingState()!=LateContact::Briefing::Ready?SurveyBriefingHint():UsesAuthoredLateCards()&&TX55::Complete(TX55Progress)?TEXT("Confirm the objective at the east station."):TEXT("Read the survey chart; record the three matching displays in any order.");
     if(bB2Admitted&&Duck::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Observe the protected contacts. Release them after a clean trial.");
     if(bB2Admitted&&Flooded::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Reach the next dry refuge. Either outer walkway remains safe.");
     if(bB2Admitted&&DesertTwo::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Survey either landmark route to Building 3. Return west.");
@@ -1266,6 +1269,7 @@ FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
     E.briefingNeeded=UsesAuthoredLateCards()&&LateFloor&&!E.lateReported&&(E.tx||P.X<45800);
     E.txChart=TX55::Has(TX55Progress,TX55::Brief);
     E.txComplete=TX55::Complete(TX55Progress);
+    E.txCampaign=UsesAuthoredLateCards();E.txDisabled=bTX55Disabled;
     E.escape=LateFloor&&EscapeRehearsal::Local(P.X,P.Y,P.Z);
     E.escapeComplete=EscapeRehearsal::Has(EscapeRehearsalProgress,EscapeRehearsal::Completed);
     const auto Context=CodecExpansion::Select(E);

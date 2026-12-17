@@ -47,6 +47,9 @@ constexpr unsigned Restore(unsigned s,bool admitted,unsigned works){
     return s;
 }
 constexpr bool Complete(unsigned s){return s==15;}
+// Fictional authored mission outcome, not a physical or source-edition sequence.
+constexpr bool RestoreDisabled(bool raw,bool campaign,bool brief,unsigned survey){return raw&&campaign&&brief&&Complete(survey);}
+constexpr bool CanDisable(bool disabled,bool campaign,bool brief,unsigned survey,bool local,bool calm,bool visible){return !disabled&&RestoreDisabled(true,campaign,brief,survey)&&local&&calm&&visible;}
 constexpr unsigned ReadChart(unsigned s,bool local,bool calm){return local&&calm?s|Brief:s;}
 constexpr Symbol Display(unsigned phase,unsigned station){return static_cast<Symbol>((phase%3+station%3)%3);}
 constexpr unsigned Record(unsigned s,unsigned station,unsigned phase,bool local,bool calm,bool visible){

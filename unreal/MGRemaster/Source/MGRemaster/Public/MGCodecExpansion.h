@@ -25,9 +25,9 @@ constexpr bool PackingAside(bool manualSchneider,bool opening,bool local,bool ow
     return manualSchneider&&opening&&local&&owned&&selected&&quiet;
 }
 inline constexpr char PackingDialogue[]="SNAKE: This box is marked empty.\nSCHNEIDER: That's the inventory description.\nSNAKE: Not if I get in it.";
-enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby,Static,RecordsRoom,ReturnLift,Six,LateRequest,LateReleased,LateLink,LateReported,SurveyApproach,SurveyRead,SurveyArrival,FloodedSearch,FloodedGear,FloodedExit,DuckObserve,DuckRelease,DuckClear,TxChart,TxRecord,TxComplete,EscapeObserve,EscapeComplete,LateMeet, Count };
+enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby,Static,RecordsRoom,ReturnLift,Six,LateRequest,LateReleased,LateLink,LateReported,SurveyApproach,SurveyRead,SurveyArrival,FloodedSearch,FloodedGear,FloodedExit,DuckObserve,DuckRelease,DuckClear,TxChart,TxRecord,TxComplete,EscapeObserve,EscapeComplete,LateMeet, TxConfirm, TxOffline, Count };
 struct Evidence {bool opening=false,atCourt=false,tank=false,tankWon=false,desert=false,card4=false,roofReady=false,detectorRoom=false,detector=false,lookout=false,hindWon=false,deck=false,b2=false,b2Inside=false,works=false,worksRoof=false,hold=false,card5=false,basement=false,antenna=false,card6=false,lateLocal=false,lateRequest=false,lateReleased=false,lateReported=false,lateLink=false,survey=false,surveySeen=false,surveyArrival=false;
-    bool flooded=false,floodGear=false,floodExit=false,duck=false,duckWon=false,duckReleased=false,tx=false,txChart=false,txComplete=false,escape=false,escapeComplete=false,briefingNeeded=false;
+    bool flooded=false,floodGear=false,floodExit=false,duck=false,duckWon=false,duckReleased=false,tx=false,txChart=false,txComplete=false,escape=false,escapeComplete=false,briefingNeeded=false,txCampaign=false,txDisabled=false;
 };
 constexpr Context Select(Evidence e){
     if(e.opening)return Context::None;
@@ -37,7 +37,7 @@ constexpr Context Select(Evidence e){
         if(e.briefingNeeded)return !e.lateRequest?Context::LateMeet:!e.lateReleased?Context::LateRequest:e.lateLink?Context::LateLink:Context::LateReleased;
         if(e.flooded)return e.floodExit?Context::FloodedExit:e.floodGear?Context::FloodedGear:Context::FloodedSearch;
         if(e.duck)return e.duckWon?(e.duckReleased?Context::DuckClear:Context::DuckRelease):Context::DuckObserve;
-        if(e.tx)return e.txChart?(e.txComplete?Context::TxComplete:Context::TxRecord):Context::TxChart;
+        if(e.tx)return e.txCampaign&&e.txDisabled?Context::TxOffline:e.txChart?(e.txComplete?(e.txCampaign?Context::TxConfirm:Context::TxComplete):Context::TxRecord):Context::TxChart;
         if(e.escape)return e.escapeComplete?Context::EscapeComplete:Context::EscapeObserve;
     }
     if(e.survey&&e.atCourt)return e.surveyArrival?Context::SurveyArrival:e.surveySeen?Context::SurveyRead:Context::SurveyApproach;
@@ -104,6 +104,8 @@ inline constexpr Record Records[]={
     {"escape.observe", "SCHNEIDER: The marked route has a choice of branches. Walk it first if you want.", "BIG BOSS: This is reconnaissance, not an evacuation order."},
     {"escape.complete", "SCHNEIDER: You have recorded a route. Recheck it if you need to.", "BIG BOSS: Return to the investigation. There is no evacuation order."},
     {"late.contact.meet","SCHNEIDER: Look for the scientist in the north laboratory, B2 second floor, before the thermal wing.","BIG BOSS: Find out what he knows before you investigate the machine."},
+    {"tx.confirm","SCHNEIDER: All three observations are recorded. Return to the east station to confirm the objective.","BIG BOSS: Confirm the result before moving on."},
+    {"tx.offline","SCHNEIDER: The machine is offline. Find the eastern approach.","BIG BOSS: Stand by for further instructions."},
 };
 static_assert(sizeof(Records)/sizeof(Records[0])==static_cast<unsigned>(Context::Count));
 constexpr const Record& Read(Context c){return Records[static_cast<unsigned>(c)];}

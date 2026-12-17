@@ -30,6 +30,17 @@ int main(){
         assert(Keycards::Commit(contacts,next,[]{return true;}));
     }
     assert(mayRead()&&Restore(oldSurvey,true,cards)==oldSurvey);
+    for(unsigned survey=0;survey<32;++survey)for(unsigned flags=0;flags<128;++flags){
+        const bool disabled=flags&1,campaign=flags&2,brief=flags&4,local=flags&8,calm=flags&16,visible=flags&32;
+        assert(RestoreDisabled(disabled,campaign,brief,survey)==(disabled&&campaign&&brief&&survey==15));
+        assert(CanDisable(disabled,campaign,brief,survey,local,calm,visible)==(!disabled&&campaign&&brief&&survey==15&&local&&calm&&visible));
+    }
+    bool disabled=false;
+    assert(CanDisable(disabled,true,true,15,true,true,true));
+    assert(!Keycards::Commit(disabled,true,[]{return false;})&&!disabled);
+    assert(Keycards::Commit(disabled,true,[]{return true;})&&disabled);
+    assert(!CanDisable(disabled,true,true,15,true,true,true));
+    assert(!RestoreDisabled(true,false,true,15)&&!RestoreDisabled(true,true,false,15));
     unsigned order[]={0,1,2};
     do{
         unsigned s=ReadChart(0,true,true);assert(s==Brief);

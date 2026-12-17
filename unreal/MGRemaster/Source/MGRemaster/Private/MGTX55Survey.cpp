@@ -50,6 +50,7 @@ void AMGGrayFoxMission::CreateTX55Survey(){
         L->SetAttenuationRadius(Central?2000.f:1400.f);L->SetCastShadows(false);
         L->SetLightColor(Central?FLinearColor(.72f,.84f,1.f):FLinearColor(1.f,.91f,.76f));
         AddInstanceComponent(L);L->RegisterComponent();
+        if(Central)TX55CoreLights.Add(L);
     }
     RefreshTX55();
 }
@@ -62,9 +63,10 @@ bool AMGGrayFoxMission::TX55Ready()const{
 void AMGGrayFoxMission::RefreshTX55(){
     if(!TX55Ready())return;
     const TCHAR* Names[]={TEXT("NORTH"),TEXT("SOUTH"),TEXT("EAST")};
+    for(auto* L:TX55CoreLights)if(IsValid(L))L->SetIntensity(bTX55Disabled?1800.f:12000.f);
     for(unsigned I=0;I<3;++I){
         const bool Done=(TX55Progress&(2u<<I))!=0;
-        TX55Labels[I]->SetText(FText::FromString(FString::Printf(TEXT("%s / %s"),Names[I],Done?TEXT("RECORDED"):SymbolName(TX55::Display(TX55Cycle.Phase,I)))));
+        TX55Labels[I]->SetText(FText::FromString(FString::Printf(TEXT("%s / %s"),Names[I],bTX55Disabled?TEXT("OFFLINE"):Done?TEXT("RECORDED"):SymbolName(TX55::Display(TX55Cycle.Phase,I)))));
         TX55Labels[I]->SetTextRenderColor(Done?FColor(120,255,150):FColor::White);
     }
 }
@@ -76,9 +78,10 @@ void AMGGrayFoxMission::TickTX55(float Dt,AMGPlayerCharacter* Player){
     if(Before!=TX55Cycle.Phase)RefreshTX55();
 }
 FString AMGGrayFoxMission::TX55Status()const{
+    if(bTX55Disabled)return TEXT("TX-55 / OFFLINE / OUTCOME RECORDED");
     if(SurveyBriefingState()!=LateContact::Briefing::Ready)return SurveyBriefingHint();
     if(!TX55::Has(TX55Progress,TX55::Brief))return TEXT("READ THE WEST SURVEY CHART");
-    if(TX55::Complete(TX55Progress))return TEXT("SURVEY COMPLETE / MACHINE OPERATIONAL");
+    if(TX55::Complete(TX55Progress))return UsesAuthoredLateCards()?TEXT("OBSERVATIONS COMPLETE / CONFIRM AT EAST STATION"):TEXT("SURVEY COMPLETE / MACHINE OPERATIONAL");
     return FString::Printf(TEXT("N TRIANGLE   S SQUARE   E CIRCLE   /   %u OF 3"),unsigned(TX55::Has(TX55Progress,TX55::North))+unsigned(TX55::Has(TX55Progress,TX55::South))+unsigned(TX55::Has(TX55Progress,TX55::East)));
 }
 B2Drain::Use AMGGrayFoxMission::FocusedTX55(const AMGPlayerCharacter* Player)const{
@@ -86,7 +89,10 @@ B2Drain::Use AMGGrayFoxMission::FocusedTX55(const AMGPlayerCharacter* Player)con
     if(!Player||!Player->GetEquipment()||!Player->GetEquipment()->HasKeycard(6)||!TX55Ready())return Use::None;
     if(CanReach(Player,TX55Chart,175.f))return Use::TxChart;
     const Use Choices[]={Use::TxNorth,Use::TxSouth,Use::TxEast};
-    for(unsigned I=0;I<3;++I)if(CanReach(Player,TX55Stations[I],175.f))return Choices[I];
+    for(unsigned I=0;I<3;++I)if(CanReach(Player,TX55Stations[I],175.f)){
+        if(I==2&&UsesAuthoredLateCards()&&TX55::Complete(TX55Progress))return Use::TxDisable;
+        return Choices[I];
+    }
     return Use::None;
 }
 bool AMGGrayFoxMission::InteractTX55(AMGPlayerCharacter* Player,B2Drain::Use A){
@@ -94,6 +100,23 @@ bool AMGGrayFoxMission::InteractTX55(AMGPlayerCharacter* Player,B2Drain::Use A){
     if(!Player||Player->GetHealth()<=0.f||bCheckpointReadOnly||!TX55Ready()||FocusedDrainage(Player)!=A)return false;
     if(bUnderAlert){Player->NotifyFeedback(TEXT("SURVEY / BREAK CONTACT FIRST"),TEXT("denied"));return true;}
     if(SurveyBriefingState()!=LateContact::Briefing::Ready){Player->NotifyFeedback(SurveyBriefingHint(),TEXT("denied"));return true;}
+    if(A==Use::TxDisable){
+        const bool Local=TX55::Local(Player->GetActorLocation().X,Player->GetActorLocation().Y,Player->GetActorLocation().Z)&&
+            RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&B2Drain::Has(WorksProgress,B2Drain::OnSecond);
+        if(bTX55Disabled){Player->NotifyFeedback(TEXT("TX-55 / ALREADY OFFLINE"),TEXT("select"));return true;}
+        if(!TX55::CanDisable(bTX55Disabled,UsesAuthoredLateCards(),SurveyBriefingState()==LateContact::Briefing::Ready,
+            TX55Progress,Local,!bUnderAlert,CanReach(Player,TX55Stations[2],175.f))){
+            Player->NotifyFeedback(TEXT("TX-55 / COMPLETE OBSERVATIONS FIRST"),TEXT("denied"));return true;
+        }
+        if(!Keycards::Commit(bTX55Disabled,true,[&]{return SaveProgress(Player);})){
+            Player->NotifyFeedback(TEXT("OUTCOME NOT SAVED / RETRY"),TEXT("denied"));return true;
+        }
+        RefreshTX55();
+        Dialogue=TEXT("SNAKE: The machine is offline. I need to find a way out.");
+        DialogueTimeRemaining=6.f;
+        Player->NotifyFeedback(TEXT("TX-55 DISABLED / OBJECTIVE RECORDED"),TEXT("select"));return true;
+    }
+    if(bTX55Disabled){Player->NotifyFeedback(TEXT("TX-55 / ALREADY OFFLINE"),TEXT("select"));return true;}
     const unsigned Before=TX55Progress;
     unsigned Next=Before;
     if(A==Use::TxChart)Next=TX55::ReadChart(Before,true,true);
@@ -113,6 +136,6 @@ bool AMGGrayFoxMission::InteractTX55(AMGPlayerCharacter* Player,B2Drain::Use A){
             TEXT("SURVEY NOTE: North triangle, south square, east circle. Record matching displays in any order.");
         DialogueTimeRemaining=7.f;
     }
-    Player->NotifyFeedback(TX55::Complete(TX55Progress)?TEXT("SURVEY COMPLETE / NO SABOTAGE OR COUNTDOWN"):A==Use::TxChart?TEXT("CHART RECORDED / REPEATABLE"):TEXT("DISPLAY RECORDED"),TEXT("select"));
+    Player->NotifyFeedback(TX55::Complete(TX55Progress)?(UsesAuthoredLateCards()?TEXT("OBSERVATIONS COMPLETE / EAST STATION"):TEXT("SURVEY COMPLETE / NO SABOTAGE OR COUNTDOWN")):A==Use::TxChart?TEXT("CHART RECORDED / REPEATABLE"):TEXT("DISPLAY RECORDED"),TEXT("select"));
     return true;
 }

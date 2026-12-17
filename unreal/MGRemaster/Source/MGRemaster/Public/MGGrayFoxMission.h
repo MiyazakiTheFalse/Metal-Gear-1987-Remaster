@@ -108,6 +108,7 @@ public:
     bool HandleDuckShot(AMGPlayerCharacter* Player,AActor* Contact);
     FString DuckStatus() const;
     FString TX55Status() const;
+    bool IsTX55Disabled()const{return bTX55Disabled;}
     FString EscapeRehearsalStatus() const;
     const EscapeRehearsal::Run& GetEscapePracticeRun()const{return EscapeRun;}
     FString DuckAimHint(const AActor* Contact) const;
@@ -299,6 +300,8 @@ private:
     B2Drain::Use FocusedTX55(const AMGPlayerCharacter* Player) const;
     bool InteractTX55(AMGPlayerCharacter* Player,B2Drain::Use Action);
     unsigned TX55Progress=0;
+    bool bTX55Disabled=false;
+    UPROPERTY(Transient) TArray<UPointLightComponent*> TX55CoreLights;
     TX55::Cycle TX55Cycle;
     UPROPERTY(Transient) AStaticMeshActor* TX55Chart=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* TX55Core=nullptr;

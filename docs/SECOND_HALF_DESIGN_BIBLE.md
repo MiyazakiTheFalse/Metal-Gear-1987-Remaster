@@ -364,3 +364,6 @@ Under the revised Doctrine 000 policy, the existing Brad pair and detention enco
 
 ### Authored Madnar/Ellen knowledge dependency
 The durable request, release and report chain now leads to the development observation briefing, paired with Card 8 access. Existing return geometry and shortcut stay reversible; physical doors, optional rank and escape rehearsal do not depend on this report. The observation chart repeats the earned fictional display instructions. Original source dialogue, sabotage and final event order remain independently unverified. See [contact integration](MADNAR_ELLEN_CONTACTS.md).
+
+### Authored TX-55 outcome
+Existing earned briefing, gallery observations and deliberate east-station confirmation now produce a separate durable machine-disabled outcome with state-driven lighting, labels and journal. Practice remains observation only. This is an explicitly original fictional adaptation; exact source sabotage and the actual confrontation/escape/ending remain distinct. See [TX-55 objective](TX55_OBSERVATION.md).
