@@ -27,3 +27,7 @@ Hard's disabled radar does not remove the existing mine detector's in-world haza
 ## Mission record implementation
 
 [Mission record and debrief](MISSION_RECORD_AND_DEBRIEF.md) separates source-based prisoner class from observed performance. The present record is a scoped checkpoint snapshot, not a full clear rating or lifetime attempt history. Exploration and Codec use are not penalised. No S rank, codename or medal threshold is active; full event coverage, source finale, retry history and formative evaluation remain open.
+
+## In-field accessibility access
+
+The seven currently implemented operator preferences can be changed from normal pause without abandoning progress. Title and pause share the same labels, value presentation, preferences and config writer. Difficulty remains deployment-owned; no checkpoint write, resume or encounter mutation from Options. A press inside pause must precede confirmation release; Back clears pending confirmation. Native validation: keyboard/controller, invalid config, current encounter frozen, post-resume sensitivity/audio/radar and 720p/800p fit. Full remapping, text scale and reduced-motion settings remain separate.

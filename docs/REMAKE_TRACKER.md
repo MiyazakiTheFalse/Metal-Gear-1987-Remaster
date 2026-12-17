@@ -83,7 +83,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | CIN | native | Review current scripted and source-bound scenes in engine; source gate actual late narrative events. |
 | ART | native | Review procedural models and optional rig adapters in engine; commission or create final original rigs after fit/animation baseline. |
 | AUDIO | native | Independent score, ring and interface/action cue controls implemented; native import, world-space mix, VO and warning-priority acceptance remain. |
-| MENU | native | Title flow, difficulty, camera/assist, scoped audio preferences and normal field pause/confirmed exit implemented; native input, layout, pause ownership, config and checkpoint protection acceptance. |
+| MENU | native | Title flow, difficulty, camera/assist, scoped audio, normal field pause/confirmed exit and shared in-field options implemented; native input, layout, pause ownership, config and checkpoint protection acceptance. |
 | EGGS | native | One optional discovery source prototype implemented; test discovery and tone before adding more. |
 | QA | native | Run keyboard/controller acceptance after clean engine build. |
 | PASS_BASELINE | dependency | Await successful native build, source evidence and major campaign acceptance. |

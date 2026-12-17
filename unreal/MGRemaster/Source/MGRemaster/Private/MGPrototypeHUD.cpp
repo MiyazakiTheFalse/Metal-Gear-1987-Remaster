@@ -65,6 +65,31 @@ void AMGPrototypeHUD::DrawHUD()
     const float UiScale = FMath::Clamp(Height / 900.f, 0.76f, 1.20f);
     const UMGEquipmentComponent* Equip = Player->GetEquipment();
 
+    // One preference panel and one configuration model for title and pause.
+    auto DrawPreferences=[&](float Left,float PanelWidth,float Top,int SelectedRow){
+        const float X=Left+18.f*UiScale;
+        const auto& P=Player->GetPreferences();
+        const TCHAR* Sens[]={TEXT("LOW"),TEXT("NORMAL"),TEXT("HIGH")};
+        const TCHAR* Vol[]={TEXT("MUTE"),TEXT("25%"),TEXT("50%"),TEXT("75%"),TEXT("100%")};
+        const TCHAR* Names[]={TEXT("CAMERA SENSITIVITY"),TEXT("INVERT VERTICAL LOOK"),TEXT("INCOMING HINT PROMPTS"),TEXT("RADAR ASSIST"),TEXT("SECURITY MUSIC"),TEXT("INCOMING RADIO RING"),TEXT("INTERFACE / ACTION CUES")};
+        const TCHAR* Values[]={Sens[P.Sensitivity],P.InvertY?TEXT("ON"):TEXT("OFF"),P.AutomaticHints?TEXT("ON"):TEXT("OFF"),P.RadarAssist?TEXT("ON"):TEXT("OFF"),Vol[Difficulty::AudioLevel(P.ScoreVolume)],Vol[Difficulty::AudioLevel(P.RadioRingVolume)],Vol[Difficulty::AudioLevel(P.FeedbackVolume)]};
+        static_assert(UE_ARRAY_COUNT(Names)==Difficulty::OptionCount&&UE_ARRAY_COUNT(Values)==Difficulty::OptionCount);
+        DrawText(TEXT("OPERATOR PREFERENCES"),HudGreen,X,Height*(Top-.055f),nullptr,.95f*UiScale,false);
+        const float Row=Height*.044f,Inner=PanelWidth-36.f*UiScale;
+        auto Fit=[&](const FString& Text,const FLinearColor& Color,float AtX,float AtY,float MaxWidth){
+            float Scale=.86f*UiScale,TW=0.f,TH=0.f;
+            GetTextSize(Text,TW,TH,nullptr,Scale);
+            if(TW>MaxWidth&&TW>0.f)Scale*=MaxWidth/TW;
+            if(TH>Row*.65f&&TH>0.f)Scale=FMath::Min(Scale,.86f*UiScale*Row*.65f/TH);
+            DrawText(Text,Color,AtX,AtY,nullptr,Scale,false);
+        };
+        for(int I=0;I<Difficulty::OptionCount;++I){
+            const float Y=Height*Top+I*Row;
+            if(I==SelectedRow)DrawRect(FLinearColor(.12f,.21f,.17f,1.f),X-6*UiScale,Y,PanelWidth-24*UiScale,Row*.92f);
+            Fit(Names[I],I==SelectedRow?HudGreen:HudMuted,X,Y+Row*.13f,Inner*.65f);
+            Fit(Values[I],FLinearColor::White,X+Inner*.72f,Y+Row*.13f,Inner*.28f);
+        }
+    };
     if(Player->IsTitleScreen()){
         const auto& S=Player->GetTitleFlow();
         const float PanelW=FMath::Min(Width-2*Margin,690.f*UiScale),Left=(Width-PanelW)*.5f;
@@ -104,27 +129,7 @@ void AMGPrototypeHUD::DrawHUD()
                 }
                 DrawText(TEXT("UP / DOWN: SELECT   ENTER / A: CONFIRM"),HudGreen,Left,Height*.81f,nullptr,.9f*UiScale,false);
             }else if(S.At==FrontEnd::Page::Options){
-                const auto& P=Player->GetPreferences();
-                const TCHAR* Sens[]={TEXT("LOW"),TEXT("NORMAL"),TEXT("HIGH")};
-                const TCHAR* Vol[]={TEXT("MUTE"),TEXT("25%"),TEXT("50%"),TEXT("75%"),TEXT("100%")};
-                const TCHAR* Names[]={TEXT("CAMERA SENSITIVITY"),TEXT("INVERT VERTICAL LOOK"),TEXT("INCOMING HINT PROMPTS"),TEXT("RADAR ASSIST"),TEXT("SECURITY MUSIC"),TEXT("INCOMING RADIO RING"),TEXT("INTERFACE / ACTION CUES")};
-                const TCHAR* Values[]={Sens[P.Sensitivity],P.InvertY?TEXT("ON"):TEXT("OFF"),P.AutomaticHints?TEXT("ON"):TEXT("OFF"),P.RadarAssist?TEXT("ON"):TEXT("OFF"),Vol[Difficulty::AudioLevel(P.ScoreVolume)],Vol[Difficulty::AudioLevel(P.RadioRingVolume)],Vol[Difficulty::AudioLevel(P.FeedbackVolume)]};
-                static_assert(UE_ARRAY_COUNT(Names)==Difficulty::OptionCount&&UE_ARRAY_COUNT(Values)==Difficulty::OptionCount);
-                DrawText(TEXT("OPERATOR PREFERENCES"),HudGreen,X,Height*.365f,nullptr,.95f*UiScale,false);
-                const float Row=Height*.044f,Inner=PanelW-36.f*UiScale;
-                auto Fit=[&](const FString& Text,const FLinearColor& Color,float AtX,float AtY,float MaxWidth){
-                    float Scale=.86f*UiScale,TW=0.f,TH=0.f;
-                    GetTextSize(Text,TW,TH,nullptr,Scale);
-                    if(TW>MaxWidth&&TW>0.f)Scale*=MaxWidth/TW;
-                    if(TH>Row*.65f&&TH>0.f)Scale=FMath::Min(Scale,.86f*UiScale*Row*.65f/TH);
-                    DrawText(Text,Color,AtX,AtY,nullptr,Scale,false);
-                };
-                for(int I=0;I<Difficulty::OptionCount;++I){
-                    const float Y=Height*.42f+I*Row;
-                    if(I==S.OptionRow)DrawRect(FLinearColor(.12f,.21f,.17f,1.f),X-6*UiScale,Y,PanelW-24*UiScale,Row*.92f);
-                    Fit(Names[I],I==S.OptionRow?HudGreen:HudMuted,X,Y+Row*.13f,Inner*.65f);
-                    Fit(Values[I],FLinearColor::White,X+Inner*.72f,Y+Row*.13f,Inner*.28f);
-                }
+                DrawPreferences(Left,PanelW,.42f,S.OptionRow);
                 // World-space warnings and guard audio are deliberately outside these controls.
                 DrawText(TEXT("UP / DOWN: SELECT   ENTER / A: CHANGE"),HudGreen,Left,Height*.81f,nullptr,.9f*UiScale,false);
             }else if(S.At==FrontEnd::Page::Briefing){
@@ -194,22 +199,25 @@ void AMGPrototypeHUD::DrawHUD()
         DrawRect(HudGreen,X,Height*.24f,W,2.f*UiScale);
         Fit(TEXT("OPERATION INTRUDE N313"),HudMuted,.17f,.9f);
         Fit(TEXT("PAUSED"),HudGreen,.28f,2.4f);
-        if(Pause.At==FrontEnd::PausePage::ConfirmExit){
+        if(Pause.At==FrontEnd::PausePage::Options){
+            DrawPreferences(X,W,.42f,Pause.OptionRow);
+            Fit(TEXT("UP / DOWN: SELECT   ENTER / A: CHANGE"),HudMuted,.76f,.85f);
+        }else if(Pause.At==FrontEnd::PausePage::ConfirmExit){
             Fit(TEXT("RETURN TO TITLE?"),HudAmber,.46f,1.2f);
             Fit(TEXT("Unsaved progress will be lost."),FLinearColor::White,.54f,.95f);
             Fit(TEXT("Your existing checkpoint will be preserved."),HudMuted,.61f,.85f);
             Fit(TEXT("ENTER / A: CONFIRM"),HudGreen,.76f,.9f);
         }else{
-            for(int I=0;I<2;++I){
+            for(int I=0;I<3;++I){
                 const float Y=.46f+I*.095f;
                 const bool Selected=Pause.Selected==I;
                 DrawRect(Selected?FLinearColor(.12f,.21f,.17f,1.f):HudPanel,X,Height*Y,W,Height*.085f);
                 if(Selected)DrawRect(HudGreen,X,Height*Y,4.f*UiScale,Height*.085f);
-                Fit(I==0?TEXT("RESUME"):TEXT("RETURN TO TITLE"),Selected?FLinearColor::White:HudMuted,Y+.018f,1.05f);
+                Fit(I==0?TEXT("RESUME"):I==1?TEXT("OPTIONS"):TEXT("RETURN TO TITLE"),Selected?FLinearColor::White:HudMuted,Y+.018f,1.05f);
             }
             Fit(TEXT("UP / DOWN OR D-PAD  ENTER / A: SELECT"),HudMuted,.76f,.85f);
         }
-        Fit(Pause.At==FrontEnd::PausePage::ConfirmExit?TEXT("ESC / MENU: CANCEL"):TEXT("ESC / MENU: RESUME"),HudGreen,.86f,.85f);
+        Fit(Pause.At==FrontEnd::PausePage::Options?TEXT("ESC / MENU: BACK"):Pause.At==FrontEnd::PausePage::ConfirmExit?TEXT("ESC / MENU: CANCEL"):TEXT("ESC / MENU: RESUME"),HudGreen,.86f,.85f);
         return;
     }
     if(Mission&&Mission->IsOpeningIntro()){

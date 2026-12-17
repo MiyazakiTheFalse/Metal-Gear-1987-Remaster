@@ -96,6 +96,16 @@ class FrontEndContract(unittest.TestCase):
         hud=read("MGPrototypeHUD.cpp")
         self.assertLess(hud.index("if(Player->IsGameOver())"),hud.index("if(Player->GetPauseFlow().Active())"))
         self.assertIn("Unsaved progress will be lost.",hud)
+    def test_paused_preferences_use_shared_model_and_never_resume(self):
+        player=read("MGPlayerCharacter.cpp")
+        confirm=player.split("void AMGPlayerCharacter::PauseConfirm()",1)[1].split("void AMGPlayerCharacter::ApplyPauseAction",1)[0]
+        self.assertIn("!PauseMenu.ReleaseConfirm()",confirm)
+        self.assertIn("Preferences.Change(PauseMenu.OptionRow);SavePreferences();return;",confirm)
+        self.assertNotIn("SetGamePaused",confirm)
+        hud=read("MGPrototypeHUD.cpp")
+        self.assertIn("DrawPreferences(Left,PanelW,.42f,S.OptionRow)",hud)
+        self.assertIn("DrawPreferences(X,W,.42f,Pause.OptionRow)",hud)
+        self.assertEqual(hud.count('TEXT("SECURITY MUSIC")'),1)
     def test_difficulty_persists_and_preferences_are_independent(self):
         player=read("MGPlayerCharacter.cpp")
         mission=read("MGGrayFoxMission.cpp")

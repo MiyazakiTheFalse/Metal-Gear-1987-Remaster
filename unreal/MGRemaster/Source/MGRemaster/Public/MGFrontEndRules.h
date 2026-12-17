@@ -6,15 +6,24 @@ constexpr bool ShowTitle(bool title,bool fresh,bool resume,bool practice,bool ca
 }
 // Normal pause is separate from slow equipment selection, the radio and
 // the terminal failure flow. The adapter owns the actual engine pause.
-enum class PausePage {Closed,Menu,ConfirmExit,Leaving};
+enum class PausePage {Closed,Menu,Options,ConfirmExit,Leaving};
 enum class PauseAction {None,Resume,Exit};
 struct PauseFlow{
     PausePage At=PausePage::Closed;
-    int Selected=0;
+    int Selected=0,OptionRow=0;
+    bool ConfirmHeld=false;
     bool Active()const{return At!=PausePage::Closed;}
-    bool Open(){if(Active())return false;At=PausePage::Menu;Selected=0;return true;}
-    void Move(int delta){if(delta&&At==PausePage::Menu)Selected=1-Selected;}
+    bool Open(){if(Active())return false;*this=PauseFlow{};At=PausePage::Menu;return true;}
+    void Move(int delta){
+        if(!delta)return;
+        if(At==PausePage::Menu)Selected=Difficulty::Cycle(Selected,3,delta);
+        else if(At==PausePage::Options)OptionRow=Difficulty::Cycle(OptionRow,Difficulty::OptionCount,delta);
+    }
+    void PressConfirm(){ConfirmHeld=Active()&&At!=PausePage::Leaving;}
+    bool ReleaseConfirm(){const bool Held=ConfirmHeld;ConfirmHeld=false;return Held;}
     PauseAction Back(){
+        ConfirmHeld=false;
+        if(At==PausePage::Options){At=PausePage::Menu;Selected=1;return PauseAction::None;}
         if(At==PausePage::ConfirmExit){At=PausePage::Menu;Selected=0;return PauseAction::None;}
         return At==PausePage::Menu?PauseAction::Resume:PauseAction::None;
     }
@@ -22,6 +31,7 @@ struct PauseFlow{
         if(At==PausePage::ConfirmExit){At=PausePage::Leaving;return PauseAction::Exit;}
         if(At!=PausePage::Menu)return PauseAction::None;
         if(Selected==0)return PauseAction::Resume;
+        if(Selected==1){At=PausePage::Options;OptionRow=0;return PauseAction::None;}
         At=PausePage::ConfirmExit;return PauseAction::None;
     }
     void Close(){*this=PauseFlow{};}

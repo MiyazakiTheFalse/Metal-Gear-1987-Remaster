@@ -208,7 +208,7 @@ private:
     Failure::Flow FailureFlow;
     FrontEnd::Flow TitleFlow;
     FrontEnd::PauseFlow PauseMenu;
-    void TogglePauseMenu();void PauseUp();void PauseDown();void PauseConfirm();
+    void TogglePauseMenu();void PauseUp();void PauseDown();void PauseConfirmPressed();void PauseConfirm();
     void ApplyPauseAction(FrontEnd::PauseAction Action);
     Difficulty::Mode CampaignDifficulty=Difficulty::Mode::Normal;
     Difficulty::Preferences Preferences;

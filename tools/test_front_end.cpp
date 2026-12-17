@@ -45,7 +45,15 @@ int main(){
         assert(p.Open()&&!p.Open()&&p.Selected==0);
         assert(p.Confirm()==PauseAction::Resume);
         p.Close();assert(!p.Active());
-        assert(p.Open());p.Move(1);assert(p.Selected==1);
+        assert(p.Open()&&!p.ReleaseConfirm());
+        p.PressConfirm();assert(p.ReleaseConfirm()&&!p.ReleaseConfirm());
+        p.Move(1);assert(p.Selected==1);
+        assert(p.Confirm()==PauseAction::None&&p.At==PausePage::Options);
+        assert(p.OptionRow==0);p.Move(-1);assert(p.OptionRow==Difficulty::OptionCount-1);
+        p.Move(1);assert(p.OptionRow==0);
+        p.PressConfirm();assert(p.Back()==PauseAction::None&&!p.ReleaseConfirm());
+        assert(p.At==PausePage::Menu&&p.Selected==1);
+        p.Move(1);assert(p.Selected==2);
         assert(p.Confirm()==PauseAction::None&&p.At==PausePage::ConfirmExit);
         p.Move(-1);assert(p.At==PausePage::ConfirmExit);
         assert(p.Back()==PauseAction::None&&p.Selected==0&&p.At==PausePage::Menu);

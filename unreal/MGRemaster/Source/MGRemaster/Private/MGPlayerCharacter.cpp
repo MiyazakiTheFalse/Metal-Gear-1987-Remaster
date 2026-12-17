@@ -378,6 +378,8 @@ void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     PauseUpBinding.bExecuteWhenPaused=true;PauseUpBinding.bConsumeInput=false;
     auto& PauseDownBinding=Input->BindAction("TitleDown",IE_Pressed,this,&AMGPlayerCharacter::PauseDown);
     PauseDownBinding.bExecuteWhenPaused=true;PauseDownBinding.bConsumeInput=false;
+    auto& PausePressBinding=Input->BindAction("TitleConfirm",IE_Pressed,this,&AMGPlayerCharacter::PauseConfirmPressed);
+    PausePressBinding.bExecuteWhenPaused=true;PausePressBinding.bConsumeInput=false;
     // Confirm on release so resuming with controller A cannot also punch.
     auto& PauseConfirmBinding=Input->BindAction("TitleConfirm",IE_Released,this,&AMGPlayerCharacter::PauseConfirm);
     PauseConfirmBinding.bExecuteWhenPaused=true;PauseConfirmBinding.bConsumeInput=false;
@@ -1662,9 +1664,17 @@ void AMGPlayerCharacter::TogglePauseMenu()
 }
 void AMGPlayerCharacter::PauseUp(){if(PauseMenu.Active()&&!IsGameOver())PauseMenu.Move(-1);}
 void AMGPlayerCharacter::PauseDown(){if(PauseMenu.Active()&&!IsGameOver())PauseMenu.Move(1);}
+void AMGPlayerCharacter::PauseConfirmPressed()
+{
+    if(PauseMenu.Active()&&!IsGameOver())PauseMenu.PressConfirm();
+}
 void AMGPlayerCharacter::PauseConfirm()
 {
-    if(PauseMenu.Active()&&!IsGameOver())ApplyPauseAction(PauseMenu.Confirm());
+    if(!PauseMenu.Active()||IsGameOver()||!PauseMenu.ReleaseConfirm())return;
+    if(PauseMenu.At==FrontEnd::PausePage::Options){
+        Preferences.Change(PauseMenu.OptionRow);SavePreferences();return;
+    }
+    ApplyPauseAction(PauseMenu.Confirm());
 }
 void AMGPlayerCharacter::ApplyPauseAction(FrontEnd::PauseAction Action)
 {
