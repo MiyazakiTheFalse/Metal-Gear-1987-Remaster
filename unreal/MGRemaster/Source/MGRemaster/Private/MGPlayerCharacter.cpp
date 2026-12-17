@@ -148,7 +148,7 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if(bTitleScreen){TickTitleTheme();return;}
-    if(IsGameOver()||PauseMenu.Active())return;
+    if(IsGameOver()||bCampaignClearScreen||PauseMenu.Active())return;
     TickIncomingRadio(DeltaSeconds);
     TickAtmosphere(DeltaSeconds);
     if(bBinocularActive){
@@ -1416,8 +1416,19 @@ void AMGPlayerCharacter::TitleConfirm(){
         Action==FrontEnd::Action::StartNew?FString::Printf(TEXT("NewCampaign?Difficulty=%d"),int(TitleFlow.SelectedDifficulty)):FString(TEXT("RescuePractice"));
     UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,Options);
 }
+void AMGPlayerCharacter::BeginCampaignClear(){
+    if(!GetWorld()||IsGameOver()||bCampaignClearScreen)return;
+    bCampaignClearScreen=true;PauseMenu.Close();
+    if(bBinocularActive)ExitBinoculars();if(bBoxRequested)ExitBox();
+    Uniforms.Cancel();Evasion.Cancel();FireInputState.Release();
+    CloseEquipmentWindows();bCodecOpen=false;CodecTranscript.Empty();bShowMissionLog=false;MissionLogPage=0;
+    bAiming=false;bSprinting=false;MoveForwardIntent=MoveRightIntent=0.f;
+    GetCharacterMovement()->StopMovementImmediately();ConsumeMovementInputVector();
+    StopIncomingRadio();StopAtmosphere();SetOpeningCinematic(true);ApplyMenuTimeState();
+    UGameplayStatics::SetGamePaused(this,true);
+}
 void AMGPlayerCharacter::BeginGameOver(Failure::Reason Reason){
-    if(!GetWorld()||!FailureFlow.Start(Reason))return;
+    if(!GetWorld()||bCampaignClearScreen||!FailureFlow.Start(Reason))return;
     PauseMenu.Close();
     if(bBinocularActive)ExitBinoculars();
     if(bBoxRequested)ExitBox();
@@ -1436,7 +1447,12 @@ void AMGPlayerCharacter::NavigateGameOver(){
     FailureFlow.Navigate();NotifyFeedback(TEXT(""),TEXT("menu"));
 }
 void AMGPlayerCharacter::ConfirmGameOver(){
-    if(!GetWorld()||!FailureFlow.Confirm())return;
+    if(!GetWorld())return;
+    if(bCampaignClearScreen){
+        UGameplayStatics::SetGamePaused(this,false);UGameplayStatics::SetGlobalTimeDilation(this,1.f);
+        UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,TEXT("Title"));return;
+    }
+    if(!FailureFlow.Confirm())return;
     const bool Practice=CheckpointSlots::IsPractice(GetWorld());
     UGameplayStatics::SetGamePaused(this,false);
     UGameplayStatics::SetGlobalTimeDilation(this,1.f);

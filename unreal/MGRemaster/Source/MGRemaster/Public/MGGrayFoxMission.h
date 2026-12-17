@@ -115,6 +115,9 @@ public:
     bool IsFinalConfrontationActive()const{return FinalFight.Active;}
     bool HandleFinalShot(AMGPlayerCharacter* Player,AActor* Contact);
     FString FinalStatus()const;
+    bool IsCampaignCleared()const{return CampaignClear!=0;}
+    unsigned GetCampaignClear()const{return CampaignClear;}
+    const EscapeRehearsal::Run& GetCampaignEscapeRun()const{return CampaignEscapeRun;}
     FString DuckAimHint(const AActor* Contact) const;
     const AMGFireTrooper* GetFireTrooper() const;
     bool CommitFireTrooperCredit(const AMGFireTrooper* Owner,AMGPlayerCharacter* Player,unsigned Next);
@@ -294,6 +297,8 @@ private:
     bool InteractEscapeRehearsal(AMGPlayerCharacter* Player,B2Drain::Use Action);
     unsigned EscapeRehearsalProgress=0;
     unsigned FinalProgress=0;
+    unsigned CampaignClear=0;
+    EscapeRehearsal::Run CampaignEscapeRun;
     EscapeRehearsal::Confrontation FinalFight;
     UPROPERTY(Transient) AStaticMeshActor* FinalReserveActor=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* FinalOpponentActor=nullptr;

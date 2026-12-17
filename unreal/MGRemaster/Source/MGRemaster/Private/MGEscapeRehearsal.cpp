@@ -44,10 +44,10 @@ void AMGGrayFoxMission::CreateEscapeRehearsal(){
     Sign(FVector(73400,-830,Z+135),UsesAuthoredLateCards()?TEXT("SERVICE ACCESS / WEST RETURN"):TEXT("START / RETRY / 100 SECONDS"),90);
     Sign(FVector(74200,740,Z+135),TEXT("NORTH ROUTE / EAST"));
     Sign(FVector(74200,-740,Z+135),TEXT("SOUTH ROUTE / EAST"));
-    Sign(FVector(75200,880,Z+135),TEXT("NORTH CHECK / OPTIONAL ROUTE"),-90);
-    Sign(FVector(75200,-880,Z+135),TEXT("SOUTH CHECK / OPTIONAL ROUTE"),90);
+    Sign(FVector(75200,880,Z+135),UsesAuthoredLateCards()?TEXT("NORTH CHECK / EAST EXIT"):TEXT("NORTH CHECK / OPTIONAL ROUTE"),-90);
+    Sign(FVector(75200,-880,Z+135),UsesAuthoredLateCards()?TEXT("SOUTH CHECK / EAST EXIT"):TEXT("SOUTH CHECK / OPTIONAL ROUTE"),90);
     Sign(FVector(78000,0,Z+180),TEXT("FINISH / CONFIRM EITHER ROUTE FIRST"));
-    Sign(FVector(78400,0,Z+150),UsesAuthoredLateCards()?TEXT("EAST EXIT / RETURN WEST"):TEXT("DRILL COMPLETE? RETURN WEST TO RESET"),0);
+    Sign(FVector(78400,0,Z+150),UsesAuthoredLateCards()?TEXT("EXTRACTION / EAST EXIT"):TEXT("DRILL COMPLETE? RETURN WEST TO RESET"),0);
     for(int X:{73400,74400,75400,76400,77400,78300}){
         auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(X,0,Z+275));
         L->SetIntensity(5600.f);L->SetAttenuationRadius(1500.f);L->SetCastShadows(false);
@@ -63,7 +63,12 @@ bool AMGGrayFoxMission::FinalVisible(const AMGPlayerCharacter* Player)const{
 FString AMGGrayFoxMission::FinalStatus()const{
     using namespace EscapeRehearsal;
     if(!bTX55Disabled)return TEXT("DEVELOPMENT OBJECTIVE INCOMPLETE");
-    if(FinalWon(FinalProgress))return TEXT("CONFRONTATION COMPLETE / EAST ROUTE");
+    if(CampaignClear)return TEXT("MISSION COMPLETE / EXTRACTION RECORDED");
+    if(FinalWon(FinalProgress)){
+        if(CampaignEscapeRun.At==State::Running)return FString::Printf(TEXT("%03d SEC%s / %s"),FMath::CeilToInt(CampaignEscapeRun.Left),
+            CampaignEscapeRun.Paused?TEXT(" / PAUSED"):TEXT(""),CampaignEscapeRun.Routes?TEXT("EXTRACT EAST"):TEXT("CHECK EITHER ROUTE"));
+        return TEXT("CONFRONTATION COMPLETE / START ESCAPE AT WEST ACCESS");
+    }
     if(!FinalFight.Active)return FinalProgress?TEXT("RETURN TO WEST ACCESS / RESUME"):TEXT("PASSAGE AVAILABLE");
     const TCHAR* Phase=FinalFight.At==FinalPhase::Warning?TEXT("WARNING / BREAK SIGHT"):FinalFight.At==FinalPhase::Pressure?TEXT("PRESSURE / EVADE"):FinalFight.At==FinalPhase::Recover?TEXT("RECOVERY / CLEAR CONTACT"):TEXT("OBSERVE");
     return FString::Printf(TEXT("%u / %u   %s"),FinalProgress-FinalEntered,FinalGoals,Phase);
@@ -105,6 +110,13 @@ void AMGGrayFoxMission::TickEscapeRehearsal(float Dt,AMGPlayerCharacter* Player)
         const bool Hit=FinalFight.Step(Paused?0.f:Dt,InFight,InFight&&FinalVisible(Player));
         if(Phase!=FinalFight.At||Was!=FinalFight.Active)RefreshFinal();
         if(Hit&&Player)UGameplayStatics::ApplyDamage(Player,12.f,nullptr,this,UDamageType::StaticClass());
+        const auto Prior=CampaignEscapeRun.At;
+        CampaignEscapeRun.Step(Dt,Local,Paused);
+        if(Player&&Prior==EscapeRehearsal::State::Running){
+            if(CampaignEscapeRun.At==EscapeRehearsal::State::Expired)Player->BeginGameOver(Failure::Reason::EscapeExpired);
+            else if(CampaignEscapeRun.At==EscapeRehearsal::State::Abandoned&&Player->GetHealth()>0.f)
+                Player->NotifyFeedback(TEXT("ESCAPE CANCELLED / RESTART AT WEST ACCESS"),TEXT("denied"));
+        }
         return;
     }
     const auto Before=EscapeRun.At;
@@ -128,7 +140,7 @@ B2Drain::Use AMGGrayFoxMission::FocusedEscapeRehearsal(const AMGPlayerCharacter*
     if(!Player||!Player->GetEquipment()||!Player->GetEquipment()->HasKeycard(6)||!EscapeRehearsalReady())return Use::None;
     if(UsesAuthoredLateCards()&&CanReach(Player,FinalReserveActor,175.f))return Use::FinalReserve;
     if(CanReach(Player,EscapeStartStation,175.f))return Use::EscapeStart;
-    if(UsesAuthoredLateCards())return Use::None;
+    if(UsesAuthoredLateCards()&&!EscapeRehearsal::FinalWon(FinalProgress))return Use::None;
     if(CanReach(Player,EscapeNorthStation,175.f))return Use::EscapeNorth;
     if(CanReach(Player,EscapeSouthStation,175.f))return Use::EscapeSouth;
     if(CanReach(Player,EscapeFinishStation,175.f))return Use::EscapeFinish;
@@ -140,13 +152,36 @@ bool AMGGrayFoxMission::InteractEscapeRehearsal(AMGPlayerCharacter* Player,B2Dra
     if(bUnderAlert){Player->NotifyFeedback(TEXT("BREAK CONTACT FIRST"),TEXT("denied"));return true;}
     if(UsesAuthoredLateCards()){
         if(!bTX55Disabled){Player->NotifyFeedback(TEXT("DEVELOPMENT OBJECTIVE INCOMPLETE"),TEXT("denied"));return true;}
+        if(CampaignClear){Player->BeginCampaignClear();return true;}
         if(A==Use::FinalReserve){
-            if(FinalFight.Active){Player->NotifyFeedback(TEXT("BREAK CONTACT FIRST"),TEXT("denied"));return true;}
+            if(FinalFight.Active||CampaignEscapeRun.At==EscapeRehearsal::State::Running){Player->NotifyFeedback(TEXT("BREAK CONTACT FIRST"),TEXT("denied"));return true;}
             return UseReserve(Player,TEXT("FINAL RESERVE"));
+        }
+        if(EscapeRehearsal::FinalWon(FinalProgress)){
+            using namespace EscapeRehearsal;
+            if(A==Use::EscapeStart){
+                if(CampaignEscapeRun.At==State::Running){Player->NotifyFeedback(TEXT("ESCAPE ALREADY ACTIVE"),TEXT("denied"));return true;}
+                if(!SaveProgress(Player)||!CampaignEscapeRun.Begin(true,true)){
+                    Player->NotifyFeedback(TEXT("ESCAPE NOT STARTED / RETRY"),TEXT("denied"));return true;
+                }
+                Dialogue=TEXT("SNAKE: Time to get out.");DialogueTimeRemaining=3.f;
+                Player->NotifyFeedback(TEXT("ESCAPE / CONFIRM EITHER ROUTE THEN EXTRACT EAST"),TEXT("select"));return true;
+            }
+            if(A==Use::EscapeNorth||A==Use::EscapeSouth){
+                const bool Marked=CampaignEscapeRun.Mark(A==Use::EscapeNorth?0:1,true);
+                Player->NotifyFeedback(Marked?TEXT("ROUTE CONFIRMED / EXTRACT EAST"):TEXT("START ESCAPE AT WEST ACCESS"),Marked?TEXT("select"):TEXT("denied"));return true;
+            }
+            if(A!=Use::EscapeFinish)return false;
+            const unsigned Next=CampaignEscapeRun.PrepareClear(true,FinalProgress,true);
+            if(!Next){Player->NotifyFeedback(TEXT("ACTIVE ESCAPE AND ROUTE CHECK REQUIRED"),TEXT("denied"));return true;}
+            if(!Keycards::Commit(CampaignClear,Next,[&]{return SaveProgress(Player);})){
+                Player->NotifyFeedback(TEXT("EXTRACTION NOT SAVED / RETRY"),TEXT("denied"));return true;
+            }
+            CampaignEscapeRun.CommitFinish();
+            Player->BeginCampaignClear();return true;
         }
         if(A!=Use::EscapeStart)return false;
         if(!IsValid(FinalOpponentActor)||!IsValid(FinalLabel)||!IsValid(FinalReserveActor))return true;
-        if(EscapeRehearsal::FinalWon(FinalProgress)){Player->NotifyFeedback(FinalStatus(),TEXT("select"));return true;}
         if(FinalFight.Active)return true;
         if(Player->GetEquipment()->GetHandgunRounds()<=0&&Player->GetEquipment()->GetSmgRounds()<=0){
             Player->NotifyFeedback(TEXT("CHECK WEST RESERVE FIRST"),TEXT("denied"));return true;

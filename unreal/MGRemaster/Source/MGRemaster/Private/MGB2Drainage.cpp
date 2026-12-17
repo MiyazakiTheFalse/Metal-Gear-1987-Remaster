@@ -324,9 +324,9 @@ FString AMGGrayFoxMission::DrainagePrompt(B2Drain::Use Action)const{
     case Use::TxChart:return SurveyBriefingState()==LateContact::Briefing::Ready?TEXT("E / X   Read display survey chart"):SurveyBriefingHint();
     case Use::TxNorth:case Use::TxSouth:case Use::TxEast:return SurveyBriefingState()==LateContact::Briefing::Ready?TEXT("E / X   Record matching display"):SurveyBriefingHint();
     case Use::FinalReserve:return TEXT("E / X   Refill handgun reserve");
-    case Use::EscapeStart:if(UsesAuthoredLateCards())return !bTX55Disabled?TEXT("DEVELOPMENT OBJECTIVE INCOMPLETE"):EscapeRehearsal::FinalWon(FinalProgress)?TEXT("EAST PASSAGE CLEAR"):FinalFight.Active?TEXT("CONTACT ACTIVE"):TEXT("E / X   Continue through service passage");return EscapeRun.At==EscapeRehearsal::State::Running?TEXT("REHEARSAL ACTIVE"):TEXT("E / X   Start optional timed route");
+    case Use::EscapeStart:if(UsesAuthoredLateCards())return !bTX55Disabled?TEXT("DEVELOPMENT OBJECTIVE INCOMPLETE"):EscapeRehearsal::FinalWon(FinalProgress)?(CampaignEscapeRun.At==EscapeRehearsal::State::Running?TEXT("ESCAPE ACTIVE"):TEXT("E / X   Begin timed extraction")):FinalFight.Active?TEXT("CONTACT ACTIVE"):TEXT("E / X   Continue through service passage");return EscapeRun.At==EscapeRehearsal::State::Running?TEXT("REHEARSAL ACTIVE"):TEXT("E / X   Start optional timed route");
     case Use::EscapeNorth:case Use::EscapeSouth:return TEXT("E / X   Confirm route marker");
-    case Use::EscapeFinish:return TEXT("E / X   Finish optional rehearsal");
+    case Use::EscapeFinish:return UsesAuthoredLateCards()?TEXT("E / X   Confirm extraction"):TEXT("E / X   Finish optional rehearsal");
     case Use::BradReserve:return bLauncherOwned?TEXT("E / X   Refill specialist stock"):TEXT("E / X   Recover specialist launcher");
     case Use::BradTrial:return Brad::Done(BradProgress)?TEXT("BRAD TRIAL / COMPLETE"):BradCycle.Active?TEXT("BRAD TRIAL / ACTIVE"):(UsesAuthoredLateCards()?TEXT("E / X   Engage paired security"):TEXT("E / X   Optional paired trial"));
     case Use::FireTrial:return IsValid(FireTrooperActor)&&FireTrooperActor->IsDefeated()?TEXT("FIRE TROOPER / COMPLETE / RECORDED"):IsValid(FireTrooperActor)&&FireTrooperActor->IsEngaged()?TEXT("FIRE TRIAL / ACTIVE"):TEXT("E / X   Optional Fire Trooper trial (uses ammo)");
