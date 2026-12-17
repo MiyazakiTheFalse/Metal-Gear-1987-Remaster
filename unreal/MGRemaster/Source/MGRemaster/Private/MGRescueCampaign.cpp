@@ -2,6 +2,7 @@
 #include "MGRescuePrisoner.h"
 #include "MGPlayerCharacter.h"
 #include "MGAnnexRules.h"
+#include "MGCheckpointSlots.h"
 #include "Engine/World.h"
 
 void AMGGrayFoxMission::CreateRescuePrisoners(bool OpeningZone){
@@ -9,20 +10,33 @@ void AMGGrayFoxMission::CreateRescuePrisoners(bool OpeningZone){
        (!OpeningZone&&!Annex3::LandingOpen(AnnexProgress)))return;
     for(const auto& Site:RescueRank::Sites){
         if((Site.Id<3)!=OpeningZone||!Rescue.Pending(Site.Id))continue;
+        if(Site.Id>=5&&(!UsesAuthoredLateCards()||!bB2Admitted))continue;
         if(RescuePrisoners.ContainsByPredicate([&](const AMGRescuePrisoner* P){
             return IsValid(P)&&P->GetRescueId()==Site.Id;
         }))continue;
         auto* P=GetWorld()->SpawnActor<AMGRescuePrisoner>(
-            FVector(Site.X,Site.Y,-11),FRotator(0,180,0));
+            FVector(Site.X,Site.Y,Site.Z),FRotator(0,180,0));
         if(P){P->SetRescueId(Site.Id);RescuePrisoners.Add(P);}
     }
+}
+bool AMGGrayFoxMission::RescueSiteAvailable(unsigned Id,const AMGPlayerCharacter* Player)const{
+    if(!Player||Id>=10)return false;
+    if(Id<5)return true; // Existing actors and their floor/reach contracts unchanged.
+    if(!UsesAuthoredLateCards()||!bB2Admitted||!RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt))return false;
+    const auto P=Player->GetActorLocation();
+    const unsigned Allowed=RescueRank::AllowedMask(true,true,true,B2Drain::Has(WorksProgress,B2Drain::Card),B2Drain::Has(WorksProgress,B2Drain::Six));
+    if(!(Allowed&(1u<<Id)))return false;
+    if(Id==5)return B2Drain::Ground(P.X,P.Y,P.Z)&&!B2Drain::Has(WorksProgress,B2Drain::OnRoof)&&!B2Drain::Has(WorksProgress,B2Drain::Below)&&!B2Drain::Has(WorksProgress,B2Drain::OnSecond);
+    if(Id==6)return B2Drain::Has(WorksProgress,B2Drain::OnRoof)&&B2Drain::Upstairs(P.X,P.Y,P.Z);
+    if(Id==7)return B2Drain::Has(WorksProgress,B2Drain::Below)&&B2Drain::Basement(P.X,P.Y,P.Z);
+    return B2Drain::Has(WorksProgress,B2Drain::OnSecond)&&B2Drain::Second(P.X,P.Y,P.Z);
 }
 AMGRescuePrisoner* AMGGrayFoxMission::FocusedRescue(const AMGPlayerCharacter* Player) const{
     if(!Player||IsOpeningIntro())return nullptr;
     AMGRescuePrisoner* Best=nullptr;
     double BestDistance=0.;
     for(auto* P:RescuePrisoners){
-        if(!IsValid(P)||!Rescue.Pending(P->GetRescueId())||
+        if(!IsValid(P)||!Rescue.Pending(P->GetRescueId())||!RescueSiteAvailable(P->GetRescueId(),Player)||
            !RescueRank::SameFloor(P->GetActorLocation().Z-Player->GetActorLocation().Z)||!CanReach(Player,P,190.f))continue;
         const double Distance=FVector::DistSquared2D(P->GetActorLocation(),Player->GetActorLocation());
         if(!Best||Distance<BestDistance||(Distance==BestDistance&&P->GetRescueId()<Best->GetRescueId())){
@@ -34,7 +48,9 @@ AMGRescuePrisoner* AMGGrayFoxMission::FocusedRescue(const AMGPlayerCharacter* Pl
 FString AMGGrayFoxMission::GetRescueStatusText() const{
     // The opening is not revisitable after capture; rescue practice never
     // includes those three contacts. The utility wing remains a future route.
-    const auto P=RescueRank::Summarize(Rescue,RescueRank::AllowedMask(bOpeningActive,true));
+    const auto Available=(bOpeningActive?RescueRank::OpeningMask:0u)|RescueRank::UpperMask|
+        (UsesAuthoredLateCards()?RescueRank::LateMask:0u);
+    const auto P=RescueRank::Summarize(Rescue,Available);
     FString Result=FString::Printf(TEXT("RESCUED %u / INJURED %u / CLASS %u"),P.Rescued,P.Harmed,P.Rank);
     if(P.Rank==4)Result+=TEXT(" / MAX CLASS");
     else if(P.CanPromoteInRegisteredSites)
@@ -57,6 +73,7 @@ bool AMGGrayFoxMission::ResolvePrisoner(AMGRescuePrisoner* P,AMGPlayerCharacter*
     if(bCheckpointReadOnly||!bPlayerInitialised||!IsValid(P)||!Player||
        Player->GetHealth()<=0||IsOpeningIntro()||!RescuePrisoners.Contains(P))return false;
     const unsigned Id=P->GetRescueId();
+    if(!RescueSiteAvailable(Id,Player))return false;
     if(!RescueRank::SameFloor(P->GetActorLocation().Z-Player->GetActorLocation().Z))return false;
     if(!Harm&&!CanReach(Player,P,190.f))return false;
     if(!Harm&&(bUnderAlert||Player->ReadSecurityPresentation().Threat>=3)){

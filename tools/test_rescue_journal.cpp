@@ -9,16 +9,16 @@ int main(){
     static_assert(Summarize(State{7,0},UpperMask).CanPromoteInRegisteredSites);
     static_assert(!Summarize(State{3,0},UpperMask).CanPromoteInRegisteredSites);
     static_assert(Summarize(State{31,0}).Rank==2);
-    static_assert(!Summarize(State{31,0}).CanPromoteInRegisteredSites);
+    static_assert(!Summarize(State{31,0},EarlyMask).CanPromoteInRegisteredSites);
     static_assert(Summarize(State{0,1}).ToNext==10);
-    static_assert(!Summarize(State{0,1}).CanPromoteInRegisteredSites);
+    static_assert(!Summarize(State{0,1},EarlyMask).CanPromoteInRegisteredSites);
     static_assert(!Summarize(State{7,0},0).CanPromoteInRegisteredSites);
     static_assert(!HasIntel(State{0,1},0));
     static_assert(!HasIntel(State{31,0},32));
     for(unsigned r=0;r<32;++r)for(unsigned h=0;h<32;++h){
         State s{r,h};
         if(!s.Valid())continue;
-        auto p=Summarize(s);
+        auto p=Summarize(s,EarlyMask);
         assert(p.Rescued==Count(r)&&p.Harmed==Count(h));
         assert(p.Pending==5-p.Rescued-p.Harmed&&p.Rank==s.Class());
         unsigned possible=0;

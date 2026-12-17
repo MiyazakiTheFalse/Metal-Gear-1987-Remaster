@@ -105,6 +105,7 @@ void AMGGrayFoxMission::TickB2Entry(float Dt,AMGPlayerCharacter* Player){
             Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / TRY AGAIN"),TEXT("denied"));return;
         }
         Door->ApplyUnlockedState(true);
+        CreateRescuePrisoners(false);
         Dialogue=TEXT("CHECKPOINT OFFICER: All right. Through you go.");
         DialogueTimeRemaining=3.f;Player->NotifyFeedback(TEXT("PERSONNEL CLEARED"),TEXT("select"));
     }

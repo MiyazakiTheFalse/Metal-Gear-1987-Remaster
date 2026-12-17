@@ -135,6 +135,7 @@ private:
     bool bUnwantedTransmitter=false;
     UPROPERTY(Transient) TArray<AMGRescuePrisoner*> RescuePrisoners;
     void CreateRescuePrisoners(bool OpeningZone);
+    bool RescueSiteAvailable(unsigned Id,const AMGPlayerCharacter* Player) const;
     AMGRescuePrisoner* FocusedRescue(const AMGPlayerCharacter* Player) const;
     void RestoreRescueRank(AMGPlayerCharacter* Player) const;
     bool bWadersOwned=false;

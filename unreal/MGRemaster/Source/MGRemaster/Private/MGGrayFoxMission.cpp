@@ -350,8 +350,18 @@ void AMGGrayFoxMission::BeginPlay()
                  (bValid&&(F&MG_FOX_CAPTURED)&&Opening::CanCapture(Save->OpeningProgress)));
             const bool UpperUnlocked=bValid&&(F&MG_FOX_LEFT_PRISON)&&Tideworks::Valid(R)&&(R&Tideworks::Quay)&&
                 Annex3::LandingOpen(Save->AnnexProgress);
+            // Reconstruct late eligibility before rank-dependent stock clamps.
+            // Use the same progression predicates as the subsequent world load.
+            const bool LateUpper=UpperUnlocked&&UpperWing::Valid(Save->UpperProgress);
+            const unsigned Roof=RoofJourney::Restore(Save->RoofJourneyState,LateUpper&&UpperWing::RoofReady(Save->UpperProgress),UpperWing::Has(Save->UpperProgress,UpperWing::Parachute));
+            const bool Landed=RoofJourney::Has(Roof,RoofJourney::Landed);
+            const bool Admitted=LateUpper&&B2Entry::ValidAdmission(Landed,
+                TankGame::RestoreProgress(Landed,Landed&&Save->bGameMinesOwned,Save->TankProgress)>=TankGame::Goals,
+                Annex3::Has(Save->AnnexProgress,Annex3::Uniform),Save->bB2Admitted);
+            const unsigned Works=B2Drain::Restore(Save->B2Works,Admitted,RoofJourney::Has(Roof,RoofJourney::AtCourt));
             Rescue=RescueRank::Restore(Save->RescuedPrisoners,Save->HarmedPrisoners,
-                RescueRank::AllowedMask(OpeningProvenance,UpperUnlocked));
+                RescueRank::AllowedMask(OpeningProvenance,UpperUnlocked,Admitted&&!Practice,
+                    B2Drain::Has(Works,B2Drain::Card),B2Drain::Has(Works,B2Drain::Six)));
         }
         if(!Legacy&&Save->SchemaVersion==2&&Save->bOpeningCampaign&&Opening::Valid(Save->OpeningProgress)){
             const bool PreCapture=F==0&&R==0&&Save->AnnexProgress==0&&Save->UpperProgress==0;
@@ -629,6 +639,9 @@ bool AMGGrayFoxMission::SaveProgress(AMGPlayerCharacter* Player,float ProjectedH
     const bool AtCourt=RoofJourney::Has(Save->RoofJourneyState,RoofJourney::AtCourt);
     Save->B2Works=B2Drain::Restore(WorksProgress,Save->bB2Admitted,AtCourt);
     if(Save->B2Works!=WorksProgress)return false;
+    const auto RankAllowed=RescueRank::AllowedMask(bOpeningCampaign,Annex3::LandingOpen(AnnexProgress),Save->bB2Admitted&&UsesAuthoredLateCards(),
+        B2Drain::Has(Save->B2Works,B2Drain::Card),B2Drain::Has(Save->B2Works,B2Drain::Six));
+    if(!Rescue.Valid()||((Rescue.Rescued|Rescue.Harmed)&~RankAllowed))return false;
     Save->LateContacts=LateContact::Restore(LateContacts,Save->bB2Admitted,Save->B2Works);
     if(Save->LateContacts!=LateContacts)return false;
     Save->BradProgress=Brad::Restore(BradProgress,Save->bB2Admitted&&Save->bLauncherOwned&&B2Drain::Has(Save->B2Works,B2Drain::Six));
