@@ -15,6 +15,7 @@ public:
     virtual void BeginPlay() override;
     virtual float TakeDamage(float Amount,const FDamageEvent& Event,AController* Instigator,AActor* Causer) override;
     bool BeginEncounter(bool Local);
+    void RestoreCredits(unsigned Credits){Fight.RestoreCredits(Credits,true);RefreshPresentation();}
     void ObserveThermal(bool Local,const FireSector::Cycle& Cycle);
     bool IsEngaged()const{return Fight.Active;}
     bool IsDefeated()const{return Fight.Done();}

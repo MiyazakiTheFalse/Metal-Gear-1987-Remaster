@@ -327,7 +327,7 @@ FString AMGGrayFoxMission::DrainagePrompt(B2Drain::Use Action)const{
     case Use::EscapeFinish:return TEXT("E / X   Finish optional rehearsal");
     case Use::BradReserve:return bLauncherOwned?TEXT("E / X   Refill specialist stock"):TEXT("E / X   Recover specialist launcher");
     case Use::BradTrial:return Brad::Done(BradProgress)?TEXT("BRAD TRIAL / COMPLETE"):BradCycle.Active?TEXT("BRAD TRIAL / ACTIVE"):(UsesAuthoredLateCards()?TEXT("E / X   Engage paired security"):TEXT("E / X   Optional paired trial"));
-    case Use::FireTrial:return IsValid(FireTrooperActor)&&FireTrooperActor->IsDefeated()?TEXT("FIRE TRIAL / COMPLETE THIS VISIT"):IsValid(FireTrooperActor)&&FireTrooperActor->IsEngaged()?TEXT("FIRE TRIAL / ACTIVE"):TEXT("E / X   Optional Fire Trooper trial (uses ammo)");
+    case Use::FireTrial:return IsValid(FireTrooperActor)&&FireTrooperActor->IsDefeated()?TEXT("FIRE TROOPER / COMPLETE / RECORDED"):IsValid(FireTrooperActor)&&FireTrooperActor->IsEngaged()?TEXT("FIRE TRIAL / ACTIVE"):TEXT("E / X   Optional Fire Trooper trial (uses ammo)");
     case Use::Locked:return TEXT("CARD 05 / ISSUE STORE ON ROOF");
     default:return FString();
     }

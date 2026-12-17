@@ -1022,10 +1022,13 @@ void AMGPlayerCharacter::FireStun()
         NotifyFeedback(TEXT("MINE / INTERACT AT A GAME CONTACT MARKER"),TEXT("denied"));return;
     }
     if(Equipment&&Equipment->IsLauncherEquipped()){
+        if(!FireInputState.Ready())return;
         FHitResult Contact;bool bBlocked=false;
         const bool bHit=ResolveAim(Contact,bBlocked);
         if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
-            Mission->TrySpecialistContact(this,bHit?Contact.GetActor():nullptr,!bBlocked);
+            {if(Mission->TrySpecialistContact(this,bHit?Contact.GetActor():nullptr,!bBlocked)){
+                FireInputState.RecordSpecialist();FireVisualTimer=.16f;
+            }}
         else NotifyFeedback(TEXT("NO COMPATIBLE SPECIALIST TARGET"),TEXT("denied"));
         return;
     }

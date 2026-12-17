@@ -19,6 +19,11 @@ int main(){
     assert(!s.Step(-1.f,true)&&!s.Ready());
     assert(!s.Step(std::nanf(""),true)&&!s.Ready());
     assert(!s.Step(.3f,false)&&s.Ready()&&!s.Held);
+    s.RecordSpecialist();s.Release();s.Press(true);assert(!s.Ready());
+    assert(!s.Step(.5f,true)&&!s.Ready());
+    s.Release();s.Press(false);assert(!s.Step(.34f,true)&&!s.Ready());
+    assert(!s.Step(.02f,true)&&s.Ready());
+    s.RecordShot(false);assert(!s.Ready());s.Release();assert(!s.Step(.4f,false)&&s.Ready());
     // No catch-up burst after a hitch, and release/press spam never exceeds cadence.
     for(int hz:{30,60,120}){
         FireInput::State a;a.Press(true);a.RecordShot(true);int rounds=1;

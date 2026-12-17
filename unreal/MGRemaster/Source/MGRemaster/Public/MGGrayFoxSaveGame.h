@@ -107,6 +107,9 @@ public:
     // Optional paired trial, no canonical victory or Card 7 entitlement.
     UPROPERTY(SaveGame)
     uint32 BradProgress=0;
+    // Additive optional thermal encounter credits; no canonical story award.
+    UPROPERTY(SaveGame)
+    uint32 FireTrooperCredits=0;
     UPROPERTY(SaveGame)
     uint32 DesertTwoProgress=0;
     UPROPERTY(SaveGame)

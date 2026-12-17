@@ -1,5 +1,8 @@
 #include "MGFireTrooper.h"
 #include "MGPlayerCharacter.h"
+#include "MGGrayFoxMission.h"
+#include "MGEquipmentComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "MGFoundry.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -57,16 +60,24 @@ float AMGFireTrooper::TakeDamage(float Amount,const FDamageEvent& Event,AControl
     if(!Player||Player->GetHealth()<=0.f||!FMath::IsFinite(Amount)||Amount<=0.f||!Fight.Active)return 0.f;
     const auto P=Player->GetActorLocation();
     const bool Flank=FireTrooper::Flank(bHeatNorth,P.X,P.Y,P.Z);
-    if(!Fight.Credit(bHeatNorth,HeatPhase,bLocal,Visible(Player),Flank,true)){
+    const auto* E=Player->GetEquipment();
+    if(!E||(!E->IsHandgunEquipped()&&!E->IsSmgEquipped()))return 0.f;
+    auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass()));
+    bool AttemptedSave=false;
+    if(!Fight.CreditDurably(bHeatNorth,HeatPhase,bLocal,Visible(Player),Flank,true,[&](unsigned Next){
+        AttemptedSave=true;
+        return Mission&&Mission->CommitFireTrooperCredit(this,Player,Next);
+    })){
+        if(AttemptedSave){Player->NotifyFeedback(TEXT("PANEL CREDIT NOT SAVED / RETRY OPEN WINDOW"),TEXT("denied"));return 0.f;}
         Player->NotifyFeedback(TEXT("PANEL PROTECTED / COOLING + OPPOSITE DRY EDGE"),TEXT("denied"));return 0.f;
     }
     RefreshPresentation();
-    Player->NotifyFeedback(Fight.Done()?TEXT("FIRE TROOPER TEST COMPLETE / NO CAMPAIGN AWARD"):
+    Player->NotifyFeedback(Fight.Done()?TEXT("FIRE TROOPER / PANEL CLEAR / RECORD SAVED"):
         TEXT("PANEL CREDIT / CHANGE SECTOR"),Fight.Done()?TEXT("rescue"):TEXT("impact"));
     return Super::TakeDamage(Amount,Event,Instigator,Causer);
 }
 FString AMGFireTrooper::PhaseText()const{
-    if(Fight.Done())return TEXT("REHEARSAL COMPLETE");
+    if(Fight.Done())return TEXT("PANEL CLEAR / RECORDED");
     if(!Fight.Active)return TEXT("REHEARSAL INACTIVE");
     if(Fight.SideCredits(bHeatNorth)>=FireTrooper::PerSide)return TEXT("SIDE COMPLETE / WAIT OR REDIRECT");
     if(Fight.WindowUsed)return TEXT("CREDIT CONFIRMED / NEXT CYCLE");
