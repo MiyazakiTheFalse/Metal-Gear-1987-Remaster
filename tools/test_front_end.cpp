@@ -47,6 +47,22 @@ int main(){
     Difficulty::Preferences pref;pref.Sensitivity=99;pref.Normalize();assert(pref.LookScale()==1.f);
     pref.Change(0);assert(pref.LookScale()==1.4f);pref.Change(1);assert(pref.PitchScale()==-1.4f);
     pref.Change(2);assert(!pref.AutomaticHints);pref.Change(3);assert(pref.RadarAssist);
+    static_assert(Difficulty::AudioGain(0)==0.f&&Difficulty::AudioGain(4)==1.f);
+    static_assert(Difficulty::AudioGain(-1)==1.f&&Difficulty::AudioGain(99)==1.f);
+    assert(pref.ScoreGain()==1.f&&pref.RingGain()==1.f&&pref.FeedbackGain()==1.f);
+    for(int row=4;row<Difficulty::OptionCount;++row){
+        for(int level=0;level<5;++level){
+            pref.Change(row);
+            const float wanted=level*.25f;
+            assert(pref.ScoreGain()==(row==4?wanted:1.f));
+            assert(pref.RingGain()==(row==5?wanted:1.f));
+            assert(pref.FeedbackGain()==(row==6?wanted:1.f));
+            assert(!pref.AutomaticHints&&pref.RadarAssist&&pref.PitchScale()==-1.4f);
+        }
+    }
+    pref.ScoreVolume=-1;pref.RadioRingVolume=88;pref.FeedbackVolume=5;pref.Normalize();
+    assert(pref.ScoreGain()==1.f&&pref.RingGain()==1.f&&pref.FeedbackGain()==1.f);
+    static_assert(.42f+(Difficulty::OptionCount-1)*.044f+.044f<.74f);
     for(unsigned m=0;m<128;++m)
         assert(ShowTitle(m&1,m&2,m&4,m&8,m&16,m&32,m&64)==(m==0||(m&1)!=0));
     for(auto slot:{Slot::Empty,Slot::Readable,Slot::Unavailable}){
@@ -73,7 +89,7 @@ int main(){
         f.Initialize(slot);f.Selected=Item::Continue;
         assert(f.Confirm()==(slot==Slot::Readable?Action::Resume:Action::None));
         f.Initialize(slot);f.Selected=Item::Options;assert(f.Confirm()==Action::None&&f.At==Page::Options);
-        f.Move(-1);assert(f.OptionRow==3);f.Back();assert(f.At==Page::Menu);
+        f.Move(-1);assert(f.OptionRow==Difficulty::OptionCount-1);f.Move(1);assert(f.OptionRow==0);f.Back();assert(f.At==Page::Menu);
         f.Initialize(slot);f.Selected=Item::Quit;
         assert(f.Confirm()==Action::None&&f.At==Page::ConfirmQuit);f.Back();
         assert(f.At==Page::Menu&&f.Confirm()==Action::None&&f.Confirm()==Action::Quit);

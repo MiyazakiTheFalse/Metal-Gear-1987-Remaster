@@ -1063,8 +1063,9 @@ void AMGPlayerCharacter::NotifyFeedback(const FString& Message, FName CueName)
     const FString Name = CueName.ToString();
     const FString ObjectRef = FString::Printf(
         TEXT("/Game/Feedback/%s.%s"), *Name, *Name);
+    if(Preferences.FeedbackGain()<=0.f)return;
     if (USoundBase* Sound = LoadObject<USoundBase>(nullptr, *ObjectRef))
-        UGameplayStatics::PlaySound2D(this, Sound, 0.65f);
+        UGameplayStatics::PlaySound2D(this, Sound, 0.65f*Preferences.FeedbackGain());
 }
 void AMGPlayerCharacter::NotifyAcquisition(const FString& Message)
 {
@@ -1352,6 +1353,9 @@ void AMGPlayerCharacter::LoadPreferences(){
     GConfig->GetBool(Section,TEXT("InvertY"),Preferences.InvertY,GGameUserSettingsIni);
     GConfig->GetBool(Section,TEXT("AutomaticHints"),Preferences.AutomaticHints,GGameUserSettingsIni);
     GConfig->GetBool(Section,TEXT("RadarAssist"),Preferences.RadarAssist,GGameUserSettingsIni);
+    GConfig->GetInt(Section,TEXT("ScoreVolume"),Preferences.ScoreVolume,GGameUserSettingsIni);
+    GConfig->GetInt(Section,TEXT("RadioRingVolume"),Preferences.RadioRingVolume,GGameUserSettingsIni);
+    GConfig->GetInt(Section,TEXT("FeedbackVolume"),Preferences.FeedbackVolume,GGameUserSettingsIni);
     Preferences.Normalize();
 }
 void AMGPlayerCharacter::SavePreferences(){
@@ -1361,6 +1365,9 @@ void AMGPlayerCharacter::SavePreferences(){
     GConfig->SetBool(Section,TEXT("InvertY"),Preferences.InvertY,GGameUserSettingsIni);
     GConfig->SetBool(Section,TEXT("AutomaticHints"),Preferences.AutomaticHints,GGameUserSettingsIni);
     GConfig->SetBool(Section,TEXT("RadarAssist"),Preferences.RadarAssist,GGameUserSettingsIni);
+    GConfig->SetInt(Section,TEXT("ScoreVolume"),Preferences.ScoreVolume,GGameUserSettingsIni);
+    GConfig->SetInt(Section,TEXT("RadioRingVolume"),Preferences.RadioRingVolume,GGameUserSettingsIni);
+    GConfig->SetInt(Section,TEXT("FeedbackVolume"),Preferences.FeedbackVolume,GGameUserSettingsIni);
     GConfig->Flush(false,GGameUserSettingsIni);
 }
 void AMGPlayerCharacter::InitializeTitle(){
@@ -1443,7 +1450,7 @@ void AMGPlayerCharacter::StopAtmosphere()
 void AMGPlayerCharacter::TickAtmosphere(float Dt)
 {
     const bool Selecting=Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen());
-    if(!IsLocallyControlled()||Health<=0.f||bOpeningCinematic||bCodecOpen||Selecting||RadioOffer.Visible()){
+    if(Preferences.ScoreGain()<=0.f||!IsLocallyControlled()||Health<=0.f||bOpeningCinematic||bCodecOpen||Selecting||RadioOffer.Visible()){
         StopAtmosphere();return;
     }
     // Existing boss/encounter warning cues have priority; no competing score.
@@ -1466,7 +1473,7 @@ void AMGPlayerCharacter::TickAtmosphere(float Dt)
     if(!Key||AtmosphereSound.IsValid())return;
     const FString Ref=FString::Printf(TEXT("/Game/Feedback/%s.%s"),Key,Key);
     if(auto* Sound=LoadObject<USoundBase>(nullptr,*Ref))
-        AtmosphereSound=UGameplayStatics::SpawnSound2D(this,Sound,.16f,1.f,0.f,nullptr,false,true);
+        AtmosphereSound=UGameplayStatics::SpawnSound2D(this,Sound,.16f*Preferences.ScoreGain(),1.f,0.f,nullptr,false,true);
 }
 
 bool AMGPlayerCharacter::IsCombatAlertActive() const
@@ -1552,8 +1559,10 @@ void AMGPlayerCharacter::TickIncomingRadio(float Dt)
         CombatNoiseTimer<=0.f&&QuietShotTimer<=0.f&&HurtVisualTimer<=0.f&&ReadSecurityPresentation().Threat==0;
     if(!Eligible||!Quiet){StopIncomingRadio();return;}
     if(!RadioOffer.Step(Dt,Eligible,Quiet))return;
+    // The visual offer and answer window are unaffected by a muted ring.
+    if(Preferences.RingGain()<=0.f)return;
     if(auto* Sound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Feedback/radio_incoming.radio_incoming")))
-        RadioRing=UGameplayStatics::SpawnSound2D(this,Sound,.32f,1.f,0.f,nullptr,false,true);
+        RadioRing=UGameplayStatics::SpawnSound2D(this,Sound,.32f*Preferences.RingGain(),1.f,0.f,nullptr,false,true);
 }
 void AMGPlayerCharacter::ReceiveCodecTranscript()
 {

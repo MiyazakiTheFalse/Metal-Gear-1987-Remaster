@@ -34,3 +34,7 @@ Doctrine 024 / P02, P12, P16, P18; REV-ALL-SOUND and FIX-035. The same presentat
 ### Encounter warning priority follow-on
 
 One shared presentation-only mission query now covers the existing annex (Gunner and Kid), Hind, tank, Brad, local thermal cycle, active local Duck trial and running local escape drill. Security accents stop/reset before the score scheduler, rather than competing with the authored encounter warning or countdown. No change to actor engagement, perception, weapon rules, mission state or save. Local trial predicates prevent stale optional state suppressing distant ambience. Source contract verifies all controller references and priority before scheduling. Native warning/mix, asset import and voice work remain separate. MGS-19; REV-ALL-SOUND; FIX-035.
+
+### Independent player audio preferences
+
+Title Options cycles security music, incoming ring and player interface/action feedback independently in five levels, including mute. Defaults preserve original gain; invalid stored values restore 100%. Save to user configuration, not campaign progress. Ring eligibility, offer timing, captions, equipment feedback, guard perception and world-space warning cues remain unchanged. These are scoped controls, not a master or complete SFX/voice mixer. Native menu input, low-resolution layout, actual gain and persistent reload require verification. MGS-19/21; REV-ALL-UI/SOUND/UX; FIX-035/042.

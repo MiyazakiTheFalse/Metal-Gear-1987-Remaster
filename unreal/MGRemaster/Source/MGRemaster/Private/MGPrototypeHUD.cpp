@@ -106,15 +106,26 @@ void AMGPrototypeHUD::DrawHUD()
             }else if(S.At==FrontEnd::Page::Options){
                 const auto& P=Player->GetPreferences();
                 const TCHAR* Sens[]={TEXT("LOW"),TEXT("NORMAL"),TEXT("HIGH")};
-                const TCHAR* Names[]={TEXT("CAMERA SENSITIVITY"),TEXT("INVERT VERTICAL LOOK"),TEXT("INCOMING HINT PROMPTS"),TEXT("RADAR ASSIST")};
-                const TCHAR* Values[]={Sens[P.Sensitivity],P.InvertY?TEXT("ON"):TEXT("OFF"),P.AutomaticHints?TEXT("ON"):TEXT("OFF"),P.RadarAssist?TEXT("ON"):TEXT("OFF")};
-                DrawText(TEXT("OPERATOR PREFERENCES"),HudGreen,X,Height*.38f,nullptr,1.15f*UiScale,false);
-                for(int I=0;I<4;++I){
-                    const float Y=Height*.45f+I*48.f*UiScale;
-                    if(I==S.OptionRow)DrawRect(FLinearColor(.12f,.21f,.17f,1.f),X-6*UiScale,Y-4*UiScale,PanelW-24*UiScale,40*UiScale);
-                    DrawText(Names[I],I==S.OptionRow?HudGreen:HudMuted,X,Y,nullptr,.94f*UiScale,false);
-                    DrawText(Values[I],FLinearColor::White,X+360*UiScale,Y,nullptr,.94f*UiScale,false);
+                const TCHAR* Vol[]={TEXT("MUTE"),TEXT("25%"),TEXT("50%"),TEXT("75%"),TEXT("100%")};
+                const TCHAR* Names[]={TEXT("CAMERA SENSITIVITY"),TEXT("INVERT VERTICAL LOOK"),TEXT("INCOMING HINT PROMPTS"),TEXT("RADAR ASSIST"),TEXT("SECURITY MUSIC"),TEXT("INCOMING RADIO RING"),TEXT("INTERFACE / ACTION CUES")};
+                const TCHAR* Values[]={Sens[P.Sensitivity],P.InvertY?TEXT("ON"):TEXT("OFF"),P.AutomaticHints?TEXT("ON"):TEXT("OFF"),P.RadarAssist?TEXT("ON"):TEXT("OFF"),Vol[Difficulty::AudioLevel(P.ScoreVolume)],Vol[Difficulty::AudioLevel(P.RadioRingVolume)],Vol[Difficulty::AudioLevel(P.FeedbackVolume)]};
+                static_assert(UE_ARRAY_COUNT(Names)==Difficulty::OptionCount&&UE_ARRAY_COUNT(Values)==Difficulty::OptionCount);
+                DrawText(TEXT("OPERATOR PREFERENCES"),HudGreen,X,Height*.365f,nullptr,.95f*UiScale,false);
+                const float Row=Height*.044f,Inner=PanelW-36.f*UiScale;
+                auto Fit=[&](const FString& Text,const FLinearColor& Color,float AtX,float AtY,float MaxWidth){
+                    float Scale=.86f*UiScale,TW=0.f,TH=0.f;
+                    GetTextSize(Text,TW,TH,nullptr,Scale);
+                    if(TW>MaxWidth&&TW>0.f)Scale*=MaxWidth/TW;
+                    if(TH>Row*.65f&&TH>0.f)Scale=FMath::Min(Scale,.86f*UiScale*Row*.65f/TH);
+                    DrawText(Text,Color,AtX,AtY,nullptr,Scale,false);
+                };
+                for(int I=0;I<Difficulty::OptionCount;++I){
+                    const float Y=Height*.42f+I*Row;
+                    if(I==S.OptionRow)DrawRect(FLinearColor(.12f,.21f,.17f,1.f),X-6*UiScale,Y,PanelW-24*UiScale,Row*.92f);
+                    Fit(Names[I],I==S.OptionRow?HudGreen:HudMuted,X,Y+Row*.13f,Inner*.65f);
+                    Fit(Values[I],FLinearColor::White,X+Inner*.72f,Y+Row*.13f,Inner*.28f);
                 }
+                // World-space warnings and guard audio are deliberately outside these controls.
                 DrawText(TEXT("UP / DOWN: SELECT   ENTER / A: CHANGE"),HudGreen,Left,Height*.81f,nullptr,.9f*UiScale,false);
             }else if(S.At==FrontEnd::Page::Briefing){
                 DrawText(TEXT("MISSION BRIEFING / INTRUDE N313"),HudGreen,X,Height*.38f,nullptr,1.15f*UiScale,false);

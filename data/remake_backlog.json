@@ -691,7 +691,7 @@
       "basis": "MGS alert/codec and boss motif language",
       "acceptance": "Permission-cleared recorded/created assets, mix, captions and engine proof",
       "status": "partial",
-      "evidence": "The feedback generator defines 63 placeholder cues, including separate water splashes and four original works cues. The latter are registered in the content manifest. WAV generation checked. Native import, mix, ambience and voices pending. Material-dependent movement noise, bounded spatial footstep cue cadence, three original procedural cues and content manifest; native material/guard/audio verification outstanding. Adaptive source pass: shared radar/security read, four original sparse score accents with state cadence, one relief, suppression and non-overlap. Native WAV import/mix, broader encounter priority and full music controls pending. Source MGS-23: original incoming ring definition and priority over score; native import and mix pending. Original short item_acquired cue registered in UI audio pipeline; native import/mix pending. Shared encounter presentation priority now suppresses security score for existing Gunner/Kid, Hind, tank, Brad, local thermal and Duck trials, and running local escape drill; source adapter regression added. Native mix remains open.",
+      "evidence": "The feedback generator defines 63 placeholder cues, including separate water splashes and four original works cues. The latter are registered in the content manifest. WAV generation checked. Native import, mix, ambience and voices pending. Material-dependent movement noise, bounded spatial footstep cue cadence, three original procedural cues and content manifest; native material/guard/audio verification outstanding. Adaptive source pass: shared radar/security read, four original sparse score accents with state cadence, one relief, suppression and non-overlap. Native WAV import/mix, broader encounter priority and full music controls pending. Source MGS-23: original incoming ring definition and priority over score; native import and mix pending. Original short item_acquired cue registered in UI audio pipeline; native import/mix pending. Shared encounter presentation priority now suppresses security score for existing Gunner/Kid, Hind, tank, Brad, local thermal and Duck trials, and running local escape drill; source adapter regression added. Native mix remains open. Source implementation: title Options independently controls security music, incoming radio ring and player interface/action feedback gain in five levels; persisted local config, mute preserves captions and radio offer. World-space warning mix remains separate; native audio/settings tests pending.",
       "verification": "source_checked"
     },
     {
@@ -705,7 +705,7 @@
       "basis": "MGS menu/readability",
       "acceptance": "Safe backup, input/controller and resolution, difficulty/accessibility test",
       "status": "partial",
-      "evidence": "F10 and HUD only Front-end source flow: isolated title, confirmation and briefing, verified byte backup before New Game, separate practice slot through Transfer 047, Game Over return to title and safe retry. Native input/load/packaging and difficulty/settings pending. Doctrine 018 source difficulty and operator preferences: three persisted profiles, ordinary guard sensory ranges, hard radar availability, independent radar assist, sensitivity/invert and incoming radio prompt setting; native and broader accessibility work remains. Mission record source pass: checkpoint-scoped confirmed guard sighting episodes, CCTV alarms, completed radio reports, spent small-arms rounds, temporary knockouts and ordinary guard defeats; field simulation time, durable prisoner and optional kit outcomes. Live dossier and failed-attempt summary; no final grade or canonical ending. Older checkpoints explicitly partial; practice isolated, Transfer 047 excluded. FIX-043 tracks complete debrief/native acceptance.",
+      "evidence": "F10 and HUD only Front-end source flow: isolated title, confirmation and briefing, verified byte backup before New Game, separate practice slot through Transfer 047, Game Over return to title and safe retry. Native input/load/packaging and difficulty/settings pending. Doctrine 018 source difficulty and operator preferences: three persisted profiles, ordinary guard sensory ranges, hard radar availability, independent radar assist, sensitivity/invert and incoming radio prompt setting; native and broader accessibility work remains. Mission record source pass: checkpoint-scoped confirmed guard sighting episodes, CCTV alarms, completed radio reports, spent small-arms rounds, temporary knockouts and ordinary guard defeats; field simulation time, durable prisoner and optional kit outcomes. Live dossier and failed-attempt summary; no final grade or canonical ending. Older checkpoints explicitly partial; practice isolated, Transfer 047 excluded. FIX-043 tracks complete debrief/native acceptance. Source implementation: title Options independently controls security music, incoming radio ring and player interface/action feedback gain in five levels; persisted local config, mute preserves captions and radio offer. World-space warning mix remains separate; native audio/settings tests pending.",
       "verification": "source_checked"
     },
     {
@@ -996,7 +996,7 @@
       },
       "AUDIO": {
         "gate": "native",
-        "action": "Security score now yields to all existing active encounter controllers; import, mix, VO and warning-priority acceptance in engine."
+        "action": "Independent score, ring and interface/action cue controls implemented; native import, world-space mix, VO and warning-priority acceptance remain."
       },
       "CIN": {
         "gate": "native",
@@ -1049,6 +1049,10 @@
       "PASS_LIGHT": {
         "gate": "dependency",
         "action": "Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes."
+      },
+      "MENU": {
+        "gate": "native",
+        "action": "Title flow, difficulty, camera/assist and three audio preferences implemented; test input, layout, configuration reload and checkpoint protection in engine."
       }
     }
   }

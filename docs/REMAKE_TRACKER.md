@@ -82,7 +82,8 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | TOOLS | native | Cigarettes, binoculars, box and existing tools implemented; test actual contexts, camera and concealment. No duplicate implementation. |
 | CIN | native | Review current scripted and source-bound scenes in engine; source gate actual late narrative events. |
 | ART | native | Review procedural models and optional rig adapters in engine; commission or create final original rigs after fit/animation baseline. |
-| AUDIO | native | Security score now yields to all existing active encounter controllers; import, mix, VO and warning-priority acceptance in engine. |
+| AUDIO | native | Independent score, ring and interface/action cue controls implemented; native import, world-space mix, VO and warning-priority acceptance remain. |
+| MENU | native | Title flow, difficulty, camera/assist and three audio preferences implemented; test input, layout, configuration reload and checkpoint protection in engine. |
 | EGGS | native | One optional discovery source prototype implemented; test discovery and tone before adding more. |
 | QA | native | Run keyboard/controller acceptance after clean engine build. |
 | PASS_BASELINE | dependency | Await successful native build, source evidence and major campaign acceptance. |

@@ -62,6 +62,19 @@ class FrontEndContract(unittest.TestCase):
             self.assertIn("CloseEquipmentWindows()",player.split("void AMGPlayerCharacter::"+name+"(",1)[1].split("\n}",1)[0])
         finish=equip.split("UMGEquipmentComponent::FinishSelection(",1)[1].split("\n}",1)[0]
         self.assertIn("if(Result==InventoryRules::WindowResult::Confirmed)Equipped=Selection",finish)
+    def test_audio_preferences_do_not_change_gameplay_or_visual_offer(self):
+        player=read("MGPlayerCharacter.cpp")
+        for key in ("ScoreVolume","RadioRingVolume","FeedbackVolume"):
+            self.assertIn('GetInt(Section,TEXT("'+key+'")',player)
+            self.assertIn('SetInt(Section,TEXT("'+key+'")',player)
+        ring=player.split("void AMGPlayerCharacter::TickIncomingRadio(",1)[1].split("void AMGPlayerCharacter::ReceiveCodecTranscript",1)[0]
+        self.assertLess(ring.index("RadioOffer.Step"),ring.index("Preferences.RingGain()<=0.f"))
+        self.assertIn(".32f*Preferences.RingGain()",ring)
+        self.assertIn(".16f*Preferences.ScoreGain()",player)
+        feedback=player.split("void AMGPlayerCharacter::NotifyFeedback(",1)[1].split("void AMGPlayerCharacter::NotifyAcquisition",1)[0]
+        self.assertLess(feedback.index("SetFeedback"),feedback.index("Preferences.FeedbackGain()<=0.f"))
+        self.assertIn("0.65f*Preferences.FeedbackGain()",feedback)
+        self.assertIn("HasIncomingRadioOffer()",read("MGPrototypeHUD.cpp"))
     def test_difficulty_persists_and_preferences_are_independent(self):
         player=read("MGPlayerCharacter.cpp")
         mission=read("MGGrayFoxMission.cpp")

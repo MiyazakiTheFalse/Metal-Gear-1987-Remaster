@@ -23,7 +23,7 @@ struct Flow {
     void Move(int delta){
         if(Committed||delta==0)return;
         if(At==Page::Difficulty){SelectedDifficulty=Difficulty::Decode(Difficulty::Cycle(int(SelectedDifficulty),3,delta));return;}
-        if(At==Page::Options){OptionRow=Difficulty::Cycle(OptionRow,4,delta);return;}
+        if(At==Page::Options){OptionRow=Difficulty::Cycle(OptionRow,Difficulty::OptionCount,delta);return;}
         if(At!=Page::Menu)return;
         int next=int(Selected);
         do{next=Difficulty::Cycle(next,6,delta);}while(!Enabled(Item(next)));
