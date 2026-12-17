@@ -13,7 +13,7 @@ The second-floor radar now uses a clipped 48 m scrolling window on the expanded 
 | s09–s11 | Roof, Hind, detector, Card 4, tank, B2 admission, Card 5 | Both routes, lift collision and saved floor |
 | s12–s13 | Card 6, thermal/pair trial, contact chain and service link | Stock transaction, local pads, optional events never gate traversal |
 | s14–s15 | Compass, air kit, dry edges/refuges and detention | Gear switch, failed save, dry reload, hostage trial retry |
-| s16–s17 | Machine observation, both practice routes and countdown | Wrong display, panel pause, timeout, retreat and inactive reload |
+| s16–s17 | Earned briefing, TX-55 outcome, final confrontation, both campaign escape routes and final report; practice separately | Wrong display, panel pause, timeout, retreat, inactive reload and title handoff |
 | Entire route | Radar boundaries, camera, collision, health, timing, signs and journal | Each earned pad, invalid evidence, return west without optional milestones |
 
 Capture revision, engine version, input, save state, reproduction, first failure and logs. Preserve the last known good save. Add all failures to [fix log](../data/fix_log.csv). Native UE5.9 compilation is the first blocker; a clean build is not gameplay acceptance.
@@ -38,7 +38,7 @@ Native-input preflight is now part of the public source gate and the diagnostic/
 
 Authored late access acceptance (FIX-006): earn Card 7 after the pair, collect it separately, return and cross both ways; earn Card 8 only after clean detention victory and both releases. Failed writes leave pickup and shutter unchanged. Repeat with an old schema-2 checkpoint east of either missing card and with practice; check safe west recovery and retained notes. Native geometry and source fidelity are independent outstanding gates.
 
-Rank acceptance (FIX-011): verify all ten distinct authored sites with zero through ten rescues, Class 3 at ten clean rescues, harm-induced demotion and capacity changes, save failure with no rank or stock change, wrong-floor/invalid access denial, and practice and legacy save isolation. Class 4 remains outstanding. Compare original-edition eligibility independently.
+Rank acceptance (FIX-011): verify all ten distinct authored sites with zero through ten rescues, Class 3 at ten clean rescues, harm-induced demotion and capacity changes, save failure with no rank or stock change, wrong-floor/invalid access denial, and practice and legacy save isolation. Class 4 is implemented in the subsequent follow-on below; native test remains outstanding. Compare original-edition eligibility independently.
 
 Class 4 follow-on (FIX-011): fifteen authored clean rescues reach maximum class before the climax. Test both opened-card routes with all pending actors, dry refuge and exit approaches, cards 7/8 independently validated on old and new checkpoints, wrong floor, practice isolation, rollback, harm, promotion and no automatic stock grant. Verify native art and release performances separately; no canonical roster claim.
 

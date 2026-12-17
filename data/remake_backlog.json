@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "updated": "2026-12-17",
-  "branch": "main",
-  "scope": "All gaps across the current first act and complete planned campaign. Design register remains placement authority; this is delivery and evidence tracker.",
+  "branch": "development/p0-native-baseline-handoff",
+  "scope": "Integrated authored campaign from insertion to final report, remaining fidelity and native acceptance, and ten mandatory refinement passes. Design register owns placement; fix log owns issue triage.",
   "statuses": [
     "planned",
     "partial",
@@ -27,7 +27,7 @@
       "basis": "Current first-test exit 6; build diagnosis",
       "acceptance": "Clean Editor build; open map; no missing native packages",
       "status": "blocked",
-      "evidence": "Current .uproject EngineAssociation is 5.9; earlier 5.7 integration notes differ. Actual installed engine and complete build log required. Packaging now uses the shared explicit x64 Rust build, portable inventory test is included, diagnostic log captures Rust prebuild, and current build guide targets UE5.9. External host still required. Integration: shared late-sector recovery, bounded scrolling radar, portable tests and campaign acceptance/fix log. No native or canonical status promotion. Native-input preflight added to public gate, editor diagnosis and content preparation: full catalog, actual temporary PCM generation, literal audio paths, mesh source existence and dimensions. No UE5.9 host/log available; still blocked. PR #17 diagnostic parser regression source gate passed at 4bf4271506ad4b1bd84b5724e26c08f2712d353e; native build remains blocked. Build handoff updated to current integrated campaign; strict optional expected revision/clean-tree check and machine-readable UE5.9 baseline-build candidate prevent stale or modified builds being mistaken for the baseline. No engine build performed.",
+      "evidence": "Current .uproject EngineAssociation is 5.9; earlier 5.7 integration notes differ. Actual installed engine and complete build log required. Packaging now uses the shared explicit x64 Rust build, portable inventory test is included, diagnostic log captures Rust prebuild, and current build guide targets UE5.9. External host still required. Integration: shared late-sector recovery, bounded scrolling radar, portable tests and campaign acceptance/fix log. No native or canonical status promotion. Native-input preflight added to public gate, editor diagnosis and content preparation: full catalog, actual temporary PCM generation, literal audio paths, mesh source existence and dimensions. No UE5.9 host/log available; still blocked. PR #17 diagnostic parser regression source gate passed at 4bf4271506ad4b1bd84b5724e26c08f2712d353e; native build remains blocked. Build handoff updated to current integrated campaign; strict optional expected revision/clean-tree check and machine-readable UE5.9 baseline-build candidate prevent stale or modified builds being mistaken for the baseline. No engine build performed. PR #28 source gate passed (50131122080).",
       "verification": "unverified"
     },
     {
@@ -84,7 +84,7 @@
       "basis": "MSX doors + MGS1 contextual interaction",
       "acceptance": "Wrong card cannot open; earlier cards remain valid; reverse routes",
       "status": "partial",
-      "evidence": "Cards 1–6 have physical pickup sites in source. Doors use Cards 1, 2, 3 and 5. Card 4 has a courtyard pickup. The supplied edition places them at 1/27, 3/35, 4/30, 1/34, 13/27 and 10/28. Return from the court remains independent of collecting Card 4. Card 5 persists across the return circuit and opens Door 05. Card 6 is in basement records. Its later doors are pending. Cards 7–8 remain unowned catalogue entries. See docs/J2ME_ROOM_AUDIT.md, docs/ROOF_JOURNEY_DESIGN.md and docs/B2_DRAINAGE.md. Native checks remain open. Full checkpoint reconstruction now uses one exact card mask from validated opening, annex, roof and Building 2 milestones; clears stale later cards before equipped-ID restoration, with exhaustive 256-case portable regression authored. Card 7/8 still deliberately unplaced. Native checks pending. Design proposal: late.brad, late.duck in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Optional Coward Duck detention trial: actual muzzle-target classification, alternating exposure, protected contact failure/retry, bounded reserve, separate durable clean victory and two optional releases. No canonical hostage roster, rank, Card 8 or escape intel. Native/source playback pending. Source-fidelity case register (SF-01–11) and private exact-edition metadata audit/worksheet added; static matches cannot promote gates. Exact private archive recovered 17 December; static SF-01–11 candidates independently rechecked; no witnessed playback or canonical runtime changes. Existing cards 1–6 now receive the same committed acquisition presentation; 7–8 remain source-blocked. Independent exact-edition static audit reproduced Cards 1–6 and no type-56 variant 6/7 rows. SF-04/08 playback still needed to determine acquisition and access. Authored campaign increment: physical Card 7 after completed Brad pair and Card 8 after Duck victory and both releases. Additive validated collection flags, two numbered shutters, committed acquisition and legacy recovery west of first missing card. Practice remains ungated; source playback and native clearance pending. PR #19 public source gate passed at fd2506f4f59c1a82806e48b48633a4ff81c03595 (run 50065606161). Authored late recovery now validates actual saved floor/sector before applying card gates; local dry anchors support independently saved rescue/card milestones even without optional observation records.",
+      "evidence": "Cards 1–6 have physical pickup sites in source. Doors use Cards 1, 2, 3 and 5. Card 4 has a courtyard pickup. The supplied edition places them at 1/27, 3/35, 4/30, 1/34, 13/27 and 10/28. Return from the court remains independent of collecting Card 4. Card 5 persists across the return circuit and opens Door 05. Card 6 is in basement records. Its later doors are pending. Cards 7–8 remain unowned catalogue entries. See docs/J2ME_ROOM_AUDIT.md, docs/ROOF_JOURNEY_DESIGN.md and docs/B2_DRAINAGE.md. Native checks remain open. Full checkpoint reconstruction now uses one exact card mask from validated opening, annex, roof and Building 2 milestones; clears stale later cards before equipped-ID restoration, with exhaustive 256-case portable regression authored. Card 7/8 still deliberately unplaced. Native checks pending. Design proposal: late.brad, late.duck in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Optional Coward Duck detention trial: actual muzzle-target classification, alternating exposure, protected contact failure/retry, bounded reserve, separate durable clean victory and two optional releases. No canonical hostage roster, rank, Card 8 or escape intel. Native/source playback pending. Source-fidelity case register (SF-01–11) and private exact-edition metadata audit/worksheet added; static matches cannot promote gates. Exact private archive recovered 17 December; static SF-01–11 candidates independently rechecked; no witnessed playback or canonical runtime changes. Existing cards 1–6 now receive the same committed acquisition presentation; 7–8 remain source-blocked. Independent exact-edition static audit reproduced Cards 1–6 and no type-56 variant 6/7 rows. SF-04/08 playback still needed to determine acquisition and access. Authored campaign increment: physical Card 7 after completed Brad pair and Card 8 after Duck victory and both releases. Additive validated collection flags, two numbered shutters, committed acquisition and legacy recovery west of first missing card. Practice remains ungated; source playback and native clearance pending. PR #19 public source gate passed at fd2506f4f59c1a82806e48b48633a4ff81c03595 (run 50065606161). Authored late recovery now validates actual saved floor/sector before applying card gates; local dry anchors support independently saved rescue/card milestones even without optional observation records. FIX-044 integrated source gate passed (50130321638).",
       "verification": "source_checked",
       "creative_design": [
         "late.brad",
@@ -213,7 +213,7 @@
       "acceptance": "Individual coordinated actors; reward once; optionality explicit",
       "status": "partial",
       "evidence": "Portable rules only Silencer functionality available via provisional store; four-guard encounter itself remains unimplemented. Native optional four-actor training store after Card 2; local signal and investigation, serialized attack windups, bounded movement, bypass and persistent victory; silencer cache relocated. UE validation pending. FIX-040 source implementation: unarmed contact separate from health, bounded temporary knockout/rise and clearance, local DOWN/RISING cue, four-down store commit before securing actors; native movement, collision, reward and retry pending.",
-      "verification": "unverified"
+      "verification": "source_checked"
     },
     {
       "id": "CAPTURE",
@@ -256,7 +256,7 @@
       "acceptance": "Fair unarmed route, equipment recover once, retreat/zero ammo tests",
       "status": "partial",
       "evidence": "Current boss and armoury retained pending evidence First observed original recognition caption, navy fallback, actual three-counter warning/recovery HUD, same-floor engagement and down vs durable store unlock; native performance pending. Distinct first-act prison/Tideworks/security material profiles and purposeful light tuning; actual committed exit/crew accents; no gameplay rule change. Native appearance and measured performance pending.",
-      "verification": "unverified"
+      "verification": "source_checked"
     },
     {
       "id": "TRACKER",
@@ -367,7 +367,7 @@
       "acceptance": "Collision-safe, input responsive, no invulnerability, optional prone finish; controller review",
       "status": "partial",
       "evidence": "Evade and melee source Grounded alive/menu/codec/evade action gate and ordinary guard same-floor melee contact added; portable matrix and distance/height/facing tests added. Existing wall knock and authored boss contact retained. Native movement, CQC animation and controller checks pending. Doctrine 024 interaction-depth implementation: bounded knock attention, combat-memory priority, local floor-filtered ordinary guard sight/sound/strike/radio and HUD; tests for repeated or redirected evidence and wrong-floor input. Native stairs and UX pending. Doctrine 024 CCTV integration: shared annex locality for scan, chaff, player alert/privacy and HUD; bounded posture scan rate, exposed-box and transmitter distinction, preserved alarm memory. Portable rule regressions; native geometry and interaction pending. Material-dependent movement noise, bounded spatial footstep cue cadence, three original procedural cues and content manifest; native material/guard/audio verification outstanding. Guard evidence hierarchy and reliable investigation recovery source pass: visible body priority, nearest candidate, fixed sentry exclusion, stable sweep and frame-rate-relative finite travel; native navigation and reaction pending. FIX-040 source implementation: unarmed contact separate from health, bounded temporary knockout/rise and clearance, local DOWN/RISING cue, four-down store commit before securing actors; native movement, collision, reward and retry pending. Existing melee now optionally taps tagged solid truck panels/bed frames after guard/Kid priority, using shared wall cooldown, no combo credit or new input; actual contact and native animations pending.",
-      "verification": "unverified"
+      "verification": "source_checked"
     },
     {
       "id": "CODEC",
@@ -380,7 +380,7 @@
       "basis": "MSX radio + MGS codec presentation",
       "acceptance": "Contacts at appropriate milestones; repeatable intel, no premature spoiler",
       "status": "partial",
-      "evidence": "The two established channels have 21 paired manual contexts, including five for the works and roof plus four for the basement and return. See data/codec_expansion.csv, MGCodecExpansion.h and docs/BIG_BOSS_AUTHORITY_DESIGN.md. The four personnel captions and lane sightline cue use separate events. The cinematic map links draft and source lines. Late scenes and native presentation remain open. Design proposal: late.impostor, late.madnar, late.desert, late.final in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Provisional optional contact chain: interview observation, 2F scientist request, protected B1 contact release and return report, separate additive checkpoint flags, repeatable factual journal and radio, existing two-way route. No canonical story reward, rank, sabotage or underground link bound. Native/source playback pending. Provisional earned service-link transfer: release station on B1 after contact, two-way access to B2 2F, atomic roof/floor checkpoint and safe restore anchor; optional route, no canonical tunnel/flashlight/armour award. Centralized paired Codec records. Desert II provisional 68 m survey extension, two landmark routes, actual optional compass and heading, durable survey facts and paired radio contexts; original desert geometry, false order, poison, antidote and diving gear unbound. Native verification pending. Contextual radio follow-on: 11 paired local rehearsal contexts (flooded, detention, observation, escape), earned-state variants, per-call snapshot, retained tuning, no live transcript replacement. Source tests authored; native usability and VO pending. Source MGS-23 offer: one stall-based Schneider contact, original ring and five-second caption, safe-state suppression and manual answer; native import/mix and other source contacts open. Original optional packing aside appends to existing manual advice when actual selected owned box, local packing bay and quiet state agree; no automatic ring or story state. Authored campaign briefing guidance before thermal wing and at TX-55 gallery; context distinguishes meeting, release and return, no automatic call or future clue before report.",
+      "evidence": "The two established channels have 21 paired manual contexts, including five for the works and roof plus four for the basement and return. See data/codec_expansion.csv, MGCodecExpansion.h and docs/BIG_BOSS_AUTHORITY_DESIGN.md. The four personnel captions and lane sightline cue use separate events. The cinematic map links draft and source lines. Late scenes and native presentation remain open. Design proposal: late.impostor, late.madnar, late.desert, late.final in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Provisional optional contact chain: interview observation, 2F scientist request, protected B1 contact release and return report, separate additive checkpoint flags, repeatable factual journal and radio, existing two-way route. No canonical story reward, rank, sabotage or underground link bound. Native/source playback pending. Provisional earned service-link transfer: release station on B1 after contact, two-way access to B2 2F, atomic roof/floor checkpoint and safe restore anchor; optional route, no canonical tunnel/flashlight/armour award. Centralized paired Codec records. Desert II provisional 68 m survey extension, two landmark routes, actual optional compass and heading, durable survey facts and paired radio contexts; original desert geometry, false order, poison, antidote and diving gear unbound. Native verification pending. Contextual radio follow-on: 11 paired local rehearsal contexts (flooded, detention, observation, escape), earned-state variants, per-call snapshot, retained tuning, no live transcript replacement. Source tests authored; native usability and VO pending. Source MGS-23 offer: one stall-based Schneider contact, original ring and five-second caption, safe-state suppression and manual answer; native import/mix and other source contacts open. Original optional packing aside appends to existing manual advice when actual selected owned box, local packing bay and quiet state agree; no automatic ring or story state. Authored campaign briefing guidance before thermal wing and at TX-55 gallery; context distinguishes meeting, release and return, no automatic call or future clue before report. Authored final directive, HQ silence and active extraction dialogue registered and source-validated through PR #28.",
       "verification": "source_checked",
       "creative_design": [
         "late.impostor",
@@ -447,7 +447,7 @@
       "acceptance": "Readable movement, game-tool counterplay and reserve, durable victory",
       "status": "partial",
       "evidence": "Portable rules Source-integrated primitive vehicle proxy, observable course, durable game stock and three credits, bounded contact, reserve and retreat. B2 identity gate, exact source placement, animation and UE testing pending.",
-      "verification": "unverified"
+      "verification": "source_checked"
     },
     {
       "id": "DOZER",
@@ -496,7 +496,7 @@
       "acceptance": "Distinct heat zones, safe counterplay and durable gate",
       "status": "partial",
       "evidence": "Portable rules Design proposal: late.fire in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Thermal approach source prototype: extended 2F geometry, independent warning/hot/cooling/clear sectors, optional next-cycle vent, HUD/sign feedback and dry return paths. No boss, source-dependent gate or reward bound. Portable regression added; native acceptance pending. Optional Fire Trooper actor trial integrated: manual start, cooling-side panel credits, opposing dry edge, two credits each side, retreat-safe session progress, durable bounded handgun reserve and HUD. No campaign award or original trigger bound. Portable tests added; native validation pending. Source-fidelity case register (SF-01–11) and private exact-edition metadata audit/worksheet added; static matches cannot promote gates. Exact private archive recovered 17 December; static SF-01–11 candidates independently rechecked; no witnessed playback or canonical runtime changes. 17 December: optional thermal panel credits persist with validated base-three encoding. Failed checkpoint rolls back panel result and presentation; ordinary fired round remains spent; reload restores credits but not live hazard. Original story outcome remains unbound.",
-      "verification": "unverified",
+      "verification": "source_checked",
       "creative_design": [
         "late.fire"
       ]
@@ -514,8 +514,8 @@
       "basis": "MSX family rescue + MGS story delivery",
       "acceptance": "Correct causal order; meaningful return shortcut; no stranded intel",
       "status": "partial",
-      "evidence": "Design proposal: late.impostor, late.madnar, late.ellen, late.tx55 in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Provisional optional contact chain: interview observation, 2F scientist request, protected B1 contact release and return report, separate additive checkpoint flags, repeatable factual journal and radio, existing two-way route. No canonical story reward, rank, sabotage or underground link bound. Native/source playback pending. Provisional earned service-link transfer: release station on B1 after contact, two-way access to B2 2F, atomic roof/floor checkpoint and safe restore anchor; optional route, no canonical tunnel/flashlight/armour award. Centralized paired Codec records. Integration: shared late-sector recovery, bounded scrolling radar, portable tests and campaign acceptance/fix log. No native or canonical status promotion. Source-fidelity case register (SF-01–11) and private exact-edition metadata audit/worksheet added; static matches cannot promote gates. Exact private archive recovered 17 December; static SF-01–11 candidates independently rechecked; no witnessed playback or canonical runtime changes. 17 December authored campaign integration: earned report after Ellen's release now unlocks development observation briefing; early lab guidance, repeatable local dialogue, journal and paired manual radio; no additional flag, mandatory radio, rank or resource spend. Physical doors and return routes stay independent; existing survey records retained. Native and exact source story still unverified. Prior briefing source run 50098902515 passed all portable gameplay tests but failed the dialogue-register equality check; synchronized the missing and revised Codec rows in 6864b01a09c7309f37899a2a2cc5a4e1f3f0e4d8; revalidation pending.",
-      "verification": "unverified",
+      "evidence": "Design proposal: late.impostor, late.madnar, late.ellen, late.tx55 in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Provisional optional contact chain: interview observation, 2F scientist request, protected B1 contact release and return report, separate additive checkpoint flags, repeatable factual journal and radio, existing two-way route. No canonical story reward, rank, sabotage or underground link bound. Native/source playback pending. Provisional earned service-link transfer: release station on B1 after contact, two-way access to B2 2F, atomic roof/floor checkpoint and safe restore anchor; optional route, no canonical tunnel/flashlight/armour award. Centralized paired Codec records. Integration: shared late-sector recovery, bounded scrolling radar, portable tests and campaign acceptance/fix log. No native or canonical status promotion. Source-fidelity case register (SF-01–11) and private exact-edition metadata audit/worksheet added; static matches cannot promote gates. Exact private archive recovered 17 December; static SF-01–11 candidates independently rechecked; no witnessed playback or canonical runtime changes. 17 December authored campaign integration: earned report after Ellen's release now unlocks development observation briefing; early lab guidance, repeatable local dialogue, journal and paired manual radio; no additional flag, mandatory radio, rank or resource spend. Physical doors and return routes stay independent; existing survey records retained. Native and exact source story still unverified. Prior briefing source run 50098902515 passed all portable gameplay tests but failed the dialogue-register equality check; synchronized the missing and revised Codec rows in 6864b01a09c7309f37899a2a2cc5a4e1f3f0e4d8; revalidation pending. Corrected PR #23 source gate passed (50101679760); previous pending note superseded.",
+      "verification": "source_checked",
       "creative_design": [
         "late.impostor",
         "late.madnar",
@@ -536,7 +536,7 @@
       "acceptance": "Independent states, alternating pressure, viable supply and reward",
       "status": "partial",
       "evidence": "Portable rules Design proposal: late.brad in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Optional paired trial: distinct lead pressure and exposed partner exchange; separate durable credits, existing bounded specialist acquisition/refill and stock rollback; independent units retire permanently after credit. No canonical rocket dependency, Card 7, or story consequence. Native acceptance pending. Integration: shared late-sector recovery, bounded scrolling radar, portable tests and campaign acceptance/fix log. No native or canonical status promotion. Source-fidelity case register (SF-01–11) and private exact-edition metadata audit/worksheet added; static matches cannot promote gates. Exact private archive recovered 17 December; static SF-01–11 candidates independently rechecked; no witnessed playback or canonical runtime changes. Authored campaign mode now links completed pair to a separate Card 7 issue site and numbered east shutter; practice remains optional.",
-      "verification": "unverified",
+      "verification": "source_checked",
       "creative_design": [
         "late.brad"
       ]
@@ -554,7 +554,7 @@
       "acceptance": "Light/collision readability, persistent rescue, reusable shortcut",
       "status": "partial",
       "evidence": "Design proposal: late.ellen in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Provisional optional contact chain: interview observation, 2F scientist request, protected B1 contact release and return report, separate additive checkpoint flags, repeatable factual journal and radio, existing two-way route. No canonical story reward, rank, sabotage or underground link bound. Native/source playback pending. Provisional earned service-link transfer: release station on B1 after contact, two-way access to B2 2F, atomic roof/floor checkpoint and safe restore anchor; optional route, no canonical tunnel/flashlight/armour award. Centralized paired Codec records. Source-fidelity case register (SF-01–11) and private exact-edition metadata audit/worksheet added; static matches cannot promote gates. Exact private archive recovered 17 December; static SF-01–11 candidates independently rechecked; no witnessed playback or canonical runtime changes.",
-      "verification": "unverified",
+      "verification": "source_checked",
       "creative_design": [
         "late.ellen"
       ]
@@ -572,7 +572,7 @@
       "acceptance": "Supplier before hazard; map landmarks, no blind lock",
       "status": "partial",
       "evidence": "Design proposal: late.desert in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Desert II provisional 68 m survey extension, two landmark routes, actual optional compass and heading, durable survey facts and paired radio contexts; original desert geometry, false order, poison, antidote and diving gear unbound. Native verification pending. Flooded service source prototype: optional diving air item, two marked crossings, dry side bypasses, dry-only checkpoint restore, portable breath/geometry tests. Actual swimming and original oxygen placement unverified. Integration: shared late-sector recovery, bounded scrolling radar, portable tests and campaign acceptance/fix log. No native or canonical status promotion. Source-fidelity case register (SF-01–11) and private exact-edition metadata audit/worksheet added; static matches cannot promote gates. Exact private archive recovered 17 December; static SF-01–11 candidates independently rechecked; no witnessed playback or canonical runtime changes.",
-      "verification": "unverified",
+      "verification": "source_checked",
       "creative_design": [
         "late.desert"
       ]
@@ -643,7 +643,7 @@
       "basis": "MSX betrayal + MGS cinematic confrontation",
       "acceptance": "Correct identity/reveal, tested timer and route, skip/retry and epilogue",
       "status": "partial",
-      "evidence": "Portable rules, source trigger unresolved Signature authority design: docs/BIG_BOSS_AUTHORITY_DESIGN.md. Early attributed HQ strip and separate factual objective, portable source-gated order policy and tests; no late events activated or source sequence assumed. Cinematic slate and shot-by-shot draft bible (32 proposed scene records across s01-s17 plus Transfer 047) linked to structured register and dialogue CSV; all unimplemented beats remain planned, exact source order/engine capture pending. Design proposal: late.final in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Optional timed escape route source prototype: two alternatives, explicit start after checkpoint, pause for in-game panels, route confirmation, completion persistence and safe retries. Canonical betrayal, confrontation, timer and epilogue remain unbound. Integration: shared late-sector recovery, bounded scrolling radar, portable tests and campaign acceptance/fix log. No native or canonical status promotion. Source-fidelity case register (SF-01–11) and private exact-edition metadata audit/worksheet added; static matches cannot promote gates. Exact private archive recovered 17 December; static SF-01–11 candidates independently rechecked; no witnessed playback or canonical runtime changes. Mission record source pass: checkpoint-scoped confirmed guard sighting episodes, CCTV alarms, completed radio reports, spent small-arms rounds, temporary knockouts and ordinary guard defeats; field simulation time, durable prisoner and optional kit outcomes. Live dossier and failed-attempt summary; no final grade or canonical ending. Older checkpoints explicitly partial; practice isolated, Transfer 047 excluded. FIX-043 tracks complete debrief/native acceptance. MGS-17/19/27 source increment: optional escape drill true countdown, paused/urgent/critical label and session-only marker/time result after actual committed save. No campaign victory, new save field or late command adapter; SF-09/10/11 and native remain blockers. Separate authored TX-55 disabled outcome now available as future finale prerequisite; no actual escape, confrontation, or epilogue awarded by it. 17 December authored finale: committed TX-55 outcome derives the final HQ directive; physical west service station interaction persists refusal/reveal before starting a recoverable Big Boss proxy confrontation. Three durable small-arms counter credits, visible warning/pressure/recovery, real line-of-sight, central cover and bounded handgun reserve. Reload restores earned progress at safe west anchor without live attack. Campaign and practice interaction paths are separate; no escape clock or ending awarded yet. Exact original reveal, final rig, VO and native acceptance remain outstanding. PR #25 source gate passed (50113170040). 17 December authored escape: saved final victory enables explicit west access start with pre-run checkpoint, 100 seconds of active simulation, either route check, local east extraction, expiry Game Over and safe retry. Separate validated packed clear record stores route mask and active milliseconds, commits before showing final report; reload restores report without restarting timer. Practice remains separate. Minimal original text epilogue and checkpoint-scoped mission statistics, return to title; no invented performance grade. Full credits, cinematic rig, audio, original fidelity and native/packaged acceptance remain open. PR #26 public source gate passed (50128953227). Integration audit: protected pre-escape retry checkpoint from unrelated writes while live; only proposed extraction clear can commit; completed report immutable. Native timing and final presentation remain outstanding.",
+      "evidence": "Portable rules, source trigger unresolved Signature authority design: docs/BIG_BOSS_AUTHORITY_DESIGN.md. Early attributed HQ strip and separate factual objective, portable source-gated order policy and tests; no late events activated or source sequence assumed. Cinematic slate and shot-by-shot draft bible (32 proposed scene records across s01-s17 plus Transfer 047) linked to structured register and dialogue CSV; all unimplemented beats remain planned, exact source order/engine capture pending. Design proposal: late.final in docs/SECOND_HALF_DESIGN_BIBLE.md; no implementation or verification promotion. Optional timed escape route source prototype: two alternatives, explicit start after checkpoint, pause for in-game panels, route confirmation, completion persistence and safe retries. Canonical betrayal, confrontation, timer and epilogue remain unbound. Integration: shared late-sector recovery, bounded scrolling radar, portable tests and campaign acceptance/fix log. No native or canonical status promotion. Source-fidelity case register (SF-01–11) and private exact-edition metadata audit/worksheet added; static matches cannot promote gates. Exact private archive recovered 17 December; static SF-01–11 candidates independently rechecked; no witnessed playback or canonical runtime changes. Mission record source pass: checkpoint-scoped confirmed guard sighting episodes, CCTV alarms, completed radio reports, spent small-arms rounds, temporary knockouts and ordinary guard defeats; field simulation time, durable prisoner and optional kit outcomes. Live dossier and failed-attempt summary; no final grade or canonical ending. Older checkpoints explicitly partial; practice isolated, Transfer 047 excluded. FIX-043 tracks complete debrief/native acceptance. MGS-17/19/27 source increment: optional escape drill true countdown, paused/urgent/critical label and session-only marker/time result after actual committed save. No campaign victory, new save field or late command adapter; SF-09/10/11 and native remain blockers. Separate authored TX-55 disabled outcome now available as future finale prerequisite; no actual escape, confrontation, or epilogue awarded by it. 17 December authored finale: committed TX-55 outcome derives the final HQ directive; physical west service station interaction persists refusal/reveal before starting a recoverable Big Boss proxy confrontation. Three durable small-arms counter credits, visible warning/pressure/recovery, real line-of-sight, central cover and bounded handgun reserve. Reload restores earned progress at safe west anchor without live attack. Campaign and practice interaction paths are separate; no escape clock or ending awarded yet. Exact original reveal, final rig, VO and native acceptance remain outstanding. PR #25 source gate passed (50113170040). 17 December authored escape: saved final victory enables explicit west access start with pre-run checkpoint, 100 seconds of active simulation, either route check, local east extraction, expiry Game Over and safe retry. Separate validated packed clear record stores route mask and active milliseconds, commits before showing final report; reload restores report without restarting timer. Practice remains separate. Minimal original text epilogue and checkpoint-scoped mission statistics, return to title; no invented performance grade. Full credits, cinematic rig, audio, original fidelity and native/packaged acceptance remain open. PR #26 public source gate passed (50128953227). Integration audit: protected pre-escape retry checkpoint from unrelated writes while live; only proposed extraction clear can commit; completed report immutable. Native timing and final presentation remain outstanding. PR #27 and #28 source gates passed; FIX-044 verified at source only.",
       "verification": "source_checked",
       "creative_design": [
         "late.final"
@@ -718,22 +718,22 @@
       ],
       "basis": "MGS environmental humour",
       "acceptance": "Discoverable, context-appropriate, no mandatory reward or lore contradiction",
-      "status": "planned",
+      "status": "partial",
       "evidence": " REV-S15-DRESS: partial source wayfinding work, no formal review closure. MGS-20/25: source prototype of original packing notice and box-selected quiet manual Schneider exchange; other nine ledger candidates remain design only, native recognition and final voice pending.",
-      "verification": "unverified"
+      "verification": "source_checked"
     },
     {
       "id": "QA",
       "priority": "P0",
       "area": "Validation",
-      "title": "Full first-act playtest and regression",
+      "title": "Full insertion-to-ending playtest and regression",
       "depends": [
         "BUILD"
       ],
       "basis": "Doctrine 000 verification",
-      "acceptance": "Keyboard/controller fresh→parachute; deaths, skips, ammo, save/load, optional routes; record failures",
+      "acceptance": "Keyboard/controller fresh New Game to final report and title, both extraction routes, minimum-rank/stock paths, death/retry, skip, save/load, optional routes and practice isolation; record failures.",
       "status": "blocked",
-      "evidence": "The Windows playtest still depends on BUILD. Fixed Foundry and Tideworks callback compilation and a failing annex storage bay boundary. The 48 baseline Python tests and 14 room audit tests passed with the private reference supplied. All 24 portable C++ targets passed on GCC 14.2. No Unreal run. Integration: shared late-sector recovery, bounded scrolling radar, portable tests and campaign acceptance/fix log. No native or canonical status promotion. Guard evidence hierarchy and reliable investigation recovery source pass: visible body priority, nearest candidate, fixed sentry exclusion, stable sweep and frame-rate-relative finite travel; native navigation and reaction pending. Existing mercenary-team cooperative dispatch: interruptible report, one responder per completed alert episode, reserve/idle/sound priority, stronger evidence and original return anchor preserved; native response and bypass acceptance pending. Front-end source flow: isolated title, confirmation and briefing, verified byte backup before New Game, separate practice slot through Transfer 047, Game Over return to title and safe retry. Native input/load/packaging and difficulty/settings pending. Doctrine 018 source difficulty and operator preferences: three persisted profiles, ordinary guard sensory ranges, hard radar availability, independent radar assist, sensitivity/invert and incoming radio prompt setting; native and broader accessibility work remains. Mission record source pass: checkpoint-scoped confirmed guard sighting episodes, CCTV alarms, completed radio reports, spent small-arms rounds, temporary knockouts and ordinary guard defeats; field simulation time, durable prisoner and optional kit outcomes. Live dossier and failed-attempt summary; no final grade or canonical ending. Older checkpoints explicitly partial; practice isolated, Transfer 047 excluded. FIX-043 tracks complete debrief/native acceptance. Source integration audit joins actual Card 7, scientist request/release/report, Card 8, observations, TX-55 outcome, final credits and extraction rules with failed-write rollback at each transition and both route choices. Source-only; no native playtest. PR #27 integrated portable progression and source gate passed (50130321638); no native run.",
+      "evidence": "The Windows playtest still depends on BUILD. Fixed Foundry and Tideworks callback compilation and a failing annex storage bay boundary. The 48 baseline Python tests and 14 room audit tests passed with the private reference supplied. All 24 portable C++ targets passed on GCC 14.2. No Unreal run. Integration: shared late-sector recovery, bounded scrolling radar, portable tests and campaign acceptance/fix log. No native or canonical status promotion. Guard evidence hierarchy and reliable investigation recovery source pass: visible body priority, nearest candidate, fixed sentry exclusion, stable sweep and frame-rate-relative finite travel; native navigation and reaction pending. Existing mercenary-team cooperative dispatch: interruptible report, one responder per completed alert episode, reserve/idle/sound priority, stronger evidence and original return anchor preserved; native response and bypass acceptance pending. Front-end source flow: isolated title, confirmation and briefing, verified byte backup before New Game, separate practice slot through Transfer 047, Game Over return to title and safe retry. Native input/load/packaging and difficulty/settings pending. Doctrine 018 source difficulty and operator preferences: three persisted profiles, ordinary guard sensory ranges, hard radar availability, independent radar assist, sensitivity/invert and incoming radio prompt setting; native and broader accessibility work remains. Mission record source pass: checkpoint-scoped confirmed guard sighting episodes, CCTV alarms, completed radio reports, spent small-arms rounds, temporary knockouts and ordinary guard defeats; field simulation time, durable prisoner and optional kit outcomes. Live dossier and failed-attempt summary; no final grade or canonical ending. Older checkpoints explicitly partial; practice isolated, Transfer 047 excluded. FIX-043 tracks complete debrief/native acceptance. Source integration audit joins actual Card 7, scientist request/release/report, Card 8, observations, TX-55 outcome, final credits and extraction rules with failed-write rollback at each transition and both route choices. Source-only; no native playtest. PR #27 integrated portable progression and source gate passed (50130321638); no native run. PR #28 source gate passed (50131122080); no native or packaged run.",
       "verification": "unverified"
     },
     {
@@ -786,9 +786,9 @@
         "FAILURE"
       ],
       "basis": "Doctrine 000; requested post-implementation review sequence",
-      "acceptance": "Native working campaign insertion to epilogue with major mechanics and mandatory source-verified progression; temporary presentation permitted; record build, known gaps and representative playthrough before formal passes.",
-      "status": "planned",
-      "evidence": "",
+      "acceptance": "Native working authored campaign insertion to epilogue with major mechanics and tested mandatory progression; temporary presentation permitted; record build, known gaps and representative playthrough. Exact-edition fidelity remains an independently tracked release requirement.",
+      "status": "blocked",
+      "evidence": " PR #28 source gate passed; authored progression connected at source only. Native build and full route acceptance are not witnessed.",
       "verification": "unverified"
     },
     {
@@ -952,7 +952,7 @@
     }
   ],
   "next_action_policy": {
-    "note": "Delivery status measures full acceptance; dispatch gate determines next action. Do not select a partially implemented work package merely because its status is partial. A source or native gate is not an instruction to rewrite existing mechanics. Separate implementation from fidelity/native acceptance: a documented, reversible authored adaptation may advance while original-edition verification is pending; never certify it as historical fact. Existing practice and saves remain protected.",
+    "note": "Delivery status measures full acceptance; dispatch gate determines next action. Do not select a partially implemented work package merely because its status is partial. A source or native gate is not an instruction to rewrite existing mechanics. Separate implementation from fidelity/native acceptance: a documented, reversible authored adaptation may advance while original-edition verification is pending; never certify it as historical fact. Existing practice and saves remain protected. Stage priorities are delivery categories; open P0 defects take precedence (see fix log). Dispatch sequence: BUILD and QA when native host is available; SOURCE when exact-edition playback is available; otherwise take independently implementable work, currently MENU title lookdev, without closing formal passes.",
     "gates": {
       "BUILD": {
         "gate": "native",
@@ -984,11 +984,11 @@
       },
       "QA": {
         "gate": "native",
-        "action": "Run keyboard/controller acceptance after clean engine build."
+        "action": "Run s01–s17 keyboard/controller acceptance through final report and title after clean UE5.9 build; record failures, both routes and slot integrity."
       },
       "PASS_BASELINE": {
         "gate": "dependency",
-        "action": "Authored progression reaches final report at source level; run native build and complete the s01–s17 checkpoint/route acceptance matrix, with source comparison separate."
+        "action": "Blocked on native build and s01–s17 playable authored-route acceptance; track original-edition fidelity independently, not as a reason to rewrite implemented mechanics."
       },
       "FAILURE": {
         "gate": "source",
@@ -1053,7 +1053,149 @@
       "MENU": {
         "gate": "implementation",
         "action": "Original illustrated title, custom lettering and score source-integrated; native texture import/capture and isolated 3D title lookdev/transition benchmark next."
+      },
+      "GAS": {
+        "gate": "native",
+        "action": "Test mask acquisition, both airlocks, exposure, isolation, optional ration and capture restore; native fog/audio."
+      },
+      "CHARGES": {
+        "gate": "source",
+        "action": "Verify distinct original abstract game-tool roles not yet bound; no duplicate stock; native test existing breach, mine and specialist transactions."
+      },
+      "FLOORS": {
+        "gate": "native",
+        "action": "Traverse every actual lift, floor and reverse route, including Bell House and B2; measure clearance and saved-floor recovery."
+      },
+      "INSERT": {
+        "gate": "native",
+        "action": "Test insertion skip parity, supply truck choices, first patrol sightlines and coastal material/lighting benchmark."
+      },
+      "EARLY": {
+        "gate": "native",
+        "action": "Test both early numbered gates, optional gas/loft/intel branches and capture at minimum stock."
+      },
+      "MERC": {
+        "gate": "native",
+        "action": "Test four-guard store, temporary restraint, retreat/bypass, durable silencer and mixed approaches."
+      },
+      "CAPTURE": {
+        "gate": "native",
+        "action": "Verify actual confiscation/snapshot, scene and skip parity, restore and no arbitrary grant."
+      },
+      "PRISON": {
+        "gate": "native",
+        "action": "Test audible wall evidence, both breaches, Fox rescue and safe return; review reaction performance."
+      },
+      "GUNNER": {
+        "gate": "native",
+        "action": "Test unarmed/small-arms alternatives where available, pressure/recovery, empty stock and durable gear recovery; compare original timing separately."
+      },
+      "TRACKER": {
+        "gate": "native",
+        "action": "Test unwanted transmitter acquisition, local CCTV sensitivity, discard rollback and legacy isolation."
+      },
+      "BASEMENT": {
+        "gate": "native",
+        "action": "Test kennel avoidance, blast suit store, uniform and optional service-return route; original spiral layout separate."
+      },
+      "DOGS": {
+        "gate": "native",
+        "action": "Test rest, movement evidence, occlusion, pursuit recovery and handler/rig presentation."
+      },
+      "SECURITY": {
+        "gate": "native",
+        "action": "Test evidence priorities, ordinary patrols, reporting, camera and body discovery, difficulty and recovery across floors."
+      },
+      "DISGUISE": {
+        "gate": "native",
+        "action": "Test attire privacy, interrupted change and B2 re-entry inspection with safe egress."
+      },
+      "UTILITY": {
+        "gate": "native",
+        "action": "Test power/infrared, service loop, hazard, floor-local sound and supplies."
+      },
+      "KID": {
+        "gate": "native",
+        "action": "Test four-counter encounter, alternative weapons, reserve and chute unlock on both approaches."
+      },
+      "MOVEMENT": {
+        "gate": "native",
+        "action": "Test stance, roll, prone, cover, restraint and controller input/camera; refine animation from observed defects."
+      },
+      "CODEC": {
+        "gate": "native",
+        "action": "Test paired registered calls, optional offers, earned briefing, final silence, timer and no-radio progression; original dialogue separate."
+      },
+      "ROOF": {
+        "gate": "native",
+        "action": "Test wind, bridge, suit, detector, selected parachute and return landing; original sequence separate."
+      },
+      "HIND": {
+        "gate": "native",
+        "action": "Test distinct rooftop encounter, durable specialist credits, reserve and retreat; source placement separate."
+      },
+      "DESERT1": {
+        "gate": "native",
+        "action": "Test detector, vehicle supplies, tank approach and return; actual original topology separate."
+      },
+      "TANK": {
+        "gate": "native",
+        "action": "Test vehicle pressure, game-tool reserve, saved victory and B2 admission."
+      },
+      "DOZER": {
+        "gate": "native",
+        "action": "Test machine movement, safe bays, optional hold, rooftop Card 5 and both lift directions."
+      },
+      "B2": {
+        "gate": "source",
+        "action": "Verify original impostor event, antenna and late story; native test existing Card 6 route and factual note. Do not invent an extra mandatory gate."
+      },
+      "FIRE": {
+        "gate": "native",
+        "action": "Test optional thermal encounter, four saved panel credits, dry-edge bypass, reserve and reload; original consequence separate."
+      },
+      "MADNAR": {
+        "gate": "native",
+        "action": "Test earned request, Ellen release, report, both return routes and no-radio TX-55 briefing; original story separate."
+      },
+      "BRAD": {
+        "gate": "native",
+        "action": "Test paired credits, reserve and independent Card 7 pickup in campaign; practice optional; original roster/tool separate."
+      },
+      "TUNNELS": {
+        "gate": "source",
+        "action": "Verify original dark passage, flashlight and armour roles; native test existing two-way earned service shortcut; no duplicate route."
+      },
+      "DESERT2": {
+        "gate": "source",
+        "action": "Verify original poison/antidote and false-order/topology; native test existing optional compass and both return paths behind Card 7."
+      },
+      "WATER": {
+        "gate": "native",
+        "action": "Test optional air kit, both dry edges, oxygen, wet/dry restore and gear switching; true swimming/source geometry remain open."
+      },
+      "DUCK": {
+        "gate": "native",
+        "action": "Test protected contacts, clean victory and both releases, Card 8 pickup, rollback and practice isolation; missing final opponent rig/pressure and original roster separate."
+      },
+      "TX55": {
+        "gate": "native",
+        "action": "Test earned briefing/Card 8, all observation orders, explicit durable disable, actual presentation and reload; original sabotage separately."
+      },
+      "FINAL": {
+        "gate": "native",
+        "action": "Test refusal, confrontation, protected countdown retry, both extraction routes, committed report and title; finish rig/credits/audio and compare original separately."
       }
     }
+  },
+  "reviewed_baseline": {
+    "pr": 28,
+    "revision": "2cbbe9785f23d5237ef5e13c7e6af7d4f83fd849",
+    "source_run": 50131122080,
+    "source_result": "success",
+    "main_revision": "551e98b2053661b0e36f7d2b8bfb175954ed1bc0",
+    "native_build": "not verified",
+    "native_playthrough": "not verified",
+    "packaged": "not verified"
   }
 }

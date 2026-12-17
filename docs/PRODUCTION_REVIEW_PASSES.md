@@ -4,7 +4,7 @@
 
 ## Entry gate
 
-First complete major mechanics, canonical mandatory progression, source verification and a native playable campaign from insertion to epilogue. Record revision, engine, controls, difficulty, known placeholders, route and representative playthrough. Temporary assets are acceptable for the baseline; a source-only prototype or optional rehearsal is not a playable canonical baseline. The first-act quality benchmark should establish coherent visual/audio and interaction standards before applying them across the game. Review early design problems now when evident, but do not mark the formal passes performed before this gate.
+First complete major mechanics and verify a native playable authored campaign from insertion to epilogue. Exact-edition source fidelity is a separate tracked release requirement; it must not be conflated with native playability. Record revision, engine, controls, difficulty, known placeholders, route and representative playthrough. Temporary assets are acceptable for the baseline; a source-only prototype or optional rehearsal is not a playable canonical baseline. The first-act quality benchmark should establish coherent visual/audio and interaction standards before applying them across the game. Review early design problems now when evident, but do not mark the formal passes performed before this gate.
 
 ## Review disciplines
 
