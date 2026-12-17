@@ -78,7 +78,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | INV | native | Verify implemented stock, selection, capture and transfer; generic ownership migration only if a concrete unsupported item requires it. |
 | RANK | native | Fifteen authored eligible sites support Class 4; native-test all routes, clue comprehension, rank changes, harm, checkpoint rollback and practice isolation; compare exact-edition roster independently. |
 | CARDS | native | Authored Card 7/8 collection and numbered access implemented; native geometry, save, return and legacy recovery acceptance; compare exact-edition acquisition independently. |
-| WEAPONS | source | Existing handgun/SMG/silencer and specialist stock implemented; verify unbound original weapon classes and required encounter use; test balance natively. |
+| WEAPONS | source | Shared specialist recovery and durable thermal encounter credits implemented; compare unbound original weapon classes and their distinct gameplay purpose before adding new stock; native combat and checkpoint acceptance. |
 | TOOLS | native | Cigarettes, binoculars, box and existing tools implemented; test actual contexts, camera and concealment. No duplicate implementation. |
 | CIN | native | Review current scripted and source-bound scenes in engine; source gate actual late narrative events. |
 | ART | native | First-act source lookdev candidates span coast, B1, prison, Tideworks and Gunner. Verify shader import, actual cameras, readability, rigs, performance and captures before wider visual propagation; continue original title asset/scene work under MENU. |

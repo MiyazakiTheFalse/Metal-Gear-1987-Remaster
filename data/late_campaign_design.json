@@ -33,7 +33,7 @@
       "next": "Greybox thermal route with independent geometry tests; verify source before binding fight and exit.",
       "implementation": {
         "status": "partial_source_prototype",
-        "scope": "Thermal approach and opt-in Fire Trooper proxy encounter; four session credits, bounded reserve, no campaign reward or mandatory trigger",
+        "scope": "Thermal approach and opt-in Fire Trooper proxy encounter; four durable independent panel credits, bounded reserve, no mandatory trigger or canonical reward",
         "paths": [
           "unreal/MGRemaster/Source/MGRemaster/Public/MGFireSectorRules.h",
           "unreal/MGRemaster/Source/MGRemaster/Private/MGFireApproach.cpp",
@@ -44,7 +44,7 @@
           "tools/test_fire_trooper.cpp",
           "docs/FIRE_TROOPER_TRIAL.md"
         ],
-        "next": "Verify exact original encounter and progression, native compile and test; bind durable story victory only after source confirmation."
+        "next": "Native test committed credits, failed write, safe reload and distinct counterplay; compare exact original encounter and story outcome independently."
       }
     },
     {
