@@ -1,5 +1,6 @@
 #include "MGGrayFoxMission.h"
 #include "MGFoundry.h"
+#include "B1Lookdev.h"
 #include "MGGuardActor.h"
 #include "MGPlayerCharacter.h"
 #include "MGEquipmentComponent.h"
@@ -26,12 +27,12 @@ void SetBellDoor(AStaticMeshActor* Door,bool Open){
 
 // Reuse the existing metal clank at the mechanism. Report its location once,
 // never the player's location or the contents of the opening inventory.
-void RingMechanism(AMGGrayFoxMission* Mission,const FVector& At,float Radius){
+void RingMechanism(AMGGrayFoxMission* Mission,const FVector& At,float Radius,double SourceFloorZ){
     if(auto* Sound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Feedback/knock_metal.knock_metal")))
         UGameplayStatics::PlaySoundAtLocation(Mission,Sound,At,.8f);
     for(TActorIterator<AMGGuardActor> It(Mission->GetWorld());It;++It){
-        if(FVector::DistSquared(It->GetActorLocation(),At)<=FMath::Square(double(Radius)))
-            It->HearWallKnock(At,FVector::ZeroVector,Radius,Mission);
+        if(FVector::DistSquared2D(It->GetActorLocation(),At)<=FMath::Square(double(Radius)))
+            It->HearEnvironmentalSound(At,FVector::ZeroVector,Radius,SourceFloorZ,Mission);
     }
 }
 }
@@ -108,27 +109,36 @@ void AMGGrayFoxMission::CreateBellHouse(){
     Sign(FVector(TransferX,2030,LoftZ+282),90,TEXT("1F / TRANSFER"));
     Sign(FVector(-7220,2910,LoftZ+282),0,TEXT("RETURN OFFICE"));
     Sign(FVector(-8118,2780,LoftZ+175),0,TEXT("PACKING / BOXES"));
+    // Read-only original inventory humour; existing packing plaque and box
+    // are the discoverable setup. No collision, interaction or progression.
+    Sign(FVector(-8118,2780,LoftZ+121),0,TEXT("EMPTY BOXES ONLY"));
     Sign(FVector(Desk.X,Desk.Y,LoftZ+175),-90,TEXT("YARD RELEASE"));
     for(int Side:{-1,1}){
         const float Yaw=Side<0?180.f:0.f;
         Sign(FVector(YardGate.X+Side*32,YardGate.Y,GroundZ+282),Yaw,TEXT("RELEASE / 2F"));
         Sign(FVector(CardGate.X+Side*32,CardGate.Y,LoftZ+282),Yaw,TEXT("CARD 02"));
     }
-    auto Lamp=[this](const FVector& At,FLinearColor Colour){
+    auto Lamp=[this](const FVector& At,FLinearColor Colour,float Power=3900.f,float Radius=730.f,bool Shadow=false){
         auto* L=NewObject<UPointLightComponent>(this);
-        L->SetWorldLocation(At);
-        L->SetIntensityUnits(ELightUnits::Lumens);
-        L->SetIntensity(5300);L->SetAttenuationRadius(780);
-        L->SetCastShadows(false);L->SetLightColor(Colour);
-        L->RegisterComponent();
+        L->SetMobility(EComponentMobility::Movable);L->SetWorldLocation(At);
+        L->SetIntensityUnits(ELightUnits::Lumens);L->SetIntensity(Power);
+        L->SetAttenuationRadius(Radius);L->SetSourceRadius(35.f);
+        L->SetCastShadows(Shadow);L->SetLightColor(Colour);
+        AddInstanceComponent(L);L->RegisterComponent();
         return L;
     };
     const FLinearColor Cool(.68f,.86f,1.f),Warm(1.f,.76f,.42f);
     Lamp(FVector(-8410,1490,212),Warm);Lamp(FVector(-6960,1410,212),Warm);
-    Lamp(FVector(Car.X,Car.Y,725),Cool);Lamp(FVector(-6710,3100,710),Cool);
+    Lamp(FVector(Car.X,Car.Y,725),Cool,4700.f,650.f,true);
+    Lamp(FVector(-6710,3100,710),Cool,4100.f,760.f);
     Lamp(FVector(-5690,2490,710),Warm);Lamp(FVector(-4620,3040,710),Cool);
-    for(int X:{SecurityX,TransferX})Lamp(FVector(X,1520,485),Cool);
-    ReturnLamp=Lamp(FVector(Desk.X,Desk.Y-200,684),Warm);
+    for(int X:{SecurityX,TransferX})Lamp(FVector(X,1520,485),Cool,3600.f,650.f);
+    ReturnLamp=Lamp(FVector(Desk.X,Desk.Y-200,684),Warm,3000.f,550.f);
+    // Small steady landing pools; never blink. Existing door/prompt remains
+    // the non-colour equivalent, and actual interlocks own every transition.
+    LowerLandingLamp=Lamp(FVector(Car.X,LowerLip-55,GroundZ+260),Cool,650.f,230.f);
+    UpperLandingLamp=Lamp(FVector(Car.X,UpperLip+55,LoftZ+260),Cool,650.f,230.f);
+    RefreshBellHouse();
 }
 
 void AMGGrayFoxMission::RefreshBellHouse(){
@@ -136,6 +146,12 @@ void AMGGrayFoxMission::RefreshBellHouse(){
     const bool Ready=IsValid(CarBase)&&IsValid(CarBottomDoor)&&IsValid(CarTopDoor);
     SetBellDoor(CarBottomDoor,Ready&&ServiceCar.Open(false));
     SetBellDoor(CarTopDoor,Ready&&ServiceCar.Open(true));
+    auto UpdateLanding=[&](UPointLightComponent* L,bool Top){
+        if(!IsValid(L))return;
+        const unsigned C=B1Lookdev::LandingColour(B1Lookdev::ReadLanding(ServiceCar,Top,Ready));
+        L->SetLightColor(FLinearColor::FromSRGBColor(FColor((C>>16)&255,(C>>8)&255,C&255)));
+    };
+    UpdateLanding(LowerLandingLamp,false);UpdateLanding(UpperLandingLamp,true);
     if(auto* D=Cast<AMGSecurityDoor>(LoftCardDoor))D->ApplyCardState(Keycards::Existing(Opening::Has(OpeningProgress,Opening::Card1),Opening::Has(OpeningProgress,Opening::Card2),false),EastOpen(OpeningProgress));
     SetBellDoor(YardShutter,YardOpen(OpeningProgress));
     if(IsValid(ReturnLamp))ReturnLamp->SetLightColor(YardOpen(OpeningProgress)?
@@ -210,7 +226,7 @@ bool AMGGrayFoxMission::InteractBellHouse(AMGPlayerCharacter* Player,EBellUse Us
             return true;
         }
         P->Destroy();LoftBoxCache=nullptr;
-        Player->NotifyFeedback(TEXT("BOX / SELECT ITEM, CROUCH, Y TO HIDE"),TEXT("select"));return true;
+        Player->NotifyAcquisition(TEXT("BOX / SELECT ITEM, CROUCH, Y TO HIDE"));return true;
     }
     if(Use==EBellUse::Release){
         const unsigned Before=OpeningProgress;
@@ -223,7 +239,7 @@ bool AMGGrayFoxMission::InteractBellHouse(AMGPlayerCharacter* Player,EBellUse Us
             return true;
         }
         RefreshBellHouse();
-        RingMechanism(this,FVector(YardGate.X,YardGate.Y,30),float(ShutterRange));
+        RingMechanism(this,FVector(YardGate.X,YardGate.Y,GroundZ+130),float(ShutterRange),GroundZ+89);
         Player->NotifyFeedback(TEXT("SHUTTER CLANG / 1F YARD RETURN OPEN"),TEXT("select"));
         return true;
     }
@@ -243,7 +259,9 @@ bool AMGGrayFoxMission::InteractBellHouse(AMGPlayerCharacter* Player,EBellUse Us
     }
     if(Player->IsInCover())Player->LeaveCover();
     RefreshBellHouse();
-    RingMechanism(this,FVector(Car.X,LowerLip-30,35),float(BrakeRange));
+    const bool Top=ServiceCar.AtTop;
+    const double BrakeFloor=Top?LoftZ:GroundZ;
+    RingMechanism(this,FVector(Car.X,Top?UpperLip+30:LowerLip-30,BrakeFloor+135),float(BrakeRange),BrakeFloor+89);
     Player->NotifyFeedback(Riding?TEXT("LIFT BRAKE / DOORS CLOSED"):TEXT("LIFT CALLED / BRAKE RELEASED"),TEXT("select"));
     return true;
 }

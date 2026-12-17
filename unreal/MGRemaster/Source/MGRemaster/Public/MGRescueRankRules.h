@@ -69,6 +69,30 @@ constexpr bool SameFloor(double dz){return dz>-110.&&dz<110.;}
 constexpr int AmmoCap(unsigned rank){return 8+4*(int(std::clamp(rank,1u,4u))-1);}
 constexpr int RationCap(unsigned rank){return int(std::clamp(rank,1u,4u));}
 constexpr float LifeCap(unsigned rank){return 100.f+20.f*(std::clamp(rank,1u,4u)-1);}
+// The same projected change drives checkpoint health and the post-commit
+// feedback. Capacity is not a stock award; a demotion clamps, not refills.
+enum class Change { Unchanged, Promoted, Demoted };
+constexpr Change ClassChange(unsigned before,unsigned after){
+    return after>before?Change::Promoted:after<before?Change::Demoted:Change::Unchanged;
+}
+struct Consequence {
+    Change Type;
+    float Health,MaxLife;
+    int Ammo,Rations;
+};
+constexpr Consequence Project(unsigned before,unsigned after,float life,float previousCap){
+    return {ClassChange(before,after),LifeAfterRank(life,previousCap,LifeCap(after)),
+        LifeCap(after),AmmoCap(after),RationCap(after)};
+}
+// A failed interaction is handled by the caller, but must never be reported
+// as accepted damage by the actor. These are distinct concepts.
+struct Attempt {
+    bool Committed=false;
+    bool Handled=false;
+};
+constexpr Attempt Outcome(bool committed,bool harm){
+    return {committed,committed||!harm};
+}
 struct Point {unsigned Id;int X,Y;const char* Intel;};
 inline constexpr Point Sites[]={
     {0,-8100,650,"The east door needs both your weapon and Card 1."},

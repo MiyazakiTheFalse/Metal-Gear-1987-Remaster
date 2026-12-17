@@ -9,6 +9,20 @@ inline constexpr Placement Cameras[]={
 };
 constexpr float Period=8.f, Arc=46.f, Range=650.f, HalfCone=21.f;
 constexpr float Warn=.28f, Confirm=1.f, JamTime=8.f, PulseTime=5.f;
+constexpr double AnnexFloor=-100., FloorTolerance=75., ChaffRange=800.;
+// Existing authored annex only; never compare player centre with ceiling-mounted camera.
+constexpr bool Local(double x,double y,double feet){
+    return x>=8200.&&x<=10200.&&y>=-1200.&&y<=1200.&&
+        feet>AnnexFloor-FloorTolerance&&feet<AnnexFloor+FloorTolerance;
+}
+constexpr bool JamEligible(bool local,bool active,double distance){
+    return local&&active&&distance>=0.&&distance<=ChaffRange;
+}
+// Posture reduces acquisition speed, not visibility to zero. An exposed box
+// remains a conspicuous silhouette; plausible settled concealment is separate.
+inline float ScanFactor(float visibility,bool exposedBox){
+    return exposedBox?1.f:std::isfinite(visibility)?std::clamp(visibility,.65f,1.f):1.f;
+}
 inline float Sweep(float t,float phase){
     float u=std::fmod(std::max(0.f,t+phase),Period)/Period;
     return Arc*(1.f-4.f*std::abs(u-.5f));
@@ -21,12 +35,12 @@ struct State{
         return Suspicion>=Warn?1u:0u;
     }
     bool Jam(float time){if(!std::isfinite(time)||time<=0||Disabled>=time)return false;Disabled=time;return true;}
-    bool Step(float dt,bool visible,bool transmitter=false){
+    bool Step(float dt,bool visible,bool transmitter=false,float scanFactor=1.f){
         if(!std::isfinite(dt)||dt<=0)return false;
         dt=std::min(dt,.1f);
         Disabled=std::max(0.f,Disabled-dt);
         visible=visible&&Disabled<=0;
-        Suspicion=std::clamp(Suspicion+dt*(visible?(transmitter?1.125f:.9f):-.9f),0.f,1.f);
+        Suspicion=std::clamp(Suspicion+dt*(visible?(transmitter?1.125f:.9f)*ScanFactor(scanFactor,false):-.9f),0.f,1.f);
         const bool raised=!Confirmed&&Suspicion>=Confirm;
         if(raised)Confirmed=true;
         if(Confirmed){

@@ -65,29 +65,44 @@ void AMGGuardActor::WakeFromRest(){
     bResting=false;WakeDelay=.65f;PlaySecurityCue(TEXT("guard_wake"),.6f);
 }
 void AMGGuardActor::DiscoverBody(){
-    if(!bSecurityEnabled||bResting||bReserve||AwarenessState>=2||DistractionPhase!=EDistractionPhase::None)return;
+    if(!SecurityResponse::CanInspectBody(bSecurityEnabled,bSocialSentry,bResting,bReserve,bCombatMemory,AwarenessState,InvestigationEvidence))return;
     const FVector Eye=GetActorLocation()+FVector(0,0,55);
+    AMGGuardActor* Nearest=nullptr;
+    double Best=651.;
     for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It){
         auto* Body=*It;
         if(Body==this||!Body->IsIncapacitated()||Body->bBodyReported||!Body->bSecurityEnabled)continue;
         const FVector Delta=Body->GetActorLocation()-GetActorLocation();
         const double Distance=Delta.Size2D();
         const double Facing=FVector::DotProduct(GetActorForwardVector().GetSafeNormal2D(),Delta.GetSafeNormal2D());
-        if(!SecurityResponse::BodyVisible(true,FMath::Abs(Delta.Z)<110.,true,Distance,Facing))continue;
+        if(Distance>=Best||!SecurityResponse::BodyVisible(true,SecurityResponse::SameFloor(Delta.Z),true,Distance,Facing))continue;
         FCollisionQueryParams Query(SCENE_QUERY_STAT(MGBodyDiscovery),false,this);
         Query.AddIgnoredActor(Body);
         if(GetWorld()->LineTraceTestByChannel(Eye,Body->GetActorLocation()-FVector(0,0,55),ECC_Visibility,Query))continue;
-        Body->bBodyReported=true;
-        DistractionLocation=Body->GetActorLocation();ReturnToPatrol=GetActorLocation();
-        DistractionPhase=EDistractionPhase::React;DistractionTimer=.65f;InvestigationStuckTimer=0.f;
-        Suspicion=FMath::Max(Suspicion,.24f);AwarenessState=FMath::Max(AwarenessState,1u);
-        PlaySecurityCue(TEXT("body_discovery"),.7f);
-        break; // finite evidence: one inspection per body, not a renewable alert.
+        Nearest=Body;Best=Distance;
     }
+    if(!Nearest)return;
+    // The body was actually seen, not inferred from damage or a global alarm.
+    // One visible discovery per colleague for this session; preserve return anchor.
+    Nearest->bBodyReported=true;
+    if(DistractionPhase==EDistractionPhase::None)ReturnToPatrol=GetActorLocation();
+    DistractionLocation=Nearest->GetActorLocation();
+    InvestigationEvidence=SecurityResponse::Evidence::Body;
+    bHasKnockSource=false;ConsecutiveKnocks=0;
+    DistractionPhase=EDistractionPhase::React;DistractionTimer=.65f;InvestigationTravel.Reset();
+    Suspicion=FMath::Max(Suspicion,.24f);AwarenessState=FMath::Max(AwarenessState,1u);
+    PlaySecurityCue(TEXT("body_discovery"),.7f);
 }
 void AMGGuardActor::HearWallKnock(const FVector& SoundLocation, const FVector& WallNormal, float HearingRadius, AActor* SoundInstigator)
 {
-    if (bIncapacitated || !GetWorld() || AwarenessState >= 3) return;
+    const double SourceZ=IsValid(SoundInstigator)?SoundInstigator->GetActorLocation().Z:SoundLocation.Z;
+    HearEnvironmentalSound(SoundLocation,WallNormal,HearingRadius,SourceZ,SoundInstigator);
+}
+void AMGGuardActor::HearEnvironmentalSound(const FVector& SoundLocation,const FVector& WallNormal,float HearingRadius,double SourceFloorZ,AActor* SoundInstigator)
+{
+    if(!SecurityResponse::SoundMayRedirect(InvestigationEvidence,bSocialSentry))return;
+    // The producing prop/mechanism owns its layer, not an unrelated mission actor.
+    if (!GetWorld() || !SecurityResponse::CanDistract(SecurityResponse::SameFloor(SourceFloorZ-GetActorLocation().Z),IsIncapacitated(),bCombatMemory,AwarenessState)) return;
     const float Distance = FVector::Dist2D(GetActorLocation(), SoundLocation);
     if (Distance > HearingRadius) return;
     const FVector GuardSide = (GetActorLocation() - SoundLocation).GetSafeNormal2D();
@@ -103,19 +118,28 @@ void AMGGuardActor::HearWallKnock(const FVector& SoundLocation, const FVector& W
     const bool bSourceWallOccludes = FVector::DotProduct(GuardSide, WallNormal) < -0.10f;
     const bool bOtherObstacle = bBlocked &&
         FVector::Dist(Obstacle.ImpactPoint, SoundLocation + FVector(0.f, 0.f, 18.f)) > 28.f;
-    if (Distance > HearingRadius * ((bSourceWallOccludes || bOtherObstacle) ? 0.55f : 1.f)) return;
+    if (!SecurityResponse::SoundReach(Distance,HearingRadius,bSourceWallOccludes||bOtherObstacle)) return;
 
+    const bool Active=DistractionPhase!=EDistractionPhase::None;
+    const bool SameSource=Active&&bHasKnockSource&&FVector::Dist2D(LastKnockSource,SoundLocation)<180.;
+    const auto Action=SecurityResponse::ChooseKnock(true,Active,SameSource,
+        DistractionPhase==EDistractionPhase::Search,DistractionPhase==EDistractionPhase::Return,unsigned(ConsecutiveKnocks));
+    if(Action==SecurityResponse::KnockAction::Ignore)return;
     WakeFromRest();
     bReserve=false;
-    // Repeated knocks renew attention, not instant omniscient combat alert.
-    ConsecutiveKnocks = DistractionPhase == EDistractionPhase::None ?
-        0 : FMath::Min(ConsecutiveKnocks + 1, 3);
+    ConsecutiveKnocks=Active?ConsecutiveKnocks+1:0;
+    if(Action==SecurityResponse::KnockAction::Renew){
+        DistractionTimer=SecurityResponse::RenewSearch(DistractionTimer);
+        return; // do not restart the turn, change the target or reset the return point.
+    }
+    LastKnockSource=SoundLocation;bHasKnockSource=true;
+    InvestigationEvidence=SecurityResponse::Evidence::Sound;
     DistractionLocation = SoundLocation + GuardSide * 90.f;
     DistractionLocation.Z = GetActorLocation().Z;
     if(DistractionPhase==EDistractionPhase::None)ReturnToPatrol=GetActorLocation();
     DistractionPhase = EDistractionPhase::React;
     DistractionTimer = FMath::Max(0.31f, 0.52f - ConsecutiveKnocks * 0.07f);
-    InvestigationStuckTimer = 0.f;
+    InvestigationTravel.Reset();
     Suspicion = FMath::Max(Suspicion, 0.24f);
     AwarenessState = FMath::Max(AwarenessState, 1u);
 }
@@ -131,14 +155,18 @@ void AMGGuardActor::MoveToward(const FVector& Destination, float Speed, float De
     SetActorRotation(FMath::RInterpTo(GetActorRotation(), Diff.Rotation(), DeltaSeconds, 6.f));
 }
 
+void AMGGuardActor::EndInvestigation(){
+    DistractionPhase=EDistractionPhase::None;InvestigationEvidence=SecurityResponse::Evidence::None;
+    ConsecutiveKnocks=0;bHasKnockSource=false;InvestigationTravel.Reset();SearchElapsed=0.f;
+}
+
 bool AMGGuardActor::AdvanceNoiseInvestigation(float DeltaSeconds)
 {
     if (DistractionPhase == EDistractionPhase::None) return false;
     // Real visual detection and combat stimuli supersede a mere sound cue.
     if (AwarenessState >= 2)
     {
-        DistractionPhase = EDistractionPhase::None;
-        ConsecutiveKnocks = 0;
+        EndInvestigation();
         return false;
     }
     Suspicion = FMath::Max(Suspicion, 0.24f);
@@ -152,7 +180,7 @@ bool AMGGuardActor::AdvanceNoiseInvestigation(float DeltaSeconds)
         if (DistractionTimer <= 0.f)
         {
             DistractionPhase = EDistractionPhase::Approach;
-            InvestigationStuckTimer = 0.f;
+            InvestigationTravel.Reset();
         }
     }
     else if (DistractionPhase == EDistractionPhase::Approach)
@@ -160,37 +188,32 @@ bool AMGGuardActor::AdvanceNoiseInvestigation(float DeltaSeconds)
         const float Before = FVector::Dist2D(DistractionLocation, GetActorLocation());
         MoveToward(DistractionLocation, 115.f, DeltaSeconds);
         const float After = FVector::Dist2D(DistractionLocation, GetActorLocation());
-        InvestigationStuckTimer = After >= Before - 0.5f ?
-            InvestigationStuckTimer + DeltaSeconds : 0.f;
-        if (After < 82.f || InvestigationStuckTimer > 1.5f)
+        const bool Exhausted=InvestigationTravel.Step(DeltaSeconds,Before,After,115.f,12.f,1.5f);
+        if (After < 82.f || Exhausted)
         {
             DistractionPhase = EDistractionPhase::Search;
-            DistractionTimer = 4.5f + 1.25f * ConsecutiveKnocks;
+            DistractionTimer=SecurityResponse::SearchDuration(InvestigationEvidence);
+            const FVector Facing=(DistractionLocation-GetActorLocation()).GetSafeNormal2D();
+            SearchAnchorYaw=Facing.IsNearlyZero()?GetActorRotation().Yaw:Facing.Rotation().Yaw;
+            SearchElapsed=0.f;InvestigationTravel.Reset();
         }
     }
     else if (DistractionPhase == EDistractionPhase::Search)
     {
-        const FVector Direction = (DistractionLocation - GetActorLocation()).GetSafeNormal2D();
-        const float BaseYaw = Direction.IsNearlyZero() ? GetActorRotation().Yaw : Direction.Rotation().Yaw;
-        const float Sweep = 32.f * FMath::Sin(GetWorld()->GetTimeSeconds() * 2.2f);
-        SetActorRotation(FRotator(0.f, BaseYaw + Sweep, 0.f));
+        SearchElapsed+=DeltaSeconds;
+        SetActorRotation(FRotator(0.f,SecurityResponse::SearchYaw(SearchAnchorYaw,SearchElapsed),0.f));
         DistractionTimer -= DeltaSeconds;
-        if (DistractionTimer <= 0.f) DistractionPhase = EDistractionPhase::Return;
+        if (DistractionTimer <= 0.f){DistractionPhase=EDistractionPhase::Return;InvestigationTravel.Reset();}
     }
     else if (DistractionPhase == EDistractionPhase::Return)
     {
         const float Before = FVector::Dist2D(ReturnToPatrol, GetActorLocation());
         MoveToward(ReturnToPatrol, 90.f, DeltaSeconds);
         const float After = FVector::Dist2D(ReturnToPatrol, GetActorLocation());
-        InvestigationStuckTimer = After >= Before - 0.5f ?
-            InvestigationStuckTimer + DeltaSeconds : 0.f;
         // A blocked path cannot strand the actor indefinitely in Return.
-        if (After < 28.f || InvestigationStuckTimer > 2.0f)
-        {
-            DistractionPhase = EDistractionPhase::None;
-            ConsecutiveKnocks = 0;
-            InvestigationStuckTimer = 0.f;
-        }
+        // Existing authored round rejoin owns subsequent navigation, not teleport.
+        const bool Exhausted=InvestigationTravel.Step(DeltaSeconds,Before,After,90.f,15.f,2.f);
+        if (After < 28.f || Exhausted)EndInvestigation();
     }
     return true;
 }
@@ -198,31 +221,71 @@ bool AMGGuardActor::AdvanceNoiseInvestigation(float DeltaSeconds)
 float AMGGuardActor::TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent,
                                 AController* EventInstigator, AActor* DamageCauser)
 {
-    const float Accepted = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
-    if (DamageAmount > 0.f && !bIncapacitated)
-    {
-        WakeFromRest();bReserve=false;
-        RadioReport.Step(.01f,false,true);
-        Health = FMath::Max(0.f, Health - DamageAmount);
-        StaggerSeconds = 0.22f;
-        // A victim can react and report contact; damage never silently vanishes.
-        Suspicion = 1.f;
-        AwarenessState = 3;
-        bCombatMemory=true;
-        LostSightSeconds=0.f;
-        if (DamageCauser) LastKnownPlayerPosition = DamageCauser->GetActorLocation();
-        if (Health <= 0.f)
-        {
-            bIncapacitated = true;
-            Suspicion = 0.f;
-            AwarenessState = 0;
-            ProxyBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-            CollisionCapsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-            ProxyBody->SetRelativeRotation(FRotator(0.f, 0.f, 80.f));
-            SetActorTickEnabled(false);
-        }
+    if(!FMath::IsFinite(DamageAmount)||DamageAmount<=0.f||IsIncapacitated())return 0.f;
+    const float Accepted=Super::TakeDamage(DamageAmount,DamageEvent,EventInstigator,DamageCauser);
+    ReactToContact(DamageCauser);
+    Health=FMath::Max(0.f,Health-DamageAmount);
+    if(Health<=0.f){
+        if(auto* P=Cast<AMGPlayerCharacter>(DamageCauser))P->RecordMissionEvent(MissionRecord::Event::GuardDefeat);
+        EnterDownPose();bIncapacitated=true;SetActorTickEnabled(false);
     }
     return Accepted;
+}
+
+void AMGGuardActor::ReactToContact(AActor* Causer){
+    WakeFromRest();bReserve=false;
+    RadioReport.Step(.01f,false,true,true);
+    StaggerSeconds=.22f;AttackWindup=0.f;
+    Suspicion=1.f;AwarenessState=3;bCombatMemory=true;LostSightSeconds=0.f;
+    if(IsValid(Causer))LastKnownPlayerPosition=Causer->GetActorLocation();
+    EndInvestigation();
+}
+void AMGGuardActor::EnterDownPose(){
+    AwakeCapsuleCollision=CollisionCapsule->GetCollisionEnabled();
+    RadioReport.Step(.01f,false,true,true);
+    EndInvestigation();
+    Suspicion=0.f;AwarenessState=0;bCombatMemory=false;RecoveryRemaining=LostSightSeconds=0.f;
+    RecordSight.Observe(false,false);
+    AttackWindup=AttackCooldown=StaggerSeconds=0.f;bResting=bReserve=false;
+    ProxyBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    CollisionCapsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    ProxyBody->SetRelativeRotation(FRotator(0.f,0.f,80.f));
+}
+bool AMGGuardActor::ApplyUnarmedContact(float Credit,AActor* Causer){
+    if(IsIncapacitated()||!FMath::IsFinite(Credit)||Credit<=0.f)return false;
+    ReactToContact(Causer);
+    if(RestraintState.Hit(Credit)==Restraint::Event::Knockout){EnterDownPose();return true;}
+    return false;
+}
+void AMGGuardActor::SecureForEncounter(){
+    // Only the mission calls this after the existing four-down checkpoint commits.
+    if(bIncapacitated||!IsTemporarilyDown())return;
+    EnterDownPose();bIncapacitated=true;SetActorTickEnabled(false);
+}
+void AMGGuardActor::TickRestraint(float Dt){
+    bool Clear=false;
+    if(RestraintState.At==Restraint::Phase::Down&&RestraintState.Left<=Dt){
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(MGGuardRecoveryClearance),false,this);
+        const float Radius=CollisionCapsule->GetScaledCapsuleRadius();
+        const float Half=CollisionCapsule->GetScaledCapsuleHalfHeight();
+        // Slight sole clearance for the authored floor, without a teleport or nudge.
+        Clear=!GetWorld()->OverlapBlockingTestByChannel(GetActorLocation(),GetActorQuat(),ECC_Pawn,
+            FCollisionShape::MakeCapsule(Radius,FMath::Max(Radius,Half-2.f)),Query);
+    }
+    const auto Event=RestraintState.Step(Dt,Clear);
+    if(Event==Restraint::Event::BeginRise){
+        CollisionCapsule->SetCollisionEnabled(AwakeCapsuleCollision);
+        ProxyBody->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        ProxyBody->SetRelativeRotation(FRotator(0.f,0.f,35.f));
+        PlaySecurityCue(TEXT("guard_wake"),.6f);
+    }else if(Event==Restraint::Event::Recovered){
+        ProxyBody->SetRelativeRotation(FRotator::ZeroRotator);
+        LastStridePosition=GetActorLocation();bBodyReported=false;
+        RadioReport=SecurityResponse::Report{};
+        // Recovery does not supply Snake's hidden location or instant attack.
+        Suspicion=.25f;AwarenessState=1;AttackCooldown=1.f;
+        LastKnownPlayerPosition=GetActorLocation();WakeDelay=.25f;
+    }
 }
 
 void AMGGuardActor::ConfigureMercenary(int32 Index){
@@ -235,14 +298,21 @@ void AMGGuardActor::ConfigureMercenary(int32 Index){
     if(Index==3)ConfigureOpeningSecurity(true);
 }
 
+int AMGGuardActor::RadioResponseRank(const FVector& Evidence)const{
+    return SecurityResponse::ResponseRank(SecurityResponse::SameFloor(Evidence.Z-GetActorLocation().Z),
+        IsMercenary()&&!bSocialSentry,IsIncapacitated(),bCombatMemory,AwarenessState,
+        InvestigationEvidence,bReserve,DistractionPhase==EDistractionPhase::Return);
+}
 void AMGGuardActor::ReceiveMercenaryCall(const FVector& Evidence){
-    if(!IsMercenary()||bIncapacitated||AwarenessState>=2||DistractionPhase!=EDistractionPhase::None)return;
+    if(!RadioResponseRank(Evidence))return;
+    if(DistractionPhase==EDistractionPhase::None)ReturnToPatrol=GetActorLocation();
+    bHasKnockSource=false;ConsecutiveKnocks=0;
+    InvestigationEvidence=SecurityResponse::Evidence::Radio;
     WakeFromRest();bReserve=false;
     DistractionLocation=FVector(MercenaryStore::X(Evidence.X),MercenaryStore::Y(Evidence.Y),GetActorLocation().Z);
-    ReturnToPatrol=PatrolOrigin;
     DistractionPhase=EDistractionPhase::React;
     DistractionTimer=.65f;
-    InvestigationStuckTimer=0.f;
+    InvestigationTravel.Reset();
     Suspicion=FMath::Max(Suspicion,.24f);
     AwarenessState=FMath::Max(AwarenessState,1u);
 }
@@ -302,6 +372,8 @@ void AMGGuardActor::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (bIncapacitated || !GetWorld()) return;
+    if(RestraintState.Incapacitated()){TickRestraint(DeltaSeconds);return;}
+    RestraintState.Step(DeltaSeconds,false);
     if(Walking.IsValid()){
         const double Travel=FVector::Dist2D(LastStridePosition,GetActorLocation());
         Walking->Advance(Travel<400.*DeltaSeconds?Travel:0.,DeltaSeconds);
@@ -316,11 +388,12 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     ProxyBody->SetRelativeRotation(FMath::RInterpTo(ProxyBody->GetRelativeRotation(),
         StaggerSeconds > 0.f ? FRotator(0.f, 0.f, 12.f) : FRotator::ZeroRotator,
         DeltaSeconds, 9.f));
-    const AMGPlayerCharacter* Player = Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
+    AMGPlayerCharacter* Player = Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this, 0));
     if (!Player) return;
 
     const FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
     const float Distance = ToPlayer.Size2D();
+    const bool SameFloor=SecurityResponse::SameFloor(ToPlayer.Z)&&Player->GetHealth()>0.f;
 
     FHitResult Hit;
     FCollisionQueryParams Params(SCENE_QUERY_STAT(MGGuardVisibility), false, this);
@@ -328,14 +401,15 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     const FVector Target = Player->GetActorLocation() + FVector(0.f,0.f,
         Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()*.45f);
     const bool bTraceHit = GetWorld()->LineTraceSingleByChannel(Hit, Eye, Target, ECC_Visibility, Params);
-    const bool bHasLineOfSight = !bTraceHit || Hit.GetActor() == Player;
+    const bool bHasLineOfSight = SameFloor&&(!bTraceHit || Hit.GetActor() == Player);
     const FVector Forward = GetActorForwardVector();
 
     MgGuardFrame Frame = {};
     Frame.guard_pos = {GetActorLocation().X / 100.f, GetActorLocation().Y / 100.f};
     Frame.guard_forward = {Forward.X, Forward.Y};
     Frame.player_pos = {Player->GetActorLocation().X / 100.f, Player->GetActorLocation().Y / 100.f};
-    Frame.vision_range_m = 12.f;
+    const auto Profile=Difficulty::Rules(Player->GetCampaignDifficulty());
+    Frame.vision_range_m = 12.f*Profile.Vision;
     Frame.vision_half_angle_deg = 55.f;
     // A separate trace ignores the sound source; ordinary footsteps cannot
     // magically pass a solid prison wall. Loud sound can reach the near face.
@@ -344,7 +418,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     FHitResult AcousticHit;
     const bool bAcousticBlocked=GetWorld()->LineTraceSingleByChannel(AcousticHit,
         Eye,Player->GetActorLocation(),ECC_Visibility,AcousticQuery);
-    const float Noise=Player->GetNoiseFactor();
+    const float Noise=SameFloor?Player->GetNoiseFactor():0.f;
     if(bResting){
         const bool NearContact=bHasLineOfSight&&Distance<105.f&&FMath::Abs(ToPlayer.Z)<110.f;
         const bool Sound=FMath::Abs(ToPlayer.Z)<110.f&&Distance<(bAcousticBlocked?220.f:520.f)&&Noise>=(bAcousticBlocked?.8f:.25f);
@@ -353,6 +427,8 @@ void AMGGuardActor::Tick(float DeltaSeconds)
             DistractionLocation=NearContact?Player->GetActorLocation():(bAcousticBlocked?AcousticHit.ImpactPoint:
                 FVector(FMath::GridSnap(Player->GetActorLocation().X,200.),FMath::GridSnap(Player->GetActorLocation().Y,200.),GetActorLocation().Z));
             ReturnToPatrol=PatrolOrigin;DistractionPhase=EDistractionPhase::React;DistractionTimer=.65f;
+            bHasKnockSource=false;ConsecutiveKnocks=0;
+            InvestigationEvidence=SecurityResponse::Evidence::Sound;InvestigationTravel.Reset();
         }else{
             ProxyBody->SetRelativeRotation(FRotator(0,0,18));
             RestCueTimer-=DeltaSeconds;
@@ -361,8 +437,8 @@ void AMGGuardActor::Tick(float DeltaSeconds)
         }
     }
     if(WakeDelay>0.f)return;
-    Frame.hearing_range_m = GuardPerception::HearingRange(bAcousticBlocked,Noise);
-    Frame.visibility = Player->GetDisguiseVisibility(Player->GetVisibilityFactor(),AwarenessState==0,Distance);
+    Frame.hearing_range_m = GuardPerception::HearingRange(bAcousticBlocked,Noise)*Profile.Hearing;
+    Frame.visibility = Player->GetDisguiseVisibility(Player->GetVisibilityFactor(),AwarenessState==0&&!bCombatMemory,Distance);
     if(bSocialSentry){
         const auto At=Player->GetActorLocation();
         const bool Local=SocialStealth::InPost(At.X,At.Y,At.Z);
@@ -373,6 +449,8 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     Frame.noise = GuardPerception::HearingNoise(bAcousticBlocked,Noise);
     if(bSocialSentry){const auto At=Player->GetActorLocation();if(!SocialStealth::InPost(At.X,At.Y,At.Z))Frame.noise=0.f;}
     if(bUtilityPatrol&&!Utility::Passage(Player->GetActorLocation().X,Player->GetActorLocation().Y,Player->GetActorLocation().Z)){Frame.visibility=0.f;Frame.noise=0.f;}
+    // Both portable and Rust perception receive the same local evidence boundary.
+    if(!SameFloor){Frame.visibility=0.f;Frame.noise=0.f;Frame.hearing_range_m=0.f;}
     Frame.suspicion = Suspicion;
     Frame.delta_seconds = DeltaSeconds;
     Frame.line_of_sight = bHasLineOfSight ? 1u : 0u;
@@ -389,7 +467,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
 
     // A heard sound supplies a coarse region, never an exact hidden transform.
     // Existing wall-knock investigations have priority.
-    if(Result.hears_player && !Result.sees_player && Suspicion>=.22f &&
+    if(!bSocialSentry && Result.hears_player && !Result.sees_player && Suspicion>=.22f &&
         !bCombatMemory && DistractionPhase==EDistractionPhase::None &&
         FootstepInvestigationCooldown<=0.f){
         const FVector Source=bAcousticBlocked?AcousticHit.ImpactPoint:Player->GetActorLocation();
@@ -400,8 +478,10 @@ void AMGGuardActor::Tick(float DeltaSeconds)
         ReturnToPatrol=GetActorLocation();
         DistractionPhase=EDistractionPhase::React;
         DistractionTimer=.52f;
-        InvestigationStuckTimer=0.f;
+        InvestigationTravel.Reset();
         ConsecutiveKnocks=0;
+        bHasKnockSource=false;
+        InvestigationEvidence=SecurityResponse::Evidence::Sound;
         FootstepInvestigationCooldown=3.f;
     }
 
@@ -409,18 +489,31 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     // turning a corner; genuine lost contact leads to evasion, then caution.
     AwarenessState=GuardPerception::AdvanceAlert(Result,DeltaSeconds,
         bCombatMemory,LostSightSeconds,RecoveryRemaining);
-    // Reports have a readable wind-up and require uninterrupted actual sight.
-    // No shared hidden transform, no instant alert and no new enemy spawning.
+    if(RecordSight.Observe(bCombatMemory,Result.sees_player&&AwarenessState==3))
+        Player->RecordMissionEvent(MissionRecord::Event::GuardSight);
+    // Reports require uninterrupted actual sight; one completed dispatch per
+    // alert/evasion episode. Existing responders are selected, never spawned.
     if(IsMercenary()){
         const bool Confirmed=Result.sees_player&&AwarenessState==3;
         if(Confirmed)bReserve=false;
-        const auto Radio=RadioReport.Step(DeltaSeconds,Confirmed,StaggerSeconds>0.f);
+        const auto Radio=RadioReport.Step(DeltaSeconds,Confirmed,StaggerSeconds>0.f,bCombatMemory);
         if(Radio==SecurityResponse::Event::Start)PlaySecurityCue(TEXT("radio_prepare"),.7f);
         if(Radio==SecurityResponse::Event::Sent){
+            Player->RecordMissionEvent(MissionRecord::Event::Report);
             const FVector Evidence(FMath::GridSnap(LastKnownPlayerPosition.X,200.),FMath::GridSnap(LastKnownPlayerPosition.Y,200.),GetActorLocation().Z);
-            for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It)
-                if(*It!=this&&It->IsMercenary()&&FVector::Dist2D(GetActorLocation(),It->GetActorLocation())<1400.)
-                    It->ReceiveMercenaryCall(Evidence);
+            AMGGuardActor* Responder=nullptr;
+            int BestRank=0,BestIndex=MAX_int32;double BestDistance=1400.;
+            for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It){
+                auto* Candidate=*It;
+                if(Candidate==this||!SecurityResponse::SameFloor(Candidate->GetActorLocation().Z-GetActorLocation().Z))continue;
+                const double Distance=FVector::Dist2D(GetActorLocation(),Candidate->GetActorLocation());
+                if(Distance>=1400.)continue;
+                const int Rank=Candidate->RadioResponseRank(Evidence);
+                if(SecurityResponse::BetterResponder(Rank,Distance,Candidate->MercenaryIndex,BestRank,BestDistance,BestIndex)){
+                    Responder=Candidate;BestRank=Rank;BestDistance=Distance;BestIndex=Candidate->MercenaryIndex;
+                }
+            }
+            if(Responder)Responder->ReceiveMercenaryCall(Evidence);
             PlaySecurityCue(TEXT("mercenary_signal"),.7f);
         }
     }
@@ -428,8 +521,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     // Strong visual evidence supersedes a footstep/knock distraction.
     if((AwarenessState==3 && PreviousAwareness!=3) ||
        (Result.sees_player && Result.state>=2)){
-        DistractionPhase=EDistractionPhase::None;
-        ConsecutiveKnocks=0;
+        EndInvestigation();
     }
 
     // Strike only with actual facing and torso contact. A readable wind-up
@@ -442,11 +534,11 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     bool bTeamTurn=true;
     if(IsMercenary()){
         for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It)
-            if(*It!=this&&It->IsMercenary()&&!It->IsIncapacitated()&&It->IsWindingUpAttack()){bTeamTurn=false;break;}
+            if(*It!=this&&It->IsMercenary()&&!It->IsIncapacitated()&&SecurityResponse::SameFloor(It->GetActorLocation().Z-GetActorLocation().Z)&&It->IsWindingUpAttack()){bTeamTurn=false;break;}
     }
     const auto PlayerAt=Player->GetActorLocation();
     const bool bLocalStrike=(!bSocialSentry||SocialStealth::InPost(PlayerAt.X,PlayerAt.Y,PlayerAt.Z))&&(!bUtilityPatrol||Utility::Passage(PlayerAt.X,PlayerAt.Y,PlayerAt.Z));
-    const bool bCanStrike=bLocalStrike&&bTeamTurn&&!IsReporting()&&AwarenessState==3 && StaggerSeconds<=0.f &&
+    const bool bCanStrike=SameFloor&&bLocalStrike&&bTeamTurn&&!IsReporting()&&AwarenessState==3 && StaggerSeconds<=0.f &&
         AttackCooldown<=0.f && GuardPerception::CanStrike(bHasLineOfSight&&bClearStrike,bFacingStrike,Distance);
     if(!bCanStrike) AttackWindup=0.f;
     else if(AttackWindup<=0.f) AttackWindup=.35f;

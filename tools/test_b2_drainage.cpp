@@ -1,4 +1,14 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGB2DrainageRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGFireSectorRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGFireTrooperRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGLateContactRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGBloodyBradRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGDesertTwoRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGFloodedRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGCowardDuckRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGTX55SurveyRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGEscapeRehearsalRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGLateCampaignIntegration.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGKeycardRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGInventoryRules.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGCodecExpansion.h"
@@ -13,7 +23,7 @@ using namespace B2Drain;
 static void states(){
     // Independent expected matrix. Include corrupted flags, absent admission,
     // each actual floor, both lift directions and all optional branches.
-    for(unsigned f=0;f<128;++f)for(unsigned bits=0;bits<64;++bits){
+    for(unsigned f=0;f<64;++f)for(unsigned bits=0;bits<64;++bits){
         bool admitted=bits&1, court=bits&2, local=bits&4, up=bits&8, stopped=bits&16, below=bits&32;
         unsigned s=Restore(f,admitted,court);
         unsigned clean=admitted&&f<64?f:0;
@@ -50,6 +60,25 @@ static void states(){
             const auto& r=CodecExpansion::Read(c);assert(*r.Id&&*r.Resistance&&*r.Command);
         }else assert(c<C::Works);
     }
+    for(unsigned f=0;f<256;++f)for(bool court:{false,true})for(bool admitted:{false,true}){
+        const unsigned clean=Restore(f,admitted,court);
+        assert(Restore(clean,admitted,court)==clean);
+        if(Has(clean,OnSecond))assert(admitted&&court&&Has(clean,Card)&&Has(clean,Six)&&!Has(clean,OnRoof)&&!Has(clean,Below));
+        if(f>=128)assert(clean==0);
+    }
+    for(unsigned f=0;f<128;++f){
+        const bool legal=Restore(f,true,true)==f&&Has(f,Card)&&Has(f,Six)&&!(f&unsigned(OnRoof|Below));
+        const bool second=Has(f,OnSecond);
+        auto next=Next(second?Use::From2F:Use::To2F,f,true,true,false,false,false,second);
+        assert(next==(legal?(f^OnSecond):f));
+        if(legal)for(bool saved:{false,true}){
+            unsigned live=f;bool moved=false;
+            assert(Travel(live,next,[&]{moved=true;return true;},[&]{return saved;},[&]{moved=false;})==saved);
+            assert(live==(saved?next:f)&&moved==saved);
+        }
+        if(second)assert(Next(Use::Up,f,true,true,false,false,false,true)==f);
+    }
+    static_assert(Second(42500,0,289)&&!Second(42500,0,589)&&!Ground(42500,0,289));
     for(unsigned i=0;i<32;++i)
         assert(Reveal(i&1,i&2,i&4,i&8,i&16)==(i==28));
     for(unsigned start=0;start<64;++start)for(unsigned diff:{4u,16u,20u,32u})
@@ -213,6 +242,87 @@ static void layout(){
         assert(path(Landing(false),Lobby,Route::Any,true,x)&&path(Lobby,UpPad,Route::Any,true,x));
     }
     assert(!path(MouthPoint,UpPad,Route::Direct,false,35700));
+    // Independently flood both 2F service walks and the return landing.
+    for(bool north:{false,true}){
+        auto valid=[&](Point p){
+            if(p.X<=SecondStart||p.X>=SecondEnd||std::abs(p.Y)>=1000)return false;
+            auto hit=[&](Rect r){return std::abs(p.X-r.X)<=r.W/2+35&&std::abs(p.Y-r.Y)<=r.D/2+35;};
+            for(auto w:SecondWalls)if(hit(w))return false;
+            if(hit(Console(SecondReturn))||hit(Console(FireSector::Vent))||hit(Console(FireTrooper::Console))||hit(Console(FireTrooper::Reserve))||hit(Console(LateContact::Scientist))||hit(Console(LateContact::EastLink))||hit({FireTrooper::Actor.X,FireTrooper::Actor.Y,86,86}))return false;
+            if(hit(Console(Brad::Console))||hit(Console(Brad::Reserve)))return false;
+            for(auto p:Brad::Unit)if(hit({p.X,p.Y,100,100}))return false;
+            for(auto r:Brad::Lane)if(hit(r))return false;
+            for(auto p:{DesertTwo::CompassSite,DesertTwo::NorthSite,DesertTwo::SouthSite,DesertTwo::Threshold})if(hit(Console(p)))return false;
+            if(p.X>53100&&p.X<55500&&(north?p.Y<0:p.Y>0))return false;
+            for(auto p:{Flooded::GearSite,Flooded::RefugeSite,Flooded::ExitSite})if(hit(Console(p)))return false;
+            for(auto r:Flooded::WetZones)if(hit(r))return false;
+            for(auto p:{Duck::Console,Duck::Reserve,TX55::Chart})if(hit(Console(p)))return false;
+            for(auto p:TX55::Stations)if(hit(Console(p)))return false;
+            for(auto p:{EscapeRehearsal::StartStation,EscapeRehearsal::North,EscapeRehearsal::South,EscapeRehearsal::Finish})if(hit(Console(p)))return false;
+            if(p.X>74300&&p.X<76100&&(north?p.Y<0:p.Y>0))return false;
+            // Force independent wet-zone bypasses, but allow crossing the dry refuge itself.
+            if(((p.X>59400&&p.X<60200)||(p.X>60800&&p.X<62600))&&(north?p.Y<0:p.Y>0))return false;
+            // Both edge routes must remain valid even if both sectors are excluded.
+            if(hit(FireSector::North)||hit(FireSector::South))return false;
+            if(((p.X>43100&&p.X<44300)||(p.X>=46200&&p.X<=47400))&&(north?p.Y<0:p.Y>0))return false;
+            return true;
+        };
+        auto reach=[&](Point start,Point end){
+            std::queue<Point> q; q.push(start);
+            std::vector<bool> seen((SecondFloor.W/20+1)*101);
+            while(!q.empty()){auto p=q.front();q.pop();if(!valid(p))continue;
+                if(p.X==end.X&&p.Y==end.Y)return true;
+                const auto i=((p.X-SecondStart)/20)*101+(p.Y+1000)/20;
+                if(seen.at(i))continue;
+                seen[i]=true;
+                q.push({p.X+20,p.Y});q.push({p.X-20,p.Y});q.push({p.X,p.Y+20});q.push({p.X,p.Y-20});
+            }return false;
+        };
+        // All points on a common 20cm grid; return interaction pad is clear.
+        assert(reach({42500,0},{45300,0}));
+        assert(reach({42500,0},{45400,540}));
+        assert(reach(LateContact::EastArrival,{42800,540}));
+        assert(reach(LateContact::EastArrival,{42500,-460}));
+        assert(reach(LateContact::EastArrival,{45400,540}));
+        assert(reach({45300,0},{42500,-460}));
+        assert(reach({42500,0},FireSector::EastRefuge));
+        assert(reach(FireSector::EastRefuge,{42500,-460}));
+        assert(reach({42500,0},{46000,680}));
+        assert(reach({42500,0},{45900,240}));
+        assert(reach({42500,0},{47600,north?800:-800}));
+        assert(reach({42500,0},{48600,-500}));
+        assert(reach({42500,0},{48600,500}));
+        assert(reach({48600,0},{51500,0}));
+        assert(reach({51500,0},{42500,-460}));
+        assert(reach({51500,0},{52400,-500}));
+        assert(reach({51500,0},{54500,north?540:-540}));
+        assert(reach({51500,0},{58400,160}));
+        assert(reach({58400,160},{42500,-460}));
+        assert(reach({58400,160},{59200,-500}));
+        // The independent south-lane flood cannot end on the north half of the refuge.
+        const Point refuge{60400,north?160:-160};
+        assert(reach({58400,160},refuge));
+        assert(reach(refuge,{63400,160}));
+        assert(reach({63400,160},{42500,-460}));
+        assert(reach({63400,160},Duck::Anchor));
+        assert(reach(Duck::Anchor,{65200,-500})&&reach(Duck::Anchor,{65200,500}));
+        assert(reach(Duck::Anchor,{66800,-440})&&reach(Duck::Anchor,{66800,440}));
+        assert(reach({68200,0},{63400,160}));
+        assert(reach({68200,0},TX55::Anchor));
+        assert(reach(TX55::Anchor,{69000,-500}));
+        assert(reach(TX55::Anchor,{70600,540})&&reach(TX55::Anchor,{71400,-540}));
+        assert(reach({70600,540},{72200,160})&&reach({71400,-540},{72200,160}));
+        assert(reach({72200,160},{63400,160}));
+        assert(reach({72200,160},EscapeRehearsal::Anchor));
+        assert(reach(EscapeRehearsal::Anchor,{73400,-500}));
+        const Point routeMarker{75200,north?540:-540};
+        assert(reach(EscapeRehearsal::Anchor,routeMarker));
+        assert(reach(routeMarker,{78200,160}));
+        assert(reach({78200,160},{63400,160}));
+        for(auto pad:{LateCampaign::BradPad,LateCampaign::SurveyPad,LateCampaign::AirKitPad,LateCampaign::RefugePad,LateCampaign::ExitPad}){
+            assert(reach({42500,0},pad)&&reach(pad,{42500,-460}));
+        }
+    }
     static_assert(Ground(38200,200,-11)&&!Upstairs(38200,200,-11));
     static_assert(Upstairs(38200,200,589)&&!Ground(38200,200,589));
     static_assert(!District(38200,200,280)&&!District(41100,500,-11));
@@ -224,7 +334,39 @@ static void layout(){
     B2WorksArt::Deck(draw,false);B2WorksArt::Deck(draw,true);B2WorksArt::LowerDeck(draw);B2WorksArt::Pumps(draw);
     assert(parts>300);
 }
+static void thermal(){
+    namespace F=FireSector;
+    using F::Phase;
+    static_assert(F::InSector(true,46800,400,289)&&!F::InSector(false,46800,400,289));
+    static_assert(!F::InSector(true,46800,400,-11)&&!F::InSector(true,46800,800,289));
+    for(int hz:{30,60,120}){
+        F::Cycle c;const double dt=1./hz;
+        assert(!c.Redirect());
+        assert(!c.Step(dt,true,46000,0,289)&&c.Enabled);
+        assert(c.Redirect()&&!c.NextNorth&&!c.Redirect());
+        auto advance=[&](Phase goal,double x,double y){
+            for(int i=0;i<hz*15&&c.At!=goal;++i)assert(!c.Step(dt,true,x,y,289));
+            assert(c.At==goal);
+        };
+        advance(Phase::Warning,46000,0);assert(!c.IsNorth&&!c.Redirect());
+        advance(Phase::Hot,46000,0);assert(!c.Redirect());
+        // An exposure shorter than the contact interval cannot harm.
+        for(int i=0;i<hz/2;++i)assert(!c.Step(dt,true,46800,-400,289));
+        assert(!c.Step(dt,true,46800,-800,289)&&c.Exposure==0.);
+        int hits=0;
+        for(int i=0;i<hz&&c.At==Phase::Hot;++i)hits+=c.Step(dt,true,46800,-400,289);
+        assert(hits==1);
+        assert(!c.Step(dt,true,46800,400,289)&&c.Exposure==0.);
+        advance(Phase::Cooling,46000,0);
+        assert(c.Redirect()&&!c.NextNorth);
+        assert(!c.Step(dt,false,42500,0,289)&&!c.Enabled&&c.At==Phase::Clear&&!c.Queued&&c.NextNorth);
+        assert(!c.Step(dt,true,46000,0,289)); // fresh readable cycle after retreat or reload
+        assert(!c.Step(30.,true,46800,400,289)&&c.At==Phase::Clear);
+        assert(!c.Step(std::numeric_limits<double>::quiet_NaN(),true,46800,400,289));
+        assert(!c.Step(dt,true,46800,400,589)&&!c.Enabled);
+    }
+}
 int main(){
-    states();motion();layout();
-    std::puts("B2 drainage and basement: three floors, both lift circuits, antenna, Cards 5/6 and clearance checks passed.");
+    states();motion();layout();thermal();
+    std::puts("B2: four floors, lift circuits, Cards 5/6, both thermal edge routes and heat-state checks passed.");
 }

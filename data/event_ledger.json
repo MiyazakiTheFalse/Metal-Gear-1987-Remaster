@@ -179,6 +179,8 @@
       "story progression gates",
       "mandatory room placement",
       "specific item requirements"
-    ]
+    ],
+    "source_fidelity_cases": "data/source_fidelity_cases.json",
+    "static_result_is_not_playback": true
   }
 }

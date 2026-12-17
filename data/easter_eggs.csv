@@ -1,5 +1,5 @@
 "ID","Stage","Placement candidate","Trigger","Original text draft","Limit","Status"
-"egg.box","s02","B1 logistics store","Box equipped; manual quiet codec","Schneider: The inventory lists one empty container. Snake: It's occupied now.","No reward; requires box implementation","Design only"
+"egg.box","s02","Bell House 2F packing bay; existing box cache and EMPTY BOXES ONLY plaque","Owned and selected box; stationary calm manual Schneider call in actual packing zone","Snake: This box is marked empty. Schneider: That's the inventory description. Snake: Not if I get in it.","Replayable optional transcript after ordinary advice; no reward, pause, state or incoming call","Source prototype"
 "egg.notice","s05","Gallery switchboard vicinity","Optional inspect; no combat","Report missing equipment immediately. Do not report missing equipment using the missing radio.","Read-only","Design only"
 "egg.knock","s04","Escape corridor solid wall","Calm guard hears existing knock","Maintenance? Again?","No extra distraction or AI effect","Design only"
 "egg.uniform","s07","Hidden uniform room","Inspect packaging after pickup","Size: Universal. Instructions: Look like you belong.","Read-only","Design only"

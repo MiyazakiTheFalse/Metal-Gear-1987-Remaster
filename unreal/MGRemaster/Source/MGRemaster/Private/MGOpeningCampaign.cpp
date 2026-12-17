@@ -6,6 +6,7 @@
 #include "MGEquipmentComponent.h"
 #include "MGGuardActor.h"
 #include "MGFoundry.h"
+#include "B1Lookdev.h"
 #include "MGSecurityDoor.h"
 #include "MGKeycardRules.h"
 #include "MGEquipmentPickup.h"
@@ -20,7 +21,6 @@
 #include "mg_legacy_core.h"
 
 namespace {
-const FString OpeningSlot=TEXT("GrayFoxSliceV1"); // existing transfer and rescue slot
 enum Target { PickupPistol, CardOne, PickupFood, CardTwo, RescuePrisoner, CapturePoint, ReservePoint, Count };
 constexpr Opening::Bit Bits[]={Opening::Weapon,Opening::Card1,Opening::Ration,Opening::Card2,Opening::Intel};
 }
@@ -64,13 +64,13 @@ void AMGGrayFoxMission::CreateOpening(){
         if(auto* Guard=GetWorld()->SpawnActor<AMGGuardActor>(FVector(G.X,G.Y,-11),FRotator(0,0,0)))
             Guard->ConfigureOpeningSecurity(I==1);
     }
-    for(int X=-9300;X<=-3900;X+=600){
+    for(const auto S:B1Lookdev::Yard){
         auto* L=NewObject<UPointLightComponent>(this);
-        L->SetWorldLocation(FVector(X,0,230));
-        L->SetIntensityUnits(ELightUnits::Lumens);L->SetIntensity(6800);
-        L->SetAttenuationRadius(1050);L->SetCastShadows(false);
-        L->SetLightColor(X<-7800?FLinearColor(.66f,.82f,1.f):FLinearColor(.92f,.88f,.74f));
-        L->RegisterComponent();
+        L->SetMobility(EComponentMobility::Movable);L->SetWorldLocation(FVector(S.X,S.Y,S.Z));
+        L->SetIntensityUnits(ELightUnits::Lumens);L->SetIntensity(S.Lumens);
+        L->SetAttenuationRadius(S.Radius);L->SetCastShadows(S.Shadow);L->SetSourceRadius(S.SourceRadius);
+        L->SetLightColor(FLinearColor::FromSRGBColor(FColor((S.Color>>16)&255,(S.Color>>8)&255,S.Color&255)));
+        AddInstanceComponent(L);L->RegisterComponent();
     }
     CreateExterior();
     CreateOpeningVentilation();
@@ -213,7 +213,7 @@ FString AMGGrayFoxMission::OpeningObjective() const{
     return TEXT("Investigate the transfer point beyond the east gate.");
 }
 bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
-    if(bCheckpointReadOnly||!Player||!Player->GetEquipment()||!Opening::Valid(OpeningProgress)||
+    if(bCheckpointReadOnly||!Player||Player->IsGameOver()||!Player->GetEquipment()||!Opening::Valid(OpeningProgress)||
        (bCapture&&!Opening::CanCapture(OpeningProgress)))return false;
     auto* E=Player->GetEquipment();
     auto* Save=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::CreateSaveGameObject(UMGGrayFoxSaveGame::StaticClass()));
@@ -221,6 +221,8 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
     const int32 NextAmmo=FMath::Clamp(E->GetHandgunRounds(),0,RescueRank::AmmoCap(Rescue.Class()));
     const int32 NextRations=FMath::Clamp(E->GetRationCount(),0,RescueRank::RationCap(Rescue.Class()));
     Save->SchemaVersion=2;
+    Save->CampaignDifficulty=uint8(CampaignDifficulty);
+    Save->WriteMissionRecord(Record);
     Save->bOpeningCampaign=true;
     Save->OpeningProgress=OpeningProgress;
     Save->bWadersOwned=bWadersOwned;
@@ -236,7 +238,7 @@ bool AMGGrayFoxMission::SaveOpening(AMGPlayerCharacter* Player,bool bCapture){
     if(!bCapture){Save->EquippedWeaponId=E->GetEquippedWeaponId();Save->EquippedItemId=E->GetEquippedItemId();}
     Save->MissionFlags=bCapture?uint32(MG_FOX_CAPTURED|MG_FOX_CONFISCATED):0u;
     Save->CheckpointLocation=bCapture?FVector(-950,0,-11):Player->GetActorLocation();
-    if(!UGameplayStatics::SaveGameToSlot(Save,OpeningSlot,0))return false;
+    if(!UGameplayStatics::SaveGameToSlot(Save,SaveSlot,0))return false;
     OpeningAmmo=NextAmmo;OpeningRations=NextRations;return true;
 }
 bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
@@ -256,7 +258,7 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
             });
             if(Result==InventoryRules::AwardResult::Committed){
                 RefreshOpening();
-                Player->NotifyFeedback(TEXT("SILENCER / EQUIP IN ITEMS FOR HANDGUN"),TEXT("select"));
+                Player->NotifyAcquisition(TEXT("SILENCER / EQUIP IN ITEMS FOR HANDGUN"));
             }else if(Result==InventoryRules::AwardResult::SaveFailed)
                 Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / CACHE RETAINED"),TEXT("denied"));
         }
@@ -294,7 +296,7 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
         }
         E->SetOpeningCards(Opening::Has(Next,Opening::Card1),Opening::Has(Next,Opening::Card2));
         RefreshOpening();
-        Player->NotifyFeedback(I==CardOne?(Opening::Gate1(Next)?TEXT("CARD 1 / FIRST GATE OPEN"):TEXT("CARD 1 / LOCATE WEAPON CACHE")):TEXT("CARD 2 / TRANSFER ACCESS"),TEXT("select"));
+        Player->NotifyAcquisition(I==CardOne?(Opening::Gate1(Next)?TEXT("CARD 1 / FIRST GATE OPEN"):TEXT("CARD 1 / LOCATE WEAPON CACHE")):TEXT("CARD 2 / TRANSFER ACCESS"));
         return true;
     }
     if(I==PickupPistol||I==PickupFood){
@@ -308,7 +310,7 @@ bool AMGGrayFoxMission::InteractOpening(AMGPlayerCharacter* Player){
         });
         if(Result==InventoryRules::AwardResult::Committed){
             RefreshOpening();
-            Player->NotifyFeedback(I==PickupPistol?TEXT("HANDGUN / OPEN WEAPON WINDOW TO EQUIP"):TEXT("RATION ACQUIRED"),TEXT("select"));
+            Player->NotifyAcquisition(I==PickupPistol?TEXT("HANDGUN / OPEN WEAPON WINDOW TO EQUIP"):TEXT("RATION ACQUIRED"));
         }else if(Result==InventoryRules::AwardResult::SaveFailed)
             Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / CACHE RETAINED"),TEXT("denied"));
         return true;

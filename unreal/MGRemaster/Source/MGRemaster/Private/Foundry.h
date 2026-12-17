@@ -5,11 +5,11 @@
 // Centimetres, Z up. Box angles are pitch and roll in degrees.
 namespace Foundry
 {
-enum Finish { Black, Iron, Zinc, Stone, Chalk, Petrol, Rust, Amber, Linen, Lamp, Moss, Visor, Denim, Skin, Umber, Hair, Olive, Navy, Lip, LipDark, Iris, Count };
+enum Finish { Black, Iron, Zinc, Stone, Chalk, Petrol, Rust, Amber, Linen, Lamp, Moss, Visor, Denim, Skin, Umber, Hair, Olive, Navy, Lip, LipDark, Iris, Water, Count };
 constexpr unsigned Palette[] = {
     0x10171b,0x28363c,0x637479,0x8b9290,0xd3d2bf,0x235055,
     0xae4223,0xffa22c,0x94937a,0xeaffff,0x485849,0x72e2da,
-    0x356da0,0xb97957,0x774634,0x292322,0x344638,0x1e3952,0x995a49,0x643735,0x42372b
+    0x356da0,0xb97957,0x774634,0x292322,0x344638,0x1e3952,0x995a49,0x643735,0x42372b,0x294b4e
 };
 
 template<class B> void Panel(B& Box, int Index)

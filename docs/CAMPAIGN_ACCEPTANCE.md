@@ -1,0 +1,37 @@
+# Campaign integration and acceptance
+
+The PR #16 prototype route reaches the final practice corridor. It is not a certified original campaign. Card 7, Card 8, canonical late boss outcomes, sabotage and finale remain unbound. Planned awards in campaign_graph.json and campaign_balance.json are design requirements, not earned runtime flags.
+
+The second-floor radar now uses a clipped 48 m scrolling window on the expanded 364 m blockout. Earned local progress selects a fixed recovery pad, never a raw wet or obstructed transform. Invalid local evidence falls back to the existing lift; exact earned service-link landings retain precedence. No earlier access flag, selected item, schema or canonical reward changes. Pads are a remake decision.
+
+## Native test matrix (not yet executed)
+
+| Stage | Test with keyboard and controller | Failure and recovery |
+|---|---|---|
+| s01–s04 | New game, equipment, capture, confiscation, Gray Fox and second breach | Optional pickups, inventory before/after capture, reload |
+| s05–s08 | Tideworks, annex, Shoot Gunner, Card 3, uniform, utility and Kid | Empty ammunition, capacities, transfer 047 round trip |
+| s09–s11 | Roof, Hind, detector, Card 4, tank, B2 admission, Card 5 | Both routes, lift collision and saved floor |
+| s12–s13 | Card 6, thermal/pair trial, contact chain and service link | Stock transaction, local pads, optional events never gate traversal |
+| s14–s15 | Compass, air kit, dry edges/refuges and detention | Gear switch, failed save, dry reload, hostage trial retry |
+| s16–s17 | Machine observation, both practice routes and countdown | Wrong display, panel pause, timeout, retreat and inactive reload |
+| Entire route | Radar boundaries, camera, collision, health, timing, signs and journal | Each earned pad, invalid evidence, return west without optional milestones |
+
+Capture revision, engine version, input, save state, reproduction, first failure and logs. Preserve the last known good save. Add all failures to [fix log](../data/fix_log.csv). Native UE5.9 compilation is the first blocker; a clean build is not gameplay acceptance.
+
+## Source fidelity
+
+Use the private archive verified by the room audit. Record witnessed event order, source room, conditions, pickups and effects before promoting comparative events. Keep authored rehearsal completions separate from canonical awards. Native and packaged verification remain independent gates.
+
+## Post-major-implementation review gates
+
+After a working native insertion-to-epilogue baseline and verified mandatory progression, execute the ten [production review passes](PRODUCTION_REVIEW_PASSES.md). The [review worksheet](../data/production_review.csv) contains 170 stage reviews and 10 cross-campaign reviews. Run integrated retests after changes; source validation does not certify any experiential pass.
+
+Failure regression: trigger life depletion from each actual damage category and confirm one paused Game Over, no checkpoint mutation, correct keyboard/controller input and safe Continue or Exit. Detection, scripted capture and optional trial expiration must not enter the global modal. Required-objective triggers remain blocked on source evidence. See GAME_OVER_DESIGN.md.
+
+Front-end acceptance: start clean at title; verify no field actors, navigate/cancel each subpage on keyboard/controller; inspect save bytes during title, Game Over return and practice/Transfer 047; test verified backup and simulated read/write failures before New Game; valid/invalid/legacy Continue; F9 safe reload and F10 return. Capture UI at 720p and 1080p. Difficulty/settings and final art remain unfinished.
+
+Difficulty regression: select all three profiles on a fresh campaign, verify profile survives capture/Continue/Transfer 047, legacy Normal fallback, practice Normal, hard offline radar without assist, alert and chaff overriding assist, detector information and all mandatory paths. Compare observed patrol response; settings persist independently and manual Codec remains available. Wider accessibility acceptance remains open under FIX-042.
+
+Mission record regression (FIX-043): actual spent rounds, successful restraint, ordinary guard defeat, confirmed per-guard sighting, camera alarm and completed report; repeated frames and sight reacquisition, non-player damage, failed save and reload, fresh/legacy/invalid record, capture/Transfer 047, practice isolation and UI at 720p. Checkpoint branch statistics must roll back; no no-alert/non-lethal certification or clear rank until full coverage and actual ending exist.
+
+Native-input preflight is now part of the public source gate and the diagnostic/preparation scripts. It verifies generated audio and required input files but is not evidence of UHT, UBT, asset import, map load, actual gameplay or packaging. Keep P0 build and QA blocked until those distinct gates are witnessed.

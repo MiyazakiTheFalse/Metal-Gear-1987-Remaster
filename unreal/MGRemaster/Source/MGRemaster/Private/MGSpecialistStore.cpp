@@ -54,7 +54,8 @@ bool AMGGrayFoxMission::InteractSpecialistStore(AMGPlayerCharacter* Player,bool 
     }
     if(Result==AwardResult::Committed){
         RefreshSpecialistStore();
-        Player->NotifyFeedback(Refill?TEXT("SPECIALIST CHARGES REFILLED"):TEXT("GRENADE LAUNCHER / ROOF SECURITY"),TEXT("select"));
+        if(Refill)Player->NotifyFeedback(TEXT("SPECIALIST CHARGES REFILLED"),TEXT("select"));
+        else Player->NotifyAcquisition(TEXT("GRENADE LAUNCHER / ROOF SECURITY"));
     }else if(Result==AwardResult::SaveFailed)Player->NotifyFeedback(TEXT("SPECIALIST CHECKPOINT FAILED / RETRY"),TEXT("denied"));
     else Player->NotifyFeedback(TEXT("SPECIALIST CHARGES SUFFICIENT OR UNAVAILABLE"),TEXT("denied"));
     return true;
@@ -64,6 +65,8 @@ bool AMGGrayFoxMission::TrySpecialistContact(AMGPlayerCharacter* Player,AActor* 
     if(!Player||!Player->GetEquipment())return false;
     auto* E=Player->GetEquipment();
     const bool Unlocked=!bOpeningActive&&Annex3::LandingOpen(AnnexProgress)&&UpperWing::RoofReady(UpperProgress);
+    const auto Here=Player->GetActorLocation();
+    if(Brad::Local(Here.X,Here.Y,Here.Z))return TryBradContact(Player,Contact,bClear);
     const bool Target=IsValid(Hind)&&Contact==Hind&&Hind->CanCounter(Player);
     if(!Specialist::Eligible(Unlocked,bLauncherOwned,E->IsLauncherEquipped(),Player->GetHealth()>0,Target,bClear,E->GetLauncherRounds())){
         Player->NotifyFeedback(E->GetLauncherRounds()<=0?TEXT("NO CHARGES / RETURN TO ROOF SECURITY STORE"):
@@ -71,7 +74,10 @@ bool AMGGrayFoxMission::TrySpecialistContact(AMGPlayerCharacter* Player,AActor* 
     }
     return Hind->CommitCounter(Player,[&](bool Victory){
         return E->SpendLauncherDurably([&]{
-            return Victory?Keycards::Commit(bHindDefeated,true,[&]{return SaveProgress(Player);}):SaveProgress(Player);
+            const unsigned Next=HindRules::NextCredit(HindCredits,Victory);
+            return Keycards::Commit(HindCredits,Next,[&]{
+                return Victory?Keycards::Commit(bHindDefeated,true,[&]{return SaveProgress(Player);}):SaveProgress(Player);
+            });
         })==InventoryRules::AwardResult::Committed;
     });
 }

@@ -2,6 +2,7 @@
 #include "MaintenanceGallery.h"
 #include "MGFoundry.h"
 #include "MGGrayFoxSaveGame.h"
+#include "MGCheckpointSlots.h"
 #include "Kismet/GameplayStatics.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/CameraActor.h"
@@ -134,7 +135,7 @@ void AFreightMode::StartPlay()
     FVector StartAt=YardOnly?FVector(260,0,100):FVector(Freight::HallX+1610,Freight::HallY,100);
     if(YardOnly && !SortPractice)
     {
-        if(const auto* Save=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("GrayFoxSliceV1"),0)))
+        if(const auto* Save=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(CheckpointSlots::Name(UGameplayStatics::HasOption(OptionsString,TEXT("FromRescue"))&&UGameplayStatics::HasOption(OptionsString,TEXT("RescuePractice"))),0)))
         {
             if(Freight::CompletedRescue(Save->SchemaVersion,Save->MissionFlags,Save->ServiceFlags)){
                 SourceService=Save->ServiceFlags;
@@ -246,12 +247,12 @@ bool AFreightMode::FileOutcome()
     if(!FromRescue || !Run.Outcome())return false;
     // Re-read the existing slot. Never construct a new prison checkpoint
     // or import results from either of the standalone practice launches.
-    auto* Save=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("GrayFoxSliceV1"),0));
+    auto* Save=Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(CheckpointSlots::Name(UGameplayStatics::HasOption(OptionsString,TEXT("FromRescue"))&&UGameplayStatics::HasOption(OptionsString,TEXT("RescuePractice"))),0));
     if(!Save || Save->ServiceFlags!=SourceService ||
         !Freight::CompletedRescue(Save->SchemaVersion,Save->MissionFlags,SourceService))return false;
     Save->TransferOutcome=Run.Outcome();
     Save->bHeardTape=Save->bHeardTape || Run.Bag;
-    return UGameplayStatics::SaveGameToSlot(Save,TEXT("GrayFoxSliceV1"),0);
+    return UGameplayStatics::SaveGameToSlot(Save,CheckpointSlots::Name(UGameplayStatics::HasOption(OptionsString,TEXT("FromRescue"))&&UGameplayStatics::HasOption(OptionsString,TEXT("RescuePractice"))),0);
 }
 
 void AFreightMode::Tick(float Dt)
@@ -289,7 +290,7 @@ void AFreightMode::Tick(float Dt)
             PlayCue(Freight::Foley::Radio);
         if(FromRescue && (PC->WasInputKeyJustPressed(EKeys::E)||PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Left))){
             if(!Filed){Filed=FileOutcome();FileError=!Filed;}
-            if(Filed)UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,TEXT("ReturnFrom047"));
+            if(Filed)UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,UGameplayStatics::HasOption(OptionsString,TEXT("RescuePractice"))?TEXT("ReturnFrom047?RescuePractice"):TEXT("ReturnFrom047"));
         }
         return;
     }

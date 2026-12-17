@@ -27,6 +27,14 @@ def validate(data):
         if item["status"] == "done":
             assert item["verification"] == "packaged_playtested", item["id"]
             assert all(by_id[d]["status"] == "done" for d in item["depends"]), item["id"]
+    policy = data["next_action_policy"]
+    assert policy["note"]
+    gates = policy["gates"]
+    assert set(gates) <= ids
+    assert all(item["id"] in gates for item in items if item["priority"] in ("P0", "P1"))
+    for key, entry in gates.items():
+        assert entry["gate"] in ("native", "source", "dependency", "implementation"), key
+        assert entry["action"].strip(), key
     visiting, seen = set(), set()
     def visit(key):
         assert key not in visiting, "Cyclic dependency: " + key
@@ -46,6 +54,8 @@ def render(data):
 
 The [delivery backlog](../data/remake_backlog.json) owns status and acceptance criteria. Preserve existing code and placement contracts. Dependencies govern integration and acceptance. Parallel prototypes can proceed. The [mobile audit](J2ME_ROOM_AUDIT.md) covers static room, item and event data. Mobile playback and Unreal verification remain open. MSX provides comparisons and modern MGS informs presentation.
 
+The [fix log](../data/fix_log.csv) is the issue-level record; see [triage rules](FIX_LOG.md) and [campaign acceptance](CAMPAIGN_ACCEPTANCE.md).
+
 Follow Doctrine 000 for acceptance tests, evidence and compatible saves and controls. Reserve done for a packaged playtest with all dependencies complete.
 
 | ID | Priority | Work | Status | Dependencies |
@@ -53,7 +63,10 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 """
     rows = ["| {id} | {priority} | {title} | {status} | {deps} |".format(
         **item, deps=", ".join(item["depends"]) or "—") for item in data["items"]]
-    return intro + "\n".join(rows) + "\n\nFor subsequent passes update the JSON and regenerate this view with `python tools/validate_remake_backlog.py --write`. Run the validator without flags to verify the view. Source-only testing is not UE playtesting.\n"
+    dispatch = "\n\n## Next-action register (not delivery status)\n\n" + data["next_action_policy"]["note"] + "\n\n| ID | Next gate | Specific remaining action |\n|---|---|---|\n"
+    dispatch += "\n".join("| {} | {} | {} |".format(item["id"], entry["gate"], entry["action"])
+                          for item in data["items"] if (entry := data["next_action_policy"]["gates"].get(item["id"])))
+    return intro + "\n".join(rows) + dispatch + "\n\nFor subsequent passes update the JSON and regenerate this view with `python tools/validate_remake_backlog.py --write`. Run the validator without flags to verify the view. Source-only testing is not UE playtesting.\n"
 
 
 if __name__ == "__main__":

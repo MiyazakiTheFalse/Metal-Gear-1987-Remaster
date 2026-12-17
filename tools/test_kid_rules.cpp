@@ -1,8 +1,10 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGKidRules.h"
 #include <cassert>
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGBossTactics.h"
 #include <initializer_list>
 int main(){
     using namespace KidRules;
+    static_assert(BossTactics::Remaining(0,4)==4&&BossTactics::Remaining(2,4)==2&&BossTactics::Remaining(5,4)==0);
     static_assert(For(0).Warn<For(1).Warn&&For(1).Warn<For(3).Warn);
     static_assert(For(3).Recover>=For(0).Recover);
     static_assert(For(0).Pulses*For(0).Damage==27);

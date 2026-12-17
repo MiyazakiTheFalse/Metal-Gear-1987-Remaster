@@ -1,6 +1,7 @@
 #include "MGRemasterGameMode.h"
 
 #include "MGGrayFoxMission.h"
+#include "MGCheckpointSlots.h"
 #include "MGPlayerCharacter.h"
 #include "MGPrototypeHUD.h"
 #include "Components/StaticMeshComponent.h"
@@ -45,6 +46,10 @@ void AMGRemasterGameMode::StartPlay()
                 FVector(-950.f, 0.f, -11.f), FRotator::ZeroRotator);
             if (Pawn) PC->Possess(Pawn);
         }
+    }
+    if(CheckpointSlots::TitleWorld(GetWorld())){
+        if(auto* Player=Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0)))Player->InitializeTitle();
+        return;
     }
     GetWorld()->SpawnActor<AMGGrayFoxMission>(AMGGrayFoxMission::StaticClass(),
                                             FVector::ZeroVector, FRotator::ZeroRotator);

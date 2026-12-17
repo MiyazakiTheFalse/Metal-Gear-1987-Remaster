@@ -1,0 +1,102 @@
+#include "MGGrayFoxMission.h"
+#include "MGPlayerCharacter.h"
+#include "MGEquipmentComponent.h"
+#include "MGFoundry.h"
+#include "MGKeycardRules.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Engine/StaticMeshActor.h"
+
+void AMGGrayFoxMission::CreateEscapeRehearsal(){
+    constexpr int Z=B2Drain::SecondZ;
+    auto Station=[this](B2Drain::Point P){
+        auto* A=SpawnBlock(TEXT("Station"),FVector(P.X,P.Y,B2Drain::SecondZ-38),FVector(.7,.7,1.24),true);
+        if(A){A->Tags.Add(TEXT("MG_Breachable"));MGFoundry::DressConsole(A->GetStaticMeshComponent(),2,false);}
+        return A;
+    };
+    auto Sign=[this](FVector P,const TCHAR* Label,float Yaw=180.f){
+        auto* T=NewObject<UTextRenderComponent>(this);
+        T->SetWorldLocation(P);T->SetWorldRotation(FRotator(0,Yaw,0));T->SetWorldSize(24.f);
+        T->SetHorizontalAlignment(EHTA_Center);T->SetVerticalAlignment(EVRTA_TextCenter);
+        T->SetText(FText::FromString(Label));T->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        AddInstanceComponent(T);T->RegisterComponent();
+    };
+    EscapeStartStation=Station(EscapeRehearsal::StartStation);
+    EscapeNorthStation=Station(EscapeRehearsal::North);
+    EscapeSouthStation=Station(EscapeRehearsal::South);
+    EscapeFinishStation=Station(EscapeRehearsal::Finish);
+    Sign(FVector(73200,0,Z+180),TEXT("ESCAPE PRACTICE / NOT A LIVE ALARM"));
+    Sign(FVector(73400,-830,Z+135),TEXT("START / RETRY / 100 SECONDS"),90);
+    Sign(FVector(74200,740,Z+135),TEXT("NORTH ROUTE / EAST"));
+    Sign(FVector(74200,-740,Z+135),TEXT("SOUTH ROUTE / EAST"));
+    Sign(FVector(75200,880,Z+135),TEXT("NORTH CHECK / OPTIONAL ROUTE"),-90);
+    Sign(FVector(75200,-880,Z+135),TEXT("SOUTH CHECK / OPTIONAL ROUTE"),90);
+    Sign(FVector(78000,0,Z+180),TEXT("FINISH / CONFIRM EITHER ROUTE FIRST"));
+    Sign(FVector(78400,0,Z+150),TEXT("DRILL COMPLETE? RETURN WEST TO RESET"),0);
+    for(int X:{73400,74400,75400,76400,77400,78300}){
+        auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(X,0,Z+275));
+        L->SetIntensity(5600.f);L->SetAttenuationRadius(1500.f);L->SetCastShadows(false);
+        AddInstanceComponent(L);L->RegisterComponent();
+    }
+}
+bool AMGGrayFoxMission::EscapeRehearsalReady()const{
+    return IsValid(EscapeStartStation)&&IsValid(EscapeNorthStation)&&IsValid(EscapeSouthStation)&&IsValid(EscapeFinishStation);
+}
+void AMGGrayFoxMission::TickEscapeRehearsal(float Dt,AMGPlayerCharacter* Player){
+    const auto P=Player?Player->GetActorLocation():FVector::ZeroVector;
+    const bool Local=Player&&Player->GetHealth()>0.f&&bB2Admitted&&RoofJourney::Has(RoofJourneyState,RoofJourney::AtCourt)&&
+        B2Drain::Has(WorksProgress,B2Drain::OnSecond)&&EscapeRehearsal::Local(P.X,P.Y,P.Z)&&EscapeRehearsalReady();
+    const auto* E=Player?Player->GetEquipment():nullptr;
+    const bool Paused=Player&&(Player->IsCodecOpen()||Player->IsMissionLogVisible()||
+        (E&&(E->IsWeaponWindowOpen()||E->IsItemWindowOpen())));
+    const auto Before=EscapeRun.At;
+    EscapeRun.Step(Dt,Local,Paused);
+    if(Player&&Before!=EscapeRun.At&&EscapeRun.At==EscapeRehearsal::State::Expired)
+        Player->NotifyFeedback(TEXT("PRACTICE TIME EXPIRED / RETURN WEST TO RETRY"),TEXT("denied"));
+}
+FString AMGGrayFoxMission::EscapeRehearsalStatus()const{
+    using EscapeRehearsal::State;
+    switch(EscapeRun.At){
+    case State::Running:return FString::Printf(TEXT("%03d SEC%s / %s"),FMath::CeilToInt(EscapeRun.Left),
+        EscapeRun.Paused?TEXT(" / PAUSED"):TEXT(""),EscapeRun.Routes?TEXT("FINISH EAST"):TEXT("CHECK EITHER MARKER"));
+    case State::Expired:return TEXT("TIME EXPIRED / RETRY WEST");
+    case State::Abandoned:return TEXT("PRACTICE CANCELLED / RETRY WEST");
+    case State::Finished:return TEXT("PRACTICE COMPLETE / NO CAMPAIGN ENDING");
+    default:return EscapeRehearsal::Has(EscapeRehearsalProgress,EscapeRehearsal::Completed)?TEXT("PREVIOUS COMPLETION SAVED / OPTIONAL RETRY"):TEXT("NO ACTIVE CLOCK / START WEST");
+    }
+}
+B2Drain::Use AMGGrayFoxMission::FocusedEscapeRehearsal(const AMGPlayerCharacter* Player)const{
+    using B2Drain::Use;
+    if(!Player||!Player->GetEquipment()||!Player->GetEquipment()->HasKeycard(6)||!EscapeRehearsalReady())return Use::None;
+    if(CanReach(Player,EscapeStartStation,175.f))return Use::EscapeStart;
+    if(CanReach(Player,EscapeNorthStation,175.f))return Use::EscapeNorth;
+    if(CanReach(Player,EscapeSouthStation,175.f))return Use::EscapeSouth;
+    if(CanReach(Player,EscapeFinishStation,175.f))return Use::EscapeFinish;
+    return Use::None;
+}
+bool AMGGrayFoxMission::InteractEscapeRehearsal(AMGPlayerCharacter* Player,B2Drain::Use A){
+    using B2Drain::Use;
+    if(!Player||Player->GetHealth()<=0.f||bCheckpointReadOnly||!EscapeRehearsalReady()||FocusedDrainage(Player)!=A)return false;
+    if(bUnderAlert){Player->NotifyFeedback(TEXT("BREAK CONTACT FIRST"),TEXT("denied"));return true;}
+    if(A==Use::EscapeStart){
+        if(EscapeRun.At==EscapeRehearsal::State::Running){Player->NotifyFeedback(TEXT("PRACTICE ALREADY ACTIVE"),TEXT("denied"));return true;}
+        const unsigned Next=EscapeRehearsalProgress|EscapeRehearsal::Ready;
+        const bool Saved=Next==EscapeRehearsalProgress?SaveProgress(Player):Keycards::Commit(EscapeRehearsalProgress,Next,[&]{return SaveProgress(Player);});
+        if(!Saved||!EscapeRun.Begin(true,true)){Player->NotifyFeedback(TEXT("PRACTICE NOT STARTED / RETRY"),TEXT("denied"));return true;}
+        Player->NotifyFeedback(TEXT("PRACTICE STARTED / EITHER MARKER THEN EAST"),TEXT("select"));return true;
+    }
+    if(A==Use::EscapeNorth||A==Use::EscapeSouth){
+        const bool Marked=EscapeRun.Mark(A==Use::EscapeNorth?0:1,true);
+        Player->NotifyFeedback(Marked?TEXT("ROUTE RECORDED / FINISH EAST"):TEXT("NO ACTIVE PRACTICE"),Marked?TEXT("select"):TEXT("denied"));return true;
+    }
+    if(A!=Use::EscapeFinish)return false;
+    if(!EscapeRun.CanFinish(true)){Player->NotifyFeedback(TEXT("ACTIVE CLOCK AND ROUTE MARKER REQUIRED"),TEXT("denied"));return true;}
+    const unsigned Next=EscapeRehearsalProgress|EscapeRehearsal::Completed;
+    const bool Saved=Next==EscapeRehearsalProgress?SaveProgress(Player):Keycards::Commit(EscapeRehearsalProgress,Next,[&]{return SaveProgress(Player);});
+    if(!Saved){Player->NotifyFeedback(TEXT("RESULT NOT SAVED / RETRY WHILE CLOCK ACTIVE"),TEXT("denied"));return true;}
+    // No campaign victory or grade. Session-only timing is exposed only
+    // after the actual completion checkpoint succeeds.
+    EscapeRun.CommitFinish();
+    Player->NotifyFeedback(TEXT("DRILL RESULT SAVED / RETURN WEST"),TEXT("select"));return true;
+}

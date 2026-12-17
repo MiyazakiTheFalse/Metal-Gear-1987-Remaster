@@ -1,5 +1,8 @@
 #pragma once
 #include "CoreMinimal.h"
+#include "MGDifficultyRules.h"
+#include "MGMissionRecordRules.h"
+#include "MGLocationIdentityRules.h"
 #include "GameFramework/Actor.h"
 #include "MGInventoryRules.h"
 #include "MGRescueRankRules.h"
@@ -12,6 +15,14 @@
 #include "MGTankRules.h"
 #include "MGB2EntryRules.h"
 #include "MGB2DrainageRules.h"
+#include "MGFireSectorRules.h"
+#include "MGLateContactRules.h"
+#include "MGBloodyBradRules.h"
+#include "MGDesertTwoRules.h"
+#include "MGFloodedRules.h"
+#include "MGCowardDuckRules.h"
+#include "MGTX55SurveyRules.h"
+#include "MGEscapeRehearsalRules.h"
 #include "MGGrayFoxMission.generated.h"
 
 class AStaticMeshActor;
@@ -23,6 +34,7 @@ class UPointLightComponent;
 class ACameraActor;
 class AMGMachinegunKid;
 class AMGHindD;
+class AMGFireTrooper;
 class AMGTank;
 class AMGRescuePrisoner;
 
@@ -52,9 +64,13 @@ public:
     FString GetRecentDialogue() const;
     // Optional 1995-era transceiver: dialogue is remake-authored, not original transcription.
     FString GetTransceiverDialogue(int32 Channel) const;
+    FString GetOptionalTransceiverAside(int32 Channel,const AMGPlayerCharacter* Player) const;
     bool HasIncomingTransceiverPrompt() const;
     FString GetMissionLogText() const;
+    TArray<FString> GetMissionRecordLines()const;
+    void RecordMissionEvent(MissionRecord::Event Event);
     FString GetPhaseText() const;
+    FString GetArrivalTitle() const;
     void RestartMission();
     void StartNewCampaign();
     bool ResolvePrisoner(AMGRescuePrisoner* Prisoner,AMGPlayerCharacter* Player,bool Harm);
@@ -64,6 +80,7 @@ public:
     unsigned GetRescueCount() const {return RescueRank::Count(Rescue.Rescued);}
     FString GetRescueStatusText() const;
     TArray<FString> GetRescueIntelLines() const;
+    TArray<FString> GetLateContactIntelLines() const;
     bool IsOpening() const {return bOpeningActive;}
     bool IsOpeningIntro() const {return bOpeningActive&&IntroRemaining>0.f;}
     uint32 GetOpeningProgress() const {return OpeningProgress;}
@@ -81,6 +98,20 @@ public:
     const B2Drain::Cycle& GetWorksCycle() const {return WorksCycle;}
     bool HasWorksMachine() const;
     FString WorksStatus() const;
+    FString ThermalStatus() const;
+    FString BradStatus() const;
+    bool IsBradActive() const {return BradCycle.Active;}
+    unsigned GetBradProgress() const {return BradProgress;}
+    unsigned GetDesertTwoProgress() const {return DesertTwoProgress;}
+    float GetFloodedAir() const {return float(FloodedBreath.Remaining);}
+    bool IsFloodedWet() const {return bFloodedWet;}
+    bool HandleDuckShot(AMGPlayerCharacter* Player,AActor* Contact);
+    FString DuckStatus() const;
+    FString TX55Status() const;
+    FString EscapeRehearsalStatus() const;
+    const EscapeRehearsal::Run& GetEscapePracticeRun()const{return EscapeRun;}
+    FString DuckAimHint(const AActor* Contact) const;
+    const AMGFireTrooper* GetFireTrooper() const;
     bool HasB2Admission()const{return bB2Admitted;}
     bool IsB2GateOpen()const{return B2Check.Open;}
     const AMGMachinegunKid* GetMachinegunKid() const;
@@ -88,10 +119,18 @@ public:
     uint32 GetAnnexProgress() const { return AnnexProgress; }
     const AMGShotmaker* GetAnnexBoss() const;
     bool IsAnnexBossActive() const;
+    // Presentation priority only; never changes combat, perception or progression.
+    bool HasEncounterPresentationPriority(const FVector& P) const;
 
 private:
     bool bOpeningCampaign=false,bOpeningActive=false,bOpeningRestored=false;
     bool bCheckpointReadOnly=false;
+    FString SaveSlot=TEXT("GrayFoxSliceV1");
+    Difficulty::Mode CampaignDifficulty=Difficulty::Mode::Normal;
+    MissionRecord::State Record;
+    LocationIdentity::Arrival LocationArrival;
+    LocationIdentity::Id ReadLocationIdentity(const FVector& P) const;
+    void TickLocationIdentity(float Dt,const AMGPlayerCharacter* Player);
     RescueRank::State Rescue;
     bool bUnwantedTransmitter=false;
     UPROPERTY(Transient) TArray<AMGRescuePrisoner*> RescuePrisoners;
@@ -106,6 +145,7 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* LoftBoxCache=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* OpeningSilencer=nullptr;
     bool bMercenariesDefeated=false;
+    float MercenarySaveRetryAt=0.f;
     UPROPERTY(Transient) TArray<class AMGGuardActor*> Mercenaries;
     void CreateMercenaryStore();
     void TickMercenaryStore(AMGPlayerCharacter* Player);
@@ -137,6 +177,8 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* YardShutter=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* ReturnDesk=nullptr;
     UPROPERTY(Transient) UPointLightComponent* ReturnLamp=nullptr;
+    UPROPERTY(Transient) UPointLightComponent* LowerLandingLamp=nullptr;
+    UPROPERTY(Transient) UPointLightComponent* UpperLandingLamp=nullptr;
     enum class EBellUse : uint8 { None, Call, Board, Ride, Busy, Release, Released, Yard, Card, Box };
     void CreateBellHouse();
     void RefreshBellHouse();
@@ -185,6 +227,21 @@ private:
     UPROPERTY(Transient) TArray<AStaticMeshActor*> TankTiles;
     UPROPERTY(Transient) AStaticMeshActor* TankSupply=nullptr;
     unsigned WorksProgress=0;
+    unsigned LateContacts=0;
+    UPROPERTY(Transient) AStaticMeshActor* InterviewNote=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* ScientistContact=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* EllenContact=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* EllenProxy=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* WestServiceLink=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* EastServiceLink=nullptr;
+    void CreateServiceLink(bool East);
+    bool TravelServiceLink(AMGPlayerCharacter* Player,bool East);
+    void CreateLateScientist();
+    void CreateLateEllen();
+    LateContact::Action FocusedLateContact(const AMGPlayerCharacter* Player) const;
+    FString LateContactPrompt(LateContact::Action Action) const;
+    bool InteractLateContact(AMGPlayerCharacter* Player,LateContact::Action Action);
+    FString LateContactSummary() const;
     B2Drain::Cycle WorksCycle;
     bool bSawWorksMachine=false;
     UPROPERTY(Transient) AStaticMeshActor* WorksMachine=nullptr;
@@ -198,6 +255,91 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* LowerCardBox=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* BasementDown=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* BasementUp=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* SecondUp=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* SecondDown=nullptr;
+    FireSector::Cycle ThermalCycle;
+    Brad::Pair BradCycle;
+    unsigned BradProgress=0;
+    UPROPERTY(Transient) AStaticMeshActor* BradConsole=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* BradReserve=nullptr;
+    UPROPERTY(Transient) TArray<AStaticMeshActor*> BradUnits;
+    UPROPERTY(Transient) TArray<AStaticMeshActor*> BradPads;
+    UPROPERTY(Transient) TArray<class UTextRenderComponent*> BradLabels;
+    void CreateBradArena();
+    void CreateDesertTwo();
+    void CreateFloodedSector();
+    void CreateDuckArena();
+    void CreateTX55Survey();
+    void CreateEscapeRehearsal();
+    void TickEscapeRehearsal(float Dt,AMGPlayerCharacter* Player);
+    bool EscapeRehearsalReady() const;
+    B2Drain::Use FocusedEscapeRehearsal(const AMGPlayerCharacter* Player) const;
+    bool InteractEscapeRehearsal(AMGPlayerCharacter* Player,B2Drain::Use Action);
+    unsigned EscapeRehearsalProgress=0;
+    EscapeRehearsal::Run EscapeRun;
+    UPROPERTY(Transient) AStaticMeshActor* EscapeStartStation=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* EscapeNorthStation=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* EscapeSouthStation=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* EscapeFinishStation=nullptr;
+    void TickTX55(float Dt,AMGPlayerCharacter* Player);
+    void RefreshTX55();
+    bool TX55Ready() const;
+    B2Drain::Use FocusedTX55(const AMGPlayerCharacter* Player) const;
+    bool InteractTX55(AMGPlayerCharacter* Player,B2Drain::Use Action);
+    unsigned TX55Progress=0;
+    TX55::Cycle TX55Cycle;
+    UPROPERTY(Transient) AStaticMeshActor* TX55Chart=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* TX55Core=nullptr;
+    UPROPERTY(Transient) TArray<AStaticMeshActor*> TX55Stations;
+    UPROPERTY(Transient) TArray<class UTextRenderComponent*> TX55Labels;
+    void TickDuck(float Dt,AMGPlayerCharacter* Player);
+    void RefreshDuck();
+    bool DuckReady() const;
+    B2Drain::Use FocusedDuck(const AMGPlayerCharacter* Player) const;
+    bool InteractDuck(AMGPlayerCharacter* Player,B2Drain::Use Action);
+    unsigned DuckProgress=0;
+    Duck::Trial DuckTrial;
+    UPROPERTY(Transient) AStaticMeshActor* DuckConsole=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* DuckReserve=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* DuckOpponent=nullptr;
+    UPROPERTY(Transient) TArray<AStaticMeshActor*> DuckHostages;
+    UPROPERTY(Transient) class UTextRenderComponent* DuckLabel=nullptr;
+    void TickFlooded(float Dt,AMGPlayerCharacter* Player);
+    bool FloodedReady() const;
+    B2Drain::Use FocusedFlooded(const AMGPlayerCharacter* Player) const;
+    bool InteractFlooded(AMGPlayerCharacter* Player,B2Drain::Use Action);
+    unsigned FloodedProgress=0;
+    Flooded::Breath FloodedBreath;
+    bool bFloodedWet=false;
+    UPROPERTY(Transient) AStaticMeshActor* FloodedGear=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* FloodedRefuge=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* FloodedExit=nullptr;
+    UPROPERTY(Transient) TArray<AStaticMeshActor*> FloodedPads;
+    UPROPERTY(Transient) TArray<class UTextRenderComponent*> FloodedLabels;
+    unsigned DesertTwoProgress=0;
+    UPROPERTY(Transient) AStaticMeshActor* SurveyCompassCache=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* SurveyNorthPost=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* SurveySouthPost=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* SurveyThresholdPost=nullptr;
+    B2Drain::Use FocusedDesertTwo(const AMGPlayerCharacter* Player) const;
+    bool InteractDesertTwo(AMGPlayerCharacter* Player,B2Drain::Use Action);
+    TArray<FString> DesertTwoNotes() const;
+    void TickBrad(float Dt,AMGPlayerCharacter* Player);
+    void RefreshBrad();
+    bool BradReady() const;
+    bool BradVisible(const AMGPlayerCharacter* Player,unsigned Unit) const;
+    bool InteractBrad(AMGPlayerCharacter* Player,bool Reserve);
+    bool TryBradContact(AMGPlayerCharacter* Player,AActor* Contact,bool Clear);
+    UPROPERTY(Transient) AStaticMeshActor* HeatVent=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* FireTrialConsole=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* FireReserveConsole=nullptr;
+    UPROPERTY(Transient) AMGFireTrooper* FireTrooperActor=nullptr;
+    UPROPERTY(Transient) TArray<AStaticMeshActor*> HeatPads;
+    UPROPERTY(Transient) TArray<class UTextRenderComponent*> HeatLabels;
+    bool ThermalReady() const;
+    void CreateThermalApproach();
+    void TickThermalApproach(float Dt,AMGPlayerCharacter* Player);
+    void RefreshThermalLabels();
     void CreateDrainage();
     void RefreshDrainage();
     void TickDrainage(float Dt,AMGPlayerCharacter* Player);
@@ -236,6 +378,7 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* LauncherCache=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* LauncherReserve=nullptr;
     bool bHindDefeated=false;
+    uint32 HindCredits=0;
     UPROPERTY(Transient) AMGHindD* Hind=nullptr;
     void CreateSpecialistStore();
     void RefreshSpecialistStore();

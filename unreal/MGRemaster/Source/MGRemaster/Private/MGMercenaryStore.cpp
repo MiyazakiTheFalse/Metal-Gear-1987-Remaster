@@ -1,5 +1,6 @@
 #include "MGGrayFoxMission.h"
 #include "MGMercenaryRules.h"
+#include "MGKeycardRules.h"
 #include "MGOpeningRules.h"
 #include "MGGuardActor.h"
 #include "MGPlayerCharacter.h"
@@ -57,7 +58,8 @@ void AMGGrayFoxMission::CreateMercenaryStore(){
     }
 }
 void AMGGrayFoxMission::TickMercenaryStore(AMGPlayerCharacter* Player){
-    if(bMercenariesDefeated||!Player||Player->GetHealth()<=0||!Opening::Gate2(OpeningProgress))return;
+    if(bMercenariesDefeated||bCheckpointReadOnly||!Player||Player->IsGameOver()||Player->GetHealth()<=0||!Opening::Gate2(OpeningProgress))return;
+    if(GetWorld()->GetTimeSeconds()<MercenarySaveRetryAt)return;
     unsigned Present=0,Down=0;
     for(int32 I=0;I<Mercenaries.Num()&&I<4;++I){
         if(!IsValid(Mercenaries[I]))continue;
@@ -65,7 +67,12 @@ void AMGGrayFoxMission::TickMercenaryStore(AMGPlayerCharacter* Player){
         if(Mercenaries[I]->IsIncapacitated())Down|=1u<<I;
     }
     if(!MercenaryStore::Cleared(Present,Down))return;
-    bMercenariesDefeated=true;
+    if(!Keycards::Commit(bMercenariesDefeated,true,[&]{return SaveOpening(Player);})){
+        MercenarySaveRetryAt=GetWorld()->GetTimeSeconds()+3.f;
+        Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / STORE NOT SECURED"),TEXT("denied"));return;
+    }
+    // Existing optional reward condition: all four down together. Secure only
+    // after successful save; a temporary defeat does not imply a kill.
+    for(auto* Guard:Mercenaries)if(IsValid(Guard))Guard->SecureForEncounter();
     Player->NotifyFeedback(bSilencerOwned?TEXT("TRAINING STORE / SECURED"):TEXT("TRAINING STORE SECURED / SILENCER AVAILABLE"),TEXT("rescue"));
-    if(!SaveOpening(Player))Player->NotifyFeedback(TEXT("CHECKPOINT WRITE FAILED"),TEXT("denied"));
 }

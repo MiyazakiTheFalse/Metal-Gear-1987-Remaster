@@ -9,8 +9,32 @@ from pathlib import Path
 RATE = 48000
 OUT = Path(__file__).resolve().parents[1] / "build" / "feedback_wav"
 CUES = {
+    # Original brief acquisition punctuation, separate from menu/denial/rescue.
+    "item_acquired": (.46, [(0,.12,390,470,.30),(.13,.12,510,570,.32),(.26,.17,690,710,.22)], .018),
+    "radio_incoming": (.52, [(0,.12,610,680,.42),(.19,.12,610,680,.40),(.36,.12,760,700,.28)], .025),
+    # Original 16-second title study: low pedal, restrained interval changes,
+    # a spare upper motif and deliberate silence at the loop seam.
+    "title_theme": (16., [
+        (.08,3.7,55,55,.25),(.16,3.45,82.41,82.41,.11),
+        (4.08,3.7,49,49,.25),(4.25,3.35,73.42,73.42,.11),
+        (8.08,3.7,55,55,.25),(8.25,3.35,87.31,87.31,.10),
+        (12.08,3.45,41.20,41.20,.25),(12.25,3.15,61.74,61.74,.12),
+        (1.10,.65,164.81,164.81,.13),(2.10,.85,146.83,146.83,.10),
+        (5.10,.65,155.56,155.56,.11),(6.10,.80,130.81,130.81,.10),
+        (9.10,.65,164.81,164.81,.13),(10.10,.9,174.61,174.61,.10),
+        (13.10,.85,123.47,123.47,.11),(14.20,.9,110,110,.08)
+    ], .015),
+    # Original sparse score accents; quiet gain is assigned in runtime.
+    "score_caution": (1.2, [(0,.66,112,108,.34),(.63,.48,156,148,.18)], .04),
+    "score_alert": (1.6, [(0,.36,89,92,.42),(.48,.38,114,108,.34),(.98,.48,89,79,.27)], .08),
+    "score_search": (1.45, [(0,.61,98,86,.32),(.74,.58,76,72,.19)], .05),
+    "score_relief": (1.35, [(0,.70,102,114,.27),(.55,.70,153,144,.19)], .025),
+    "step_metal": (.18, [(0,.10,260,160,.30),(0,.14,910,860,.22)], .48),
+    "step_wood": (.15, [(0,.10,190,100,.35)], .24),
+    "step_concrete": (.15, [(0,.09,125,70,.34)], .39),
     "water_splash": (.32, [(0,.15,220,90,.12),(.04,.22,720,310,.09)], .85),
     "water_soft": (.21, [(0,.12,150,65,.10)], .62),
+    "game_over": (.95, [(0,.42,240,148,.30),(.34,.52,115,78,.36)], .12),
     "denied": (.20, [(0,.18,380,230,.65)], .02),
     "select": (.19, [(0,.15,440,660,.5)], .015),
     "menu": (.10, [(0,.08,520,600,.35)], .015),
@@ -82,11 +106,12 @@ def tone(t, start, length, low, high, weight):
     release = min(1., (length-u) / .055)
     phase = 2*math.pi*(low*u + (high-low)*u*u/(2*length))
     return weight*attack*release*(.78*math.sin(phase)+.15*math.sin(2*phase)+.07*math.sin(3*phase))
-def build(names=None):
+def build(names=None, output=None):
+    output = OUT if output is None else Path(output)
     selected = list(CUES) if names is None else names
     if len(set(selected)) != len(selected) or not set(selected) <= CUES.keys():
         raise ValueError("Unknown or duplicate feedback cue")
-    OUT.mkdir(parents=True, exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
     for name in selected:
         duration, tones, noise = CUES[name]
         rng = random.Random(name)
@@ -99,7 +124,7 @@ def build(names=None):
             env = min(1.,t/.006)*max(0.,1-t/duration)**1.7
             signal.append(sum(tone(t,*spec) for spec in tones) + noise*env*(raw-previous))
         peak = max(1e-8, max(abs(v) for v in signal))
-        with wave.open(str(OUT/(name+".wav")), "wb") as w:
+        with wave.open(str(output/(name+".wav")), "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)
             w.writeframes(struct.pack("<"+"h"*len(signal), *(round(v/peak*24500) for v in signal)))
         print(name, len(signal), "samples")

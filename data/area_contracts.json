@@ -1876,7 +1876,9 @@
       "id": "upper.roof_store",
       "stage": "Victory reward",
       "beat_ids": [
-        "upper.parachute"
+        "upper.parachute",
+        "b1.ellen_contact",
+        "late.service_link"
       ],
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "source_checked",
@@ -1891,7 +1893,8 @@
       "topology": {
         "adjacency": [
           "upper.barracks",
-          "upper.roof_deck"
+          "upper.roof_deck",
+          "b2.second_floor"
         ],
         "gates": [
           "Barracks victory before store and deck; no parachute bridge lock"
@@ -1901,7 +1904,9 @@
           "Inspect deck",
           "Return west",
           "Refill specialist charges before future encounter",
-          "Collect launcher and replenish specialist stock before aircraft encounter"
+          "Collect launcher and replenish specialist stock before aircraft encounter",
+          "After Card 6 and request, return to the protected contact on south side; no rank or equipment award",
+          "Use optional service link after B1 local release; ordinary route remains available"
         ],
         "camera_clearance": "UE capsule, both shoulders and line trace required"
       },
@@ -1953,12 +1958,24 @@
         "No duplicate pickups",
         "Legacy and invalid provenance restore no specialist stock",
         "Capped refill; rejected contact, blocked aim and failed save retain charges",
-        "Existing parachute cache and main corridor remain accessible"
+        "Existing parachute cache and main corridor remain accessible",
+        "Optional contact is local, repeatable and does not change existing route",
+        "Both station approaches and landings clear with conservative capsule margin",
+        "No access before contact release and local unlock; no Card 6 bypass",
+        "Both directions; blocked landing or failed checkpoint rolls back position and both location flags",
+        "Reload exact earned landing; no rank, stock or story reward; original path remains available"
       ],
       "test_evidence": [
         "tools/test_roof_rules.cpp",
         "tools/test_opening_upper.cpp",
-        "tools/test_j2me_rooms.py"
+        "tools/test_j2me_rooms.py",
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/MADNAR_ELLEN_CONTACTS.md",
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "tools/validate_campaign_balance.py",
+        "docs/B1_B2_SERVICE_LINK.md"
       ]
     },
     {
@@ -3798,7 +3815,8 @@
           "b2.drainage",
           "b2.weighbridge",
           "b2.roof_loop",
-          "b2.lower_lobby"
+          "b2.lower_lobby",
+          "b2.second_floor"
         ],
         "gates": [
           "Staggered drain walk, independent of the dozer",
@@ -4115,7 +4133,8 @@
       "topology": {
         "adjacency": [
           "b2.north_lift",
-          "b2.pump_hall"
+          "b2.pump_hall",
+          "b2.second_floor"
         ],
         "gates": [
           "Admission and the exact card recovered at the roof locker"
@@ -4416,7 +4435,8 @@
       "id": "b2.contact_room",
       "stage": "B2 basement interview room",
       "beat_ids": [
-        "b2.pump_hall"
+        "b2.pump_hall",
+        "b2.interview_note"
       ],
       "provenance": "remake_adaptation_pending_j2me",
       "verification_status": "unverified",
@@ -4438,7 +4458,8 @@
         ],
         "choices": [
           "Return to the pump hall",
-          "Exit into records"
+          "Exit into records",
+          "Inspect the desk for an optional factual note; neither exit changes"
         ],
         "camera_clearance": "Both shoulders and native collision pending"
       },
@@ -4483,12 +4504,728 @@
       "tests": [
         "Leave via the records doorway",
         "Leave via the east opening",
-        "Check no encounter or radio fact fires"
+        "Check no encounter or radio fact fires",
+        "Optional contact is local, repeatable and does not change existing route"
       ],
       "test_evidence": [
         "tools/test_b2_drainage.cpp",
         "tools/test_j2me_rooms.py",
-        "docs/B2_DRAINAGE.md"
+        "docs/B2_DRAINAGE.md",
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/MADNAR_ELLEN_CONTACTS.md"
+      ]
+    },
+    {
+      "id": "b2.second_floor",
+      "stage": "B2 second-floor east service wing",
+      "beat_ids": [
+        "b2.second_lift",
+        "b2.scientist_contact",
+        "late.service_link"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "unverified",
+      "implementation_status": "source_prototype",
+      "constraints": "Provisional remake layout. Source candidate 9/27 remains reserved; no boss or scientist event bound. See B2_SECOND_FLOOR.md and FIRE_THERMAL_APPROACH.md.",
+      "arrival": {
+        "entry": "1F Card 06 reader (39100, 620) to 2F (42500, 0, 289)",
+        "safe_observation": "West lift lobby with clear space and signs",
+        "first_goal": "Survey the east security wing",
+        "landmark": "Return lift south of arrivals"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.lower_lobby",
+          "b2.north_lift",
+          "b2.thermal_approach",
+          "upper.roof_store"
+        ],
+        "gates": [
+          "Exact earned Card 6, manual lift, destination clearance and durable save"
+        ],
+        "choices": [
+          "Take north or south service walk",
+          "Return to 1F without further action",
+          "Speak to provisional scientist in quiet north-east alcove; return via existing lift",
+          "Use optional service link after B1 local release; ordinary route remains available"
+        ],
+        "camera_clearance": "UE both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Card 06 sign at the lower lobby",
+        "reveal": "Lit service walks around solid plant island",
+        "spatial_readability": "Both paths meet at thermal service approach; signed return lift"
+      },
+      "audio": {
+        "sources": [
+          "Interaction feedback"
+        ],
+        "occlusion": "UE mix pending",
+        "non_audio_equivalent": "Phase text, map and prompts"
+      },
+      "risk": {
+        "safe_points": [
+          "Lift lobby",
+          "Either side of the service island"
+        ],
+        "exposure_windows": [
+          "No forced timed input"
+        ],
+        "pressure": "Exploration; optional thermal rehearsal to east, no Fire Trooper actor."
+      },
+      "timing": {
+        "trigger": "Manual E/X at signed lift station",
+        "hint_policy": "Optional paired Codec",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Text, silhouettes and labelled stations",
+        "control_plan": "Move and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Failed checkpoint",
+          "Blocked destination"
+        ],
+        "recovery": "Return lift to 1F junction; failed move or save restores original floor"
+      },
+      "tests": [
+        "Both branches in both directions",
+        "No Card 6, wrong floor, corrupt flags, blocked destination and failed save",
+        "Reload at second-floor arrival and use return lift",
+        "Optional contact is local, repeatable and does not change existing route",
+        "Both station approaches and landings clear with conservative capsule margin",
+        "No access before contact release and local unlock; no Card 6 bypass",
+        "Both directions; blocked landing or failed checkpoint rolls back position and both location flags",
+        "Reload exact earned landing; no rank, stock or story reward; original path remains available"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "docs/B2_SECOND_FLOOR.md",
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/MADNAR_ELLEN_CONTACTS.md",
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "tools/validate_campaign_balance.py",
+        "docs/B1_B2_SERVICE_LINK.md"
+      ]
+    },
+    {
+      "id": "b2.thermal_approach",
+      "stage": "B2 2F thermal service approach",
+      "beat_ids": [
+        "b2.thermal_cycle",
+        "b2.fire_trial"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "verification_status": "source_checked",
+      "implementation_status": "source_prototype",
+      "constraints": "Optional original-extension thermal rehearsal and manually activated boss proxy; no verified mandatory source event. Thermal cycle remains confined to X < 48200; paired pressure cannot overlap.",
+      "arrival": {
+        "entry": "East of the previous 2F endpoint at X 45800",
+        "safe_observation": "West vestibule and continuous safe north/south edges",
+        "first_goal": "Read warning labels and choose a route, or redirect next sector",
+        "landmark": "Vent station and paired labelled floor sectors"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.second_floor",
+          "b2.paired_security"
+        ],
+        "gates": [
+          "Existing Card 6 floor access only"
+        ],
+        "choices": [
+          "Use north or south continuous safe edge",
+          "Wait and cross a cooling/clear sector",
+          "Redirect the next cycle once from safe vent",
+          "Return west without interacting",
+          "Activate optional Fire Trooper trial, or ignore it; return without victory"
+        ],
+        "camera_clearance": "UE both shoulders and sign readability pending"
+      },
+      "visual": {
+        "forewarning": "Persistent north/south boundary pads and text labels",
+        "reveal": "Warning, hot, cooling and clear text; safe edges independent of colour",
+        "spatial_readability": "Central barrier, dry east refuge and narrow central passage into separate optional paired security area"
+      },
+      "audio": {
+        "sources": [
+          "Existing selection/denied cues at vent",
+          "Ambient sound pass pending"
+        ],
+        "occlusion": "Native mix pending",
+        "non_audio_equivalent": "World signs and floor-local HUD status"
+      },
+      "risk": {
+        "safe_points": [
+          "West vestibule",
+          "North and south outer edges",
+          "East refuge"
+        ],
+        "exposure_windows": [
+          "Only active sector and continuous contact over 0.75s can harm"
+        ],
+        "pressure": "Optional sectors and explicitly activated target with no additional attack damage; safe edges always available."
+      },
+      "timing": {
+        "trigger": "Valid 2F local approach with both labelled pads available",
+        "hint_policy": "Optional world signs and HUD",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Distinct phase words and safe-edge signage",
+        "control_plan": "Normal movement and existing E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Death/reload",
+          "Missing visual actor",
+          "Invalid timing input"
+        ],
+        "recovery": "Reset to clear on leaving or reload; always return by both dry edges"
+      },
+      "tests": [
+        "Flood both edge routes excluding both sectors and console",
+        "30/60/120 Hz, warning, cooldown, exposure reset, one redirect per cycle",
+        "Missing visual cue fails safe; native camera, damage and controller validation pending",
+        "Both flank approaches with trial console, reserve and actor collision",
+        "Retreat/resume; both sector credit orders; no duplicate credit or campaign award"
+      ],
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "docs/FIRE_THERMAL_APPROACH.md",
+        "tools/test_fire_trooper.cpp",
+        "docs/FIRE_TROOPER_TRIAL.md"
+      ]
+    },
+    {
+      "id": "b2.paired_security",
+      "stage": "B2 2F paired security wing",
+      "beat_ids": [
+        "b2.brad_trial"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "constraints": "Optional authored trial, not verified original boss room; no canonical Card 7 or source weapon claim. Pressure ends at X 52000.",
+      "arrival": {
+        "entry": "East of thermal refuge, X 48200",
+        "safe_observation": "West pocket with signed trial and specialist stations",
+        "first_goal": "Survey the two marked lanes or activate paired trial",
+        "landmark": "Two mirrored unit stations and central machine divider"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.thermal_approach",
+          "desert2.survey"
+        ],
+        "gates": [
+          "Existing Card 6 access; no extra progression gate"
+        ],
+        "choices": [
+          "Take either dry edge and return",
+          "Recover/refill existing specialist tool outside active trial",
+          "Manually activate, retreat or resume independent credits",
+          "Continue to optional Desert II survey without trial victory"
+        ],
+        "camera_clearance": "Native both shoulders and traces pending"
+      },
+      "visual": {
+        "forewarning": "Separate N/S labels and marked lane boundaries",
+        "reveal": "One lead signals then pressures, opposite unit exposes panel on exchange",
+        "spatial_readability": "Opaque central divider, continuous outer edges, dry rear observation space"
+      },
+      "audio": {
+        "sources": [
+          "Existing selection, impact and denial cues"
+        ],
+        "occlusion": "Native mix and bespoke machine effects pending",
+        "non_audio_equivalent": "Lane and actor state labels, independent HUD credits"
+      },
+      "risk": {
+        "safe_points": [
+          "West reserve",
+          "Both dry edges",
+          "Rear refuge"
+        ],
+        "exposure_windows": [
+          "Only current lead's active marked lane with continuous visible contact"
+        ],
+        "pressure": "No overlapping attack; retreat clears both live actors, earned credits persist"
+      },
+      "timing": {
+        "trigger": "Manual E/X trial with usable existing specialist stock",
+        "hint_policy": "Optional HUD and signs",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Phase and unit names in words",
+        "control_plan": "Normal movement, E/X, established specialist aim contact"
+      },
+      "failure": {
+        "interrupts": [
+          "Missing presentation actor",
+          "Retreat",
+          "Death/reload",
+          "Blocked contact",
+          "Save failure"
+        ],
+        "recovery": "Leave west to reset pressure; return with stock; failed transaction restores stock and credit"
+      },
+      "tests": [
+        "Both dry edges and both station approaches with actor and sector clearance",
+        "Independent two-credit unit states; partner exchange and survivor phase; wrong-floor/blocked-contact rejection",
+        "30/60/120 Hz, no contact damage without active visible marked lane",
+        "Durable specialist stock and credit rollback; retreat and reload; completed units never reappear",
+        "No mandatory gate, Card 7, rank, or source-story award; native camera, animation and input pending"
+      ],
+      "test_evidence": [
+        "tools/test_bloody_brad.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/BLOODY_BRAD_PAIR.md"
+      ]
+    },
+    {
+      "id": "desert2.survey",
+      "stage": "Desert II provisional survey / B3 threshold",
+      "beat_ids": [
+        "desert2.navigation"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "constraints": "Compressed 2F-height prototype, not original geography. No poison, canonical order, oxygen or mandatory access gate. Survey locality ends at X 58800.",
+      "arrival": {
+        "entry": "East of paired security at X 52000",
+        "safe_observation": "Western equipment pocket",
+        "first_goal": "Read landmark routes; optional compass",
+        "landmark": "Central ridge and distinct north silhouettes/south posts"
+      },
+      "topology": {
+        "adjacency": [
+          "b2.paired_security",
+          "b3.flooded_service"
+        ],
+        "gates": [
+          "Existing Card 6 floor access only"
+        ],
+        "choices": [
+          "North ridge",
+          "South service posts",
+          "Inspect either marker or threshold",
+          "Return west with or without compass",
+          "Continue east into optional flooded service wing, or return west"
+        ],
+        "camera_clearance": "Both shoulders and landscape scale pending UE"
+      },
+      "visual": {
+        "forewarning": "Signs before route choice",
+        "reveal": "Old mast marked out of service; both routes converge east",
+        "spatial_readability": "Solid central island, alternate lane landmarks and signed threshold"
+      },
+      "audio": {
+        "sources": [
+          "Existing selection and denial cues"
+        ],
+        "occlusion": "Native mix and wind ambience pending",
+        "non_audio_equivalent": "Signs, notes and compass text"
+      },
+      "risk": {
+        "safe_points": [
+          "West supply pocket",
+          "Both route edges",
+          "Building 3 threshold"
+        ],
+        "exposure_windows": [
+          "No new damage in this prototype"
+        ],
+        "pressure": "Navigation choice only; earlier trials independent"
+      },
+      "timing": {
+        "trigger": "Physical local entry and optional E/X",
+        "hint_policy": "Optional compass and manual radio",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Signs, shapes and bearing words",
+        "control_plan": "Existing item selector, movement and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Missing marker",
+          "Failed save",
+          "Wrong floor",
+          "Retreat"
+        ],
+        "recovery": "Return west without any gear; failed write leaves item or note unchanged"
+      },
+      "tests": [
+        "Independent north and south route floods with earlier sectors excluded",
+        "Compass bearing wraparound, optional ownership, invalid save and rollback",
+        "Threshold reachable without compass, radio or optional trial victory",
+        "Actual landscape, sightlines, controller and native test pending"
+      ],
+      "test_evidence": [
+        "tools/test_desert_two.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/DESERT_II_SURVEY.md"
+      ]
+    },
+    {
+      "id": "b3.flooded_service",
+      "stage": "B3 flooded service approach",
+      "beat_ids": [
+        "b3.flooded_crossing"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "constraints": "Flat-floor traversal rehearsal, not finished underwater locomotion or confirmed original topology. No mandatory gear, hostage, card or story award.",
+      "arrival": {
+        "entry": "East of B3 survey threshold at X 58800",
+        "safe_observation": "Dry equipment pocket before both marked crossings",
+        "first_goal": "Choose short training crossing or dry edge; obtain optional air kit",
+        "landmark": "Two marked wet rectangles separated by dry checkpoint refuge"
+      },
+      "topology": {
+        "adjacency": [
+          "desert2.survey",
+          "b3.detention_trial"
+        ],
+        "gates": [
+          "Existing Card 6 access only"
+        ],
+        "choices": [
+          "Short crossing with ordinary air",
+          "Equip air kit for long crossing",
+          "Either continuous dry outer edge",
+          "Return and refill at any dry spot",
+          "Continue east into optional dry detention trial or return west"
+        ],
+        "camera_clearance": "Native water/camera test pending"
+      },
+      "visual": {
+        "forewarning": "Signed wet boundaries and visible dry edges",
+        "reveal": "Air HUD and low-air warning; dry refuge before long crossing",
+        "spatial_readability": "Separated short and long wet rectangles; no submerged checkpoint"
+      },
+      "audio": {
+        "sources": [
+          "Existing local selection, denial and damage cues"
+        ],
+        "occlusion": "Water audio and native mix pending",
+        "non_audio_equivalent": "Boundary signs and air bar with text"
+      },
+      "risk": {
+        "safe_points": [
+          "West equipment pocket",
+          "Both dry edges",
+          "Intermediate refuge",
+          "East vestibule"
+        ],
+        "exposure_windows": [
+          "Continuous wet occupancy reduces air; damage only after exhaustion"
+        ],
+        "pressure": "No combat, current or mandatory water exposure"
+      },
+      "timing": {
+        "trigger": "Valid local floor and visible markers; wet occupancy",
+        "hint_policy": "Optional equipment; descriptive air HUD",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Wet/dry and low-air text with meter",
+        "control_plan": "Existing movement, item selector and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Retreat",
+          "Wrong floor",
+          "Missing marker",
+          "Failed checkpoint",
+          "Death/reload"
+        ],
+        "recovery": "Air refills on dry ground; earned safe dry positions restore; otherwise existing lift anchor"
+      },
+      "tests": [
+        "Both dry edges independently passable without kit, including return to B2",
+        "Minimum prototype walking speed: 800 cm crossing with base air; 1800 cm crossing with equipped kit",
+        "30/60/120 Hz depletion, damage cadence, nonfinite time, dry refill and no refill from changing item",
+        "Failed gear/notes checkpoint rollback, invalid state, wrong floor and earned dry-only restore",
+        "Native water presentation, actual movement, controls and both shoulders pending"
+      ],
+      "test_evidence": [
+        "tools/test_flooded.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/FLOODED_SECTOR.md"
+      ]
+    },
+    {
+      "id": "b3.detention_trial",
+      "stage": "B3 dry detention approach",
+      "beat_ids": [
+        "b3.duck_trial",
+        "b3.duck_release"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "constraints": "Optional two-contact authored rehearsal, not verified original roster or encounter; no canonical rank, card or escape intel.",
+      "arrival": {
+        "entry": "Dry passage east of flooded service at X 64800",
+        "safe_observation": "West start station and reserve",
+        "first_goal": "Identify protected contacts and wait for exposure",
+        "landmark": "Two labelled contacts and mirrored side positions"
+      },
+      "topology": {
+        "adjacency": [
+          "b3.flooded_service",
+          "b3.tx55_survey"
+        ],
+        "gates": [
+          "Existing Card 6 access only"
+        ],
+        "choices": [
+          "North/south observation or central approach",
+          "Wait for clear exposed contact",
+          "Ignore, retreat or retry",
+          "Release each contact independently",
+          "Continue east without trial victory"
+        ],
+        "camera_clearance": "Native both shoulders pending"
+      },
+      "visual": {
+        "forewarning": "Protected-contact labels and actual aim warning",
+        "reveal": "Alternating side exposure and live progress text",
+        "spatial_readability": "Central cover island and distinct lateral approaches"
+      },
+      "audio": {
+        "sources": [
+          "Existing selection, impact, denial and rescue cues"
+        ],
+        "occlusion": "Native mix pending",
+        "non_audio_equivalent": "HUD and labels"
+      },
+      "risk": {
+        "safe_points": [
+          "West observation pocket",
+          "Both side approaches",
+          "Dry return"
+        ],
+        "exposure_windows": [
+          "Clear exposed opponent contact only"
+        ],
+        "pressure": "Optional restraint; protected hit fails current attempt only"
+      },
+      "timing": {
+        "trigger": "Manual start",
+        "hint_policy": "Visible labels and status",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Contact and phase text",
+        "control_plan": "Existing aim, fire and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Protected contact hit",
+          "Retreat",
+          "Failed save",
+          "Reload"
+        ],
+        "recovery": "Retry at west station; no permanent harm; durable clean result"
+      },
+      "tests": [
+        "Both dry approach lanes, reserve, contact stations and retreat remain reachable",
+        "Covered and exposed phases; actual muzzle contact determines target; wrong floor and blocked contact reject",
+        "Protected-contact hit fails only optional attempt; retry and retreat reset transient state",
+        "Clean victory and independent release checkpoint writes roll back on failure; no canonical reward",
+        "Native traces, both shoulders and controller pending"
+      ],
+      "test_evidence": [
+        "tools/test_coward_duck.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/COWARD_DUCK_TRIAL.md"
+      ]
+    },
+    {
+      "id": "b3.tx55_survey",
+      "stage": "B3 stationary machine observation",
+      "beat_ids": [
+        "b3.tx55_observation"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "constraints": "Optional fictional display survey, not canonical sabotage or source sequence.",
+      "arrival": {
+        "entry": "East of detention at X 68600",
+        "safe_observation": "West chart and refuge",
+        "first_goal": "Observe the machine and read chart",
+        "landmark": "Large stationary sculpture"
+      },
+      "topology": {
+        "adjacency": [
+          "b3.detention_trial",
+          "b3.escape_practice"
+        ],
+        "gates": [
+          "Existing Card 6 access only"
+        ],
+        "choices": [
+          "Either side of central island",
+          "Read chart and record displays in any order",
+          "Ignore and return",
+          "Continue east into optional timed practice without survey completion"
+        ],
+        "camera_clearance": "Native pending"
+      },
+      "visual": {
+        "forewarning": "Observation-only signs",
+        "reveal": "Machine scale and three display labels",
+        "spatial_readability": "Central island and continuous sides"
+      },
+      "audio": {
+        "sources": [
+          "Existing selection and denial"
+        ],
+        "occlusion": "Native mix pending",
+        "non_audio_equivalent": "Text and progress"
+      },
+      "risk": {
+        "safe_points": [
+          "West refuge",
+          "Both side routes"
+        ],
+        "exposure_windows": [
+          "Display cycles, no damage"
+        ],
+        "pressure": "No damage or clock"
+      },
+      "timing": {
+        "trigger": "Local display cycle and E/X",
+        "hint_policy": "Repeatable chart and journal",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Symbol names in words",
+        "control_plan": "Movement and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Wrong display",
+          "Failed save",
+          "Retreat"
+        ],
+        "recovery": "Retry without spending stock"
+      },
+      "tests": [
+        "Both side approaches and safe return west",
+        "All six station orders, missing chart, wrong display, locality, calm and repeat rejection",
+        "Checkpoint rollback and phase reset; no sabotage, timer or card reward",
+        "Native camera, labels and source playback pending"
+      ],
+      "test_evidence": [
+        "tools/test_tx55_survey.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/TX55_OBSERVATION.md"
+      ]
+    },
+    {
+      "id": "b3.escape_practice",
+      "stage": "B3 optional escape rehearsal",
+      "beat_ids": [
+        "b3.escape_practice"
+      ],
+      "provenance": "remake_adaptation_pending_j2me",
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "constraints": "Optional authored rehearsal only; no real story event, sabotage, betrayal or countdown trigger.",
+      "arrival": {
+        "entry": "East of TX-55 observation at X 73000",
+        "safe_observation": "West start and retry pocket",
+        "first_goal": "Choose either signed route",
+        "landmark": "Central island and two route markers"
+      },
+      "topology": {
+        "adjacency": [
+          "b3.tx55_survey"
+        ],
+        "gates": [
+          "Existing Card 6 access only"
+        ],
+        "choices": [
+          "North or south marker",
+          "Finish east",
+          "Ignore or abandon by returning west"
+        ],
+        "camera_clearance": "Native pending"
+      },
+      "visual": {
+        "forewarning": "Practice-only signs and explicit start",
+        "reveal": "Numeric time and local marker confirmation",
+        "spatial_readability": "Two routes around island, staggered obstacles beyond"
+      },
+      "audio": {
+        "sources": [
+          "Existing select and denial"
+        ],
+        "occlusion": "Native mix pending",
+        "non_audio_equivalent": "Countdown text and result"
+      },
+      "risk": {
+        "safe_points": [
+          "West start",
+          "Both routes",
+          "East finish"
+        ],
+        "exposure_windows": [
+          "Optional timed attempt"
+        ],
+        "pressure": "Expiry ends attempt only; no damage or lost progress"
+      },
+      "timing": {
+        "trigger": "Explicit start after durable checkpoint",
+        "hint_policy": "Signs and numeric HUD; in-game panels pause",
+        "lock_seconds": 0
+      },
+      "accessibility": {
+        "color_independent": true,
+        "caption_plan": "Countdown and route status in text",
+        "control_plan": "Existing movement and E/X"
+      },
+      "failure": {
+        "interrupts": [
+          "Timeout",
+          "Retreat",
+          "Failed save",
+          "Reload"
+        ],
+        "recovery": "Retry from west; no active timer on reload"
+      },
+      "tests": [
+        "Both independent signed routes, safe start, finish and return",
+        "100-second gameplay budget, pause, invalid time, expiry and retreat at 30/60/120 Hz",
+        "Finish requires active clock and at least one local marker; failed checkpoint retains retry",
+        "Reload never starts a live clock; previous optional completion retained",
+        "No canonical betrayal, sabotage, final duel, escape or ending; native timing and source playback pending"
+      ],
+      "test_evidence": [
+        "tools/test_escape_rehearsal.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/ESCAPE_REHEARSAL.md"
       ]
     }
   ]

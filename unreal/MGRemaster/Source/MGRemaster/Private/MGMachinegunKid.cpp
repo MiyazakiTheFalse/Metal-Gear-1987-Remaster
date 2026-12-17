@@ -25,7 +25,7 @@ AMGMachinegunKid::AMGMachinegunKid(){
     if(Mesh.Succeeded())Body->SetStaticMesh(Mesh.Object);
 }
 void AMGMachinegunKid::BeginPlay(){
-    Super::BeginPlay();MGFoundry::DressRunner(Body);
+    Super::BeginPlay();MGFoundry::DressBoss(Body,true);
 }
 bool AMGMachinegunKid::Visible(const AMGPlayerCharacter* Player)const{
     if(!Player||!GetWorld())return false;
@@ -43,10 +43,11 @@ void AMGMachinegunKid::Tick(float Dt){
     Super::Tick(Dt);
     if(Fight.Done()||!GetWorld()||Dt<=0)return;
     auto* Player=Cast<AMGPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(this,0));
-    if(!Player||Player->GetHealth()<=0)return;
+    if(!Player||Player->GetHealth()<=0){Recognition.Finish();return;}
     const auto At=Player->GetActorLocation();
     bEngaged=FMath::Abs(At.Z-GetActorLocation().Z)<110.&&UpperWing::Engaged(bEngaged,At.X,At.Y);
     BossRoster::Input In;In.Engaged=bEngaged;In.Observed=Visible(Player);
+    Recognition.Step(Dt,bEngaged,In.Observed,true);
     // Fixed authored room, reversible west threshold, multiple cover lanes.
     In.SafeRoute=true;In.ExposureClear=In.Observed;
     using BossRoster::Phase;
@@ -98,9 +99,10 @@ float AMGMachinegunKid::TakeDamage(float Amount,const FDamageEvent& Event,AContr
         Player->NotifyFeedback(TEXT("WAIT FOR HIS RELOAD"),TEXT("denied"));return 0;
     }
     if(Fight.Done()){
+        Recognition.Finish();
         Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        Body->SetRelativeRotation(FRotator(0,0,80));Cue(TEXT("kid_defeat"));
-        Player->NotifyFeedback(TEXT("MACHINEGUN KID DEFEATED"),TEXT("rescue"));
+        Body->SetRelativeRotation(FRotator(65,0,-30));Cue(TEXT("kid_defeat"));
+        Player->NotifyFeedback(TEXT("MACHINEGUN KID DOWN / SECURING EXIT"),NAME_None);
     }else Player->NotifyFeedback(TEXT("CLEAN HIT / BACK TO COVER"),TEXT("impact"));
     return Super::TakeDamage(Amount,Event,Instigator,Causer);
 }

@@ -94,3 +94,7 @@ The 25 object records of types 87–90 have distinct fourth-byte indices 0 throu
 | 10/29 | 90 · 25 | 140 | False meeting beside the Card 6 room |
 
 Index 24 is absent, so message 139 may be a conditional reply. Test the same scientist after the rescue. The two type 90 records are especially important. Only 10/29 has script 14, mode 1, guard 76. Its two links go to 10/5 and 10/28. The [reserved room](B2_DRAINAGE.md#basement-and-antenna) keeps both routes. The exact player action and consequence still need verification.
+
+## Late progression evidence pass
+
+The [source-fidelity pass](SOURCE_FIDELITY_PASS.md) consolidates eleven playback cases from the existing room and scene audit. `python tools/trace_source_fidelity.py <private-archive>` extracts candidate numbered-card rooms and checks recorded static actor, script, contact, radio and path metadata against the exact edition. It writes only private metadata and a blank observation worksheet into ignored `content/source_fidelity/`. A match does not establish actual event order, rewards or gates. The current session did not have the archive; no new source facts are claimed.

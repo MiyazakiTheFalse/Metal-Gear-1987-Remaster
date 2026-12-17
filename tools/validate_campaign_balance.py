@@ -6,12 +6,12 @@ def load(name):
     return json.loads((ROOT/"data"/name).read_text(encoding="utf-8"))
 def valid_service(s):
     return (not s&~1 or s&2) and (not s&16 or s&8) and (not s&32 or s&1) and (not s&128 or s&52) and (not s&64 or s&128)
-def allows(rule,m,s,a,crew,u=0,roof=0,b2=0):
-    return all((v & rule.get(k,0))==rule.get(k,0) for k,v in (("mission",m),("service",s),("annex",a),("upper",u),("roof",roof),("b2",b2))) and (not rule.get("crew") or crew)
-def reach(p,start,m,s,a,crew,u=0,roof=0,b2=0):
+def allows(rule,m,s,a,crew,u=0,roof=0,b2=0,late=0):
+    return all((v & rule.get(k,0))==rule.get(k,0) for k,v in (("mission",m),("service",s),("annex",a),("upper",u),("roof",roof),("b2",b2),("late",late))) and (not rule.get("crew") or crew)
+def reach(p,start,m,s,a,crew,u=0,roof=0,b2=0,late=0):
     seen={start}
     while True:
-        expanded=seen|{e["to"] for e in p["edges"] if e["from"] in seen and any(allows(r,m,s,a,crew,u,roof,b2) for r in e["any"])}
+        expanded=seen|{e["to"] for e in p["edges"] if e["from"] in seen and any(allows(r,m,s,a,crew,u,roof,b2,late) for r in e["any"])}
         if expanded==seen:return seen
         seen=expanded
 def validate():
@@ -32,7 +32,8 @@ def validate():
     assert len(p["edges"])==len({e["id"] for e in p["edges"]})
     # Only the roof and basement lift circuits are directional. All other portal links must still be symmetric.
     lifts={("b2.north_lift","b2.roof_loop"),("b2.south_lift","b2.north_lift"),
-           ("b2.lower_lobby","b2.pump_hall"),("b2.pump_hall","b2.north_lift")}
+           ("b2.lower_lobby","b2.pump_hall"),("b2.pump_hall","b2.north_lift"),
+           ("b2.lower_lobby","b2.second_floor"),("b2.second_floor","b2.north_lift")}
     assert {(e["from"],e["to"]) for e in p["edges"]
             if e["kind"]=="lift" and e["from"].startswith("b2.")}==lifts
     for e in p["edges"]:
@@ -87,24 +88,31 @@ def validate():
     # Admission permits both works paths. A held machine never gates the lift or card.
     works={"b2.drainage","b2.weighbridge","b2.north_lift","b2.roof_loop","b2.south_lift","b2.card5_store","b2.radio_recess"}
     lower={"b2.lower_lobby","b2.pump_hall","b2.records","b2.contact_room"}
-    for flags in range(4):
+    second={"b2.second_floor","b2.thermal_approach","b2.paired_security","desert2.survey","b3.flooded_service","b3.detention_trial","b3.tx55_survey","b3.escape_practice"}
+    for flags in (0,1,3,7):
         def explore(graph,origin):
             return reach(graph,origin,63,255,63,False,24,10,flags)
         seen=explore(p,"b2.personnel_approach")
         assert (works & seen)==(works if flags&1 else set())
-        assert (seen & lower)==(lower if flags==3 else set())
+        assert (seen & lower)==(lower if flags&3==3 else set())
+        assert (seen & second)==(second if flags==7 else set())
         if flags&1:
-            for name in works | (lower if flags==3 else set()):
+            for name in works | (lower if flags&3==3 else set()) | (second if flags==7 else set()):
                 assert "b2.receiving" in explore(p,name)
-            if flags==3:
+            if flags&3==3:
                 # Optional branches must never block travel.
                 for optional in ("b2.radio_recess","b2.records","b2.contact_room"):
                     cut=dict(p,edges=[e for e in p["edges"] if optional not in (e["from"],e["to"])])
                     assert "b2.pump_hall" in explore(cut,"b2.receiving")
                     assert "b2.receiving" in explore(cut,"b2.pump_hall")
+            if flags==7:
+                cut=dict(p,edges=[e for e in p["edges"] if "b2.thermal_approach" not in (e["from"],e["to"])])
+                assert "b2.second_floor" in explore(cut,"b2.receiving")
+                assert "b2.receiving" in explore(cut,"b2.second_floor")
             # Removing either lift must break just that direction of the circuit.
             for origin,target in lifts:
-                if flags!=3 and (origin in lower or target in lower):continue
+                if flags!=7 and (origin in second or target in second):continue
+                if flags&3!=3 and (origin in lower or target in lower):continue
                 cut=dict(p,edges=[e for e in p["edges"] if (e["from"],e["to"])!=(origin,target)])
                 assert target not in explore(cut,origin)
                 assert origin in explore(cut,target)
@@ -113,6 +121,19 @@ def validate():
                 reduced=dict(p,edges=[e for e in p["edges"] if {e["from"],e["to"]}!=pair])
                 assert "b2.card5_store" in explore(reduced,"b2.receiving")
                 assert "b2.receiving" in explore(reduced,"b2.card5_store")
+    # The optional service link is directly usable only after earned local release.
+    link=[e for e in p["edges"] if e["id"].startswith("portal.service_link.")]
+    assert len(link)==2
+    for e in link:
+        for flags in (0,1,3,7):
+            for note in (0,1,2,6,14,16,22,30,31):
+                usable=any(allows(r,63,255,63,False,24,6,flags,note) for r in e["any"])
+                assert usable==(flags==7 and bool(note&16))
+    # Compare graph reach after suppressing the pre-existing courtyard transfers.
+    isolated=dict(p,edges=[e for e in p["edges"] if not e["id"].startswith("portal.court.landing.")])
+    for start,end in (("upper.roof_store","b2.second_floor"),("b2.second_floor","upper.roof_store")):
+        assert end not in reach(isolated,start,63,255,63,False,24,6,7,0)
+        assert end in reach(isolated,start,63,255,63,False,24,6,7,22)
     return count
 if __name__=="__main__":
     print(f"Campaign design gate passed: {validate()} legal coarse states; NOT engine-tested.")

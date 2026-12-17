@@ -466,6 +466,84 @@
         "resources_spent": null,
         "wrong_turns": null
       }
+    },
+    {
+      "id": "bt.b2.second",
+      "type": "progression",
+      "from": "b2.lower_lobby",
+      "to": "b2.second_floor",
+      "trigger": "Manual Card 06 lift",
+      "reward": "New second-floor exploration and reserved approach to later encounters",
+      "change": "Earned Card 6 opens the lift; no additional equipment or scene gate",
+      "signpost": "2F / CARD 06 and return-lift signs",
+      "return_path": "South control in the 2F west lobby returns to the 1F junction",
+      "status": "Source prototype, UE pending",
+      "tests": [
+        "Both branches in both directions",
+        "No Card 6, wrong floor, corrupt flags, blocked destination and failed save",
+        "Reload at second-floor arrival and use return lift"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.late.contacts",
+      "type": "progression",
+      "from": "b2.second_floor",
+      "to": "upper.roof_store",
+      "trigger": "Optional local scientist request after Card 6",
+      "reward": "Protected contact release and return report in separate journal",
+      "change": "Release proxy removed only after save; no rank, gear or canonical intel award",
+      "signpost": "Scientist station, courtyard maintenance stair, protected contact sign and repeatable radio",
+      "return_path": "Existing B2 lifts, receiving, desert, courtyard maintenance stair and B1 roof route in both directions; no shortcut yet",
+      "status": "Source prototype, native and source playback pending",
+      "tests": [
+        "No Card 6 or request, no release",
+        "Both existing return routes; no thermal trial or radio requirement",
+        "Failed checkpoint, reload, repeat and corrupted flags",
+        "No rank, card, supply or sabotage award; no premature reveal",
+        "Native interaction and both shoulders pending"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
+    },
+    {
+      "id": "bt.late.service_link",
+      "type": "shortcut",
+      "from": "upper.roof_store",
+      "to": "b2.second_floor",
+      "trigger": "After release, discover and manually open B1 service station",
+      "reward": "Optional two-way transfer that bypasses repeat desert and lift traversal",
+      "change": "Separate persistent access bit; no mandatory equipment or story reward",
+      "signpost": "Local station signs, earned journal and paired Codec",
+      "return_path": "Both ends remain available; original B1/B2 path is unaffected",
+      "status": "Source prototype; native and source playback pending",
+      "tests": [
+        "Both station approaches and landings clear with conservative capsule margin",
+        "No access before contact release and local unlock; no Card 6 bypass",
+        "Both directions; blocked landing or failed checkpoint rolls back position and both location flags",
+        "Reload exact earned landing; no rank, stock or story reward; original path remains available"
+      ],
+      "metrics": {
+        "outbound_seconds": null,
+        "return_seconds": null,
+        "exposure_seconds": null,
+        "repeat_crossings": null,
+        "resources_spent": null,
+        "wrong_turns": null
+      }
     }
   ]
 }

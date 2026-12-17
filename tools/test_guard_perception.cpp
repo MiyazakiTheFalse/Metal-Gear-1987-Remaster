@@ -30,6 +30,9 @@ int main(){
         auto silence=Frame(hz,3,0,false);silence.suspicion=1;
         for(int i=0;i<5*hz;++i)silence.suspicion=Step(silence).suspicion;
         assert(silence.suspicion==0);
+        // Wrong-floor callers supply zero sight/noise to either perception implementation.
+        auto otherFloor=Frame(hz,0,0,false);otherFloor.visibility=0;otherFloor.hearing_range_m=0;
+        for(int i=0;i<20*hz;++i){auto q=Step(otherFloor);assert(q.state==0&&!q.sees_player&&!q.hears_player);otherFloor.suspicion=q.suspicion;}
         auto behind=Frame(hz,3,0,true);behind.player_pos.x=-3;
         assert(!Step(behind).sees_player);
         auto crouch=Frame(hz,5,.08f,true);crouch.visibility=.36f;

@@ -20,3 +20,11 @@ Use the current campaign branch, not the old Tideworks archive. With UE5.9, VS C
 If successful, run prepare_content.ps1 with the same root and -Launch. If unsuccessful, retain Saved/Logs/EditorBuild-*.txt and %LOCALAPPDATA%/UnrealBuildTool/Log.txt. Fix the earliest fatal error with its exact source location before further speculative migration. If building from an already converted local project, back up Content/Saved before switching engine versions. No need to delete assets or saves.
 
 References: Epic UBT target reference https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-build-tool-target-reference ; Rust static library linkage https://doc.rust-lang.org/reference/linkage.html ; user-supplied UE5.9 upgrade log. 
+
+## Native diagnostic follow-up
+
+The revised diagnostic separates preflight, Rust and UBT stages, preserves a UTF-8 console transcript, copies only a fresh UBT log and writes a machine-readable report. The parser is covered by synthetic diagnostic tests (not a native build). Windows packaging now invokes the same public source gate as CI in addition to the existing full Python test discovery. The original fatal diagnostic is still unknown; FIX-001 remains blocked until a current Windows run is supplied.
+
+### Native input readiness — source-only follow-on
+
+The shared public gate now exercises full content catalog/geometry checks, literal feedback package paths, actual generated PCM for every required SoundWave, required OBJ inputs and synthetic J2ME readers. Both editor diagnosis and content preparation invoke native-input preflight before Rust/UBT or editor mutation. The preflight uses a temporary output directory; it does not overwrite artist assets or existing generated audio. This catches source-input errors, not Unreal API compatibility. The private archive and complete current Win64 log were not available. FIX-001/003 stay blocked.

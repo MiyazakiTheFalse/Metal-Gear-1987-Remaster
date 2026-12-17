@@ -1,4 +1,5 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGBellHouseRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Private/B1Lookdev.h"
 #include <cassert>
 #include <cstdio>
 #include <initializer_list>
@@ -41,6 +42,20 @@ static void round_trip(int hz, bool remoteFirst) {
 }
 
 int main(){
+    using namespace B1Lookdev;
+    unsigned shadows=0;
+    for(auto L:Yard){assert(L.X>=Opening::MinX&&L.X<=Opening::MaxX&&std::abs(L.Y)<=1000);shadows+=L.Shadow?1:0;}
+    assert(shadows==2);
+    for(int i=0;i<Foundry::Count;++i){
+        const auto S=Material(static_cast<Foundry::Finish>(i));
+        assert(S.Flow==0.f&&S.Roughness>=.1f&&S.Roughness<=1.f&&S.Metallic>=0.f&&S.Metallic<=1.f);
+        assert((S.Emission>0.f)==(i==Foundry::Lamp));
+    }
+    for(bool ready:{false,true})for(bool moving:{false,true})for(bool atTop:{false,true})for(bool top:{false,true}){
+        Lift L;L.AtTop=atTop;L.Moving=moving;
+        assert(ReadLanding(L,top,ready)==(!ready?Landing::Away:moving?Landing::Moving:L.Open(top)?Landing::Board:Landing::Away));
+    }
+    static_assert(GasColour(true)!=GasColour(false)&&LandingColour(Landing::Board)!=LandingColour(Landing::Moving));
     unsigned valid=0,legacy=0,opened=0;
     for(unsigned s=0;s<2048;++s){
         if(!Opening::Valid(s))continue;

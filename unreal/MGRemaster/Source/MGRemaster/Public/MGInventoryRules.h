@@ -1,6 +1,13 @@
 #pragma once
 namespace InventoryRules {
 enum class AwardResult { Rejected, SaveFailed, Committed };
+// Selection and equipped state are deliberately separate. Only a release
+// belonging to the currently open panel may confirm, never an interruption.
+enum class WindowResult { Ignored, Cancelled, Confirmed, Unavailable };
+constexpr WindowResult CloseSelection(bool open,bool release,bool available){
+    return !open?WindowResult::Ignored:!release?WindowResult::Cancelled:
+        available?WindowResult::Confirmed:WindowResult::Unavailable;
+}
 // The checkpoint sees the proposed stock. Presentation occurs only after success.
 template<class Stock,class Award,class Save>
 AwardResult DurableAward(Stock& stock,Award award,Save save){

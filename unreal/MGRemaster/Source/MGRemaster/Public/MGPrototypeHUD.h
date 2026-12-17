@@ -3,10 +3,16 @@
 #include "GameFramework/HUD.h"
 #include "MGPrototypeHUD.generated.h"
 
+class UTexture2D;
+
 UCLASS()
 class MGREMASTER_API AMGPrototypeHUD : public AHUD
 {
     GENERATED_BODY()
 public:
     virtual void DrawHUD() override;
+private:
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> TitleHero;
+    UPROPERTY(Transient) TObjectPtr<UTexture2D> TitleWordmark;
+    bool bTitleTexturesChecked=false;
 };

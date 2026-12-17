@@ -1,15 +1,20 @@
 #pragma once
 #include "Foundry.h"
+#include "CoastalLookdev.h"
 #include "../Public/MGExteriorRules.h"
 #include <cmath>
 namespace ExteriorArt {
 using namespace Foundry;
 template<class B> void Dress(B& Box){
     Box(Stone,-10850,0,-150,2500,2000,100);
-    Box(Petrol,-10350,-400,-97,1300,1000,2);
-    for(int X=-10950;X<-9700;X+=125)
-        for(int Y=-850;Y<100;Y+=150)
-            Box((X+Y)%3?Petrol:Denim,X,Y,-95,85,5,1,0,0,(Y%2?8:-8));
+    const auto Wet=CoastalLookdev::WaterFootprint;
+    Box(Water,Wet.X,Wet.Y,-97,Wet.W,Wet.D,Wet.H);
+    // Shoreline edging is flush to the walk plane; no fake depth or raised cover.
+    for(int X=-10900;X<-9700;X+=100){
+        Box(Stone,X,102,-99,92,5,1);
+        Box(Iron,X,-902,-99,91,5,1);
+    }
+    for(int Y=-850;Y<100;Y+=100)Box(Stone,-11002,Y,-99,5,92,1);
     for(const auto& P:Exterior::Blocks){
         const bool Truck=P.H==220;
         Box(Truck?Olive:Stone,P.X,P.Y,-100+P.H*.5,P.W,P.D,P.H);
@@ -36,8 +41,15 @@ template<class B> void Dress(B& Box){
             }
             Box(Zinc,X+280,650+S*140,5,12,16,210);
         }
+        // Painted ribbed cargo roofs, bounded within their existing shape.
         for(int A=-240;A<=240;A+=80)
             Box(Zinc,X+A,650,155,9,292,5);
+        // Loading lamp and bracket above the actual south cargo edge.
+        Box(Iron,X,492,154,42,12,14);
+        Box(Lamp,X,484,154,30,5,9);
+        // Lower cab grille and divided windshield; no new collider.
+        for(int I=-4;I<=4;++I)Box(Iron,X-486,650+I*20,-22,5,13,18);
+        Box(Black,X-486,650,42,4,5,43);
         for(int A=-240;A<=240;A+=60)
             Box(Chalk,X+A,650,-99,2,238,1);
     }

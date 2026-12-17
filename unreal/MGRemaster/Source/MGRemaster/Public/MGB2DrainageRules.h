@@ -42,6 +42,28 @@ inline constexpr Rect RoofWalls[]={
     {39500,0,1000,720},{40600,-580,40,760},{40600,580,40,760}
 };
 inline constexpr Rect Shutter{Gate,0,48,400};
+// 2F is a separate east-wing blockout, reached only by a manual lift.
+inline constexpr int SecondZ=300, SecondStart=42200, SecondEnd=78600;
+inline constexpr Point ToSecond{39100,620}, SecondArrival{42500,0}, SecondReturn{42500,-600}, SecondLookout{45300,0};
+inline constexpr Rect SecondFloor{60400,0,36400,2000};
+inline constexpr Rect SecondWalls[]={
+    {SecondStart,0,40,2000},{SecondEnd,0,40,2000},
+    {60400,-980,36400,40},{60400,980,36400,40},
+    {43700,0,1000,760},{44800,-650,40,660},{44800,650,40,660},
+    {46800,0,500,220},
+    {48200,-750,40,500},{48200,750,40,500},
+    {49800,0,700,420},{50900,0,280,420},
+    {52000,-750,40,500},{52000,750,40,500},
+    {54300,0,2400,680},{56000,500,400,420},{56800,-500,400,420},
+    {57900,-750,40,500},{57900,750,40,500},
+    {58800,-750,40,500},{58800,750,40,500},
+    {64800,-750,40,500},{64800,750,40,500},
+    {66100,0,500,320},{67600,0,300,260},
+    {68600,-750,40,500},{68600,750,40,500},
+    {71000,0,1400,760},
+    {73000,-750,40,500},{73000,750,40,500},
+    {75200,0,1800,680},{76800,-300,400,480},{77300,300,400,480}
+};
 constexpr Rect Console(Point p){return {p.X,p.Y,70,70};}
 constexpr bool Ground(double x,double y,double z){
     return B2Entry::Level(z)&&x>=Start&&x<End&&y>-1000&&y<1000;
@@ -52,28 +74,33 @@ constexpr bool Upstairs(double x,double y,double z){
 constexpr bool Basement(double x,double y,double z){
     return B2Entry::Level(z+Rise)&&x>35600&&x<End&&y>-1000&&y<1000;
 }
-constexpr bool District(double x,double y,double z){return Ground(x,y,z)||Upstairs(x,y,z)||Basement(x,y,z);}
+constexpr bool Second(double x,double y,double z){return B2Entry::Level(z-SecondZ)&&x>SecondStart&&x<SecondEnd&&y>-1000&&y<1000;}
+constexpr bool District(double x,double y,double z){return Ground(x,y,z)||Upstairs(x,y,z)||Basement(x,y,z)||Second(x,y,z);}
 constexpr bool Mouth(double x,double y,double z){
     return Ground(x,y,z)&&x>=Start&&x<34800&&y>-190&&y<190;
 }
 constexpr bool Reveal(bool seen,bool parked,bool safe,bool facing,bool visible){
     return !seen&&!parked&&safe&&facing&&visible;
 }
-enum Bit : unsigned { Parked=1, Card=2, OnRoof=4, Antenna=8, Below=16, Six=32 };
+enum Bit : unsigned { Parked=1, Card=2, OnRoof=4, Antenna=8, Below=16, Six=32, OnSecond=64 };
 constexpr bool Has(unsigned flags,Bit b){return (flags&b)!=0;}
 constexpr unsigned Restore(unsigned saved,bool admitted,bool atCourt){
-    if(!admitted||(saved&~63u))return 0;
+    if(!admitted||(saved&~127u))return 0;
     // Invalid floor combinations cannot move a checkpoint or confer a later card.
-    if(!Has(saved,Card))saved&=~unsigned(Below|Six);
-    if(!atCourt||(Has(saved,Below)&&Has(saved,OnRoof)))saved&=~unsigned(OnRoof|Below);
+    if(!Has(saved,Card))saved&=~unsigned(Below|Six|OnSecond);
+    if(!Has(saved,Six))saved&=~unsigned(OnSecond);
+    const unsigned floors=saved&unsigned(OnRoof|Below|OnSecond);
+    if(!atCourt||(floors&&(floors&(floors-1u))))saved&=~unsigned(OnRoof|Below|OnSecond);
     return saved;
 }
-enum class Use { None, Hold, Up, Down, TakeCard, Locked, TakeAntenna, Descend, Ascend, TakeSix };
-constexpr bool Allowed(Use action,unsigned flags,bool admitted,bool local,bool up,bool atStop,bool below=false){
+enum class Use { None, Hold, Up, Down, TakeCard, Locked, TakeAntenna, Descend, Ascend, TakeSix, To2F, From2F, LockedSix, VentHeat, FireTrial, FireReserve, BradTrial, BradReserve, SurveyCompass, SurveyNorth, SurveySouth, SurveyThreshold, WaterGear, WaterRefuge, WaterExit, DuckStart, DuckReserve, DuckRescueA, DuckRescueB, TxChart, TxNorth, TxSouth, TxEast, EscapeStart, EscapeNorth, EscapeSouth, EscapeFinish };
+constexpr bool Allowed(Use action,unsigned flags,bool admitted,bool local,bool up,bool atStop,bool below=false,bool second=false){
     if(!admitted||!local||Restore(flags,true,true)!=flags||up!=Has(flags,OnRoof))return false;
-    if(below!=Has(flags,Below))return false;
+    if(below!=Has(flags,Below)||second!=Has(flags,OnSecond))return false;
+    if(second)return action==Use::From2F;
     if(below)return action==Use::Ascend||(action==Use::TakeSix&&!Has(flags,Six));
     switch(action){
+    case Use::To2F:return !up&&Has(flags,Six);
     case Use::TakeAntenna:return !up&&!Has(flags,Antenna);
     case Use::Descend:return !up&&Has(flags,Card);
     case Use::Hold:return !up&&!Has(flags,Parked)&&atStop;
@@ -83,8 +110,9 @@ constexpr bool Allowed(Use action,unsigned flags,bool admitted,bool local,bool u
     default:return false;
     }
 }
-constexpr unsigned Next(Use action,unsigned flags,bool admitted,bool local,bool up,bool atStop,bool below=false){
-    if(!Allowed(action,flags,admitted,local,up,atStop,below))return flags;
+constexpr unsigned Next(Use action,unsigned flags,bool admitted,bool local,bool up,bool atStop,bool below=false,bool second=false){
+    if(!Allowed(action,flags,admitted,local,up,atStop,below,second))return flags;
+    if(action==Use::To2F||action==Use::From2F)return flags^OnSecond;
     if(action==Use::TakeAntenna)return flags|Antenna;
     if(action==Use::TakeSix)return flags|Six;
     if(action==Use::Descend||action==Use::Ascend)return flags^Below;
@@ -97,7 +125,7 @@ constexpr unsigned Next(Use action,unsigned flags,bool admitted,bool local,bool 
 template<class Move,class Save,class Undo>
 bool Travel(unsigned& flags,unsigned next,Move move,Save save,Undo undo){
     const unsigned diff=flags^next;
-    if((diff!=OnRoof&&diff!=Below)||flags!=Restore(flags,true,true)||next!=Restore(next,true,true)||!move())return false;
+    if((diff!=OnRoof&&diff!=Below&&diff!=OnSecond)||flags!=Restore(flags,true,true)||next!=Restore(next,true,true)||!move())return false;
     const unsigned old=flags;
     flags=next;
     if(save())return true;

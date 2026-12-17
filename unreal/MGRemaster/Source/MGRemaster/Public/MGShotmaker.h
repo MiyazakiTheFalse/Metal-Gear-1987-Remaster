@@ -22,6 +22,8 @@ public:
     bool IsDefeated()const{return Fight.Won();}
     bool IsEngaged()const{return bEngaged&&!Fight.Won();}
     float LifeFraction()const{return (3.f-Fight.Hits)/3.f;}
+    unsigned CounterCredits()const{return Fight.Hits;}
+    bool ShowRecognition()const{return IsEngaged()&&Recognition.Active();}
     FString PhaseText()const;
     FVector GetAimPoint()const{return LockedPoint;}
     FVector GetAimGround()const{return LockedGround;}
@@ -44,6 +46,7 @@ private:
     FVector LastObserved=FVector::ZeroVector;
     float PlannedY=0.f;
     BossTactics::Memory Evidence;
+    BossTactics::Recognition Recognition;
     BossTactics::Policy AttackPolicy;
     BossTactics::Plan AttackPlan=BossTactics::Precision(Annex3::Telegraph);
     bool bSearching=false;

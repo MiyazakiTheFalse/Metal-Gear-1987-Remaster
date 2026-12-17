@@ -19,8 +19,12 @@
 #include "MGTank.h"
 #include "MGMachinegunKid.h"
 #include "MGHindD.h"
+#include "MGFireTrooper.h"
 #include "MGPlayerCharacter.h"
+#include "MGLateCampaignIntegration.h"
+#include "MGVisualPresentationRules.h"
 #include "Engine/Canvas.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
@@ -39,6 +43,60 @@ namespace
     {
         HUD->DrawRect(FLinearColor(0.12f, 0.18f, 0.16f, 0.95f), X, Y, W, H);
         HUD->DrawRect(Foreground, X, Y, W * FMath::Clamp(Pct, 0.f, 1.f), H);
+    }
+
+    // Original graphic key-art foundation: isolated HUD only, bounded
+    // procedural layers, no world actors, texture or mission dependencies.
+    void DrawTitleArt(AHUD* HUD,float W,float H,const VisualPresentation::TitleFrame& F)
+    {
+        const float X=W*.53f,Y=H*.09f,AW=W*.43f,AH=H*.80f;
+        auto Rect=[&](FLinearColor C,float A,float B,float RW,float RH){
+            HUD->DrawRect(C,X+A*AW,Y+B*AH,RW*AW,RH*AH);
+        };
+        auto Line=[&](FLinearColor C,float A,float B,float D,float E,float Thick){
+            HUD->DrawLine(X+A*AW,Y+B*AH,X+D*AW,Y+E*AH,C,Thick);
+        };
+        const FLinearColor Ink(.012f,.027f,.026f,1.f),Hill(.036f,.073f,.071f,1.f),Steel(.055f,.098f,.094f,1.f);
+        // Restrained sky bands and atmospheric parallax. No time-dependent
+        // labels or gameplay information are authored by these layers.
+        for(int I=0;I<24;++I){
+            const float T=float(I)/23.f;
+            Rect(FLinearColor(.022f+.075f*T,.049f+.105f*T,.065f+.091f*T,1.f),0,float(I)/24.f,1,1.f/24.f+.0001f);
+        }
+        for(int I=0;I<32;++I){
+            const float A=float(I)/32.f;
+            const float Ridge=.48f+.065f*FMath::Sin(A*13.f+F.Drift*.25f)+.035f*FMath::Cos(A*31.f);
+            Rect(Hill,A,Ridge,1.f/32.f+.0001f,1.f-Ridge);
+            const float Front=.67f+.045f*FMath::Sin(A*17.f-F.Drift*.35f)+.024f*FMath::Cos(A*45.f);
+            Rect(Ink,A,Front,1.f/32.f+.0001f,1.f-Front);
+        }
+        // Industrial skyline: stepped fortress silhouette, watchtower,
+        // antenna and restrained window lights. Artistic, not a map.
+        Rect(Steel,.31f,.51f,.53f,.22f);Rect(Ink,.34f,.48f,.19f,.25f);
+        Rect(Steel,.55f,.42f,.22f,.31f);Rect(Ink,.59f,.37f,.14f,.36f);
+        Rect(Ink,.78f,.46f,.12f,.27f);Rect(Ink,.16f,.55f,.15f,.18f);
+        Rect(Ink,.64f,.27f,.045f,.10f);
+        Line(Ink,.662f,.27f,.662f,.15f,2.f);
+        Line(Ink,.61f,.19f,.71f,.19f,1.5f);
+        const FLinearColor Window(.44f,.31f,.14f,1.f);
+        for(int I=0;I<7;++I)Rect(Window,.35f+I*.07f,.58f,.012f,.009f);
+        // Soft, narrow sweep represented by graduated lines, not a bright
+        // flash. Entirely inside the decorative art region.
+        for(int I=0;I<9;++I){
+            const float Target=.09f+.76f*F.Sweep+(I-4)*.009f;
+            Line(FLinearColor(.36f,.43f,.29f,.018f+.007f*(4-FMath::Abs(I-4))),.662f,.31f,Target,.76f,2.f);
+        }
+        for(int I=0;I<5;++I){
+            const float B=.57f+I*.052f+F.Haze*.012f;
+            Rect(FLinearColor(.23f,.29f,.23f,.045f+F.Glow*.025f),.03f,B,.94f,.023f);
+        }
+        // Foreground coastal rail and framing: stronger near silhouette.
+        Rect(Ink,0,.81f,1,.19f);
+        Line(Steel,0,.82f,1,.74f,3.f);
+        for(int I=0;I<6;++I){const float A=.05f+I*.18f;Line(Ink,A,.79f-A*.065f,A,.94f,4.f);}
+        const FLinearColor Rule(.25f,.35f,.30f,.75f);
+        Line(Rule,0,0,.17f,0,1.f);Line(Rule,0,0,0,.10f,1.f);
+        Line(Rule,1,1,.83f,1,1.f);Line(Rule,1,1,1,.90f,1.f);
     }
 
     FString SlotLabel(const TArray<FMGEquipmentEntry>& Entries, int32 Index)
@@ -63,6 +121,201 @@ void AMGPrototypeHUD::DrawHUD()
     const float UiScale = FMath::Clamp(Height / 900.f, 0.76f, 1.20f);
     const UMGEquipmentComponent* Equip = Player->GetEquipment();
 
+    // One preference panel and one configuration model for title and pause.
+    auto DrawPreferences=[&](float Left,float PanelWidth,float Top,int SelectedRow){
+        const float X=Left+18.f*UiScale;
+        const auto& P=Player->GetPreferences();
+        const TCHAR* Sens[]={TEXT("LOW"),TEXT("NORMAL"),TEXT("HIGH")};
+        const TCHAR* Vol[]={TEXT("MUTE"),TEXT("25%"),TEXT("50%"),TEXT("75%"),TEXT("100%")};
+        const TCHAR* Names[]={TEXT("CAMERA SENSITIVITY"),TEXT("INVERT VERTICAL LOOK"),TEXT("INCOMING HINT PROMPTS"),TEXT("RADAR ASSIST"),TEXT("MUSIC / SCORE"),TEXT("INCOMING RADIO RING"),TEXT("INTERFACE / ACTION CUES"),TEXT("PRESENTATION MOTION")};
+        const TCHAR* Values[]={Sens[P.Sensitivity],P.InvertY?TEXT("ON"):TEXT("OFF"),P.AutomaticHints?TEXT("ON"):TEXT("OFF"),P.RadarAssist?TEXT("ON"):TEXT("OFF"),Vol[Difficulty::AudioLevel(P.ScoreVolume)],Vol[Difficulty::AudioLevel(P.RadioRingVolume)],Vol[Difficulty::AudioLevel(P.FeedbackVolume)],P.ReducedPresentationMotion?TEXT("REDUCED"):TEXT("FULL")};
+        static_assert(UE_ARRAY_COUNT(Names)==Difficulty::OptionCount&&UE_ARRAY_COUNT(Values)==Difficulty::OptionCount);
+        DrawText(TEXT("OPERATOR PREFERENCES"),HudGreen,X,Height*(Top-.055f),nullptr,.95f*UiScale,false);
+        const float Row=Height*.039f,Inner=PanelWidth-36.f*UiScale;
+        auto Fit=[&](const FString& Text,const FLinearColor& Color,float AtX,float AtY,float MaxWidth){
+            float Scale=.86f*UiScale,TW=0.f,TH=0.f;
+            GetTextSize(Text,TW,TH,nullptr,Scale);
+            if(TW>MaxWidth&&TW>0.f)Scale*=MaxWidth/TW;
+            if(TH>Row*.65f&&TH>0.f)Scale=FMath::Min(Scale,.86f*UiScale*Row*.65f/TH);
+            DrawText(Text,Color,AtX,AtY,nullptr,Scale,false);
+        };
+        for(int I=0;I<Difficulty::OptionCount;++I){
+            const float Y=Height*Top+I*Row;
+            if(I==SelectedRow)DrawRect(FLinearColor(.12f,.21f,.17f,1.f),X-6*UiScale,Y,PanelWidth-24*UiScale,Row*.92f);
+            Fit(Names[I],I==SelectedRow?HudGreen:HudMuted,X,Y+Row*.13f,Inner*.65f);
+            Fit(Values[I],FLinearColor::White,X+Inner*.72f,Y+Row*.13f,Inner*.28f);
+        }
+    };
+    if(Player->IsTitleScreen()){
+        const auto& S=Player->GetTitleFlow();
+        const bool Hero=S.At==FrontEnd::Page::Menu&&VisualPresentation::Wide(Width,Height);
+        const float PanelW=FMath::Min(Hero?Width*.44f:Width-2*Margin,690.f*UiScale);
+        const float Left=Hero?Width*.055f:(Width-PanelW)*.5f;
+        DrawRect(FLinearColor(.012f,.024f,.025f,1.f),0,0,Width,Height);
+        if(!bTitleTexturesChecked){
+            bTitleTexturesChecked=true;
+            TitleHero=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_hero.outer_heaven_hero"));
+            TitleWordmark=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/intrude_wordmark.intrude_wordmark"));
+        }
+        const auto Frame=VisualPresentation::Sample(GetWorld()?GetWorld()->GetRealTimeSeconds():0.,Player->GetPreferences().ReducedPresentationMotion);
+        if(Hero){
+            if(TitleHero){
+                const float X=Width*.53f,Y=Height*.09f,W=Width*.43f,H=Height*.80f;
+                // Preserve artwork proportions, crop centre instead of stretch.
+                const float Aspect=W/H, U=FMath::Min(1.f,Aspect),V=FMath::Min(1.f,1.f/Aspect);
+                DrawTexture(TitleHero,X,Y,W,H,(1.f-U)*.5f,(1.f-V)*.5f,U,V,FLinearColor::White,BLEND_Opaque);
+                // Live atmospheric layer above the baked illustration; quiet,
+                // local light sweep, no actual patrol or objective information.
+                for(int I=0;I<7;++I)
+                    DrawLine(X+W*.69f,Y+H*.30f,X+W*(.12f+.73f*Frame.Sweep+(I-3)*.008f),Y+H*.67f,
+                        FLinearColor(.41f,.48f,.35f,.018f+.005f*(3-FMath::Abs(I-3))),1.5f*UiScale);
+                DrawRect(FLinearColor(.24f,.32f,.27f,.026f+.018f*Frame.Haze),X+W*.04f,Y+H*(.62f+Frame.Drift*.012f),W*.92f,H*.024f);
+                DrawRect(FLinearColor(.29f,.39f,.31f,.75f),X,Y,W*.17f,1.f*UiScale);
+                DrawRect(FLinearColor(.29f,.39f,.31f,.75f),X+W*.83f,Y+H,W*.17f,1.f*UiScale);
+            }else DrawTitleArt(this,Width,Height,Frame);
+        }
+        auto TitleLine=[&](const FString& Text,FLinearColor Color,float Y,float Scale){
+            Scale*=UiScale;float TW=0.f,TH=0.f;GetTextSize(Text,TW,TH,nullptr,Scale);
+            if(TW>PanelW&&TW>0.f)Scale*=PanelW/TW;
+            DrawText(Text,Color,Left,Height*Y,nullptr,Scale,false);
+        };
+        DrawRect(HudAmber,Left,Height*.12f,PanelW*.19f,3.f*UiScale);
+        DrawRect(FLinearColor(.19f,.30f,.26f,1.f),Left+PanelW*.20f,Height*.12f,PanelW*.80f,1.f*UiScale);
+        TitleLine(TEXT("FOXHOUND  /  1995  /  CLASSIFIED"),HudMuted,.078f,.83f);
+        if(TitleWordmark){
+            const float WordW=FMath::Min(PanelW,Height*.52f);
+            DrawTexture(TitleWordmark,Left,Height*.135f,WordW,WordW*.20f,0.f,0.f,1.f,1.f,FLinearColor::White,BLEND_Translucent);
+        }else TitleLine(TEXT("METAL GEAR"),FLinearColor(.89f,.89f,.81f,1.f),.15f,3.25f);
+        TitleLine(TEXT("OUTER HEAVEN  /  OPERATION INTRUDE N313"),HudGreen,.26f,.95f);
+        if(S.At==FrontEnd::Page::Menu){
+            const TCHAR* Labels[]={TEXT("CONTINUE"),TEXT("NEW GAME"),TEXT("RESCUE PRACTICE"),TEXT("MISSION BRIEFING"),TEXT("OPTIONS"),TEXT("EXIT GAME")};
+            for(int I=0;I<6;++I){
+                const auto Item=FrontEnd::Item(I);const bool Selected=S.Selected==Item,Enabled=S.Enabled(Item);
+                const float Y=Height*VisualPresentation::RowY(I),RH=Height*VisualPresentation::RowHeight;
+                DrawRect(Selected?FLinearColor(.12f,.21f,.17f,1.f):HudPanel,Left,Y,PanelW,RH);
+                if(Selected)DrawRect(HudAmber,Left,Y,3.f*UiScale,RH);
+                const float LabelW=PanelW*(Enabled?.90f:.62f);
+                float TW=0.f,TH=0.f,Scale=.98f*UiScale;GetTextSize(Labels[I],TW,TH,nullptr,Scale);
+                if(TW>LabelW-14.f*UiScale&&TW>0.f)Scale*=FMath::Max(1.f,LabelW-14.f*UiScale)/TW;
+                DrawText(Labels[I],!Enabled?FLinearColor(.38f,.44f,.41f,1.f):Selected?FLinearColor::White:HudMuted,Left+12.f*UiScale,Y+RH*.17f,nullptr,Scale,false);
+                if(!Enabled){
+                    float SW=0.f,SH=0.f,SS=.72f*UiScale;GetTextSize(TEXT("UNAVAILABLE"),SW,SH,nullptr,SS);
+                    if(SW>PanelW*.30f&&SW>0.f)SS*=PanelW*.30f/SW;
+                    DrawText(TEXT("UNAVAILABLE"),HudAmber,Left+PanelW*.67f,Y+RH*.22f,nullptr,SS,false);
+                }
+            }
+            const TCHAR* Status=S.Save==FrontEnd::Slot::Empty?TEXT("NO CAMPAIGN CHECKPOINT"):S.Save==FrontEnd::Slot::Readable?TEXT("CHECKPOINT FOUND / VALIDATED ON LOAD"):TEXT("CHECKPOINT UNREADABLE / PROTECTED");
+            TitleLine(Status,HudMuted,.77f,.82f);
+            if(GetWorld()->URL.HasOption(TEXT("BackupFailed")))TitleLine(TEXT("BACKUP FAILED / EXISTING SAVE PRESERVED"),HudAmber,.82f,.85f);
+            else if(GetWorld()->URL.HasOption(TEXT("CheckpointUnavailable")))TitleLine(TEXT("CHECKPOINT COULD NOT BE LOADED / NO WRITE"),HudAmber,.82f,.85f);
+            TitleLine(TEXT("UP / DOWN OR D-PAD    ENTER / A: SELECT"),HudMuted,.91f,.84f);
+        }else{
+            DrawRect(HudPanel,Left,Height*.35f,PanelW,Height*.39f);
+            const float X=Left+18.f*UiScale;
+            if(S.At==FrontEnd::Page::Difficulty){
+                DrawText(TEXT("SELECT DIFFICULTY"),HudGreen,X,Height*.38f,nullptr,1.15f*UiScale,false);
+                const TCHAR* Names[]={TEXT("EASY"),TEXT("NORMAL"),TEXT("HARD")};
+                const TCHAR* Details[]={TEXT("More forgiving patrol perception"),TEXT("Original remake balance"),TEXT("Sharper patrols / radar contacts offline")};
+                for(int I=0;I<3;++I){
+                    const float Y=Height*.45f+I*54.f*UiScale;
+                    const bool Selected=I==int(S.SelectedDifficulty);
+                    if(Selected)DrawRect(FLinearColor(.12f,.21f,.17f,1.f),X-6*UiScale,Y-4*UiScale,PanelW-24*UiScale,46*UiScale);
+                    DrawText(Names[I],Selected?HudGreen:HudMuted,X,Y,nullptr,1.f*UiScale,false);
+                    DrawText(Details[I],FLinearColor::White,X+132*UiScale,Y,nullptr,.86f*UiScale,false);
+                }
+                DrawText(TEXT("UP / DOWN: SELECT   ENTER / A: CONFIRM"),HudGreen,Left,Height*.81f,nullptr,.9f*UiScale,false);
+            }else if(S.At==FrontEnd::Page::Options){
+                DrawPreferences(Left,PanelW,.42f,S.OptionRow);
+                // World-space warnings and guard audio are deliberately outside these controls.
+                DrawText(TEXT("UP / DOWN: SELECT   ENTER / A: CHANGE"),HudGreen,Left,Height*.81f,nullptr,.9f*UiScale,false);
+            }else if(S.At==FrontEnd::Page::Briefing){
+                DrawText(TEXT("MISSION BRIEFING / INTRUDE N313"),HudGreen,X,Height*.38f,nullptr,1.15f*UiScale,false);
+                DrawText(TEXT("OPERATIVE: SOLID SNAKE"),FLinearColor::White,X,Height*.46f,nullptr,1.f*UiScale,false);
+                DrawText(TEXT("Infiltrate Outer Heaven. Find the missing operative."),FLinearColor::White,X,Height*.53f,nullptr,.95f*UiScale,false);
+                DrawText(TEXT("Observe patrols. Avoid unnecessary contact."),HudMuted,X,Height*.59f,nullptr,.95f*UiScale,false);
+                DrawText(TEXT("Recover information and equipment as you advance."),HudMuted,X,Height*.65f,nullptr,.95f*UiScale,false);
+                DrawText(S.DeployFromBrief?TEXT("ENTER / A: DEPLOY"):TEXT("ENTER / A: BACK"),HudGreen,Left,Height*.81f,nullptr,1.f*UiScale,false);
+            }else{
+                DrawText(S.At==FrontEnd::Page::ConfirmNew?TEXT("START A NEW CAMPAIGN?"):TEXT("EXIT GAME?"),HudAmber,X,Height*.41f,nullptr,1.3f*UiScale,false);
+                DrawText(S.At==FrontEnd::Page::ConfirmNew?TEXT("Existing checkpoint must be backed up first."):TEXT("Your checkpoint will be preserved."),FLinearColor::White,X,Height*.51f,nullptr,.95f*UiScale,false);
+                DrawText(TEXT("ENTER / A: CONFIRM"),HudGreen,Left,Height*.81f,nullptr,1.f*UiScale,false);
+            }
+            DrawText(TEXT("ESC / B: CANCEL"),HudMuted,Left,Height*.89f,nullptr,.9f*UiScale,false);
+        }
+        return;
+    }
+    if(Player->IsGameOver()){
+        const auto& FailureState=Player->GetFailureFlow();
+        const float PanelW=FMath::Min(Width-2*Margin,660.f*UiScale);
+        const float Left=(Width-PanelW)*.5f;
+        DrawRect(FLinearColor(.012f,.016f,.017f,1.f),0,0,Width,Height);
+        using L=Failure::Layout;
+        auto Line=[&](const FString& Text,const FLinearColor& Color,float X,float Y,float Scale,float MaxWidth,float MaxHeight){
+            float W=0.f,H=0.f;GetTextSize(Text,W,H,nullptr,Scale);
+            if(W>MaxWidth&&W>0.f)Scale*=MaxWidth/W;
+            if(H>MaxHeight&&H>0.f){float TW=0.f,TH=0.f;GetTextSize(Text,TW,TH,nullptr,Scale);if(TH>MaxHeight)Scale*=MaxHeight/TH;}
+            DrawText(Text,Color,X,Y,nullptr,Scale,false);
+        };
+        Line(TEXT("OPERATION INTRUDE N313 / FOXHOUND"),HudMuted,Left,Height*.07f,.95f*UiScale,PanelW,Height*.05f);
+        DrawRect(FLinearColor(.17f,.035f,.04f,1.f),Left,Height*.125f,PanelW,3.f*UiScale);
+        Line(TEXT("GAME OVER"),HudRed,Left,Height*L::Title,3.2f*UiScale,PanelW,Height*.12f);
+        const TCHAR* Cause=FailureState.Cause==Failure::Reason::Life?TEXT("SNAKE DOWN"):
+            FailureState.Cause==Failure::Reason::RequiredHostage?TEXT("REQUIRED HOSTAGE LOST"):TEXT("ESCAPE WINDOW CLOSED");
+        Line(Cause,FLinearColor::White,Left,Height*L::Cause,1.15f*UiScale,PanelW,Height*.045f);
+        // Original caption; no recorded voice or forced wait.
+        Line(FailureState.Cause==Failure::Reason::Life?TEXT("BIG BOSS: Come in, Snake. I've lost your signal."):TEXT("HQ / OPERATION CONTACT LOST"),
+             HudGreen,Left,Height*L::Radio,.95f*UiScale,PanelW,Height*.05f);
+        if(Mission){
+            Line(TEXT("TRANSMISSION LOST / ATTEMPT RECORD"),HudMuted,Left,Height*.395f,.72f*UiScale,PanelW,Height*.027f);
+            const auto Lines=Mission->GetMissionRecordLines();
+            for(int32 I=0;I<FMath::Min(Lines.Num(),int32(L::RecordRows));++I)
+                Line(Lines[I],HudMuted,Left,Height*(L::Record+I*L::RecordStep),.82f*UiScale,PanelW,Height*L::RecordStep*.88f);
+        }
+        for(int I=0;I<2;++I){
+            const bool Selected=(I==0)==(FailureState.Selected==Failure::Choice::Continue);
+            const float Y=Height*(L::Menu+I*L::MenuStep),H=Height*L::MenuHeight;
+            DrawRect(Selected?FLinearColor(.12f,.18f,.15f,1.f):HudPanel,Left,Y,PanelW,H);
+            Line(I==0?TEXT("CONTINUE  /  LAST CHECKPOINT"):TEXT("EXIT  /  RETURN TO TITLE"),Selected?FLinearColor::White:HudMuted,
+                Left+12.f*UiScale,Y+H*.16f,1.f*UiScale,FMath::Max(1.f,PanelW-24.f*UiScale),H*.65f);
+            if(Selected)DrawRect(HudGreen,Left,Y,4.f*UiScale,H);
+        }
+        Line(TEXT("UP / DOWN OR D-PAD     ENTER / A: CONFIRM"),HudMuted,Left,Height*L::Controls,.85f*UiScale,PanelW,Height*.05f);
+        Line(TEXT("Checkpoint data is preserved."),HudMuted,Left,Height*L::Preserved,.8f*UiScale,PanelW,Height*.05f);
+        return;
+    }
+    if(Player->GetPauseFlow().Active()){
+        const auto& Pause=Player->GetPauseFlow();
+        const float W=FMath::Min(Width-2*Margin,620.f*UiScale),X=(Width-W)*.5f;
+        DrawRect(FLinearColor(.012f,.024f,.025f,.94f),0,0,Width,Height);
+        auto Fit=[&](const FString& Text,const FLinearColor& Color,float Y,float Scale){
+            Scale*=UiScale;float TW=0.f,TH=0.f;GetTextSize(Text,TW,TH,nullptr,Scale);
+            if(TW>W-24.f*UiScale&&TW>0.f)Scale*=(W-24.f*UiScale)/TW;
+            DrawText(Text,Color,X+12.f*UiScale,Height*Y,nullptr,Scale,false);
+        };
+        DrawRect(HudGreen,X,Height*.24f,W,2.f*UiScale);
+        Fit(TEXT("OPERATION INTRUDE N313"),HudMuted,.17f,.9f);
+        Fit(TEXT("PAUSED"),HudGreen,.28f,2.4f);
+        if(Pause.At==FrontEnd::PausePage::Options){
+            DrawPreferences(X,W,.42f,Pause.OptionRow);
+            Fit(TEXT("UP / DOWN: SELECT   ENTER / A: CHANGE"),HudMuted,.76f,.85f);
+        }else if(Pause.At==FrontEnd::PausePage::ConfirmExit){
+            Fit(TEXT("RETURN TO TITLE?"),HudAmber,.46f,1.2f);
+            Fit(TEXT("Unsaved progress will be lost."),FLinearColor::White,.54f,.95f);
+            Fit(TEXT("Your existing checkpoint will be preserved."),HudMuted,.61f,.85f);
+            Fit(TEXT("ENTER / A: CONFIRM"),HudGreen,.76f,.9f);
+        }else{
+            for(int I=0;I<3;++I){
+                const float Y=.46f+I*.095f;
+                const bool Selected=Pause.Selected==I;
+                DrawRect(Selected?FLinearColor(.12f,.21f,.17f,1.f):HudPanel,X,Height*Y,W,Height*.085f);
+                if(Selected)DrawRect(HudGreen,X,Height*Y,4.f*UiScale,Height*.085f);
+                Fit(I==0?TEXT("RESUME"):I==1?TEXT("OPTIONS"):TEXT("RETURN TO TITLE"),Selected?FLinearColor::White:HudMuted,Y+.018f,1.05f);
+            }
+            Fit(TEXT("UP / DOWN OR D-PAD  ENTER / A: SELECT"),HudMuted,.76f,.85f);
+        }
+        Fit(Pause.At==FrontEnd::PausePage::Options?TEXT("ESC / MENU: BACK"):Pause.At==FrontEnd::PausePage::ConfirmExit?TEXT("ESC / MENU: CANCEL"):TEXT("ESC / MENU: RESUME"),HudGreen,.86f,.85f);
+        return;
+    }
     if(Mission&&Mission->IsOpeningIntro()){
         DrawRect(FLinearColor::Black,0,0,Width,Height*.13f);
         DrawRect(FLinearColor::Black,0,Height*.77f,Width,Height*.23f);
@@ -81,9 +334,9 @@ void AMGPrototypeHUD::DrawHUD()
         const float X=Width*.5f,Y=Height*.5f;
         DrawLine(X-18*UiScale,Y,X-5*UiScale,Y,FLinearColor::White,1.f);
         DrawLine(X+5*UiScale,Y,X+18*UiScale,Y,FLinearColor::White,1.f);
-        DrawText(TEXT("OPTICAL VIEW / LIVE"),HudGreen,Margin,Margin,nullptr,.95f*UiScale,false);
+        DrawText(FString::Printf(TEXT("OPTICAL VIEW / %.0f DEG"),Player->GetOpticalFOV()),HudGreen,Margin,Margin,nullptr,.95f*UiScale,false);
         DrawText(FString::Printf(TEXT("LIFE %.0f / %.0f"),Player->GetHealth(),Player->GetMaxHealth()),FLinearColor::White,Margin,Margin+25*UiScale,nullptr,.8f*UiScale,false);
-        DrawText(TEXT("LOOK TO SCOUT   Y / ITEM USE TO STOW   MOVE TO EXIT"),FLinearColor::White,Side,Height-Edge+12*UiScale,nullptr,.8f*UiScale,false);
+        DrawText(TEXT("SCROLL / D-PAD L-R: ZOOM   Y: STOW   MOVE: EXIT"),FLinearColor::White,Side,Height-Edge+12*UiScale,nullptr,.8f*UiScale,false);
         return;
     }
     // Safe margins and relative placement matter on 720p and widescreen.
@@ -99,40 +352,23 @@ void AMGPrototypeHUD::DrawHUD()
             Player->GetHealth() / Player->GetMaxHealth(),
             Player->GetHealth() <= 28.f ? HudRed : HudGreen);
     DrawText(FString::Printf(TEXT("%3.0f / %.0f    %s"),
-             Player->GetHealth(),Player->GetMaxHealth(), *Player->GetPostureText()), HudMuted,
+             Player->GetHealth(),Player->GetMaxHealth(), *(Player->GetPostureText()+(Player->GetVelocity().Size2D()>25.f&&Player->GetFootstepSurface()==StealthFeedback::Surface::Metal?TEXT(" / METAL"):TEXT("")))), HudMuted,
              Margin + 12.f * UiScale, Margin + 62.f * UiScale,
              nullptr, 0.78f * UiScale, false);
 
-    // Actual guard awareness drives radar vs threat overlay.
-    int32 MaxThreat = 0;
-    float MaxSuspicion = 0.f;
-    float Recovery = 0.f;
-    bool bAttackWarning=false;
-    for (TActorIterator<AMGGuardActor> Guard(GetWorld()); Guard; ++Guard)
-    {
-        if (Guard->IsIncapacitated()) continue;
-        const int32 LocalThreat=static_cast<int32>(Guard->GetAwarenessState());
-        if(LocalThreat>MaxThreat){MaxThreat=LocalThreat;Recovery=0.f;MaxSuspicion=0.f;}
-        if(LocalThreat==MaxThreat){
-            Recovery=FMath::Max(Recovery,Guard->GetRecoveryRemaining());
-            MaxSuspicion=FMath::Max(MaxSuspicion,Guard->GetSuspicion());
-        }
-        bAttackWarning|=Guard->IsWindingUpAttack();
-    }
-
-    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It){
-        const int32 Local=int32(It->Threat());
-        if(Local>MaxThreat){MaxThreat=Local;Recovery=0.f;MaxSuspicion=0.f;}
-        if(Local==MaxThreat){Recovery=FMath::Max(Recovery,It->Recovery());MaxSuspicion=FMath::Max(MaxSuspicion,It->Suspicion());}
-    }
-    for(TActorIterator<AMGGuardDog> It(GetWorld());It;++It){
-        const int32 Local=int32(It->Threat());
-        if(Local>MaxThreat){MaxThreat=Local;Recovery=0.f;MaxSuspicion=1.f;}
-    }
+    // One presentation read for radar and adaptive audio; no extra knowledge.
+    const auto Security=Player->ReadSecurityPresentation();
+    const int32 MaxThreat=int32(Security.Threat);
+    const float MaxSuspicion=Security.Suspicion,Recovery=Security.Recovery;
+    const bool bAttackWarning=Security.Attack;
     const float RadarSize = 170.f * UiScale;
     const float RadarX = Width - Margin - RadarSize;
     const float RadarY = Margin;
     DrawRect(HudPanel, RadarX, RadarY, RadarSize, RadarSize * 0.79f);
+    // A small decorative accent follows actual threat, never hides text.
+    FLinearColor Accent=MaxThreat>=3?HudRed:MaxThreat>0?HudAmber:HudGreen;
+    Accent.A=VisualPresentation::ThreatAccent(unsigned(MaxThreat),GetWorld()?GetWorld()->GetTimeSeconds():0.,Player->GetPreferences().ReducedPresentationMotion);
+    DrawRect(Accent,RadarX,RadarY,RadarSize,2.f*UiScale);
     if (MaxThreat >= 2)
     {
         const FLinearColor ThreatColor = MaxThreat >= 3 ? HudRed : HudAmber;
@@ -153,6 +389,10 @@ void AMGPrototypeHUD::DrawHUD()
         DrawText(TEXT("CHAFF / JAMMED"),HudAmber,RadarX+9*UiScale,RadarY+16*UiScale,nullptr,.85f*UiScale,false);
         DrawText(FString::Printf(TEXT("SIGNAL IN %02d"),FMath::CeilToInt(Player->GetChaffRadarSeconds())),HudMuted,RadarX+9*UiScale,RadarY+55*UiScale,nullptr,.76f*UiScale,false);
         DrawBar(this,RadarX+12*UiScale,RadarY+99*UiScale,RadarSize-24*UiScale,8*UiScale,Player->GetChaffRadarSeconds()/Surveillance::JamTime,HudAmber);
+    }
+    else if(!Difficulty::RadarAvailable(Player->GetCampaignDifficulty(),Player->GetPreferences().RadarAssist)){
+        DrawText(TEXT("RADAR / OFFLINE"),HudMuted,RadarX+8*UiScale,RadarY+14*UiScale,nullptr,.86f*UiScale,false);
+        DrawText(MaxThreat==1?TEXT("? CAUTION"):TEXT("OBSERVE DIRECTLY"),MaxThreat==1?HudAmber:HudMuted,RadarX+8*UiScale,RadarY+55*UiScale,nullptr,.73f*UiScale,false);
     }
     else
     {
@@ -178,20 +418,30 @@ void AMGPrototypeHUD::DrawHUD()
         const bool WorksZone=CourtZone&&B2Drain::District(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
         const bool WorksRoof=WorksZone&&B2Drain::Upstairs(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
         const bool WorksBelow=WorksZone&&B2Drain::Basement(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
-        const auto WorksFloor=WorksBelow?B2Drain::BasementFloor:WorksRoof?B2Drain::RoofFloor:B2Drain::GroundFloor;
+        const bool WorksSecond=WorksZone&&B2Drain::Second(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
+        const auto WorksFloor=WorksSecond?B2Drain::SecondFloor:WorksBelow?B2Drain::BasementFloor:WorksRoof?B2Drain::RoofFloor:B2Drain::GroundFloor;
         const bool B2Zone=CourtZone&&B2Entry::InArea(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
         const bool TankZone=CourtZone&&TankGame::InArena(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
         const bool DesertZone=CourtZone&&Desert::InSector(SurveyAt.X,SurveyAt.Y,SurveyAt.Z);
         const bool RoofZone=UpperZone&&!CourtZone&&Player->GetActorLocation().X>=17750.;
         const bool Security=!OpeningZone&&!UpperZone&&Player->GetActorLocation().X>=5600.;
         const bool Annex=!UpperZone&&!OpeningZone&&Player->GetActorLocation().X>1400.&&!Security;
-        const float Left=WorksZone?float(WorksFloor.X-WorksFloor.W/2):B2Zone?float(B2Entry::Start):TankZone?float(TankGame::Start):DesertZone?float(Desert::Start):CourtZone?23000.f:Loft?-8300.f:RoofZone?17750.f:UpperZone?float(UpperWing::MinX):OpeningZone?float(Exterior::MinX):Security?5600.f:Annex?1400.f:-1250.f;
+        const float Left=WorksSecond?float(LateCampaign::RadarLeft(SurveyAt.X)):WorksZone?float(WorksFloor.X-WorksFloor.W/2):B2Zone?float(B2Entry::Start):TankZone?float(TankGame::Start):DesertZone?float(Desert::Start):CourtZone?23000.f:Loft?-8300.f:RoofZone?17750.f:UpperZone?float(UpperWing::MinX):OpeningZone?float(Exterior::MinX):Security?5600.f:Annex?1400.f:-1250.f;
         const bool Landing=Player->GetActorLocation().X>10020.f||(Mission&&Annex3::LandingOpen(Mission->GetAnnexProgress()));
-        const float Span=WorksZone?float(WorksFloor.W):B2Zone?float(B2Entry::End-B2Entry::Start):TankZone?float(TankGame::End-TankGame::Start):DesertZone?float(Desert::End-Desert::Start):CourtZone?2800.f:Loft?4550.f:RoofZone?float(Roof::End-17750):UpperZone?float(UpperWing::MaxX-UpperWing::MinX):OpeningZone?float(Opening::MaxX-Exterior::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
+        const float Span=WorksSecond?float(LateCampaign::RadarSpan):WorksZone?float(WorksFloor.W):B2Zone?float(B2Entry::End-B2Entry::Start):TankZone?float(TankGame::End-TankGame::Start):DesertZone?float(Desert::End-Desert::Start):CourtZone?2800.f:Loft?4550.f:RoofZone?float(Roof::End-17750):UpperZone?float(UpperWing::MaxX-UpperWing::MinX):OpeningZone?float(Opening::MaxX-Exterior::MinX):Security?(Landing?5800.f:4400.f):Annex?4200.f:2650.f;
         const float Half=RoofZone?1400.f:Loft?1420.f:UpperZone?1000.f:OpeningZone?float(Opening::Half):Security?1000.f:Annex?1600.f:500.f;
         const float CentreY=RoofZone?400.f:Loft?2300.f:OpeningZone?float(Opening::CentreY):Annex?-360.f:0.f;
         auto Plot=[&](float X,float Y,float W,float D,FLinearColor Color)
         {
+            if(WorksSecond){
+                const auto Clip=LateCampaign::Clip({X-W*.5,X+W*.5,Y-D*.5,Y+D*.5},
+                    {Left,Left+Span,CentreY-Half,CentreY+Half});
+                if(!LateCampaign::Visible(Clip))return;
+                const float A=float((Clip.Right-Clip.Left)*RW/Span),B=float((Clip.Top-Clip.Bottom)*RH/(2*Half));
+                const float PX=float(X0+(Clip.Left-Left)*RW/Span),PY=float(Y0+(Clip.Bottom-CentreY+Half)*RH/(2*Half));
+                DrawRect(Color,PX,PY,FMath::Min(FMath::Max(1.f,A),X0+RW-PX),FMath::Min(FMath::Max(1.f,B),Y0+RH-PY));
+                return;
+            }
             if (X<Left || X>Left+Span || FMath::Abs(Y-CentreY)>Half) return;
             const float A=FMath::Max(1.f,W*RW/Span);
             const float B=FMath::Max(1.f,D*RH/(2*Half));
@@ -203,7 +453,13 @@ void AMGPrototypeHUD::DrawHUD()
             const unsigned Flags=Mission->GetWorksProgress();
             Plot(WorksFloor.X,0,WorksFloor.W,WorksFloor.D,FLinearColor(.15f,.25f,.28f,1.f));
             auto WorksRect=[&](B2Drain::Rect R){Plot(R.X,R.Y,R.W,R.D,HudMuted);};
-            if(WorksBelow){
+            if(WorksSecond){
+                for(auto R:B2Drain::SecondWalls)WorksRect(R);
+                for(auto R:{FireSector::North,FireSector::South})Plot(R.X,R.Y,R.W,R.D,HudMuted);
+                if(FireSector::InApproach(SurveyAt.X,SurveyAt.Y,SurveyAt.Z))Plot(FireSector::Vent.X,FireSector::Vent.Y,90,90,HudGreen);
+                for(auto R:Flooded::WetZones)Plot(R.X,R.Y,R.W,R.D,FLinearColor(.18f,.38f,.50f,1.f));
+            }
+            else if(WorksBelow){
                 for(auto R:B2Drain::BasementWalls)WorksRect(R);
                 if(!B2Drain::Has(Flags,B2Drain::Six)&&SurveyAt.X<36500)
                     Plot(B2Drain::CardSixBox.X,B2Drain::CardSixBox.Y,90,90,HudGreen);
@@ -216,13 +472,14 @@ void AMGPrototypeHUD::DrawHUD()
                 if(!B2Drain::Has(Flags,B2Drain::Antenna)&&SurveyAt.Y<-260)
                     Plot(B2Drain::RadioBox.X,B2Drain::RadioBox.Y,90,90,HudGreen);
                 if(B2Drain::Has(Flags,B2Drain::Card))Plot(B2Drain::ToBasement.X,B2Drain::ToBasement.Y,110,110,HudGreen);
+                if(B2Drain::Has(Flags,B2Drain::Six))Plot(B2Drain::ToSecond.X,B2Drain::ToSecond.Y,110,110,HudGreen);
                 if(!B2Drain::Has(Flags,B2Drain::Card))WorksRect(B2Drain::Shutter);
                 if(Mission->HasWorksMachine()){
                     Plot(float(Mission->GetWorksCycle().X),0,400,340,HudAmber);
                     Plot(B2Drain::Desk.X,B2Drain::Desk.Y,90,90,HudGreen);
                 }
             }
-            const auto LiftControl=WorksBelow?B2Drain::ToFirst:B2Drain::Departure(WorksRoof);
+            const auto LiftControl=WorksSecond?B2Drain::SecondReturn:WorksBelow?B2Drain::ToFirst:B2Drain::Departure(WorksRoof);
             Plot(LiftControl.X,LiftControl.Y,110,110,HudGreen);
         }else if(B2Zone){
             Plot((B2Entry::Start+B2Entry::End)*.5f,0,B2Entry::End-B2Entry::Start,2000,FLinearColor(.15f,.25f,.28f,1.f));
@@ -333,6 +590,7 @@ void AMGPrototypeHUD::DrawHUD()
             Plot(P.X,P.Y,Size*UiScale*Span/RW,Size*UiScale*2*Half/RH,Tint);
         };
         for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It){
+            if(!It->IsLocalTo(Player))continue;
             const FVector P=It->GetActorLocation();
             if(P.X<Left||P.X>Left+Span)continue;
             const FLinearColor Tint=It->IsDisabled()?HudMuted:HudAmber;
@@ -350,6 +608,7 @@ void AMGPrototypeHUD::DrawHUD()
         for (TActorIterator<AMGGuardActor> Guard(GetWorld()); Guard; ++Guard)
             if (!Guard->IsIncapacitated())
             {
+                if(!SecurityResponse::SameFloor(Guard->GetActorLocation().Z-Player->GetActorLocation().Z))continue;
                 if(OpeningZone&&BellHouse::Upstairs(Guard->GetActorLocation().Z)!=Loft)continue;
                 const auto StateHere=Guard->GetAwarenessState();
                 const FLinearColor Colour=StateHere>=2?HudRed:(StateHere==1?HudAmber:FLinearColor::White);
@@ -362,9 +621,11 @@ void AMGPrototypeHUD::DrawHUD()
     if(APlayerController* PC=GetOwningPlayerController()){
         FVector View; FRotator Rotation; PC->GetPlayerViewPoint(View,Rotation);
         for(TActorIterator<AMGGuardActor> Guard(GetWorld());Guard;++Guard){
+            if(!SecurityResponse::SameFloor(Guard->GetActorLocation().Z-Player->GetActorLocation().Z))continue;
             const auto State=Guard->GetAwarenessState();
-            if((!State&&!Guard->IsResting()&&!Guard->IsReporting()&&!Guard->IsSocialSentry())||Guard->IsIncapacitated()||FVector::Dist2D(Guard->GetActorLocation(),Player->GetActorLocation())>1500.f)continue;
-            const FVector Head=Guard->GetActorLocation()+FVector(0,0,100);
+            const bool Temporary=Guard->IsTemporarilyDown();
+            if((!State&&!Guard->IsResting()&&!Guard->IsReporting()&&!Guard->IsSocialSentry()&&!Temporary)||(Guard->IsIncapacitated()&&!Temporary)||FVector::Dist2D(Guard->GetActorLocation(),Player->GetActorLocation())>1500.f)continue;
+            const FVector Head=Guard->GetActorLocation()+FVector(0,0,Temporary?(Guard->IsRising()?40.f:-35.f):100.f);
             FCollisionQueryParams Query(SCENE_QUERY_STAT(MGGuardCue),false,Player);
             Query.AddIgnoredActor(*Guard);
             if(GetWorld()->LineTraceTestByChannel(View,Head,ECC_Visibility,Query))continue;
@@ -372,7 +633,7 @@ void AMGPrototypeHUD::DrawHUD()
             if(!PC->ProjectWorldLocationToScreen(Head,Screen) ||
                 Screen.X<Margin||Screen.X>Width-Margin||Screen.Y<Margin||Screen.Y>Height-Margin)continue;
             const bool Danger=State>=3||Guard->IsWindingUpAttack();
-            DrawText(Guard->IsReporting()?TEXT("CALL"):Guard->IsResting()?TEXT("Zz"):Danger?TEXT("!"):State?TEXT("?"):TEXT("CHECK"),Danger?HudRed:HudAmber,
+            DrawText(Temporary?(Guard->IsRising()?TEXT("RISING"):TEXT("DOWN")):Guard->IsReporting()?TEXT("CALL"):Guard->IsResting()?TEXT("Zz"):Danger?TEXT("!"):Guard->IsRespondingToCall()?TEXT("CHECK"):State?TEXT("?"):TEXT("CHECK"),Danger?HudRed:HudAmber,
                 Screen.X-7.f*UiScale,Screen.Y-22.f*UiScale,nullptr,1.5f*UiScale,false);
         }
     }
@@ -390,11 +651,22 @@ void AMGPrototypeHUD::DrawHUD()
     }
     if (Mission)
     {
-        DrawRect(HudPanel, Margin, Margin + 113.f * UiScale,
-                 FMath::Min(540.f * UiScale, Width - 2.f * Margin), 112.f * UiScale);
-        DrawText(FString::Printf(TEXT("MISSION / %s"), *Mission->GetPhaseText()),
-                 HudGreen, Margin + 12.f * UiScale,
-                 Margin + 120.f * UiScale, nullptr, 0.75f * UiScale, false);
+        const float MissionW=FMath::Min(540.f * UiScale, Width - 2.f * Margin);
+        DrawRect(HudPanel,Margin,Margin+113.f*UiScale,MissionW,112.f*UiScale);
+        // An arrival accent replaces only the existing heading, never objectives,
+        // interaction prompts, boss warnings or the player's view.
+        const FString Arrival=Mission->GetArrivalTitle();
+        const bool ArrivalVisible=!Arrival.IsEmpty()&&!Player->IsCodecOpen()&&!Player->IsMissionLogVisible()&&
+            !Player->IsBinocularActive()&&!Player->HasIncomingRadioOffer()&&
+            !(Equip&&(Equip->IsItemWindowOpen()||Equip->IsWeaponWindowOpen()))&&MaxThreat==0;
+        const FString Heading=ArrivalVisible?FString(TEXT("AREA / "))+Arrival:
+            FString::Printf(TEXT("MISSION / %s"),*Mission->GetPhaseText());
+        float HeadW=0.f,HeadH=0.f,HeadScale=(ArrivalVisible?.85f:.75f)*UiScale;
+        GetTextSize(Heading,HeadW,HeadH,nullptr,HeadScale);
+        if(HeadW>MissionW-24.f*UiScale&&HeadW>0.f)HeadScale*=(MissionW-24.f*UiScale)/HeadW;
+        if(ArrivalVisible)DrawRect(HudGreen,Margin,Margin+113.f*UiScale,3.f*UiScale,24.f*UiScale);
+        DrawText(Heading,ArrivalVisible?FLinearColor::White:HudGreen,Margin+12.f*UiScale,
+            Margin+120.f*UiScale,nullptr,HeadScale,false);
         const FString Order=Mission->GetCommandOrderText();
         // Orders share a stable channel label from the beginning. Local facts
         // retain a separate line and cannot be rewritten by the command voice.
@@ -409,8 +681,8 @@ void AMGPrototypeHUD::DrawHUD()
             DrawText(Hint, HudAmber, Margin + 12.f * UiScale,
                      Margin + 187.f * UiScale, nullptr, 0.78f * UiScale, false);
         // Never seize the player's camera just to deliver an optional clue.
-        if (Mission->HasIncomingTransceiverPrompt() && !Player->IsCodecOpen())
-            DrawText(TEXT("OPTIONAL RADIO CONTACT: C / START"), HudGreen,
+        if (Player->HasIncomingRadioOffer())
+            DrawText(TEXT("INCOMING / SCHNEIDER 120.79   C / START"), HudGreen,
                 Margin + 12.f * UiScale, Margin + 210.f * UiScale,
                 nullptr, 0.70f * UiScale, false);
         const uint32 Service=Mission->GetServiceFlags();
@@ -421,19 +693,33 @@ void AMGPrototypeHUD::DrawHUD()
             DrawRect(HudPanel,Margin,Margin+228.f*UiScale,340.f*UiScale,26.f*UiScale);
             DrawText(Routes,HudGreen,Margin+12.f*UiScale,Margin+233.f*UiScale,nullptr,.76f*UiScale,false);
         }
-        const FString Intel = Mission->GetMissionLogText();
-        if (Player->IsMissionLogVisible() && !Player->IsCodecOpen())
+        if (Player->IsMissionLogVisible() && !Player->IsCodecOpen()
+            && !(Equip&&(Equip->IsItemWindowOpen()||Equip->IsWeaponWindowOpen())))
         {
-            const auto RescueIntel=Mission->GetRescueIntelLines();
+            TArray<FString> IntelLines;
+            const FString Intel=Mission->GetMissionLogText();
+            if(!Intel.IsEmpty())IntelLines.Add(Intel);
+            IntelLines.Append(Mission->GetRescueIntelLines());
+            IntelLines.Append(Mission->GetLateContactIntelLines());
+            const auto RecordLines=Mission->GetMissionRecordLines();
+            const auto Page=MissionRecord::JournalSlice(Player->GetMissionLogPage(),unsigned(IntelLines.Num()),unsigned(RecordLines.Num()));
+            const auto& Lines=Page.Record?RecordLines:IntelLines;
             const float Row=19.f*UiScale;
-            const float PanelHeight=(RescueIntel.Num()+2)*Row+12.f*UiScale;
+            const float PanelHeight=(float(Page.Count)+3.f)*Row+12.f*UiScale;
             const float Top=Height-126.f*UiScale-PanelHeight;
+            const float TextX=Margin+12.f*UiScale,TextWidth=Width-2.f*Margin-24.f*UiScale;
             DrawRect(HudPanel,Margin,Top,Width-2.f*Margin,PanelHeight);
-            DrawText(Mission->GetRescueStatusText(),HudGreen,Margin+12.f*UiScale,Top+6.f*UiScale,nullptr,.78f*UiScale,false);
-            if(!Intel.IsEmpty())
-                DrawText(Intel,HudMuted,Margin+12.f*UiScale,Top+6.f*UiScale+Row,nullptr,.78f*UiScale,false);
-            for(int32 I=0;I<RescueIntel.Num();++I)
-                DrawText(RescueIntel[I],FLinearColor::White,Margin+12.f*UiScale,Top+6.f*UiScale+(I+2)*Row,nullptr,.78f*UiScale,false);
+            auto JournalLine=[&](const FString& Line,const FLinearColor& Color,float Y){
+                float W=0.f,H=0.f,Scale=.78f*UiScale;
+                GetTextSize(Line,W,H,nullptr,Scale);
+                if(W>TextWidth&&TextWidth>0.f)Scale*=TextWidth/W;
+                DrawText(Line,Color,TextX,Y,nullptr,Scale,false);
+            };
+            JournalLine(FString::Printf(TEXT("FIELD JOURNAL / %s  %u/%u"),Page.Record?TEXT("RECORD"):TEXT("INTEL"),Page.Number,Page.Total),HudGreen,Top+6.f*UiScale);
+            JournalLine(Mission->GetRescueStatusText(),HudMuted,Top+6.f*UiScale+Row);
+            for(unsigned I=0;I<Page.Count;++I)
+                JournalLine(Lines[int32(Page.Start+I)],FLinearColor::White,Top+6.f*UiScale+(float(I)+2.f)*Row);
+            JournalLine(Page.Number==Page.Total?TEXT("J / D-PAD UP: CLOSE"):TEXT("J / D-PAD UP: NEXT PAGE"),HudGreen,Top+6.f*UiScale+(float(Page.Count)+2.f)*Row);
         }
         const FString Cue = Mission->GetRecentDialogue();
         if (!Cue.IsEmpty())
@@ -454,6 +740,92 @@ void AMGPrototypeHUD::DrawHUD()
                 const float X=Width*.33f,Y=Height*.035f;
                 DrawRect(HudPanel,X,Y,Width*.34f,34.f*UiScale);
                 DrawText(Status,HudAmber,X+8*UiScale,Y+7*UiScale,nullptr,.79f*UiScale,false);
+            }
+        }
+        if(FireSector::InApproach(Here.X,Here.Y,Here.Z)){
+            const auto* Fire=Mission->GetFireTrooper();
+            const FString Status=Mission->ThermalStatus();
+            if(!Status.IsEmpty()){
+                const float X=Width*.33f,Y=Height*.035f;
+                DrawRect(HudPanel,X,Y,Width*.34f,34.f*UiScale);
+                DrawText(Status,HudAmber,X+8*UiScale,Y+7*UiScale,nullptr,.79f*UiScale,false);
+                if(Fire&&Fire->IsEngaged()){
+                    DrawRect(HudPanel,X,Y+34.f*UiScale,Width*.34f,60.f*UiScale);
+                    DrawText(TEXT("FIRE TROOPER / OPTIONAL TRIAL"),HudAmber,X+8*UiScale,Y+38*UiScale,nullptr,.75f*UiScale,false);
+                    DrawBar(this,X+8*UiScale,Y+56*UiScale,Width*.34f-16*UiScale,8*UiScale,Fire->LifeFraction(),HudRed);
+                    DrawText(Fire->PhaseText(),FLinearColor::White,X+8*UiScale,Y+70*UiScale,nullptr,.72f*UiScale,false);
+                }
+            }
+        }
+        if(Brad::Local(Here.X,Here.Y,Here.Z)&&Mission->IsBradActive()){
+            const float X=Width*.27f,Y=Height*.035f;
+            DrawRect(HudPanel,X,Y,Width*.46f,68.f*UiScale);
+            DrawText(TEXT("BLOODY BRAD / OPTIONAL PAIR"),HudAmber,X+8*UiScale,Y+5*UiScale,nullptr,.8f*UiScale,false);
+            const unsigned S=Mission->GetBradProgress();
+            DrawText(FString::Printf(TEXT("N %u/2     S %u/2"),Brad::Credits(S,0),Brad::Credits(S,1)),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.76f*UiScale,false);
+            DrawText(Mission->BradStatus(),FLinearColor::White,X+8*UiScale,Y+42*UiScale,nullptr,.72f*UiScale,false);
+        }
+        if(DesertTwo::Local(Here.X,Here.Y,Here.Z)&&Equip&&Equip->IsItemEquipped(TEXT("COMPASS"))){
+            const int Bearing=DesertTwo::Bearing(Player->GetActorRotation().Yaw);
+            static const TCHAR* Directions[]={TEXT("E"),TEXT("NE"),TEXT("N"),TEXT("NW"),TEXT("W"),TEXT("SW"),TEXT("S"),TEXT("SE")};
+            if(Bearing>=0){
+                const float X=Width*.37f,Y=Height*.035f;
+                DrawRect(HudPanel,X,Y,Width*.26f,34.f*UiScale);
+                DrawText(FString::Printf(TEXT("COMPASS / %s"),Directions[Bearing]),HudGreen,X+8*UiScale,Y+7*UiScale,nullptr,.82f*UiScale,false);
+            }
+        }
+        if(Flooded::Local(Here.X,Here.Y,Here.Z)){
+            const float X=Width*.32f,Y=Height*.035f,W=Width*.36f;
+            const bool Wet=Mission->IsFloodedWet();
+            const float Air=Mission->GetFloodedAir();
+            DrawRect(HudPanel,X,Y,W,64.f*UiScale);
+            DrawText(Wet?TEXT("FLOODED CROSSING / AIR"):TEXT("DRY REFUGE / AIR FULL"),HudGreen,X+8*UiScale,Y+5*UiScale,nullptr,.8f*UiScale,false);
+            DrawBar(this,X+8*UiScale,Y+26*UiScale,W-16*UiScale,8*UiScale,Air,Air<.25f?HudRed:HudGreen);
+            DrawText(Wet&&Air<.25f?TEXT("LOW AIR / REACH DRY EDGE"):
+                Equip&&Equip->IsItemEquipped(TEXT("OXYGEN"))?TEXT("DIVING AIR EQUIPPED"):TEXT("STANDARD AIR / DRY EDGES OPEN"),
+                FLinearColor::White,X+8*UiScale,Y+42*UiScale,nullptr,.72f*UiScale,false);
+        }
+        if(Duck::Local(Here.X,Here.Y,Here.Z)){
+            const float X=Width*.26f,Y=Height*.035f;
+            DrawRect(HudPanel,X,Y,Width*.48f,44.f*UiScale);
+            DrawText(TEXT("COWARD DUCK / OPTIONAL RESCUE TRIAL"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.76f*UiScale,false);
+            DrawText(Mission->DuckStatus(),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.72f*UiScale,false);
+        }
+        if(TX55::Local(Here.X,Here.Y,Here.Z)){
+            const float X=Width*.25f,Y=Height*.035f;
+            DrawRect(HudPanel,X,Y,Width*.50f,44.f*UiScale);
+            DrawText(TEXT("TX-55 / OBSERVATION ONLY"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.8f*UiScale,false);
+            DrawText(Mission->TX55Status(),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.72f*UiScale,false);
+        }
+        if(EscapeRehearsal::Local(Here.X,Here.Y,Here.Z)){
+            using namespace EscapeRehearsal;
+            const auto& Run=Mission->GetEscapePracticeRun();
+            const auto Result=Run.ReadResult();
+            const bool Active=Run.At==State::Running;
+            const float X=Width*.24f,Y=Height*.035f,W=Width*.52f;
+            // Reuse the current encounter panel, no modal, new controls or
+            // fake mission-clear state. Text and bar derive from the same clock.
+            DrawRect(HudPanel,X,Y,W,(Result.Available?86.f:Active?64.f:44.f)*UiScale);
+            auto Fit=[&](const FString& Line,const FLinearColor& Color,float Offset,float Scale){
+                float TW=0.f,TH=0.f;Scale*=UiScale;GetTextSize(Line,TW,TH,nullptr,Scale);
+                if(TW>W-16.f*UiScale&&TW>0.f)Scale*=(W-16.f*UiScale)/TW;
+                DrawText(Line,Color,X+8*UiScale,Y+Offset*UiScale,nullptr,Scale,false);
+            };
+            const auto Urgency=Run.ReadPressure();
+            const auto Tint=Urgency==Pressure::Critical?HudRed:Urgency==Pressure::Urgent?HudAmber:HudGreen;
+            Fit(Result.Available?TEXT("ESCAPE DRILL / RESULT SAVED"):TEXT("ESCAPE / OPTIONAL PRACTICE"),
+                Result.Available?HudGreen:HudAmber,4,.8f);
+            if(Result.Available){
+                const TCHAR* Route=Result.Routes==3?TEXT("BOTH MARKERS"):Result.Routes==1?TEXT("NORTH MARKER"):TEXT("SOUTH MARKER");
+                Fit(FString::Printf(TEXT("%s / %.1f S ACTIVE"),Route,Result.Elapsed),FLinearColor::White,24,.78f);
+                Fit(FString::Printf(TEXT("%.1f S REMAINING / NO CAMPAIGN CLEAR"),Result.Remaining),HudMuted,43,.72f);
+                Fit(TEXT("RETURN WEST / OPTIONAL RETRY"),HudGreen,63,.72f);
+            }else{
+                Fit(Mission->EscapeRehearsalStatus(),FLinearColor::White,23,.72f);
+                if(Active){
+                    DrawBar(this,X+8*UiScale,Y+43*UiScale,W-16*UiScale,4*UiScale,float(Run.Left/Budget),Tint);
+                    Fit(Run.Paused?TEXT("CLOCK PAUSED"):Urgency==Pressure::Critical?TEXT("CRITICAL TIME"):Urgency==Pressure::Urgent?TEXT("TIME LOW"):TEXT("CLOCK RUNNING"),Tint,49,.64f);
+                }
             }
         }
         if(Mission->IsTankEngaged()){
@@ -480,19 +852,30 @@ void AMGPrototypeHUD::DrawHUD()
         }
         if(const auto* K=Mission->GetMachinegunKid();K&&K->IsEngaged()){
             const float X=Width*.32f,Y=Height*.035f,W=Width*.36f;
-            DrawRect(HudPanel,X,Y,W,68.f*UiScale);
+            const bool Intro=K->ShowRecognition();
+            DrawRect(HudPanel,X,Y,W,(Intro?104.f:80.f)*UiScale);
             DrawText(TEXT("MACHINEGUN KID"),HudAmber,X+10*UiScale,Y+5*UiScale,nullptr,.85f*UiScale,false);
-            DrawBar(this,X+10*UiScale,Y+24*UiScale,W-20*UiScale,8*UiScale,K->LifeFraction(),HudRed);
-            DrawText(K->PhaseText(),FLinearColor::White,X+10*UiScale,Y+39*UiScale,nullptr,.82f*UiScale,false);
+            DrawText(FString::Printf(TEXT("COUNTERS %u / 4"),K->CounterCredits()),HudMuted,X+10*UiScale,Y+24*UiScale,nullptr,.72f*UiScale,false);
+            DrawText(K->PhaseText(),FLinearColor::White,X+10*UiScale,Y+41*UiScale,nullptr,.76f*UiScale,false);
+            if(K->IsSuppressing()){
+                // Actual remaining pulse count, not a fake health bar.
+                const float Step=(W-20*UiScale)/float(K->BurstTotal());
+                for(unsigned I=0;I<K->BurstTotal();++I)
+                    DrawRect(I<K->BurstRemaining()?HudRed:HudMuted,X+10*UiScale+I*Step,Y+64*UiScale,Step-3*UiScale,5*UiScale);
+            }else if(K->IsPreparing()||K->IsReloading())
+                DrawBar(this,X+10*UiScale,Y+64*UiScale,W-20*UiScale,4*UiScale,K->PhaseFraction(),K->IsPreparing()?HudRed:HudGreen);
+            if(Intro)DrawText(TEXT("You picked the wrong room."),FLinearColor::White,X+10*UiScale,Y+81*UiScale,nullptr,.76f*UiScale,false);
         }
         if(const auto* Boss=Mission->GetAnnexBoss(); Boss&&Boss->IsEngaged()){
             const float W=FMath::Min(410.f*UiScale,Width-2*Margin), X=(Width-W)*.5f, Y=Margin+10.f*UiScale;
-            DrawRect(HudPanel,X,Y,W,74.f*UiScale);
+            const bool Intro=Boss->ShowRecognition();
+            DrawRect(HudPanel,X,Y,W,(Intro?100.f:74.f)*UiScale);
             DrawText(TEXT("SHOOT GUNNER"),HudAmber,X+10*UiScale,Y+6*UiScale,nullptr,.9f*UiScale,false);
-            DrawBar(this,X+10*UiScale,Y+28*UiScale,W-20*UiScale,9*UiScale,Boss->LifeFraction(),HudRed);
+            DrawText(FString::Printf(TEXT("COUNTERS %u / 3"),Boss->CounterCredits()),HudMuted,X+10*UiScale,Y+25*UiScale,nullptr,.76f*UiScale,false);
             DrawText(Boss->PhaseText(),FLinearColor::White,X+10*UiScale,Y+45*UiScale,nullptr,.8f*UiScale,false);
             if(Boss->IsTelegraphing()||Boss->IsRecovering())
                 DrawBar(this,X+10*UiScale,Y+65*UiScale,W-20*UiScale,3*UiScale,Boss->PhaseFraction(),Boss->IsTelegraphing()?HudRed:HudGreen);
+            if(Intro)DrawText(TEXT("You made it out of the cells."),FLinearColor::White,X+10*UiScale,Y+77*UiScale,nullptr,.76f*UiScale,false);
             if(Boss->IsTelegraphing()){
                 // Project the actual locked game-space radius, not a decorative reticle.
                 for(int32 I=0;I<24;++I){
@@ -616,9 +999,24 @@ void AMGPrototypeHUD::DrawHUD()
         }
 
         const FString Feedback = Equip->GetEquipmentFeedback();
-        if (!Feedback.IsEmpty())
-            DrawText(Feedback, HudAmber, Width * 0.5f - 210.f * UiScale,
-                     Height - 145.f * UiScale, nullptr, 0.9f * UiScale, false);
+        const bool Acquired=Feedback.StartsWith(TEXT("ACQUIRED / "));
+        if (!Feedback.IsEmpty()&&(!Acquired||(!Player->IsCodecOpen()&&!Equip->IsItemWindowOpen()&&!Equip->IsWeaponWindowOpen()))){
+            const float PanelW=FMath::Min(Width-2*Margin,620.f*UiScale);
+            const float X=(Width-PanelW)*.5f,Y=Height-145.f*UiScale;
+            const float Pad=10.f*UiScale;
+            const FString Body=Acquired?Feedback.RightChop(11):Feedback;
+            auto Fit=[&](const FString& Text,float Scale,float AtY,const FLinearColor& Color){
+                float TW=0.f,TH=0.f;GetTextSize(Text,TW,TH,nullptr,Scale);
+                if(TW>PanelW-2*Pad&&TW>0.f)Scale*=(PanelW-2*Pad)/TW;
+                DrawText(Text,Color,X+Pad,AtY,nullptr,Scale,false);
+            };
+            DrawRect(HudPanel,X,Y,PanelW,(Acquired?48.f:28.f)*UiScale);
+            if(Acquired){
+                DrawRect(HudGreen,X,Y,3.f*UiScale,48.f*UiScale);
+                Fit(TEXT("ITEM ACQUIRED"),.72f*UiScale,Y+4*UiScale,HudGreen);
+                Fit(Body,.85f*UiScale,Y+22*UiScale,FLinearColor::White);
+            }else Fit(Body,.83f*UiScale,Y+5*UiScale,HudAmber);
+        }
     }
 
     if (Player->IsCodecOpen())
@@ -626,9 +1024,8 @@ void AMGPrototypeHUD::DrawHUD()
         // Non-pausing 1995 transceiver: readable at 720p, no camera seizure,
         // player can keep walking; real VO/spectrum treatment is still missing.
         const int32 Channel = Player->GetTransceiverChannel();
-        const FString Transcript = Mission ?
-            Mission->GetTransceiverDialogue(Channel) :
-            TEXT("NO SIGNAL — LOCAL CONTACTS UNAVAILABLE");
+        // One received call, not a live objective feed. Retune/reopen to receive fresh advice.
+        const FString& Transcript = Player->GetCodecTranscript();
         TArray<FString> Lines;
         Transcript.ParseIntoArrayLines(Lines, true);
         const float PanelWidth = FMath::Min(580.f * UiScale, Width - 2.f * Margin);
@@ -641,11 +1038,16 @@ void AMGPrototypeHUD::DrawHUD()
                               : TEXT("TRANSCEIVER / 120.85 / BIG BOSS"),
                  HudGreen, PanelX + 12.f * UiScale, PanelY + 8.f * UiScale,
                  nullptr, 0.82f * UiScale, false);
-        for (int32 Index = 0; Index < VisibleLines; ++Index)
+        for (int32 Index = 0; Index < VisibleLines; ++Index){
+            float W=0.f,H=0.f,Scale=.74f*UiScale;
+            GetTextSize(Lines[Index],W,H,nullptr,Scale);
+            const float Available=PanelWidth-24.f*UiScale;
+            if(W>Available&&Available>0.f)Scale*=Available/W;
             DrawText(Lines[Index], FLinearColor::White,
                      PanelX + 12.f * UiScale,
                      PanelY + (34.f + 23.f * Index) * UiScale,
-                     nullptr, 0.74f * UiScale, false);
+                     nullptr, Scale, false);
+        }
         DrawText(TEXT("Q / RS: TUNE     C / START: CLOSE     MOVE: CONTINUE"),
                  HudMuted, PanelX + 12.f * UiScale,
                  PanelY + (49.f + 23.f * VisibleLines) * UiScale,
@@ -663,6 +1065,7 @@ void AMGPrototypeHUD::DrawHUD()
         DrawLine(X, Y - 11.f, X, Y - 3.f, Reticle, 1.f);
         DrawLine(X, Y + 3.f, X, Y + 11.f, Reticle, 1.f);
         if(Blocked)DrawText(TEXT("MUZZLE BLOCKED"),HudAmber,X+15.f,Y+12.f,nullptr,.74f*UiScale,false);
+        else {const FString Hint=Player->GetDuckAimHint();if(!Hint.IsEmpty())DrawText(Hint,HudAmber,X+15.f,Y+12.f,nullptr,.74f*UiScale,false);}
     }
     if(Player->IsEvading()||Player->GetEvadeCooldown()>0.f)
         DrawText(Player->IsEvading()?TEXT("EVASION"):TEXT("RECOVERING FOOTING"),HudMuted,Width*.5f-65*UiScale,Height-66*UiScale,nullptr,.74f*UiScale,false);

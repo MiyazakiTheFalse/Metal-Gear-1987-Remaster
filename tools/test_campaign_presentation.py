@@ -62,3 +62,65 @@ class CampaignPresentation(unittest.TestCase):
         self.assertEqual(len(used), 4)
         self.assertTrue(used <= set(CUES))
         self.assertTrue({"/Game/Feedback/" + key for key in used} <= packages)
+
+    def test_score_yields_to_existing_encounter_warnings(self):
+        mission=(MODULE/"Private/MGGrayFoxMission.cpp").read_text(encoding="utf-8")
+        priority=mission.split("bool AMGGrayFoxMission::HasEncounterPresentationPriority(",1)[1]
+        for token in ("IsAnnexBossActive()", "IsTankEngaged()", "GetHind()->IsEngaged()",
+                      "IsBradActive()", "ThermalCycle.Enabled&&FireSector::InApproach",
+                      "DuckTrial.Active&&Duck::Local",
+                      "EscapeRun.At==EscapeRehearsal::State::Running&&EscapeRehearsal::Local"):
+            self.assertIn(token,priority)
+        player=(MODULE/"Private/MGPlayerCharacter.cpp").read_text(encoding="utf-8")
+        score=player.split("void AMGPlayerCharacter::TickAtmosphere(",1)[1].split(
+            "bool AMGPlayerCharacter::IsCombatAlertActive()",1)[0]
+        self.assertLess(score.index("HasEncounterPresentationPriority(GetActorLocation())"),
+                        score.index("Atmosphere.Step"))
+        self.assertIn("StopAtmosphere();return;",score)
+
+
+    def test_coastal_lookdev_uses_existing_visual_batch_not_perception(self):
+        foundry=(MODULE/"Private/MGFoundry.cpp").read_text(encoding="utf-8")
+        exterior=(MODULE/"Private/MGOpeningExterior.cpp").read_text(encoding="utf-8")
+        self.assertIn('Batch.bCoastalLookdev=true;',foundry)
+        self.assertIn('M_CoastalSurface.M_CoastalSurface',foundry)
+        self.assertIn('Group->SetCollisionEnabled(ECollisionEnabled::NoCollision)',foundry)
+        self.assertIn('Group->SetCanEverAffectNavigation(false)',foundry)
+        self.assertIn('CoastalLookdev::Lights',exterior)
+        self.assertIn('SpawnActor<AMGGuardActor>(FVector(-10150,270,-11)',exterior)
+        manifest=json.loads((ROOT/"unreal/MGRemaster/Content/ContentManifest.json").read_text())
+        self.assertIn({"package":"/Game/Foundry/M_CoastalSurface","type":"MaterialInterface",
+                       "extension":".uasset","module":"surface"},manifest["required"])
+        material=(ROOT/"tools/build_field_material.py").read_text()
+        for prop in ("MP_BASE_COLOR","MP_ROUGHNESS","MP_METALLIC","MP_EMISSIVE_COLOR"):
+            self.assertIn(prop,material)
+        self.assertIn("Preserving existing",material)
+
+    def test_b1_visual_state_uses_existing_interlocks_and_commit(self):
+        foundry=(MODULE/"Private/MGFoundry.cpp").read_text(encoding="utf-8")
+        for tag in ("OpeningFloor","LiftPlatform","ServiceShutter"):
+            block=foundry.split('}else if(Tag==TEXT("'+tag+'")){',1)[1]
+            self.assertIn("Batch.bB1Lookdev=true;",block[:120])
+        bell=(MODULE/"Private/MGBellHouse.cpp").read_text(encoding="utf-8")
+        refresh=bell.split("void AMGGrayFoxMission::RefreshBellHouse()",1)[1].split("void AMGGrayFoxMission::TickServiceCar",1)[0]
+        self.assertIn("B1Lookdev::ReadLanding(ServiceCar,Top,Ready)",refresh)
+        self.assertIn("UpdateLanding(LowerLandingLamp,false);UpdateLanding(UpperLandingLamp,true)",refresh)
+        vent=(MODULE/"Private/MGOpeningVentilation.cpp").read_text(encoding="utf-8")
+        self.assertIn("B1Lookdev::GasColour(Has(OpeningProgress,VentOff))",vent)
+        action=vent.split("bool AMGGrayFoxMission::InteractVentilation",1)[1]
+        self.assertLess(action.index("Result!=InventoryRules::AwardResult::Committed"),action.index("RefreshOpeningVentilation()"))
+
+    def test_first_act_lookdev_preserves_real_state_owners(self):
+        foundry=(MODULE/"Private/MGFoundry.cpp").read_text(encoding="utf-8")
+        for token in ("Sector::Prison","Sector::Tideworks","Sector::Security","FirstActLookdev::Tune"):
+            self.assertIn(token,foundry)
+        self.assertIn("Group->SetCollisionEnabled(ECollisionEnabled::NoCollision)",foundry)
+        mission=(MODULE/"Private/MGGrayFoxMission.cpp").read_text(encoding="utf-8")
+        self.assertIn("FirstActLookdev::CrewLight(bCrewLine)",mission)
+        self.assertIn("FirstActLookdev::ExitLight((Flags&MG_FOX_RESCUED)!=0",mission)
+        apply=mission.split("bool AMGGrayFoxMission::ApplyAction(",1)[1].split("bool AMGGrayFoxMission::CanReach",1)[0]
+        self.assertLess(apply.index("Keycards::Commit"),apply.index("WeakWall->Destroy()"))
+        self.assertLess(apply.index("Keycards::Commit"),apply.index("EscapeWall->Destroy()"))
+        annex=(MODULE/"Private/MGAnnexCampaign.cpp").read_text(encoding="utf-8")
+        self.assertIn("FirstActLookdev::SecurityLights",annex)
+        self.assertIn("if(Has(AnnexProgress,Defeated))Remove(AnnexVictoryGate)",annex)

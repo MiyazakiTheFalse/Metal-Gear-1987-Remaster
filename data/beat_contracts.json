@@ -356,7 +356,7 @@
       "visual": {
         "foreshadow": "Exit landmark established before escape",
         "impact": "Completion notification follows actual checkpoint transaction",
-        "aftermath": "Environment remains readable after success"
+        "aftermath": "Environment remains readable after success Optional calm arrival heading for a newly reached major area; no extra overlay, lock or travel delay."
       },
       "audio": {
         "origin": "Threat audio only if guards actually engaged",
@@ -1294,7 +1294,7 @@
       "visual": {
         "foreshadow": "Authored approach and landmarks",
         "impact": "Safe refuge, supply consoles, Card 1, ration",
-        "aftermath": "Committed state, forward access and reversible route where appropriate"
+        "aftermath": "Committed state, forward access and reversible route where appropriate Optional calm arrival heading for a newly reached major area; no extra overlay, lock or travel delay."
       },
       "audio": {
         "origin": "Existing feedback and local boss cues",
@@ -1700,7 +1700,7 @@
       "visual": {
         "foreshadow": "Locked shutter by supplies, stripe to the lift, three labelled entrances",
         "impact": "The platform carries the player between physical floors. A clock faces the upper exit.",
-        "aftermath": "The office lamp, prompts, radar and usable passage reflect the saved release."
+        "aftermath": "The office lamp, prompts, radar and usable passage reflect the saved release. Optional calm arrival heading for a newly reached major area; no extra overlay, lock or travel delay."
       },
       "audio": {
         "origin": "Spatial metal cue at the lift brake or the opening yard shutter",
@@ -1838,7 +1838,7 @@
       "visual": {
         "foreshadow": "Distinct locker and departure sign",
         "impact": "Validated sector transfer with brief fade",
-        "aftermath": "Courtyard checkpoint and separate Card 4 pickup"
+        "aftermath": "Courtyard checkpoint and separate Card 4 pickup Optional calm arrival heading for a newly reached major area; no extra overlay, lock or travel delay."
       },
       "audio": {
         "origin": "Existing interaction cue",
@@ -1887,7 +1887,7 @@
       "visual": {
         "foreshadow": "Logistics surface and survey sign before hazard",
         "impact": "Local world and radar echoes",
-        "aftermath": "Spent hazard vanishes for current attempt; route remains open"
+        "aftermath": "Spent hazard vanishes for current attempt; route remains open Optional calm arrival heading for a newly reached major area; no extra overlay, lock or travel delay."
       },
       "audio": {
         "origin": "Detector cue in existing feedback path",
@@ -2299,6 +2299,749 @@
         "tools/test_b2_drainage.cpp",
         "tools/test_j2me_rooms.py",
         "docs/B2_DRAINAGE.md"
+      ]
+    },
+    {
+      "id": "b2.second_lift",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Reward Card 6 with new explorable floor, always preserve retreat",
+      "trigger": "Manual lift at (39100, 620) after Card 6",
+      "action": "E/X on 1F reader and signed 2F return control",
+      "visual": {
+        "foreshadow": "2F / CARD 06 sign",
+        "impact": "Brief lift fade after checkpoint",
+        "aftermath": "Two service walks and a signed return lift"
+      },
+      "audio": {
+        "origin": "Lift feedback",
+        "response": "Local action and phase changes",
+        "non_audio_equivalent": "World marks, caption and interaction prompt"
+      },
+      "timing": {
+        "start_event": "Manual Card 6 lift",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Validate clearance, move, commit floor, save; undo move and flag on failed save",
+        "persistence": "Additive floor bit mutually exclusive with roof and basement; requires Card 5 and 6",
+        "ai_knowledge": "No encounter activation"
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Failed save"
+      ],
+      "verification": [
+        "Both branches in both directions",
+        "No Card 6, wrong floor, corrupt flags, blocked destination and failed save",
+        "Reload at second-floor arrival and use return lift"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "docs/B2_SECOND_FLOOR.md"
+      ]
+    },
+    {
+      "id": "b2.thermal_cycle",
+      "kind": "hazard",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Teach environmental counterplay before the future encounter; no compulsory exposure",
+      "trigger": "Player enters thermal approach on actual 2F with valid markers",
+      "action": "Observe phase; choose either safe edge or E/X at vent to redirect the next sector",
+      "visual": {
+        "foreshadow": "Labelled floor pads and warning text",
+        "impact": "Hot sector visibly labelled; contact delay before damage",
+        "aftermath": "Cooling and clear; two uninterrupted dry edges"
+      },
+      "audio": {
+        "origin": "Vent console",
+        "response": "Existing selection/denial cue; hazard sound pass pending",
+        "non_audio_equivalent": "HUD and sign text"
+      },
+      "timing": {
+        "start_event": "Entering thermal approach",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Transient cycle only; no save bit, stock, gate or reward; next redirect once per cycle",
+        "persistence": "Reset when leaving or reloading; never restore an active sector",
+        "ai_knowledge": "No enemy actor or source event bound"
+      },
+      "interruptions": [
+        "Retreat",
+        "Reload",
+        "Death",
+        "Missing presentation actor"
+      ],
+      "verification": [
+        "Flood both edge routes excluding both sectors and console",
+        "30/60/120 Hz, warning, cooldown, exposure reset, one redirect per cycle",
+        "Missing visual cue fails safe; native camera, damage and controller validation pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_b2_drainage.cpp",
+        "docs/FIRE_THERMAL_APPROACH.md"
+      ]
+    },
+    {
+      "id": "b2.fire_trial",
+      "kind": "encounter",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Test learned thermal routing via an opt-in actor whose exposure is tied to the existing cycle",
+      "trigger": "E/X at signed trial console on actual 2F, valid visual markers and reserve",
+      "action": "Approach opposite dry edge during cooling; use existing handgun/SMG contact; two credits per side; leave any time",
+      "visual": {
+        "foreshadow": "Masked proxy, raised rear panel and phase HUD",
+        "impact": "Panel closes after accepted contact; sector-specific progress",
+        "aftermath": "Actor retires after four credits; no gate, card or story award"
+      },
+      "audio": {
+        "origin": "Existing impact, denied and rescue feedback",
+        "response": "Accepted and rejected contact cues",
+        "non_audio_equivalent": "Text and HUD"
+      },
+      "timing": {
+        "start_event": "Explicit trial start; fresh clear cycle",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Trial credits are session-only, never campaign flags; reserve uses existing durable refill transaction",
+        "persistence": "Retreat hides actor and preserves session progress; reload clears trial",
+        "ai_knowledge": "Authored sector-facing and actual clear contact; no inventory-based tracking"
+      },
+      "interruptions": [
+        "Retreat",
+        "Death/reload",
+        "Missing marker",
+        "Wrong floor",
+        "Repeated hit"
+      ],
+      "verification": [
+        "Both side orders and all contact predicates",
+        "One credit per cooling window, two per side, no duplicate completion",
+        "Both dry routes with physical stations and actor",
+        "Native sightline, UI, pose and controller check"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_fire_trooper.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/FIRE_TROOPER_TRIAL.md"
+      ]
+    },
+    {
+      "id": "b2.interview_note",
+      "kind": "interaction",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Record observed exits without inventing impostor consequence",
+      "trigger": "Basement desk after descent",
+      "action": "Inspect desk; both exits remain",
+      "visual": {
+        "foreshadow": "Signed local station, safe observation and existing room exits",
+        "impact": "Short authored subtitle and checkpoint acknowledgement",
+        "aftermath": "Repeatable factual contact journal; existing routes unchanged"
+      },
+      "audio": {
+        "origin": "Existing selection/denied cue",
+        "response": "Local feedback; no final VO claimed",
+        "non_audio_equivalent": "Subtitle, prompt and contact journal"
+      },
+      "timing": {
+        "start_event": "Explicit E/X at local station",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Validate floor, progression and calm; save next separate optional-contact bits; rollback on failure",
+        "persistence": "Additive schema-2 field; no canonical story, rank or sabotage award",
+        "ai_knowledge": "No new enemy, forced camera or source event"
+      },
+      "interruptions": [
+        "Retreat",
+        "Failed save",
+        "Reload",
+        "Repeated interaction"
+      ],
+      "verification": [
+        "No Card 6 or request, no release",
+        "Both existing return routes; no thermal trial or radio requirement",
+        "Failed checkpoint, reload, repeat and corrupted flags",
+        "No rank, card, supply or sabotage award; no premature reveal",
+        "Native interaction and both shoulders pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/MADNAR_ELLEN_CONTACTS.md"
+      ]
+    },
+    {
+      "id": "b2.scientist_contact",
+      "kind": "interaction",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Establish provisional request and acknowledge report",
+      "trigger": "Card 6; actual B2 2F alcove",
+      "action": "Speak, revisit after release",
+      "visual": {
+        "foreshadow": "Signed local station, safe observation and existing room exits",
+        "impact": "Short authored subtitle and checkpoint acknowledgement",
+        "aftermath": "Repeatable factual contact journal; existing routes unchanged"
+      },
+      "audio": {
+        "origin": "Existing selection/denied cue",
+        "response": "Local feedback; no final VO claimed",
+        "non_audio_equivalent": "Subtitle, prompt and contact journal"
+      },
+      "timing": {
+        "start_event": "Explicit E/X at local station",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Validate floor, progression and calm; save next separate optional-contact bits; rollback on failure",
+        "persistence": "Additive schema-2 field; no canonical story, rank or sabotage award",
+        "ai_knowledge": "No new enemy, forced camera or source event"
+      },
+      "interruptions": [
+        "Retreat",
+        "Failed save",
+        "Reload",
+        "Repeated interaction"
+      ],
+      "verification": [
+        "No Card 6 or request, no release",
+        "Both existing return routes; no thermal trial or radio requirement",
+        "Failed checkpoint, reload, repeat and corrupted flags",
+        "No rank, card, supply or sabotage award; no premature reveal",
+        "Native interaction and both shoulders pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/MADNAR_ELLEN_CONTACTS.md"
+      ]
+    },
+    {
+      "id": "b1.ellen_contact",
+      "kind": "interaction",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Give the return journey a human consequence",
+      "trigger": "Card 6 and request; actual B1 upper store",
+      "action": "Release protected contact; return to scientist",
+      "visual": {
+        "foreshadow": "Signed local station, safe observation and existing room exits",
+        "impact": "Short authored subtitle and checkpoint acknowledgement",
+        "aftermath": "Repeatable factual contact journal; existing routes unchanged"
+      },
+      "audio": {
+        "origin": "Existing selection/denied cue",
+        "response": "Local feedback; no final VO claimed",
+        "non_audio_equivalent": "Subtitle, prompt and contact journal"
+      },
+      "timing": {
+        "start_event": "Explicit E/X at local station",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Validate floor, progression and calm; save next separate optional-contact bits; rollback on failure",
+        "persistence": "Additive schema-2 field; no canonical story, rank or sabotage award",
+        "ai_knowledge": "No new enemy, forced camera or source event"
+      },
+      "interruptions": [
+        "Retreat",
+        "Failed save",
+        "Reload",
+        "Repeated interaction"
+      ],
+      "verification": [
+        "No Card 6 or request, no release",
+        "Both existing return routes; no thermal trial or radio requirement",
+        "Failed checkpoint, reload, repeat and corrupted flags",
+        "No rank, card, supply or sabotage award; no premature reveal",
+        "Native interaction and both shoulders pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/MADNAR_ELLEN_CONTACTS.md"
+      ]
+    },
+    {
+      "id": "late.service_link",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Reward a meaningful return trip with reversible access rather than repeat the full desert and lift journey",
+      "trigger": "E/X at B1 service station after provisional protected-contact release; manual transfer at either end afterward",
+      "action": "Unlock once at B1; use either station with Card 6 and valid local floor, alive and calm",
+      "visual": {
+        "foreshadow": "Signed linked stations on both buildings",
+        "impact": "Short fade only after successful landing and checkpoint",
+        "aftermath": "Factual journal and radio record both stations as accessible"
+      },
+      "audio": {
+        "origin": "Existing selection or denial feedback",
+        "response": "Local interaction cue",
+        "non_audio_equivalent": "Prompt, signage and journal"
+      },
+      "timing": {
+        "start_event": "Manual interaction",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Separate durable LinkOpen bit; transfer validates support and capsule, moves, commits RoofJourney and Works floor together; rolls back both and position on failure",
+        "persistence": "Earned link survives reload; exact validated landing may restore; ordinary routes unchanged",
+        "ai_knowledge": "No new enemy or source story event"
+      },
+      "interruptions": [
+        "Failed save",
+        "Blocked destination",
+        "Wrong floor",
+        "Alert",
+        "Reload"
+      ],
+      "verification": [
+        "Both station approaches and landings clear with conservative capsule margin",
+        "No access before contact release and local unlock; no Card 6 bypass",
+        "Both directions; blocked landing or failed checkpoint rolls back position and both location flags",
+        "Reload exact earned landing; no rank, stock or story reward; original path remains available"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_late_contacts.cpp",
+        "tools/test_b2_drainage.cpp",
+        "tools/validate_campaign_balance.py",
+        "docs/B1_B2_SERVICE_LINK.md"
+      ]
+    },
+    {
+      "id": "b2.brad_trial",
+      "kind": "encounter",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Read a pair's alternation and target its exposed partner rather than damage both indiscriminately",
+      "trigger": "Manual trial start, actual 2F, earned Card 6, existing specialist tool and stock",
+      "action": "Observe lead signal, leave marked pressure lane, contact exposed partner during exchange; repeat until each unit has two credits",
+      "visual": {
+        "foreshadow": "N/S labels and distinct pressure footprints",
+        "impact": "Panel open during exchange; credit HUD updates after durable write",
+        "aftermath": "Independently disabled unit hides and loses collision; survivor remains; no story reward"
+      },
+      "audio": {
+        "origin": "Existing local feedback",
+        "response": "Selection, denial and impact cues",
+        "non_audio_equivalent": "State labels and independent credit counters"
+      },
+      "timing": {
+        "start_event": "Explicit trial start",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Existing specialist stock spend and BradProgress commit together; reject invalid contacts without spending",
+        "persistence": "Additive optional checkpoint field; each unit independently retired; restore at inactive phase",
+        "ai_knowledge": "Only actual local visible lane pressure, no hidden tracking"
+      },
+      "interruptions": [
+        "Retreat",
+        "Wrong floor",
+        "Missing marker",
+        "Failed save",
+        "Reload"
+      ],
+      "verification": [
+        "Both dry edges and both station approaches with actor and sector clearance",
+        "Independent two-credit unit states; partner exchange and survivor phase; wrong-floor/blocked-contact rejection",
+        "30/60/120 Hz, no contact damage without active visible marked lane",
+        "Durable specialist stock and credit rollback; retreat and reload; completed units never reappear",
+        "No mandatory gate, Card 7, rank, or source-story award; native camera, animation and input pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_bloody_brad.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/BLOODY_BRAD_PAIR.md"
+      ]
+    },
+    {
+      "id": "desert2.navigation",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Build orientation and trust in observed evidence without mandatory radio",
+      "trigger": "Local entry after Card 6; optional compass and marker interaction",
+      "action": "Choose either signed route; optionally recover compass or inspect survey notes; reach reserved threshold and return",
+      "visual": {
+        "foreshadow": "Distinct ridge and posts",
+        "impact": "Compass bearing and repeatable factual marker feedback",
+        "aftermath": "Journal records observed route and threshold independently"
+      },
+      "audio": {
+        "origin": "Existing local feedback",
+        "response": "Selection and denial",
+        "non_audio_equivalent": "Signs and text"
+      },
+      "timing": {
+        "start_event": "Manual local interaction",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Separate validated optional bits and compass award commit; rollback on failure",
+        "persistence": "Restore compass ownership before selected item; no canonical event or reward",
+        "ai_knowledge": "No added enemy or authority-dependent route gate"
+      },
+      "interruptions": [
+        "Failed save",
+        "Wrong floor",
+        "Retreat",
+        "Repeat inspection"
+      ],
+      "verification": [
+        "Independent north and south route floods with earlier sectors excluded",
+        "Compass bearing wraparound, optional ownership, invalid save and rollback",
+        "Threshold reachable without compass, radio or optional trial victory",
+        "Actual landscape, sightlines, controller and native test pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_desert_two.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/DESERT_II_SURVEY.md"
+      ]
+    },
+    {
+      "id": "b3.flooded_crossing",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Teach air planning through a short crossing, then a longer optional equipment-dependent direct route",
+      "trigger": "Local wet occupancy in valid B3 extension",
+      "action": "Recover optional air kit; choose crossing or dry edge; use dry checkpoint refuges",
+      "visual": {
+        "foreshadow": "Marked wet zones and dry route signs",
+        "impact": "Air meter declines in wet zones, low-air text",
+        "aftermath": "Dry ground restores air; checkpoints retain earned equipment"
+      },
+      "audio": {
+        "origin": "Existing local feedback",
+        "response": "Selection, denial and damage",
+        "non_audio_equivalent": "HUD, signs and meter"
+      },
+      "timing": {
+        "start_event": "Entering marked wet zone",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Durable optional gear and refuge bits; no breath persisted; exact dry region restore only",
+        "persistence": "Equip owned kit after restore; no wet respawn or canonical reward",
+        "ai_knowledge": "No enemy or original story trigger"
+      },
+      "interruptions": [
+        "Leave wet region",
+        "Failed save",
+        "Death/reload",
+        "Missing visual marker"
+      ],
+      "verification": [
+        "Both dry edges independently passable without kit, including return to B2",
+        "Minimum prototype walking speed: 800 cm crossing with base air; 1800 cm crossing with equipped kit",
+        "30/60/120 Hz depletion, damage cadence, nonfinite time, dry refill and no refill from changing item",
+        "Failed gear/notes checkpoint rollback, invalid state, wrong floor and earned dry-only restore",
+        "Native water presentation, actual movement, controls and both shoulders pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_flooded.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/FLOODED_SECTOR.md"
+      ]
+    },
+    {
+      "id": "b3.duck_trial",
+      "kind": "encounter",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Test restraint and patience",
+      "trigger": "Manual west start",
+      "action": "Three valid exposed contacts without protected-contact hit",
+      "visual": {
+        "foreshadow": "Distinct contact labels",
+        "impact": "Actual contact classification and state HUD",
+        "aftermath": "Clean victory or separate release"
+      },
+      "audio": {
+        "origin": "Existing cues",
+        "response": "Selection, impact, denial and rescue",
+        "non_audio_equivalent": "Text"
+      },
+      "timing": {
+        "start_event": "Manual interaction or valid contact",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Separate durable Ready, Victory and release bits; checkpoint precedes success feedback",
+        "persistence": "Transient attempt resets; earned results persist; safe west anchor",
+        "ai_knowledge": "Scripted phase changes only"
+      },
+      "interruptions": [
+        "Retreat",
+        "Protected hit",
+        "Wrong floor",
+        "Failed save"
+      ],
+      "verification": [
+        "Both dry approach lanes, reserve, contact stations and retreat remain reachable",
+        "Covered and exposed phases; actual muzzle contact determines target; wrong floor and blocked contact reject",
+        "Protected-contact hit fails only optional attempt; retry and retreat reset transient state",
+        "Clean victory and independent release checkpoint writes roll back on failure; no canonical reward",
+        "Native traces, both shoulders and controller pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_coward_duck.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/COWARD_DUCK_TRIAL.md"
+      ]
+    },
+    {
+      "id": "b3.duck_release",
+      "kind": "encounter",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Separate winning from helping",
+      "trigger": "Clean durable victory",
+      "action": "Release either contact independently",
+      "visual": {
+        "foreshadow": "Distinct contact labels",
+        "impact": "Actual contact classification and state HUD",
+        "aftermath": "Clean victory or separate release"
+      },
+      "audio": {
+        "origin": "Existing cues",
+        "response": "Selection, impact, denial and rescue",
+        "non_audio_equivalent": "Text"
+      },
+      "timing": {
+        "start_event": "Manual interaction or valid contact",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Separate durable Ready, Victory and release bits; checkpoint precedes success feedback",
+        "persistence": "Transient attempt resets; earned results persist; safe west anchor",
+        "ai_knowledge": "Scripted phase changes only"
+      },
+      "interruptions": [
+        "Retreat",
+        "Protected hit",
+        "Wrong floor",
+        "Failed save"
+      ],
+      "verification": [
+        "Both dry approach lanes, reserve, contact stations and retreat remain reachable",
+        "Covered and exposed phases; actual muzzle contact determines target; wrong floor and blocked contact reject",
+        "Protected-contact hit fails only optional attempt; retry and retreat reset transient state",
+        "Clean victory and independent release checkpoint writes roll back on failure; no canonical reward",
+        "Native traces, both shoulders and controller pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_coward_duck.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/COWARD_DUCK_TRIAL.md"
+      ]
+    },
+    {
+      "id": "b3.tx55_observation",
+      "kind": "interaction",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Pay off observation and earned information without inventing sabotage",
+      "trigger": "Read chart, interact with matching local display",
+      "action": "Record any order, repeat chart",
+      "visual": {
+        "foreshadow": "Stationary machine reveal",
+        "impact": "Display confirmation",
+        "aftermath": "Survey complete, machine operational"
+      },
+      "audio": {
+        "origin": "Existing cues",
+        "response": "Selection, impact, denial and rescue",
+        "non_audio_equivalent": "Text"
+      },
+      "timing": {
+        "start_event": "Manual interaction or valid contact",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Separate validated optional observation bits",
+        "persistence": "Durable notes, transient display cycle",
+        "ai_knowledge": "No enemy or canonical trigger"
+      },
+      "interruptions": [
+        "Retreat",
+        "Protected hit",
+        "Wrong floor",
+        "Failed save"
+      ],
+      "verification": [
+        "Both side approaches and safe return west",
+        "All six station orders, missing chart, wrong display, locality, calm and repeat rejection",
+        "Checkpoint rollback and phase reset; no sabotage, timer or card reward",
+        "Native camera, labels and source playback pending"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_tx55_survey.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/TX55_OBSERVATION.md"
+      ]
+    },
+    {
+      "id": "b3.escape_practice",
+      "kind": "traversal",
+      "provenance": "remake_adaptation_pending_j2me",
+      "intent": "Rehearse fair time pressure while maintaining real player agency",
+      "trigger": "Explicit west start after successful checkpoint",
+      "action": "Confirm either marker and finish east before practice clock expires",
+      "visual": {
+        "foreshadow": "Practice-only signs",
+        "impact": "Numeric clock and earned marker",
+        "aftermath": "Optional completion; no campaign ending Local session result after successful completion write; actual marker(s), active elapsed and remaining seconds, explicit no campaign clear."
+      },
+      "audio": {
+        "origin": "Existing cues",
+        "response": "Selection, impact, denial and rescue",
+        "non_audio_equivalent": "Text"
+      },
+      "timing": {
+        "start_event": "Manual interaction or valid contact",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Ready before clock and completed bit before acknowledgement",
+        "persistence": "Completion persists, timer and marker reset after reload",
+        "ai_knowledge": "No actor or source story trigger"
+      },
+      "interruptions": [
+        "Timeout",
+        "Retreat",
+        "Failed save",
+        "Reload"
+      ],
+      "verification": [
+        "Both independent signed routes, safe start, finish and return",
+        "100-second gameplay budget, pause, invalid time, expiry and retreat at 30/60/120 Hz",
+        "Finish requires active clock and at least one local marker; failed checkpoint retains retry",
+        "Reload never starts a live clock; previous optional completion retained",
+        "No canonical betrayal, sabotage, final duel, escape or ending; native timing and source playback pending",
+        "Result unavailable before successful write; expired/abandoned cannot finish; repeat clears; reload does not fabricate timing; numeric pause/urgency and fit."
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_escape_rehearsal.cpp",
+        "tools/test_b2_drainage.cpp",
+        "docs/ESCAPE_REHEARSAL.md"
+      ]
+    },
+    {
+      "id": "opening.packing_aside",
+      "kind": "optional_character",
+      "provenance": "original_extension",
+      "intent": "Reward curiosity and humanise Snake and Schneider through the same equipment and manual radio vocabulary.",
+      "trigger": "Calm stationary manual Schneider call with owned selected cardboard box inside the existing Bell House 2F packing zone.",
+      "action": "Observe the original packing notice, optionally select box and tune existing radio; ordinary route advice precedes optional exchange.",
+      "visual": {
+        "foreshadow": "Existing PACKING / BOXES sign and new EMPTY BOXES ONLY plaque on same face.",
+        "impact": "Three original transcript lines after the existing useful advice if all fit.",
+        "aftermath": "Read, close or retune immediately; no persistent reward or new route."
+      },
+      "audio": {
+        "origin": "Existing optional transceiver selection cue only.",
+        "response": "No new automatic ring, music or VO; future original voice performance pending.",
+        "non_audio_equivalent": "Physical plaque and manual text transcript."
+      },
+      "timing": {
+        "start_event": "Manual radio receipt",
+        "feedback_target_ms": 120,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Read-only eligibility and snapshot append; no save or mission changes.",
+        "persistence": "No new flag; repeat by explicit call if eligible.",
+        "ai_knowledge": "No stimulus or change in guard memory; threat suppresses optional aside."
+      },
+      "interruptions": [
+        "Wrong contact or floor",
+        "Unowned or deselected box",
+        "Movement or danger",
+        "Active story dialogue",
+        "Inventory/menu, travel or pending save",
+        "Close or retune"
+      ],
+      "verification": [
+        "64 eligibility masks and actual packing boundaries",
+        "Ordinary advice and eight-row fit contract",
+        "Native signage visibility and repeated manual calls, danger and no-call route"
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_codec_expansion.cpp",
+        "tools/test_transceiver_contract.py"
       ]
     }
   ],

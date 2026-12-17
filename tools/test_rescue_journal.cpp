@@ -11,6 +11,8 @@ int main(){
     static_assert(Summarize(State{31,0}).Rank==2);
     static_assert(!Summarize(State{31,0}).CanPromoteInRegisteredSites);
     static_assert(Summarize(State{0,1}).ToNext==10);
+    static_assert(!Summarize(State{0,1}).CanPromoteInRegisteredSites);
+    static_assert(!Summarize(State{7,0},0).CanPromoteInRegisteredSites);
     static_assert(!HasIntel(State{0,1},0));
     static_assert(!HasIntel(State{31,0},32));
     for(unsigned r=0;r<32;++r)for(unsigned h=0;h<32;++h){

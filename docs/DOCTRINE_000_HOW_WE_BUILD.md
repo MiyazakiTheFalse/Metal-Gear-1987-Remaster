@@ -80,3 +80,25 @@ Before approval ask: **What is the player trying to do? What can they reasonably
 [Doctrine 023 — Character production and performance](DOCTRINE_023_CHARACTER_PRODUCTION.md) binds both Snake and the entire boss roster to individual models, motion, audio and animation verification. No procedural proxy or untested clip may be called a finished character.
 
 [Remake delivery tracker](REMAKE_TRACKER.md) is the delivery-status view; `data/remake_backlog.json` is authoritative for dependency and evidence state. Existing placement contracts remain authoritative for individual entities. Every development pass updates the tracker and reports source, engine and packaged evidence separately. Packaging preflight validates its structure and synchronised view.
+
+## Mandatory post-major-implementation refinement
+
+The ten [production review passes](PRODUCTION_REVIEW_PASSES.md) are binding acceptance work, not optional polish: game design nuance, UX, level design, cutscene direction, pacing, set dressing, UI, art, sound and lighting. Each has a stage-by-stage worksheet and issue-log parent. Major gameplay implementation must itself already honour this doctrine; the later passes do not excuse poor design now. Formal passes follow a native playable baseline, iterate across disciplines and finish with integrated packaged evidence. No pass may be marked complete merely because its plan exists.
+
+## Series research standard
+
+[Metal Gear design field guide](METAL_GEAR_DESIGN_FIELD_GUIDE.md) and [research register](../data/series_design_research.json) translate comparative evidence into actionable principles and tests. Apply the relevant P IDs during implementation, not only at review. Do not import later-game mechanics without a purpose or substitute research for exact-edition playback. Repository [agent instructions](../AGENTS.md) require this process.
+
+## Binding central creative principle
+
+**Depth through interaction, rather than complexity through accumulation.** User-approved 2026-12-16; applies game-wide to every discipline, mechanic, area, encounter, narrative beat and review pass. [Doctrine 024 — Interaction depth](DOCTRINE_024_INTERACTION_DEPTH.md) defines the required design test. Prefer a compact vocabulary of reusable, causally connected systems. Design for possibilities, not prescribed solutions; reward ingenuity, not obedience. Fidelity, accessibility, safety and actual evidence remain binding. Never mistake more features, rooms, enemies, assets or scripted phases for depth.
+
+## Failure is part of game design
+
+[Game Over design](GAME_OVER_DESIGN.md) is binding for campaign failure and recovery. Explicit, source-justified failure only; detection, missed optional rewards and failed practice do not arbitrarily terminate the mission. Never delete or replace a checkpoint during failure or Continue. Review series conventions across UI, UX, sound, cinematics and pacing.
+
+## Binding series identity and cross-doctrine review
+
+[Doctrine 025](DOCTRINE_025_SERIES_IDENTITY.md) binds the existing [series convention matrix](../data/series_conventions.csv) to specialist doctrines, research and production review. Before substantive changes, identify applicable convention IDs, at least two materially relevant specialist doctrines (or record a justified isolated exception), and affected stage/pass IDs. Doctrine 000 and 024 always govern. Recognisability comes from integrated experience, not mechanical accumulation or borrowed assets.
+
+**Game-wide visual quality / dynamism:** [Doctrine 026](DOCTRINE_026_DYNAMIC_VISUAL_IDENTITY.md) is binding alongside 024/025. Quality, meaningful motion, composition, material/lighting identity, performance and accessibility are part of every feature's player experience, not optional end-of-project polish. Real gameplay state and control remain authoritative; do not use visual flair to hide an incomplete mechanic.

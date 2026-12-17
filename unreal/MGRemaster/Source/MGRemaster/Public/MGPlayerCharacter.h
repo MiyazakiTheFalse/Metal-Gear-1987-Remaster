@@ -8,15 +8,20 @@
 #include "MGSnakePerformance.h"
 #include "MGFireInputRules.h"
 #include "MGStealthFeedbackRules.h"
+#include "MGCodecExpansion.h"
 #include "MGBoxRules.h"
 #include "MGBinocularRules.h"
 #include "MGRoofRules.h"
+#include "MGFailureRules.h"
+#include "MGFrontEndRules.h"
+#include "MGMissionRecordRules.h"
 #include "MGPlayerCharacter.generated.h"
 
 class USpringArmComponent;
 class UCameraComponent;
 class UStaticMeshComponent;
 class UMGEquipmentComponent;
+class UAudioComponent;
 
 UCLASS()
 class MGREMASTER_API AMGPlayerCharacter : public ACharacter
@@ -36,14 +41,31 @@ public:
     bool IsEvading() const { return Evasion.Running(); }
     float GetEvadeCooldown() const { return Evasion.Cooldown; }
     bool IsAimObstructed() const;
+    FString GetDuckAimHint() const;
     bool IsSprinting() const { return bSprinting && !bIsCrouched && !bAiming; }
     bool IsMissionLogVisible() const { return bShowMissionLog; }
+    unsigned GetMissionLogPage() const { return MissionLogPage; }
     bool IsCodecOpen() const { return bCodecOpen; }
+    bool HasIncomingRadioOffer()const{return RadioOffer.Visible()&&!bCodecOpen;}
     FString GetCodecStatus() const { return CodecStatus; }
+    const FString& GetCodecTranscript() const { return CodecTranscript; }
     int32 GetTransceiverChannel() const { return TransceiverChannel; }
     float GetEquipmentTimeScale() const { return EquipmentTimeScale; }
     float GetNoiseFactor() const;
+    StealthFeedback::SecurityRead ReadSecurityPresentation() const;
+    StealthFeedback::Surface GetFootstepSurface() const;
     float GetHealth() const { return Health; }
+    bool IsGameOver()const{return FailureFlow.Active();}
+    bool IsTitleScreen()const{return bTitleScreen;}
+    const FrontEnd::Flow& GetTitleFlow()const{return TitleFlow;}
+    const FrontEnd::PauseFlow& GetPauseFlow()const{return PauseMenu;}
+    void InitializeTitle();
+    Difficulty::Mode GetCampaignDifficulty()const{return CampaignDifficulty;}
+    void SetCampaignDifficulty(Difficulty::Mode Mode){CampaignDifficulty=Mode;}
+    const Difficulty::Preferences& GetPreferences()const{return Preferences;}
+    const Failure::Flow& GetFailureFlow()const{return FailureFlow;}
+    void BeginGameOver(Failure::Reason Reason);
+    void RecordMissionEvent(MissionRecord::Event Event);
     float GetMaxHealth() const {return MaxHealth;}
     void SetRescueClass(unsigned Rank,bool RestoreFull=false);
     void RestoreTransferHealth(float Value) { Health=FMath::IsFinite(Value)?FMath::Clamp(Value,1.f,MaxHealth):MaxHealth; }
@@ -86,12 +108,15 @@ public:
     virtual float TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent,
         AController* EventInstigator, AActor* DamageCauser) override;
     void NotifyFeedback(const FString& Message, FName CueName = NAME_None);
+    // Call only after the owning inventory/milestone transaction commits.
+    void NotifyAcquisition(const FString& Message);
 
     float GetVisibilityFactor() const;
     UFUNCTION(BlueprintPure, Category="Equipment")
     bool IsBoxActive() const;
     UFUNCTION(BlueprintPure, Category="Equipment")
     bool IsBinocularActive() const {return bBinocularActive;}
+    float GetOpticalFOV() const {return ActiveOpticalFOV;}
     bool IsBoxConcealed(bool Calm,double Distance) const;
     bool IsBoxCameraConcealed(bool Calm,bool Tracked,double Distance) const;
     float GetChaffRadarSeconds() const { return ChaffRadarSeconds; }
@@ -129,6 +154,7 @@ private:
     UCameraComponent* BinocularCamera;
     UPROPERTY(EditAnywhere, Category="Equipment|Optics", meta=(ClampMin="25",ClampMax="55"))
     float BinocularFOV=35.f;
+    float ActiveOpticalFOV=35.f;
     bool bBinocularActive=false;
     bool CanUseBinoculars() const;
     void ExitBinoculars();
@@ -148,6 +174,11 @@ private:
     bool bWading=false,bWadingProtected=false;
     float RoofSpeedLimit=Roof::NoWindLimit;
     float SplashRemaining=0.f;
+    StealthFeedback::Stride FootstepStride;
+    StealthFeedback::Atmosphere Atmosphere;
+    TWeakObjectPtr<UAudioComponent> AtmosphereSound;
+    void StopAtmosphere();
+    void TickAtmosphere(float Dt);
     bool bCodecOpen = false;
     bool bIsProne = false;
     bool bPendingProne = false;
@@ -161,12 +192,34 @@ private:
     float CoverIntent = 0.f;
     float PreferredShoulderSign = 1.f;
     FString CodecStatus;
+    FString CodecTranscript;
+    void ReceiveCodecTranscript();
+    CodecExpansion::IncomingCall RadioOffer;
+    TWeakObjectPtr<UAudioComponent> RadioRing;
+    void TickIncomingRadio(float Dt);
+    void StopIncomingRadio();
     int32 TransceiverChannel = 0; // 0: Kyle Schneider 120.79, 1: Big Boss 120.85
     bool bShowMissionLog = false;
+    unsigned MissionLogPage=0;
     bool bAiming = false;
     bool bSprinting = false;
     float ShoulderSign = 1.f;
     int32 QualityPreset = 0;
+    Failure::Flow FailureFlow;
+    FrontEnd::Flow TitleFlow;
+    TWeakObjectPtr<UAudioComponent> TitleTheme;
+    bool bTitleThemeUnavailable=false;
+    void TickTitleTheme();void StopTitleTheme();
+    FrontEnd::PauseFlow PauseMenu;
+    void TogglePauseMenu();void PauseUp();void PauseDown();void PauseConfirmPressed();void PauseConfirm();
+    void ApplyPauseAction(FrontEnd::PauseAction Action);
+    Difficulty::Mode CampaignDifficulty=Difficulty::Mode::Normal;
+    Difficulty::Preferences Preferences;
+    void LoadPreferences();void SavePreferences();
+    bool bTitleScreen=false;
+    void TitleUp();void TitleDown();void TitleConfirm();void TitleBack();
+    void NavigateGameOver();
+    void ConfirmGameOver();
     float Health = 100.f;
     float MaxHealth = 100.f;
     float MeleeNextTime = 0.f;
@@ -214,6 +267,7 @@ private:
     bool TryAutoEnterCover(const FVector& WorldDirection);
     bool FindContactWall(const FVector& Direction, float Reach, FHitResult& OutHit) const;
     void KnockOnWall();
+    bool TryTapProp(const FVector& Origin,const FVector& Forward,float Now);
     void UpdateCornerPeek(float DeltaSeconds);
     void ToggleCodec();
     void ApplyMenuTimeState();

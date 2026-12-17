@@ -15,6 +15,12 @@
       "module": "surface"
     },
     {
+      "package": "/Game/Foundry/M_CoastalSurface",
+      "type": "MaterialInterface",
+      "extension": ".uasset",
+      "module": "surface"
+    },
+    {
       "package": "/Game/Feedback/camera_warn",
       "type": "SoundWave",
       "extension": ".uasset",
@@ -445,6 +451,84 @@
       "type": "SoundWave",
       "extension": ".uasset",
       "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/step_metal",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/step_wood",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/step_concrete",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "player_audio"
+    },
+    {
+      "package": "/Game/Feedback/game_over",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "ui_audio"
+    },
+    {
+      "package": "/Game/Feedback/item_acquired",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "ui_audio"
+    },
+    {
+      "package": "/Game/Feedback/radio_incoming",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/title_theme",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/score_caution",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/score_alert",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/score_search",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Feedback/score_relief",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "mission_audio"
+    },
+    {
+      "package": "/Game/Title/outer_heaven_hero",
+      "type": "Texture2D",
+      "extension": ".uasset",
+      "module": "title_art"
+    },
+    {
+      "package": "/Game/Title/intrude_wordmark",
+      "type": "Texture2D",
+      "extension": ".uasset",
+      "module": "title_art"
     }
   ],
   "optional": {
@@ -509,6 +593,12 @@
       "purpose": "Editable native equipment metadata; mission ownership stays authoritative."
     },
     {
+      "id": "title_art",
+      "kind": "title_texture",
+      "depends": [],
+      "purpose": "Original title illustration and custom lettering; preserve artist replacements."
+    },
+    {
       "id": "test_map",
       "kind": "map",
       "depends": [
@@ -520,7 +610,8 @@
         "surveillance_audio",
         "shoot_gunner_audio",
         "machinegun_kid_audio",
-        "equipment_catalog"
+        "equipment_catalog",
+        "title_art"
       ],
       "purpose": "Native launch shell for existing runtime-built world; complete dependency closure."
     }

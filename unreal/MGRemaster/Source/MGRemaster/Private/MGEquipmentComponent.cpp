@@ -1,6 +1,7 @@
 #include "MGEquipmentComponent.h"
 #include "MGRescueRankRules.h"
 #include "MGInventoryRules.h"
+#include "MGKeycardRules.h"
 #include "MGSpecialistRules.h"
 #include "MGTankRules.h"
 #include "MGPersonalKitRules.h"
@@ -23,8 +24,8 @@ void UMGEquipmentComponent::BeginPlay()
     };
     Items = {
         {FName(TEXT("NONE")), TEXT("NO ITEM"), 0, true, false},
-        {FName(TEXT("RATION")), TEXT("RATION [TEST]"), 1, true, true},
-        {FName(TEXT("CARD1")), TEXT("KEYCARD 1 [TEST]"), 0, false, false},
+        {FName(TEXT("RATION")), TEXT("RATION"), 1, true, true},
+        {FName(TEXT("CARD1")), TEXT("KEYCARD 1"), 0, false, false},
         {FName(TEXT("UNIFORM_FIELD")), TEXT("FIELD FATIGUES"), 0, true, false},
         {FName(TEXT("UNIFORM_MAINT")), TEXT("MAINT. COVERALLS"), 0, false, false},
         {FName(TEXT("UNIFORM_ENEMY")), TEXT("ENEMY UNIFORM"), 0, false, false},
@@ -48,7 +49,9 @@ void UMGEquipmentComponent::BeginPlay()
         {FName(TEXT("CARDBOARD_BOX")), TEXT("CARDBOARD BOX"), 0, false, false},
         {FName(TEXT("BINOCULARS")), TEXT("BINOCULARS"), 0, false, false},
         {FName(TEXT("CIGARETTES")), TEXT("CIGARETTES"), 0, false, false},
-        {FName(TEXT("ANTENNA")), TEXT("RADIO ANTENNA"), 0, false, false}
+        {FName(TEXT("ANTENNA")), TEXT("RADIO ANTENNA"), 0, false, false},
+        {FName(TEXT("COMPASS")), TEXT("SURVEY COMPASS"), 0, false, false},
+        {FName(TEXT("OXYGEN")), TEXT("DIVING AIR KIT"), 0, false, false}
     };
     // Native Content Drawer labels are presentation only: never grant ownership,
     // change slot order, or override mission-controlled quantities.
@@ -65,8 +68,8 @@ void UMGEquipmentComponent::BeginPlay()
             ApplyLabels(Weapons); ApplyLabels(Items);
         }
     }
-    // A captured Snake cannot use pre-capture weapons or items. Test entries are
-    // deliberately marked provisional rather than claims about J2ME inventory.
+    // A captured Snake cannot use pre-capture weapons or items.
+    // Catalogue labels are presentation, not proof of J2ME placement.
     SetConfiscated(true);
 }
 
@@ -143,6 +146,14 @@ void UMGEquipmentComponent::SetOpeningCards(bool Card1,bool Card2)
     }
     SanitizeSelections();
 }
+void UMGEquipmentComponent::RestoreCardMask(uint32 Mask)
+{
+    for(int32 Number=1;Number<=8;++Number){
+        const FName Id(*FString::Printf(TEXT("CARD%d"),Number));
+        for(auto& E:Items)if(E.Id==Id){E.bOwned=Keycards::Owns(Mask,Number);E.Quantity=0;break;}
+    }
+    SanitizeSelections();
+}
 void UMGEquipmentComponent::RestoreOpeningInventory(bool Weapon,bool Card1,bool Card2,int32 Ammo,int32 Rations)
 {
     SetConfiscated(false);
@@ -151,8 +162,7 @@ void UMGEquipmentComponent::RestoreOpeningInventory(bool Weapon,bool Card1,bool 
         if(E.Id==FName(TEXT("RATION"))){E.bOwned=Rations>0;E.Quantity=FMath::Clamp(Rations,0,GetRationCapacity());}
         if(E.Id==FName(TEXT("CHAFF"))){E.bOwned=false;E.Quantity=0;}
     }
-    SetOpeningCards(Card1,Card2);
-    SanitizeSelections();
+    RestoreCardMask(Keycards::Existing(Card1,Card2,false));
 }
 void UMGEquipmentComponent::SyncUpperItems(bool Blast,bool Infrared,bool Parachute)
 {
@@ -238,25 +248,32 @@ bool UMGEquipmentComponent::ConsumeChaff()
 }
 void UMGEquipmentComponent::OpenWeaponWindow()
 {
-    bItemWindowOpen = false;
-    bWeaponWindowOpen = true;
-    WeaponSelection = EquippedWeapon;
+    if(bWeaponWindowOpen)return;
+    CancelEquipmentWindows();
+    SanitizeSelections();
+    bWeaponWindowOpen=true;
+    WeaponSelection=EquippedWeapon;
 }
-void UMGEquipmentComponent::CloseWeaponWindow()
+InventoryRules::WindowResult UMGEquipmentComponent::CloseWeaponWindow()
 {
-    if (bWeaponWindowOpen) TrySelectEquipped(true);
-    bWeaponWindowOpen = false;
+    return FinishSelection(true,true);
 }
 void UMGEquipmentComponent::OpenItemWindow()
 {
-    bWeaponWindowOpen = false;
-    bItemWindowOpen = true;
-    ItemSelection = EquippedItem;
+    if(bItemWindowOpen)return;
+    CancelEquipmentWindows();
+    SanitizeSelections();
+    bItemWindowOpen=true;
+    ItemSelection=EquippedItem;
 }
-void UMGEquipmentComponent::CloseItemWindow()
+InventoryRules::WindowResult UMGEquipmentComponent::CloseItemWindow()
 {
-    if (bItemWindowOpen) TrySelectEquipped(false);
-    bItemWindowOpen = false;
+    return FinishSelection(false,true);
+}
+void UMGEquipmentComponent::CancelEquipmentWindows()
+{
+    FinishSelection(true,false);
+    FinishSelection(false,false);
 }
 void UMGEquipmentComponent::SelectionPrevious() { MoveSelection(-1); }
 void UMGEquipmentComponent::SelectionNext() { MoveSelection(+1); }
@@ -271,19 +288,18 @@ void UMGEquipmentComponent::MoveSelection(int32 Delta)
     *Index = InventoryRules::NextAvailable(*Index,List->Num(),Delta,
         [this,List](int I){return IsAvailable((*List)[I]);});
 }
-bool UMGEquipmentComponent::TrySelectEquipped(bool bWeapon)
+InventoryRules::WindowResult UMGEquipmentComponent::FinishSelection(bool bWeapon,bool bRelease)
 {
-    const TArray<FMGEquipmentEntry>& List = bWeapon ? Weapons : Items;
-    const int32 At = bWeapon ? WeaponSelection : ItemSelection;
-    if (!List.IsValidIndex(At)) return false;
-    if (!IsAvailable(List[At]))
-    {
-        SetFeedback(bConfiscated ? TEXT("EQUIPMENT CONFISCATED") : TEXT("NOT IN INVENTORY"));
-        return false;
-    }
-    if (bWeapon) EquippedWeapon = At;
-    else EquippedItem = At;
-    return true;
+    const auto& List=bWeapon?Weapons:Items;
+    bool& Open=bWeapon?bWeaponWindowOpen:bItemWindowOpen;
+    int32& Selection=bWeapon?WeaponSelection:ItemSelection;
+    int32& Equipped=bWeapon?EquippedWeapon:EquippedItem;
+    const auto Result=InventoryRules::CloseSelection(Open,bRelease,List.IsValidIndex(Selection)&&IsAvailable(List[Selection]));
+    if(Result==InventoryRules::WindowResult::Ignored)return Result;
+    Open=false;
+    if(Result==InventoryRules::WindowResult::Confirmed)Equipped=Selection;
+    Selection=Equipped;
+    return Result;
 }
 
 bool UMGEquipmentComponent::IsHandgunEquipped() const

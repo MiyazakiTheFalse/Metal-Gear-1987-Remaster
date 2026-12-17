@@ -20,24 +20,9 @@ if (-not (Get-Command python -ErrorAction SilentlyContinue)) { throw 'Python is 
 Write-Host 'Validating source and integrated experience contracts...'
 & python -m unittest discover -s (Join-Path $Repo 'tools') -p 'test_*.py'
 if ($LASTEXITCODE -ne 0) { throw "Source contract tests failed: $LASTEXITCODE" }
-& python (Join-Path $Repo 'tools\validate_beat_contracts.py')
-if ($LASTEXITCODE -ne 0) { throw "Beat contract validation failed: $LASTEXITCODE" }
-& python (Join-Path $Repo 'tools\validate_area_contracts.py')
-if ($LASTEXITCODE -ne 0) { throw "Area contract validation failed: $LASTEXITCODE" }
-& python (Join-Path $Repo 'tools\validate_design_register.py')
-if ($LASTEXITCODE -ne 0) { throw 'Design register validation failed' }
-& python (Join-Path $Repo 'tools\validate_campaign_balance.py')
-if ($LASTEXITCODE -ne 0) { throw 'Campaign dependency or reverse portal validation failed' }
-& python (Join-Path $Repo 'tools\validate_ventilation_layout.py')
-if ($LASTEXITCODE -ne 0) { throw 'Ventilation layout regression failed' }
-& python (Join-Path $Repo 'tools\validate_exterior_layout.py')
-if ($LASTEXITCODE -ne 0) { throw 'Exterior layout regression failed' }
-& python (Join-Path $Repo 'tools\validate_bell_house.py')
-if ($LASTEXITCODE -ne 0) { throw 'Bell House layout regression failed' }
-& python (Join-Path $Repo 'tools\validate_remake_backlog.py')
-if ($LASTEXITCODE -ne 0) { throw 'Remake delivery tracker validation failed' }
-& python (Join-Path $Repo 'tools\run_portable_cpp_tests.py')
-if ($LASTEXITCODE -ne 0) { throw 'Portable C++ gameplay tests failed' }
+# Use the same public gate as CI, including fix log, cutscene and portable rules.
+& python (Join-Path $Repo 'tools\run_source_gate.py')
+if ($LASTEXITCODE -ne 0) { throw 'Public source gate failed; see individual diagnostics.' }
 Write-Host 'Testing and building explicit Windows x64 Rust gameplay core...'
 & (Join-Path $Repo 'scripts\build_rust_windows.ps1') -RunTests
 # One native content path for both editor test and packaging.

@@ -1,7 +1,12 @@
 #include "MGFoundry.h"
+#include "MGFloodedRules.h"
+#include "MGTX55SurveyRules.h"
 #include "BellHouseArt.h"
 #include "B2DrainageArt.h"
 #include "ExteriorArt.h"
+#include "CoastalLookdev.h"
+#include "B1Lookdev.h"
+#include "FirstActLookdev.h"
 #include "SortingFloor.h"
 #include "FreightGait.h"
 #include "TideworksArt.h"
@@ -29,6 +34,8 @@ struct FBatch
     UStaticMeshComponent* Parent;
     UStaticMesh* Cube;
     TArray<FTransform> Parts[Foundry::Count];
+    bool bCoastalLookdev=false,bB1Lookdev=false;
+    FirstActLookdev::Sector Sector=FirstActLookdev::Sector::None;
 
     explicit FBatch(UStaticMeshComponent* InParent)
         : Parent(InParent), Cube(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"))) {}
@@ -50,6 +57,9 @@ struct FBatch
     bool Build(FVector Offset=FVector::ZeroVector)
     {
         if (!Cube || !Cube->GetMaterial(0)) return false;
+        UMaterialInterface* Coastal=nullptr;
+        if(bCoastalLookdev||bB1Lookdev||Sector!=FirstActLookdev::Sector::None)
+            Coastal=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
         for (int32 I=0; I<Foundry::Count; ++I)
         {
             if (Parts[I].IsEmpty()) continue;
@@ -59,10 +69,20 @@ struct FBatch
             Group->SetStaticMesh(Cube);
             Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             Group->SetCanEverAffectNavigation(false);
-            Group->SetCastShadow(I!=Foundry::Lamp);
-            auto* Material=UMaterialInstanceDynamic::Create(Cube->GetMaterial(0),Group);
+            Group->SetCastShadow(I!=Foundry::Lamp&&I!=Foundry::Water);
+            auto* Material=UMaterialInstanceDynamic::Create(Coastal?Coastal:Cube->GetMaterial(0),Group);
             const FLinearColor Tint=FLinearColor::FromSRGBColor(RGB(Foundry::Palette[I]));
-            Material->SetVectorParameterValue(TEXT("Color"),Tint*(I==Foundry::Lamp ? 7.f : 1.f));
+            Material->SetVectorParameterValue(TEXT("Color"),Tint*(Coastal?1.f:I==Foundry::Lamp?7.f:1.f));
+            if(Coastal){
+                const auto Finish=static_cast<Foundry::Finish>(I);
+                const auto S=Sector!=FirstActLookdev::Sector::None?FirstActLookdev::Material(Sector,Finish):
+                    bB1Lookdev?B1Lookdev::Material(Finish):CoastalLookdev::Material(Finish);
+                Material->SetScalarParameterValue(TEXT("Roughness"),S.Roughness);
+                Material->SetScalarParameterValue(TEXT("Metallic"),S.Metallic);
+                Material->SetScalarParameterValue(TEXT("Variation"),S.Variation);
+                Material->SetScalarParameterValue(TEXT("Flow"),S.Flow);
+                Material->SetScalarParameterValue(TEXT("Emission"),S.Emission);
+            }
             Group->SetMaterial(0,Material);
             Group->AddInstances(Parts[I],false,false,false);
             Group->RegisterComponent();
@@ -246,6 +266,14 @@ bool DressRunner(UStaticMeshComponent* Mesh,bool Relief)
     return FBodyBuilder().Build(Batch,Foundry::Petrol,false,true,
         Relief?Foundry::Workwear::Relief:Foundry::Workwear::Standard);
 }
+bool DressBoss(UStaticMeshComponent* Mesh,bool Mobile)
+{
+    // Provisional original character distinction, not a final likeness.
+    // Existing collision and performance attachments stay authoritative.
+    FBatch Batch(Mesh);
+    return FBodyBuilder().Build(Batch,Mobile?Foundry::Olive:Foundry::Navy,false,true,
+        Mobile?Foundry::Workwear::Relief:Foundry::Workwear::Standard);
+}
 bool DressHanger(UStaticMeshComponent* Mesh)
 {
     FBatch Batch(Mesh);
@@ -309,7 +337,29 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
 {
     FBatch Batch(Mesh);
     if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return;
-    if(Tag==TEXT("B2PumpIsland")){
+    if(Tag==TEXT("FloodedSurface")){
+        // Same footprint as the non-colliding wet proxy. The original deck owns
+        // traversal and traces; instanced paint is visual only.
+        const FVector Size=Mesh->GetComponentScale()*100.;
+        const int W=FMath::RoundToInt(Size.X),D=FMath::RoundToInt(Size.Y);
+        Batch(Foundry::Petrol,0,0,0,W,D,4);
+        for(const auto M:Flooded::CrossingMarks(W,D))
+            Batch(M.DryEdge?Foundry::Chalk:Foundry::Amber,M.X,M.Y,2.5,M.W,M.D,1);
+        // Narrow seam bands suggest submerged service-deck panels, not a route.
+        for(int X=-W/2+100;X<W/2;X+=200)
+            Batch(Foundry::Navy,X,0,2.1,3,D-12,.2);
+        Batch.Build();
+    }else if(Tag==TEXT("TX55Reveal")){
+        // Grouped original art, using the established Foundry palette and
+        // non-colliding instances. Island and stations own all gameplay traces.
+        for(const auto P:TX55::RevealParts){
+            const auto F=P.Surface==TX55::Finish::Dark?Foundry::Black:
+                P.Surface==TX55::Finish::Steel?Foundry::Iron:
+                P.Surface==TX55::Finish::Panel?Foundry::Zinc:Foundry::Amber;
+            Batch(F,P.X,P.Y,P.Z,P.W,P.D,P.H);
+        }
+        Batch.Build();
+    }else if(Tag==TEXT("B2PumpIsland")){
         B2WorksArt::Pumps(Batch);
         Batch.Build();
     }else if(Tag==TEXT("B2BasementDeck")){
@@ -325,21 +375,37 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         B2WorksArt::Blade(Batch);
         Batch.Build();
     }else if(Tag==TEXT("ExteriorFloor")){
+        Batch.bCoastalLookdev=true;
         ExteriorArt::Dress(Batch);
         Batch.Build(-Mesh->GetComponentLocation());
     }else if(Tag==TEXT("ExteriorStructure")||Tag==TEXT("ExteriorWater")||Tag==TEXT("TruckRoof")||
              Tag==TEXT("TruckCab")||Tag==TEXT("TruckWheel")||Tag==TEXT("TruckTrim")){
         Mesh->SetVisibility(false,false);
     }else if(Tag==TEXT("OpeningFloor")){
+        Batch.bB1Lookdev=true;
         BellArt::Interior(Batch);
         Batch.Build(-Mesh->GetComponentLocation());
     }else if(Tag==TEXT("LiftPlatform")){
+        Batch.bB1Lookdev=true;
         BellArt::CarDeck(Batch);
         Batch.Build();
     }else if(Tag==TEXT("ServiceShutter")){
+        Batch.bB1Lookdev=true;
         const FVector Size=Mesh->GetComponentScale()*100.;
         BellArt::Shutter(Batch,Size.X,Size.Y,Size.Z);
         Batch.Build();
+    }else if(Tag==TEXT("VentFloor")||Tag==TEXT("VentStructure")||Tag==TEXT("VentDuct")||Tag==TEXT("VentExtractor")||Tag==TEXT("VentThreshold")){
+        // Same mesh and dimensions; only the surface changes.
+        const auto Finish=Tag==TEXT("VentFloor")?Foundry::Stone:
+            Tag==TEXT("VentStructure")?Foundry::Petrol:Tag==TEXT("VentThreshold")?Foundry::Amber:Foundry::Zinc;
+        if(auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"))){
+            auto* M=UMaterialInstanceDynamic::Create(Base,Mesh);
+            const auto S=B1Lookdev::Material(Finish);
+            M->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Finish])));
+            M->SetScalarParameterValue(TEXT("Roughness"),S.Roughness);M->SetScalarParameterValue(TEXT("Metallic"),S.Metallic);
+            M->SetScalarParameterValue(TEXT("Variation"),S.Variation);M->SetScalarParameterValue(TEXT("Flow"),0.f);
+            M->SetScalarParameterValue(TEXT("Emission"),0.f);Mesh->SetMaterial(0,M);
+        }
     }else if(Tag==TEXT("OpeningStructure")||Tag==TEXT("ServiceWall")||Tag==TEXT("LoftWall")||
              Tag==TEXT("ServiceTread")||Tag==TEXT("LoftFloor")||Tag==TEXT("ReturnFloor")){
         // The opening floor owns the matching instanced visuals.
@@ -348,17 +414,20 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     else if (Tag==TEXT("Floor") || Tag==TEXT("AnnexFloor") || Tag==TEXT("LinkFloor") || Tag==TEXT("SortFloor"))
     {
         const FVector Origin=Mesh->GetComponentLocation();
+        Batch.Sector=Tag==TEXT("Floor")?FirstActLookdev::Sector::Prison:
+            Tag==TEXT("AnnexFloor")||Tag==TEXT("LinkFloor")?FirstActLookdev::Sector::Tideworks:FirstActLookdev::Sector::None;
         auto AddLight=[&](int X,int Y,int Z,unsigned Color,int Lumens,int Radius,bool bShadows)
         {
             auto* Light=NewObject<UPointLightComponent>(Mesh->GetOwner());
             Batch.Attach(Light);
             Light->SetRelativeLocation((FVector(X,Y,Z)-Origin)/Mesh->GetComponentScale());
             Light->SetIntensityUnits(ELightUnits::Lumens);
-            Light->SetIntensity(Lumens);
+            const auto T=FirstActLookdev::Tune(Batch.Sector,Lumens,Radius,bShadows);
+            Light->SetIntensity(T.Power);
             Light->SetLightColor(FLinearColor::FromSRGBColor(RGB(Color)));
-            Light->SetAttenuationRadius(Radius);
-            Light->SetSourceRadius(24.f);
-            Light->SetCastShadows(bShadows);
+            Light->SetAttenuationRadius(T.Radius);
+            Light->SetSourceRadius(T.SourceRadius);
+            Light->SetCastShadows(T.Shadow);
             Light->RegisterComponent();
         };
         if (Tag==TEXT("Floor")){
@@ -368,6 +437,21 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         else if(Tag==TEXT("SortFloor")) Sorting::Art(Batch,AddLight);
         else Foundry::Annex(Batch,AddLight,Tag==TEXT("LinkFloor"));
         Batch.Build(-Origin);
+    }
+    else if(Tag==TEXT("Annex3Floor")||Tag==TEXT("Annex3Structure")||Tag==TEXT("Annex3Gate")||Tag==TEXT("WeakWall_Annex")){
+        // Preserve the actual visible collision mesh and existing door actors.
+        // Surface only, never replace a cover silhouette or a gate lifetime.
+        const auto Finish=Tag==TEXT("Annex3Floor")?Foundry::Stone:
+            Tag==TEXT("Annex3Structure")?(Mesh->GetComponentScale().Z>=3.8?Foundry::Petrol:Foundry::Iron):
+            Tag==TEXT("WeakWall_Annex")?Foundry::Zinc:Foundry::Iron;
+        if(auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"))){
+            auto* M=UMaterialInstanceDynamic::Create(Base,Mesh);
+            const auto S=FirstActLookdev::Material(FirstActLookdev::Sector::Security,Finish);
+            M->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Finish])));
+            M->SetScalarParameterValue(TEXT("Roughness"),S.Roughness);M->SetScalarParameterValue(TEXT("Metallic"),S.Metallic);
+            M->SetScalarParameterValue(TEXT("Variation"),S.Variation);M->SetScalarParameterValue(TEXT("Flow"),0.f);
+            M->SetScalarParameterValue(TEXT("Emission"),0.f);Mesh->SetMaterial(0,M);
+        }
     }
     else if (Tag==TEXT("UniformLocker"))
     {
@@ -395,6 +479,7 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     }
     else if (Tag==TEXT("Shutter"))
     {
+        Batch.Sector=FirstActLookdev::Sector::Tideworks;
         Batch(Foundry::Iron,0,0,0,48,280,380);
         for(int Z=-175;Z<190;Z+=25)
             Batch(Foundry::Zinc,0,0,Z,51,278,6);
@@ -404,11 +489,13 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     }
     else if (Tag==TEXT("Bed"))
     {
+        Batch.Sector=FirstActLookdev::Sector::Prison;
         Foundry::Bunk(Batch);
         Batch.Build();
     }
     else if (Tag==TEXT("WeakWall_A") || Tag==TEXT("WeakWall_B"))
     {
+        Batch.Sector=FirstActLookdev::Sector::Prison;
         Foundry::Panel(Batch,Tag==TEXT("WeakWall_A") ? 1 : 2);
         Batch.Build(FVector(0,0,-90));
     }

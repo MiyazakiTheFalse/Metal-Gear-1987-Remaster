@@ -66,7 +66,10 @@ void AMGGrayFoxMission::CreateRoof(){
 void AMGGrayFoxMission::RefreshRoof(){
     if(!UpperWing::RoofReady(UpperProgress))return;
     RefreshRoofJourney();
-    if(!bHindDefeated&&!IsValid(Hind))Hind=GetWorld()->SpawnActor<AMGHindD>(FVector(22000,-420,440),FRotator::ZeroRotator);
+    if(!bHindDefeated&&!IsValid(Hind)){
+        Hind=GetWorld()->SpawnActor<AMGHindD>(FVector(22000,-420,440),FRotator::ZeroRotator);
+        if(IsValid(Hind))Hind->RestoreCredits(HindCredits);
+    }
     for(auto** G:{&RoofBridgeGate,&RoofShelterGate}){if(IsValid(*G))(*G)->Destroy();*G=nullptr;}
 }
 void AMGGrayFoxMission::TickRoof(float Dt,AMGPlayerCharacter* Player){

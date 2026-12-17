@@ -17,6 +17,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
+#include "Components/AudioComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -32,6 +33,10 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/GameUserSettings.h"
 #include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "MGCheckpointSlots.h"
+#include "Misc/ConfigCacheIni.h"
+#include "MGGrayFoxSaveGame.h"
 #include "UObject/ConstructorHelpers.h"
 
 AMGPlayerCharacter::AMGPlayerCharacter()
@@ -98,6 +103,7 @@ void AMGPlayerCharacter::SetRescueClass(unsigned Rank,bool RestoreFull){
 void AMGPlayerCharacter::BeginPlay()
 {
     Super::BeginPlay();
+    LoadPreferences();
     if(auto* Shape=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Greybox/cardboard_085.cardboard_085"))){
         CardboardMesh->SetStaticMesh(Shape);CardboardMesh->SetRelativeScale3D(FVector::OneVector);
     }
@@ -126,6 +132,9 @@ void AMGPlayerCharacter::BeginPlay()
 
 void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+    StopIncomingRadio();
+    StopAtmosphere();
+    StopTitleTheme();
     // Ensure a checkpoint restart cannot inherit a slowed or paused world.
     if (GetWorld())
     {
@@ -138,14 +147,17 @@ void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void AMGPlayerCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if(bTitleScreen){TickTitleTheme();return;}
+    if(IsGameOver()||PauseMenu.Active())return;
+    TickIncomingRadio(DeltaSeconds);
+    TickAtmosphere(DeltaSeconds);
     if(bBinocularActive){
         if(!Binoculars::Continue(true,CanUseBinoculars(),FMath::Abs(MoveForwardIntent)>.1f||FMath::Abs(MoveRightIntent)>.1f,IsCombatAlertActive()))
             ExitBinoculars();
         else BinocularCamera->SetRelativeLocation(FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-8.f));
     }
     if(bBoxRequested&&!IsBoxActive())ExitBox();
-    BoxSettled=Cardboard::Settle(BoxSettled,DeltaSeconds,IsBoxActive()&&GetVelocity().Size2D()<8.f&&
-        FMath::Abs(MoveForwardIntent)<.05f&&FMath::Abs(MoveRightIntent)<.05f);
+    BoxSettled=Cardboard::Settle(BoxSettled,DeltaSeconds,IsBoxActive()&&Cardboard::Still(GetVelocity().Size2D(),MoveForwardIntent,MoveRightIntent));
     const auto WaterAt=GetActorLocation();
     const bool OnBridge=Roof::Exposed(WaterAt.X,WaterAt.Y,WaterAt.Z);
     const float NewRoofLimit=OnBridge && GetWorld()
@@ -167,6 +179,15 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
                 UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorLocation()-FVector(0,0,65),bWadingProtected?.35f:.65f);
         }
     }else SplashRemaining=0.f;
+    const auto Surface=GetFootstepSurface();
+    if(FootstepStride.Step(DeltaSeconds,float(GetVelocity().Size2D()),GetCharacterMovement()->IsMovingOnGround(),bWading,
+        Health>0.f&&!bOpeningCinematic&&!bCodecOpen,bIsProne)){
+        const TCHAR* Key=Surface==StealthFeedback::Surface::Metal?TEXT("step_metal"):Surface==StealthFeedback::Surface::Wood?TEXT("step_wood"):TEXT("step_concrete");
+        const FString Ref=FString::Printf(TEXT("/Game/Feedback/%s.%s"),Key,Key);
+        const float Level=FMath::Clamp(GetNoiseFactor()*.65f,.08f,.65f);
+        if(auto* Sound=LoadObject<USoundBase>(nullptr,*Ref))
+            UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorLocation()-FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()),Level);
+    }
     if(Evasion.Running())AddMovementInput(EvadeDirection,1.f);
     if(Evasion.Step(DeltaSeconds)){
         GetCharacterMovement()->StopMovementImmediately();
@@ -308,6 +329,13 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
 void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 {
     Super::SetupPlayerInputComponent(Input);
+    if(CheckpointSlots::TitleWorld(GetWorld())){
+        Input->BindAction("TitleUp",IE_Pressed,this,&AMGPlayerCharacter::TitleUp);
+        Input->BindAction("TitleDown",IE_Pressed,this,&AMGPlayerCharacter::TitleDown);
+        Input->BindAction("TitleConfirm",IE_Pressed,this,&AMGPlayerCharacter::TitleConfirm);
+        Input->BindAction("TitleBack",IE_Pressed,this,&AMGPlayerCharacter::TitleBack);
+        return;
+    }
     Input->BindAxis("MoveForward", this, &AMGPlayerCharacter::MoveForward);
     Input->BindAxis("MoveRight", this, &AMGPlayerCharacter::MoveRight);
     Input->BindAxis("Turn", this, &AMGPlayerCharacter::Turn);
@@ -341,6 +369,22 @@ void AMGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     FInputActionBinding& CodecBinding =
         Input->BindAction("Codec", IE_Pressed, this, &AMGPlayerCharacter::ToggleCodec);
     CodecBinding.bExecuteWhenPaused = true;
+    // These share existing controller keys but must not consume ordinary gameplay input.
+    auto& FailureNavigateBinding=Input->BindAction("FailureNavigate",IE_Pressed,this,&AMGPlayerCharacter::NavigateGameOver);
+    FailureNavigateBinding.bExecuteWhenPaused=true;FailureNavigateBinding.bConsumeInput=false;
+    auto& FailureConfirmBinding=Input->BindAction("FailureConfirm",IE_Pressed,this,&AMGPlayerCharacter::ConfirmGameOver);
+    FailureConfirmBinding.bExecuteWhenPaused=true;FailureConfirmBinding.bConsumeInput=false;
+    auto& PauseToggleBinding=Input->BindAction("PauseMenu",IE_Pressed,this,&AMGPlayerCharacter::TogglePauseMenu);
+    PauseToggleBinding.bExecuteWhenPaused=true;
+    auto& PauseUpBinding=Input->BindAction("TitleUp",IE_Pressed,this,&AMGPlayerCharacter::PauseUp);
+    PauseUpBinding.bExecuteWhenPaused=true;PauseUpBinding.bConsumeInput=false;
+    auto& PauseDownBinding=Input->BindAction("TitleDown",IE_Pressed,this,&AMGPlayerCharacter::PauseDown);
+    PauseDownBinding.bExecuteWhenPaused=true;PauseDownBinding.bConsumeInput=false;
+    auto& PausePressBinding=Input->BindAction("TitleConfirm",IE_Pressed,this,&AMGPlayerCharacter::PauseConfirmPressed);
+    PausePressBinding.bExecuteWhenPaused=true;PausePressBinding.bConsumeInput=false;
+    // Confirm on release so resuming with controller A cannot also punch.
+    auto& PauseConfirmBinding=Input->BindAction("TitleConfirm",IE_Released,this,&AMGPlayerCharacter::PauseConfirm);
+    PauseConfirmBinding.bExecuteWhenPaused=true;PauseConfirmBinding.bConsumeInput=false;
 }
 bool AMGPlayerCharacter::CanUseRoofTransfer() const
 {
@@ -358,6 +402,7 @@ void AMGPlayerCharacter::SetOpeningCinematic(bool Active)
     if(Active&&bBinocularActive)ExitBinoculars();
     if(bOpeningCinematic==Active)return;
     bOpeningCinematic=Active;
+    if(Active){CloseEquipmentWindows();ApplyMenuTimeState();StopIncomingRadio();StopAtmosphere();}
     if(Controller){Controller->SetIgnoreMoveInput(Active);Controller->SetIgnoreLookInput(Active);}
     if(Active){
         GetCharacterMovement()->StopMovementImmediately();
@@ -419,16 +464,16 @@ void AMGPlayerCharacter::MoveRight(float Value)
             AddMovementInput(Direction, Value);
     }
 }
-void AMGPlayerCharacter::Turn(float Value) { AddControllerYawInput(Value); }
-void AMGPlayerCharacter::LookUp(float Value) { AddControllerPitchInput(Value); }
+void AMGPlayerCharacter::Turn(float Value) { AddControllerYawInput(Value*Preferences.LookScale()*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV)); }
+void AMGPlayerCharacter::LookUp(float Value) { AddControllerPitchInput(Value*Preferences.PitchScale()*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV)); }
 // Unlike raw mouse deltas, gamepad sticks represent velocity and require delta time.
 void AMGPlayerCharacter::TurnRate(float Value)
 {
-    if (GetWorld()) AddControllerYawInput(Value * 100.f * GetWorld()->GetDeltaSeconds());
+    if (GetWorld()) AddControllerYawInput(Value * 100.f * Preferences.LookScale()*GetWorld()->GetDeltaSeconds()*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV));
 }
 void AMGPlayerCharacter::LookUpRate(float Value)
 {
-    if (GetWorld()) AddControllerPitchInput(Value * 80.f * GetWorld()->GetDeltaSeconds());
+    if (GetWorld()) AddControllerPitchInput(Value * 80.f * Preferences.PitchScale()*GetWorld()->GetDeltaSeconds()*Binoculars::LookScale(bBinocularActive,ActiveOpticalFOV));
 }
 
 void AMGPlayerCharacter::AimStart()
@@ -480,6 +525,7 @@ void AMGPlayerCharacter::ShoulderSwap()
     if (bCodecOpen)
     {
         TransceiverChannel = (TransceiverChannel + 1) % 2;
+        ReceiveCodecTranscript();
         NotifyFeedback(TransceiverChannel == 0 ?
             TEXT("RADIO TUNED — SCHNEIDER / 120.79") :
             TEXT("RADIO TUNED — BIG BOSS / 120.85"), TEXT("select"));
@@ -509,11 +555,19 @@ void AMGPlayerCharacter::UpdateMovementState()
     Movement->MaxWalkSpeed=FMath::Min(Movement->MaxWalkSpeed,RoofSpeedLimit);
     Movement->MaxWalkSpeedCrouched=FMath::Min(Movement->MaxWalkSpeedCrouched,RoofSpeedLimit);
 }
+StealthFeedback::Surface AMGPlayerCharacter::GetFootstepSurface() const{
+    const auto* Move=GetCharacterMovement();
+    const auto* Floor=Move&&Move->IsMovingOnGround()?Move->CurrentFloor.HitResult.GetComponent():nullptr;
+    if(Floor&&Floor->ComponentHasTag(TEXT("MG_Surface_Metal")))return StealthFeedback::Surface::Metal;
+    if(Floor&&Floor->ComponentHasTag(TEXT("MG_Surface_Wood")))return StealthFeedback::Surface::Wood;
+    return StealthFeedback::Surface::Concrete;
+}
 float AMGPlayerCharacter::GetNoiseFactor() const
 {
     const float Speed = GetVelocity().Size2D();
     const float Base=Speed<15.f?0.f:bIsProne?.035f:bInCover?.10f:bIsCrouched?.08f:IsSprinting()?.95f:bAiming?.14f:.30f;
-    const float Movement=Speed<15.f?0.f:Exterior::Noise(Base,true,bWading,bWadingProtected,false);
+    const float Terrain=Speed<15.f?0.f:Exterior::Noise(Base,true,bWading,bWadingProtected,false);
+    const float Movement=StealthFeedback::SurfaceMovement(Terrain,GetFootstepSurface(),bWading,GetCharacterMovement()->IsMovingOnGround());
     return StealthFeedback::Noise(Movement,Evasion.Running(),CombatNoiseTimer>0.f,QuietShotTimer>0.f);
 }
 float AMGPlayerCharacter::GetVisibilityFactor() const
@@ -539,7 +593,7 @@ void AMGPlayerCharacter::RestoreUniform(bool Owned,uint8 Worn,bool EnemyOwned)
 }
 float AMGPlayerCharacter::GetDisguiseVisibility(float Base,bool Calm,double Distance) const
 {
-    if(IsBoxActive())return Cardboard::Visibility(Base,IsBoxConcealed(Calm,Distance));
+    if(IsBoxActive())return Cardboard::BoxVisibility(Base,IsBoxConcealed(Calm,Distance));
     const auto Here=GetActorLocation();
     const bool Ordinary=!bAiming && !bIsProne && !bIsCrouched && !bInCover &&
         !IsSprinting() && CombatNoiseTimer<=0.f && QuietShotTimer<=0.f && GetVelocity().Size2D()>45.f;
@@ -561,9 +615,9 @@ bool AMGPlayerCharacter::CanChangeUniform() const
     if(const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
         if(Mission->IsAnnexBossActive()||Mission->IsB2Observed(this))return false;
     for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)
-        if(It->IsWatchingPlayer()||It->Threat()>=3)return false;
+        if(It->IsLocalTo(this)&&(It->IsWatchingPlayer()||It->Threat()>=3))return false;
     for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It){
-        if(It->IsIncapacitated())continue;
+        if(It->IsIncapacitated()||!SecurityResponse::SameFloor(It->GetActorLocation().Z-GetActorLocation().Z))continue;
         if(It->GetAwarenessState()>=3)return false;
         const FVector Delta=GetActorLocation()-It->GetActorLocation();
         const double Distance=Delta.Size2D();
@@ -613,23 +667,23 @@ void AMGPlayerCharacter::Interact()
 
 void AMGPlayerCharacter::ToggleMissionLog()
 {
-    if (!bCodecOpen) bShowMissionLog = !bShowMissionLog;
+    if(bCodecOpen||IsGameOver()||bTitleScreen||bOpeningCinematic)return;
+    const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass()));
+    if(!Mission){bShowMissionLog=false;MissionLogPage=0;return;}
+    const unsigned IntelCount=unsigned(Mission->GetRescueIntelLines().Num()+Mission->GetLateContactIntelLines().Num()+(!Mission->GetMissionLogText().IsEmpty()?1:0));
+    const unsigned RecordCount=unsigned(Mission->GetMissionRecordLines().Num());
+    MissionLogPage=MissionRecord::JournalNext(bShowMissionLog?MissionLogPage:0u,IntelCount,RecordCount);
+    bShowMissionLog=MissionLogPage!=0;
 }
 
 void AMGPlayerCharacter::RequestNewCampaign()
 {
-    if(!GetWorld())return;
-    const double Now=GetWorld()->GetRealTimeSeconds();
-    if(NewCampaignConfirmUntil<=0.||Now>NewCampaignConfirmUntil){
-        NewCampaignConfirmUntil=Now+5.;
-        NotifyFeedback(TEXT("PRESS F10 AGAIN WITHIN 5 SECONDS / BACK UP CHECKPOINT AND START NEW"),TEXT("denied"));
-        return;
-    }
-    if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
-        Mission->StartNewCampaign();
+    if(IsGameOver()||bTitleScreen||!GetWorld())return;
+    UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,TEXT("Title"));
 }
 void AMGPlayerCharacter::RestartRescue()
 {
+    if(IsGameOver())return;
     if (AMGGrayFoxMission* Mission = Cast<AMGGrayFoxMission>(
         UGameplayStatics::GetActorOfClass(this, AMGGrayFoxMission::StaticClass())))
     {
@@ -643,6 +697,12 @@ bool AMGPlayerCharacter::IsPerformanceSeized() const {return !Equipment||Equipme
 FString AMGPlayerCharacter::GetPostureText() const
 {
     if(IsBinocularActive())return TEXT("OBSERVING");
+    if(IsBoxActive()){
+        const auto At=GetActorLocation();
+        if(IsCombatAlertActive())return TEXT("BOX / ALERT");
+        if(!Cardboard::Zone(At.X,At.Y,At.Z))return TEXT("BOX / EXPOSED");
+        return Cardboard::Settled(BoxSettled,Cardboard::Still(GetVelocity().Size2D(),MoveForwardIntent,MoveRightIntent))?TEXT("BOX / STILL"):TEXT("BOX / SETTLING");
+    }
     if (Evasion.Running()) return TEXT("EVADING");
     if (bIsProne) return TEXT("PRONE");
     if (bInCover) return TEXT("WALL COVER");
@@ -924,6 +984,15 @@ bool AMGPlayerCharacter::ResolveAim(FHitResult& Hit,bool& bBlocked) const
     bBlocked=Combat::MuzzleBlocked(bCameraHit,bMuzzleHit,CameraHit.GetActor()==Hit.GetActor());
     return bMuzzleHit;
 }
+FString AMGPlayerCharacter::GetDuckAimHint() const{
+    const auto P=GetActorLocation();
+    if(!bAiming||!GetWorld()||!Duck::Local(P.X,P.Y,P.Z))return FString();
+    FHitResult Hit;bool Blocked=false;
+    if(!ResolveAim(Hit,Blocked)||Blocked)return FString();
+    if(const auto* M=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+        return M->DuckAimHint(Hit.GetActor());
+    return FString();
+}
 bool AMGPlayerCharacter::IsAimObstructed() const
 {
     if(!bAiming||Evasion.Running())return false;
@@ -970,21 +1039,33 @@ void AMGPlayerCharacter::FireStun()
     const bool bHit=ResolveAim(MuzzleHit,bBlocked);
     if(bBlocked){NotifyFeedback(TEXT("MUZZLE BLOCKED — REPOSITION"),TEXT("denied"));return;}
     const bool bSmg=Equipment->IsSmgEquipped();
+    if(!FireInputState.Ready())return; // A denied shot spends no stock and emits no cue.
     if (!(bSmg?Equipment->ConsumeSmgRound():Equipment->ConsumeHandgunRound()))
     {
         NotifyFeedback(TEXT("OUT OF AMMUNITION"), TEXT("denied"));
         return;
     }
+    FireInputState.RecordShot(bSmg);
+    RecordMissionEvent(MissionRecord::Event::SmallArmsShot);
     FireVisualTimer=.16f;
     const bool bQuiet=StealthFeedback::QuietShot(!bSmg,Equipment->IsItemEquipped(TEXT("SILENCER")));
     NotifyFeedback(bSmg?TEXT("SMG FIRED"):bQuiet?TEXT("HANDGUN / QUIET SHOT"):TEXT("HANDGUN FIRED"),
         bSmg?TEXT("smg_fire"):bQuiet?TEXT("quiet_shot"):TEXT("handgun_fire"));
     if(bQuiet)QuietShotTimer=.55f;
     else CombatNoiseTimer=FMath::Max(CombatNoiseTimer,bSmg?0.95f:0.55f);
+    if(bHit&&MuzzleHit.GetActor()){
+        if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+            if(Mission->HandleDuckShot(this,MuzzleHit.GetActor()))return;
+    }
     if(bHit&&MuzzleHit.GetActor())
-        UGameplayStatics::ApplyDamage(MuzzleHit.GetActor(),100.f,Controller,this,UDamageType::StaticClass());
+        UGameplayStatics::ApplyDamage(MuzzleHit.GetActor(),Combat::ShotDamage(bSmg,MuzzleHit.GetActor()->IsA<AMGGuardActor>()),Controller,this,UDamageType::StaticClass());
 }
 
+void AMGPlayerCharacter::RecordMissionEvent(MissionRecord::Event Event){
+    if(!GetWorld()||IsGameOver()||bTitleScreen)return;
+    if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
+        Mission->RecordMissionEvent(Event);
+}
 void AMGPlayerCharacter::NotifyFeedback(const FString& Message, FName CueName)
 {
     if (Equipment) Equipment->SetFeedback(Message);
@@ -995,8 +1076,18 @@ void AMGPlayerCharacter::NotifyFeedback(const FString& Message, FName CueName)
     const FString Name = CueName.ToString();
     const FString ObjectRef = FString::Printf(
         TEXT("/Game/Feedback/%s.%s"), *Name, *Name);
+    if(Preferences.FeedbackGain()<=0.f)return;
     if (USoundBase* Sound = LoadObject<USoundBase>(nullptr, *ObjectRef))
-        UGameplayStatics::PlaySound2D(this, Sound, 0.65f);
+        UGameplayStatics::PlaySound2D(this, Sound, 0.65f*Preferences.FeedbackGain());
+}
+void AMGPlayerCharacter::NotifyAcquisition(const FString& Message)
+{
+    // The existing feedback slot is deliberately reused: no modal, queue,
+    // automatic equip or reward sound on an unsuccessful transaction.
+    if(IsGameOver()||!Equipment||Message.IsEmpty())return;
+    StopIncomingRadio();
+    StopAtmosphere();
+    NotifyFeedback(FString(TEXT("ACQUIRED / "))+Message,TEXT("item_acquired"));
 }
 void AMGPlayerCharacter::WeaponWindowStart()
 {
@@ -1013,15 +1104,13 @@ void AMGPlayerCharacter::WeaponWindowStart()
 }
 void AMGPlayerCharacter::WeaponWindowStop()
 {
-    if (Equipment)
-    {
-        const int32 Selected = Equipment->GetWeaponSelection();
-        Equipment->CloseWeaponWindow();
-        ApplyMenuTimeState();
-        NotifyFeedback(Equipment->GetEquippedWeaponIndex() == Selected ?
-            TEXT("WEAPON CONFIRMED") : TEXT("WEAPON UNAVAILABLE"), 
-            Equipment->GetEquippedWeaponIndex() == Selected ? TEXT("select") : TEXT("denied"));
-    }
+    if(!Equipment)return;
+    using R=InventoryRules::WindowResult;
+    const auto Result=Equipment->CloseWeaponWindow();
+    if(Result==R::Ignored)return;
+    ApplyMenuTimeState();
+    const bool Confirmed=Result==R::Confirmed;
+    NotifyFeedback(Confirmed?TEXT("WEAPON CONFIRMED"):TEXT("WEAPON UNAVAILABLE"),Confirmed?TEXT("select"):TEXT("denied"));
 }
 void AMGPlayerCharacter::ItemWindowStart()
 {
@@ -1038,23 +1127,23 @@ void AMGPlayerCharacter::ItemWindowStart()
 }
 void AMGPlayerCharacter::ItemWindowStop()
 {
-    if (Equipment)
-    {
-        const int32 Selected = Equipment->GetItemSelection();
-        Equipment->CloseItemWindow();
-        ApplyMenuTimeState();
-        NotifyFeedback(Equipment->GetEquippedItemIndex() == Selected ?
-            TEXT("ITEM CONFIRMED") : TEXT("ITEM UNAVAILABLE"),
-            Equipment->GetEquippedItemIndex() == Selected ? TEXT("select") : TEXT("denied"));
-    }
+    if(!Equipment)return;
+    using R=InventoryRules::WindowResult;
+    const auto Result=Equipment->CloseItemWindow();
+    if(Result==R::Ignored)return;
+    ApplyMenuTimeState();
+    const bool Confirmed=Result==R::Confirmed;
+    NotifyFeedback(Confirmed?TEXT("ITEM CONFIRMED"):TEXT("ITEM UNAVAILABLE"),Confirmed?TEXT("select"):TEXT("denied"));
 }
 void AMGPlayerCharacter::SelectionPrevious()
 {
+    if(bBinocularActive){ActiveOpticalFOV=Binoculars::Zoom(ActiveOpticalFOV,false);BinocularCamera->SetFieldOfView(ActiveOpticalFOV);return;}
     if (Equipment && (Equipment->IsItemWindowOpen() || Equipment->IsWeaponWindowOpen()))
     { Equipment->SelectionPrevious(); NotifyFeedback(TEXT("SELECTION MOVED"), TEXT("menu")); }
 }
 void AMGPlayerCharacter::SelectionNext()
 {
+    if(bBinocularActive){ActiveOpticalFOV=Binoculars::Zoom(ActiveOpticalFOV,true);BinocularCamera->SetFieldOfView(ActiveOpticalFOV);return;}
     if (Equipment && (Equipment->IsItemWindowOpen() || Equipment->IsWeaponWindowOpen()))
     { Equipment->SelectionNext(); NotifyFeedback(TEXT("SELECTION MOVED"), TEXT("menu")); }
 }
@@ -1078,7 +1167,7 @@ void AMGPlayerCharacter::UseItem()
                     if(!It->IsIncapacitated()&&It->GetAwarenessState()>=1&&
                         FVector::DistSquared(It->GetActorLocation(),GetActorLocation())<FMath::Square(1200.))Calm=false;
                 for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)
-                    if(It->IsWatchingPlayer()||It->Threat()>0)Calm=false;
+                    if(It->IsLocalTo(this)&&(It->IsWatchingPlayer()||It->Threat()>0))Calm=false;
                 if(const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
                     if(Mission->IsAnnexBossActive())Calm=false;
                 if(!PersonalKit::CanInspect(Equipment->IsItemEquipped(Id),Health>0.f,
@@ -1096,9 +1185,9 @@ void AMGPlayerCharacter::UseItem()
                 FireInputState.Release();bSprinting=false;
                 GetCharacterMovement()->StopMovementImmediately();ConsumeMovementInputVector();
                 BinocularCamera->SetRelativeLocation(FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-8.f));
-                BinocularCamera->SetFieldOfView(Binoculars::FieldOfView(BinocularFOV));
+                ActiveOpticalFOV=Binoculars::FieldOfView(BinocularFOV);BinocularCamera->SetFieldOfView(ActiveOpticalFOV);
                 bBinocularActive=true;FollowCamera->Deactivate();BinocularCamera->Activate();
-                NotifyFeedback(TEXT("OPTICS / LOOK TO SCOUT, Y TO STOW"),TEXT("optics_use"));return;
+                NotifyFeedback(TEXT("OPTICS / SCROLL OR D-PAD TO ZOOM"),TEXT("optics_use"));return;
             }
             if(Id==FName(TEXT("CARDBOARD_BOX"))){
                 if(bBoxRequested){ExitBox();NotifyFeedback(TEXT("BOX REMOVED"),TEXT("select"));return;}
@@ -1135,7 +1224,7 @@ void AMGPlayerCharacter::UseItem()
                 if(!Equipment->IsAvailable(Items[Index])){NotifyFeedback(TEXT("NO CHAFF AVAILABLE"),TEXT("denied"));return;}
                 TArray<AMGSecurityCamera*> Targets;
                 for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)
-                    if(FVector::Dist2D(GetActorLocation(),It->GetActorLocation())<=800.f&&!It->IsDisabled())Targets.Add(*It);
+                    if(It->CanJamFrom(this))Targets.Add(*It);
                 if(Targets.IsEmpty()){NotifyFeedback(TEXT("NO ACTIVE CAMERA IN JAM RANGE"),TEXT("denied"));return;}
                 if(Equipment->ConsumeChaff()){
                     for(auto* Camera:Targets)Camera->Jam();
@@ -1157,13 +1246,36 @@ void AMGPlayerCharacter::UseItem()
     }
     else NotifyFeedback(TEXT("EQUIP A RATION FIRST"), TEXT("denied"));
 }
+bool AMGPlayerCharacter::TryTapProp(const FVector& Origin,const FVector& Forward,float Now)
+{
+    // Existing melee input, only after actual guard/boss contact is excluded.
+    // The low trace reaches the bed frame or truck panel, not decorative art.
+    const FVector Start=Origin+FVector(0,0,-30);
+    FHitResult Hit;FCollisionQueryParams Query(SCENE_QUERY_STAT(MGPropTap),false,this);
+    if(!GetWorld()->LineTraceSingleByChannel(Hit,Start,Start+Forward*165.f,ECC_Visibility,Query))return false;
+    const auto* Actor=Hit.GetActor();const auto* Surface=Hit.GetComponent();
+    if(!IsValid(Actor)||!IsValid(Surface))return false;
+    const bool Metal=Actor->ActorHasTag(TEXT("TruckCab"))&&Surface->ComponentHasTag(TEXT("MG_Surface_Metal"));
+    const bool Wood=Actor->ActorHasTag(TEXT("Bed"))&&Surface->ComponentHasTag(TEXT("MG_Surface_Wood"));
+    if(!SecurityResponse::PropTap(Metal||Wood,Actor->ActorHasTag(TEXT("MG_Breachable")),Hit.bBlockingHit,Hit.Distance,Hit.ImpactNormal.Z))return false;
+    MeleeVisualTimer=0.f;MeleeComboStep=0;LastMeleeTime=-100.f;
+    // Share the wall-knock cooldown; alternating objects is not a stun lock.
+    if(Now<NextWallKnockTime)return true;
+    NextWallKnockTime=Now+.70f;WallKnockVisualTimer=.30f;
+    const TCHAR* Ref=Metal?TEXT("/Game/Feedback/knock_metal.knock_metal"):TEXT("/Game/Feedback/knock_wood.knock_wood");
+    if(auto* Sound=LoadObject<USoundBase>(nullptr,Ref))
+        UGameplayStatics::PlaySoundAtLocation(this,Sound,Hit.ImpactPoint,.70f);
+    NotifyFeedback(Metal?TEXT("METAL PANEL / CLANG"):TEXT("BED FRAME / TAP"),NAME_None);
+    for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It)
+        if(IsValid(*It))It->HearEnvironmentalSound(Hit.ImpactPoint,Hit.ImpactNormal,SecurityResponse::PropRadius(Metal),Origin.Z,this);
+    return true;
+}
 void AMGPlayerCharacter::MeleeAttack()
 {
+    if(!GetWorld()||!Controller||!Combat::CanMelee(Health>0.f,GetCharacterMovement()->IsMovingOnGround(),
+        bOpeningCinematic,Evasion.Running(),bCodecOpen,Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen())))return;
     if(bBinocularActive)ExitBinoculars();
     if(bBoxRequested)ExitBox();
-    if(bOpeningCinematic)return;
-    if(Evasion.Running())return;
-    if (!GetWorld() || !Controller) return;
     if (bInCover) { KnockOnWall(); return; }
     if (bIsProne)
     {
@@ -1176,7 +1288,6 @@ void AMGPlayerCharacter::MeleeAttack()
     MeleeComboStep = (Now - LastMeleeTime > 1.0f) ? 1 : (MeleeComboStep % 3) + 1;
     LastMeleeTime = Now;
     MeleeVisualTimer = 0.22f;
-    CombatNoiseTimer = 0.45f;
     const FVector Forward = FRotator(0.f, Controller->GetControlRotation().Yaw, 0.f).Vector();
     const FVector Origin = GetActorLocation();
     AMGGuardActor* Target = nullptr;
@@ -1187,9 +1298,7 @@ void AMGPlayerCharacter::MeleeAttack()
         if (!IsValid(Guard) || Guard->IsIncapacitated()) continue;
         const FVector Diff = Guard->GetActorLocation() - Origin;
         const float Distance = Diff.Size2D();
-        if (Distance >= Best || Distance < 20.f) continue;
-        if (FVector::DotProduct(Forward.GetSafeNormal2D(), Diff.GetSafeNormal2D()) < 0.58f)
-            continue;
+        if(Distance>=Best||!Combat::MeleeContact(Distance,Diff.Z,FVector::DotProduct(Forward.GetSafeNormal2D(),Diff.GetSafeNormal2D())))continue;
         FHitResult Hit;
         FCollisionQueryParams Query(SCENE_QUERY_STAT(MGUnarmedLOS), false, this);
         const bool bBlocked = GetWorld()->LineTraceSingleByChannel(Hit,
@@ -1202,11 +1311,11 @@ void AMGPlayerCharacter::MeleeAttack()
     }
     if (Target)
     {
-        const float ComboDamage[3] = {35.f, 35.f, 40.f};
-        UGameplayStatics::ApplyDamage(Target, ComboDamage[MeleeComboStep - 1],
-            Controller, this, UDamageType::StaticClass());
-        NotifyFeedback(Target->IsIncapacitated() ?
-            TEXT("GUARD INCAPACITATED") : TEXT("MELEE IMPACT"), TEXT("impact"));
+        CombatNoiseTimer=0.45f;
+        const float ComboCredit[3] = {35.f, 35.f, 40.f};
+        const bool Down=Target->ApplyUnarmedContact(ComboCredit[MeleeComboStep-1],this);
+        if(Down)RecordMissionEvent(MissionRecord::Event::Knockout);
+        NotifyFeedback(Down?TEXT("GUARD DOWN / TEMPORARY"):TEXT("MELEE IMPACT"),TEXT("impact"));
     }
     else{
         // Optional zero-ammo approach to this boss only; same authored contact
@@ -1220,8 +1329,11 @@ void AMGPlayerCharacter::MeleeAttack()
             const bool Clear=!GetWorld()->LineTraceSingleByChannel(Hit,Origin+FVector(0,0,44),
                 It->GetActorLocation()+FVector(0,0,44),ECC_Visibility,Q)||Hit.GetActor()==*It;
             if(!Clear)continue;
+            CombatNoiseTimer=0.45f;
             UGameplayStatics::ApplyDamage(*It,35.f,Controller,this,UDamageType::StaticClass());return;
         }
+        if(TryTapProp(Origin,Forward,Now))return;
+        CombatNoiseTimer=0.45f;
         NotifyFeedback(TEXT("UNARMED STRIKE — NO TARGET"),TEXT("whoosh"));
     }
 }
@@ -1229,8 +1341,9 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
                                      AController* Instigator, AActor* Causer)
 {
     const float Accepted = Super::TakeDamage(Amount, Event, Instigator, Causer);
-    if (Amount <= 0.f || Health <= 0.f) return Accepted;
+    if (!FMath::IsFinite(Amount)||Amount<=0.f||Health<=0.f||IsGameOver())return Accepted;
     if(bBinocularActive)ExitBinoculars();
+    if(bBoxRequested)ExitBox();
     Uniforms.Cancel();
     if(Evasion.Running()){
         Evasion.Cancel();
@@ -1240,17 +1353,145 @@ float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
     }
     HurtVisualTimer=.32f;
     Health = FMath::Max(0.f, Health - Amount);
-    NotifyFeedback(Health <= 0.f ? TEXT("SNAKE DOWN — RELOADING CHECKPOINT")
-                                  : TEXT("INJURED — TAKE COVER"), TEXT("hurt"));
-    if (Health <= 0.f && GetWorld())
-    {
-        // A full failure flow will add death animation/AI reset; checkpoint
-        // reload retains the versioned mission save.
-        UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")));
-    }
+    if(Health<=0.f)BeginGameOver(Failure::Reason::Life);
+    else NotifyFeedback(TEXT("INJURED — TAKE COVER"),TEXT("hurt"));
     return Accepted;
 }
 
+
+void AMGPlayerCharacter::LoadPreferences(){
+    if(!GConfig)return;
+    const TCHAR* Section=TEXT("MGRemaster.PlayerPreferences");
+    GConfig->GetInt(Section,TEXT("Sensitivity"),Preferences.Sensitivity,GGameUserSettingsIni);
+    GConfig->GetBool(Section,TEXT("InvertY"),Preferences.InvertY,GGameUserSettingsIni);
+    GConfig->GetBool(Section,TEXT("AutomaticHints"),Preferences.AutomaticHints,GGameUserSettingsIni);
+    GConfig->GetBool(Section,TEXT("RadarAssist"),Preferences.RadarAssist,GGameUserSettingsIni);
+    GConfig->GetInt(Section,TEXT("ScoreVolume"),Preferences.ScoreVolume,GGameUserSettingsIni);
+    GConfig->GetInt(Section,TEXT("RadioRingVolume"),Preferences.RadioRingVolume,GGameUserSettingsIni);
+    GConfig->GetInt(Section,TEXT("FeedbackVolume"),Preferences.FeedbackVolume,GGameUserSettingsIni);
+    GConfig->GetBool(Section,TEXT("ReducedPresentationMotion"),Preferences.ReducedPresentationMotion,GGameUserSettingsIni);
+    Preferences.Normalize();
+}
+void AMGPlayerCharacter::SavePreferences(){
+    if(!GConfig)return;
+    const TCHAR* Section=TEXT("MGRemaster.PlayerPreferences");
+    GConfig->SetInt(Section,TEXT("Sensitivity"),Preferences.Sensitivity,GGameUserSettingsIni);
+    GConfig->SetBool(Section,TEXT("InvertY"),Preferences.InvertY,GGameUserSettingsIni);
+    GConfig->SetBool(Section,TEXT("AutomaticHints"),Preferences.AutomaticHints,GGameUserSettingsIni);
+    GConfig->SetBool(Section,TEXT("RadarAssist"),Preferences.RadarAssist,GGameUserSettingsIni);
+    GConfig->SetInt(Section,TEXT("ScoreVolume"),Preferences.ScoreVolume,GGameUserSettingsIni);
+    GConfig->SetInt(Section,TEXT("RadioRingVolume"),Preferences.RadioRingVolume,GGameUserSettingsIni);
+    GConfig->SetInt(Section,TEXT("FeedbackVolume"),Preferences.FeedbackVolume,GGameUserSettingsIni);
+    GConfig->SetBool(Section,TEXT("ReducedPresentationMotion"),Preferences.ReducedPresentationMotion,GGameUserSettingsIni);
+    GConfig->Flush(false,GGameUserSettingsIni);
+}
+void AMGPlayerCharacter::InitializeTitle(){
+    bTitleScreen=true;
+    SetOpeningCinematic(true);
+    GetCharacterMovement()->DisableMovement();SetActorEnableCollision(false);
+    const FString Slot=CheckpointSlots::Name(false);
+    const bool Exists=UGameplayStatics::DoesSaveGameExist(Slot,0);
+    const auto* Save=Exists?Cast<UMGGrayFoxSaveGame>(UGameplayStatics::LoadGameFromSlot(Slot,0)):nullptr;
+    const bool Readable=Save&&(Save->SchemaVersion==1||Save->SchemaVersion==2);
+    TitleFlow.Initialize(!Exists?FrontEnd::Slot::Empty:Readable?FrontEnd::Slot::Readable:FrontEnd::Slot::Unavailable);
+}
+void AMGPlayerCharacter::TitleUp(){if(bTitleScreen)TitleFlow.Move(-1);}
+void AMGPlayerCharacter::TitleDown(){if(bTitleScreen)TitleFlow.Move(1);}
+void AMGPlayerCharacter::TitleBack(){if(bTitleScreen)TitleFlow.Back();}
+void AMGPlayerCharacter::TitleConfirm(){
+    if(!bTitleScreen||!GetWorld())return;
+    if(TitleFlow.At==FrontEnd::Page::Options){Preferences.Change(TitleFlow.OptionRow);SavePreferences();return;}
+    const auto Action=TitleFlow.Confirm();
+    if(Action==FrontEnd::Action::None)return;
+    StopTitleTheme();
+    if(Action==FrontEnd::Action::Quit){
+        if(auto* PC=Cast<APlayerController>(Controller))UKismetSystemLibrary::QuitGame(this,PC,EQuitPreference::Quit,false);
+        else TitleFlow.Committed=false;
+        return;
+    }
+    const FString Options=Action==FrontEnd::Action::Resume?FString(TEXT("CampaignContinue")):
+        Action==FrontEnd::Action::StartNew?FString::Printf(TEXT("NewCampaign?Difficulty=%d"),int(TitleFlow.SelectedDifficulty)):FString(TEXT("RescuePractice"));
+    UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,Options);
+}
+void AMGPlayerCharacter::BeginGameOver(Failure::Reason Reason){
+    if(!GetWorld()||!FailureFlow.Start(Reason))return;
+    PauseMenu.Close();
+    if(bBinocularActive)ExitBinoculars();
+    if(bBoxRequested)ExitBox();
+    Uniforms.Cancel();Evasion.Cancel();FireInputState.Release();
+    CloseEquipmentWindows();bCodecOpen=false;CodecTranscript.Empty();bShowMissionLog=false;MissionLogPage=0;
+    bAiming=false;bSprinting=false;MoveForwardIntent=MoveRightIntent=0.f;
+    GetCharacterMovement()->StopMovementImmediately();ConsumeMovementInputVector();
+    SetOpeningCinematic(true);
+    ApplyMenuTimeState();
+    // Failure owns the modal screen. Never write or delete a save here.
+    NotifyFeedback(TEXT("MISSION FAILED / TRANSMISSION LOST"),TEXT("game_over"));
+    UGameplayStatics::SetGamePaused(this,true);
+}
+void AMGPlayerCharacter::NavigateGameOver(){
+    if(!IsGameOver()||FailureFlow.Committed)return;
+    FailureFlow.Navigate();NotifyFeedback(TEXT(""),TEXT("menu"));
+}
+void AMGPlayerCharacter::ConfirmGameOver(){
+    if(!GetWorld()||!FailureFlow.Confirm())return;
+    const bool Practice=CheckpointSlots::IsPractice(GetWorld());
+    UGameplayStatics::SetGamePaused(this,false);
+    UGameplayStatics::SetGlobalTimeDilation(this,1.f);
+    const FString Options=FailureFlow.Selected==Failure::Choice::Exit?FString(TEXT("Title")):
+        Practice?FString(TEXT("RescuePractice")):FString::Printf(TEXT("CampaignRetry?Difficulty=%d"),int(CampaignDifficulty));
+    UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,Options);
+}
+StealthFeedback::SecurityRead AMGPlayerCharacter::ReadSecurityPresentation() const
+{
+    StealthFeedback::SecurityRead Read;
+    if(!GetWorld())return Read;
+    for(TActorIterator<AMGGuardActor> It(GetWorld());It;++It){
+        if(It->IsIncapacitated()||!SecurityResponse::SameFloor(It->GetActorLocation().Z-GetActorLocation().Z))continue;
+        Read.Add(It->GetAwarenessState(),It->GetRecoveryRemaining(),It->GetSuspicion());
+        Read.Attack|=It->IsWindingUpAttack();
+    }
+    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)
+        if(It->IsLocalTo(this))Read.Add(It->Threat(),It->Recovery(),It->Suspicion());
+    for(TActorIterator<AMGGuardDog> It(GetWorld());It;++It)
+        if(It->Threat()>Read.Threat)Read.Add(It->Threat(),0.f,1.f);
+    return Read;
+}
+
+void AMGPlayerCharacter::StopAtmosphere()
+{
+    if(AtmosphereSound.IsValid())AtmosphereSound->Stop();
+    AtmosphereSound.Reset();
+    Atmosphere={};
+}
+
+void AMGPlayerCharacter::TickAtmosphere(float Dt)
+{
+    const bool Selecting=Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen());
+    if(Preferences.ScoreGain()<=0.f||!IsLocallyControlled()||Health<=0.f||bOpeningCinematic||bCodecOpen||Selecting||RadioOffer.Visible()){
+        StopAtmosphere();return;
+    }
+    // Existing boss/encounter warning cues have priority; no competing score.
+    const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass()));
+    if(Mission&&Mission->HasEncounterPresentationPriority(GetActorLocation())){
+        StopAtmosphere();return;
+    }
+    const auto Read=ReadSecurityPresentation();
+    const auto Decision=Atmosphere.Step(Dt,Read.Threat,true);
+    if(Decision.Stop&&AtmosphereSound.IsValid()){AtmosphereSound->Stop();AtmosphereSound.Reset();}
+    if(Read.Attack||CombatNoiseTimer>0.f||QuietShotTimer>0.f||HurtVisualTimer>0.f){
+        if(AtmosphereSound.IsValid()){AtmosphereSound->Stop();AtmosphereSound.Reset();}
+        return;
+    }
+    using StealthFeedback::Accent;
+    const TCHAR* Key=Decision.Play==Accent::Caution?TEXT("score_caution"):
+        Decision.Play==Accent::Alert?TEXT("score_alert"):
+        Decision.Play==Accent::Search?TEXT("score_search"):
+        Decision.Play==Accent::Relief?TEXT("score_relief"):nullptr;
+    if(!Key||AtmosphereSound.IsValid())return;
+    const FString Ref=FString::Printf(TEXT("/Game/Feedback/%s.%s"),Key,Key);
+    if(auto* Sound=LoadObject<USoundBase>(nullptr,*Ref))
+        AtmosphereSound=UGameplayStatics::SpawnSound2D(this,Sound,.16f*Preferences.ScoreGain(),1.f,0.f,nullptr,false,true);
+}
 
 bool AMGPlayerCharacter::IsCombatAlertActive() const
 {
@@ -1258,9 +1499,9 @@ bool AMGPlayerCharacter::IsCombatAlertActive() const
     for(TActorIterator<AMGGrayFoxMission> It(GetWorld());It;++It)if(It->IsTankEngaged())return true;
     for(TActorIterator<AMGHindD> It(GetWorld());It;++It)if(It->IsEngaged())return true;
     for(TActorIterator<AMGGuardDog> It(GetWorld());It;++It)if(It->Threat()>=3)return true;
-    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)if(It->Threat()>=3)return true;
+    for(TActorIterator<AMGSecurityCamera> It(GetWorld());It;++It)if(It->IsLocalTo(this)&&It->Threat()>=3)return true;
     for (TActorIterator<AMGGuardActor> It(GetWorld()); It; ++It)
-        if (!It->IsIncapacitated() && It->GetAwarenessState() >= 3)
+        if (!It->IsIncapacitated() && It->GetAwarenessState() >= 3&&SecurityResponse::SameFloor(It->GetActorLocation().Z-GetActorLocation().Z))
             return true;
     return false;
 }
@@ -1268,8 +1509,7 @@ bool AMGPlayerCharacter::IsCombatAlertActive() const
 void AMGPlayerCharacter::CloseEquipmentWindows()
 {
     if (!Equipment) return;
-    if (Equipment->IsItemWindowOpen()) Equipment->CloseItemWindow();
-    if (Equipment->IsWeaponWindowOpen()) Equipment->CloseWeaponWindow();
+    Equipment->CancelEquipmentWindows();
 }
 
 void AMGPlayerCharacter::ApplyMenuTimeState()
@@ -1277,6 +1517,7 @@ void AMGPlayerCharacter::ApplyMenuTimeState()
     if (!GetWorld()) return;
     const bool bSelecting = Equipment &&
         (Equipment->IsWeaponWindowOpen() || Equipment->IsItemWindowOpen());
+    if(bSelecting){StopIncomingRadio();StopAtmosphere();}
     const float Desired = (!bCodecOpen && bSelecting) ?
         FMath::Clamp(EquipmentTimeScale, 0.10f, 1.0f) : 1.0f;
     // Global time dilation affects AI, movement and physics together.
@@ -1286,6 +1527,7 @@ void AMGPlayerCharacter::ApplyMenuTimeState()
 
 void AMGPlayerCharacter::ToggleCodec()
 {
+    if(IsGameOver()||PauseMenu.Active())return;
     if(bBinocularActive)ExitBinoculars();
     if(bOpeningCinematic)return;
     if(Evasion.Running())return;
@@ -1294,6 +1536,7 @@ void AMGPlayerCharacter::ToggleCodec()
     {
         bCodecOpen = false;
         CodecStatus.Empty();
+        CodecTranscript.Empty();
         ApplyMenuTimeState();
         NotifyFeedback(TEXT("TRANSCEIVER CLOSED"), TEXT("select"));
         return;
@@ -1304,10 +1547,59 @@ void AMGPlayerCharacter::ToggleCodec()
     // non-pausing: players remain free to move and solve the wall immediately.
     CloseEquipmentWindows();
     ApplyMenuTimeState();
+    const auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass()));
+    if(RadioOffer.Visible())TransceiverChannel=0;
+    RadioOffer.Answer(Mission&&Mission->HasIncomingTransceiverPrompt());
+    StopIncomingRadio();
     bCodecOpen = true;
-    TransceiverChannel = 0; // Kyle Schneider; Q changes to Big Boss.
+    StopAtmosphere();
+    // Retain the last tuned contact for this deployment, but resolve a fresh call.
+    ReceiveCodecTranscript();
     CodecStatus = TEXT("TRANSCEIVER ACTIVE — CHANGE CHANNEL Q / RS; CLOSE C / START");
-    NotifyFeedback(TEXT("TRANSCEIVER OPEN — SCHNEIDER / 120.79"), TEXT("select"));
+    NotifyFeedback(TransceiverChannel==0?TEXT("TRANSCEIVER OPEN — SCHNEIDER / 120.79"):TEXT("TRANSCEIVER OPEN — BIG BOSS / 120.85"), TEXT("select"));
+}
+
+void AMGPlayerCharacter::StopIncomingRadio()
+{
+    if(RadioRing.IsValid())RadioRing->Stop();
+    RadioRing.Reset();
+    RadioOffer.Remaining=0.f;
+}
+void AMGPlayerCharacter::TickIncomingRadio(float Dt)
+{
+    if(RadioOffer.Offered&&!RadioOffer.Visible())return;
+    const auto* Mission=GetWorld()?Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())):nullptr;
+    const bool Eligible=Mission&&Mission->HasIncomingTransceiverPrompt();
+    const bool Selecting=Equipment&&(Equipment->IsItemWindowOpen()||Equipment->IsWeaponWindowOpen());
+    const bool Quiet=IsLocallyControlled()&&Health>0.f&&!bOpeningCinematic&&!bCodecOpen&&!Selecting&&
+        !bShowMissionLog&&!bBinocularActive&&!Evasion.Running()&&!bAiming&&
+        CombatNoiseTimer<=0.f&&QuietShotTimer<=0.f&&HurtVisualTimer<=0.f&&ReadSecurityPresentation().Threat==0;
+    if(!Eligible||!Quiet){StopIncomingRadio();return;}
+    if(!RadioOffer.Step(Dt,Eligible,Quiet))return;
+    // The visual offer and answer window are unaffected by a muted ring.
+    if(Preferences.RingGain()<=0.f)return;
+    if(auto* Sound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Feedback/radio_incoming.radio_incoming")))
+        RadioRing=UGameplayStatics::SpawnSound2D(this,Sound,.32f*Preferences.RingGain(),1.f,0.f,nullptr,false,true);
+}
+void AMGPlayerCharacter::ReceiveCodecTranscript()
+{
+    const auto* Mission=GetWorld()?Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())):nullptr;
+    CodecTranscript=Mission?Mission->GetTransceiverDialogue(TransceiverChannel):TEXT("NO SIGNAL — LOCAL CONTACTS UNAVAILABLE");
+    // Preserve useful advice. Optional character details belong to this
+    // manually received snapshot, never a new objective or incoming call.
+    if(Mission){
+        const FString Aside=Mission->GetOptionalTransceiverAside(TransceiverChannel,this);
+        if(!Aside.IsEmpty()){
+            TArray<FString> AdviceLines,AsideLines;
+            CodecTranscript.ParseIntoArrayLines(AdviceLines,true);
+            Aside.ParseIntoArrayLines(AsideLines,true);
+            // The existing HUD supports eight rows; omit optional material
+            // rather than truncate essential advice.
+            if(AdviceLines.Num()+AsideLines.Num()<=8){
+                CodecTranscript+=TEXT("\n");CodecTranscript+=Aside;
+            }
+        }
+    }
 }
 
 void AMGPlayerCharacter::CycleGraphicsQuality()
@@ -1334,11 +1626,11 @@ bool AMGPlayerCharacter::IsBoxActive() const{
 }
 bool AMGPlayerCharacter::IsBoxConcealed(bool Calm,double Distance) const{
     const auto At=GetActorLocation();
-    return Cardboard::Concealed(IsBoxActive(),Cardboard::Zone(At.X,At.Y,At.Z),BoxSettled>=.8f,Calm,Distance);
+    return Cardboard::Concealed(IsBoxActive(),Cardboard::Zone(At.X,At.Y,At.Z),Cardboard::Settled(BoxSettled,Cardboard::Still(GetVelocity().Size2D(),MoveForwardIntent,MoveRightIntent)),Calm,Distance);
 }
 bool AMGPlayerCharacter::IsBoxCameraConcealed(bool Calm,bool Tracked,double Distance) const{
     const auto At=GetActorLocation();
-    return Cardboard::CameraConcealed(IsBoxActive(),Cardboard::Zone(At.X,At.Y,At.Z),BoxSettled>=.8f,Calm,Tracked,Distance);
+    return Cardboard::CameraConcealed(IsBoxActive(),Cardboard::Zone(At.X,At.Y,At.Z),Cardboard::Settled(BoxSettled,Cardboard::Still(GetVelocity().Size2D(),MoveForwardIntent,MoveRightIntent)),Calm,Tracked,Distance);
 }
 void AMGPlayerCharacter::ExitBox(){
     bBoxRequested=false;BoxSettled=0.f;UpdateMovementState();
@@ -1356,4 +1648,74 @@ void AMGPlayerCharacter::ExitBinoculars(){
     bBinocularActive=false;
     BinocularCamera->Deactivate();FollowCamera->Activate();
     UpdateMovementState();
+}
+
+void AMGPlayerCharacter::TogglePauseMenu()
+{
+    if(!GetWorld()||IsGameOver()||bTitleScreen)return;
+    if(PauseMenu.Active()){ApplyPauseAction(PauseMenu.Back());return;}
+    // Do not compete with an authored camera handoff or another pause owner.
+    if(bOpeningCinematic||UGameplayStatics::IsGamePaused(this))return;
+    if(!UGameplayStatics::SetGamePaused(this,true))return;
+    PauseMenu.Open();
+    // A held input may be released while paused. Cancel only transient
+    // input/selection, never the encounter, posture, checkpoint or timer.
+    CloseEquipmentWindows();
+    FireInputState.Release();bAiming=false;bSprinting=false;
+    MoveForwardIntent=MoveRightIntent=0.f;CoverIntent=0.f;
+    ConsumeMovementInputVector();UpdateMovementState();
+    StopIncomingRadio();StopAtmosphere();
+    ApplyMenuTimeState();
+}
+void AMGPlayerCharacter::PauseUp(){if(PauseMenu.Active()&&!IsGameOver())PauseMenu.Move(-1);}
+void AMGPlayerCharacter::PauseDown(){if(PauseMenu.Active()&&!IsGameOver())PauseMenu.Move(1);}
+void AMGPlayerCharacter::PauseConfirmPressed()
+{
+    if(PauseMenu.Active()&&!IsGameOver())PauseMenu.PressConfirm();
+}
+void AMGPlayerCharacter::PauseConfirm()
+{
+    if(!PauseMenu.Active()||IsGameOver()||!PauseMenu.ReleaseConfirm())return;
+    if(PauseMenu.At==FrontEnd::PausePage::Options){
+        Preferences.Change(PauseMenu.OptionRow);SavePreferences();return;
+    }
+    ApplyPauseAction(PauseMenu.Confirm());
+}
+void AMGPlayerCharacter::ApplyPauseAction(FrontEnd::PauseAction Action)
+{
+    if(Action==FrontEnd::PauseAction::None||!PauseMenu.Active()||IsGameOver()||!GetWorld())return;
+    if(!UGameplayStatics::SetGamePaused(this,false)){
+        if(Action==FrontEnd::PauseAction::Exit)PauseMenu.At=FrontEnd::PausePage::ConfirmExit;
+        return;
+    }
+    PauseMenu.Close();
+    ApplyMenuTimeState();
+    if(Action==FrontEnd::PauseAction::Exit){
+        // Same protected title route as F10; no checkpoint mutation.
+        UGameplayStatics::OpenLevel(this,FName(TEXT("/Engine/Maps/Entry")),true,TEXT("Title"));
+    }
+}
+
+void AMGPlayerCharacter::StopTitleTheme()
+{
+    if(TitleTheme.IsValid())TitleTheme->Stop();
+    TitleTheme.Reset();
+}
+void AMGPlayerCharacter::TickTitleTheme()
+{
+    // Title music is a local presentation owner, never a deployment timer.
+    if(!bTitleScreen||!IsLocallyControlled()||TitleFlow.Committed||Preferences.ScoreGain()<=0.f){
+        StopTitleTheme();return;
+    }
+    if(TitleTheme.IsValid()&&TitleTheme->IsPlaying()){
+        TitleTheme->SetVolumeMultiplier(.20f*Preferences.ScoreGain());return;
+    }
+    TitleTheme.Reset();
+    if(bTitleThemeUnavailable)return;
+    auto* Sound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Feedback/title_theme.title_theme"));
+    if(!Sound){bTitleThemeUnavailable=true;return;}
+    // Auto-destroy; never persist across level transitions. The original
+    // cue has a quiet seam, not a forced 32-second intro or loading wait.
+    TitleTheme=UGameplayStatics::SpawnSound2D(this,Sound,.20f*Preferences.ScoreGain(),1.f,0.f,nullptr,false,true);
+    if(!TitleTheme.IsValid())bTitleThemeUnavailable=true;
 }

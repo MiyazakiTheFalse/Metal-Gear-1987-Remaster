@@ -61,6 +61,8 @@ public:
     int32 GetRationCapacity() const;
     void RestoreOpeningInventory(bool Weapon,bool Card1,bool Card2,int32 Ammo,int32 Rations);
     void SetOpeningCards(bool Card1,bool Card2);
+    // Full restore only: milestone ownership is authoritative, including absent cards.
+    void RestoreCardMask(uint32 Mask);
     void SyncUpperItems(bool Blast,bool Infrared,bool Parachute);
     bool IsInfraredEquipped() const;
     bool IsBlastSuitEquipped() const;
@@ -82,9 +84,10 @@ public:
     FName GetEquippedItemId() const;
     void RestoreEquippedIds(FName WeaponId,FName ItemId);
     void OpenWeaponWindow();
-    void CloseWeaponWindow();
+    InventoryRules::WindowResult CloseWeaponWindow();
     void OpenItemWindow();
-    void CloseItemWindow();
+    InventoryRules::WindowResult CloseItemWindow();
+    void CancelEquipmentWindows();
     void SelectionPrevious();
     void SelectionNext();
     int32 GetSmgCapacity() const;
@@ -135,5 +138,5 @@ private:
 
     void SanitizeSelections();
     void MoveSelection(int32 Delta);
-    bool TrySelectEquipped(bool bWeapon);
+    InventoryRules::WindowResult FinishSelection(bool bWeapon,bool bRelease);
 };

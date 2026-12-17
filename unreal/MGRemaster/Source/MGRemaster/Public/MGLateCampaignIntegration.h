@@ -1,0 +1,77 @@
+#pragma once
+#include "MGLateContactRules.h"
+#include "MGFireSectorRules.h"
+#include "MGBloodyBradRules.h"
+#include "MGDesertTwoRules.h"
+#include "MGFloodedRules.h"
+#include "MGCowardDuckRules.h"
+#include "MGTX55SurveyRules.h"
+#include "MGEscapeRehearsalRules.h"
+#include <algorithm>
+#include <cmath>
+
+namespace LateCampaign {
+using B2Drain::Point;
+inline constexpr Point BradPad{48600,0},SurveyPad{52400,0},AirKitPad{59200,0},
+    RefugePad{60400,160},ExitPad{63400,160};
+enum class Sector {Outside,Lobby,Thermal,Pair,Survey,Water,Detention,Machine,Escape};
+constexpr Sector At(double x,double y,double z){
+    if(!B2Drain::Second(x,y,z))return Sector::Outside;
+    if(EscapeRehearsal::Local(x,y,z))return Sector::Escape;
+    if(TX55::Local(x,y,z))return Sector::Machine;
+    if(Duck::Local(x,y,z))return Sector::Detention;
+    if(Flooded::Local(x,y,z))return Sector::Water;
+    if(DesertTwo::Local(x,y,z))return Sector::Survey;
+    if(Brad::Local(x,y,z))return Sector::Pair;
+    if(FireSector::InApproach(x,y,z))return Sector::Thermal;
+    return Sector::Lobby;
+}
+struct Notes {unsigned Contact=0,Pair=0,Survey=0,Water=0,Detention=0,Machine=0,Escape=0;};
+// The earlier B2 floor restoration owns access. Optional milestones only select
+// a fixed, local recovery pad, never a raw saved transform or a later sector.
+constexpr Point Resume(Notes n,bool admitted,bool atCourt,unsigned works,bool launcher,double x,double y,double z){
+    const auto fallback=B2Drain::SecondArrival;
+    if(!admitted||!atCourt||!B2Drain::Has(works,B2Drain::OnSecond)||
+       !B2Drain::Has(works,B2Drain::Card)||!B2Drain::Has(works,B2Drain::Six)||
+       B2Drain::Restore(works,admitted,atCourt)!=works)return fallback;
+    switch(At(x,y,z)){
+    case Sector::Lobby:
+        if(LateContact::Has(LateContact::Restore(n.Contact,admitted,works),LateContact::Request)&&LateContact::LabContact(x,y,z))
+            return B2Drain::SecondLookout;
+        break;
+    case Sector::Pair:
+        if(Brad::Restore(n.Pair,launcher)>0)return BradPad;
+        break;
+    case Sector::Survey:
+        if(DesertTwo::Restore(n.Survey,admitted,works))return SurveyPad;
+        break;
+    case Sector::Water:{
+        const unsigned safe=Flooded::Restore(n.Water,admitted,works);
+        if(Flooded::Wet(x,y,z))break;
+        if(Flooded::SafeRestore(safe,x,y,z))return x<61000?RefugePad:ExitPad;
+        if(Flooded::Has(safe,Flooded::Gear)&&x<59400)return AirKitPad;
+        break;
+    }
+    case Sector::Detention:
+        if(Duck::Has(Duck::Restore(n.Detention,admitted,works),Duck::Ready))return Duck::Anchor;
+        break;
+    case Sector::Machine:
+        if(TX55::Has(TX55::Restore(n.Machine,admitted,works),TX55::Brief))return TX55::Anchor;
+        break;
+    case Sector::Escape:
+        if(EscapeRehearsal::Has(EscapeRehearsal::Restore(n.Escape,admitted,works),EscapeRehearsal::Ready))return EscapeRehearsal::Anchor;
+        break;
+    default:break;
+    }
+    return fallback;
+}
+inline constexpr double RadarSpan=4800.;
+constexpr double RadarLeft(double x){
+    return std::clamp(x-RadarSpan/2.,double(B2Drain::SecondStart),B2Drain::SecondEnd-RadarSpan);
+}
+struct Bounds {double Left,Right,Bottom,Top;};
+constexpr Bounds Clip(Bounds r,Bounds view){
+    return {std::max(r.Left,view.Left),std::min(r.Right,view.Right),std::max(r.Bottom,view.Bottom),std::min(r.Top,view.Top)};
+}
+constexpr bool Visible(Bounds b){return b.Left<b.Right&&b.Bottom<b.Top;}
+}
