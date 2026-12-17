@@ -1367,6 +1367,7 @@ void AMGPlayerCharacter::LoadPreferences(){
     GConfig->GetInt(Section,TEXT("ScoreVolume"),Preferences.ScoreVolume,GGameUserSettingsIni);
     GConfig->GetInt(Section,TEXT("RadioRingVolume"),Preferences.RadioRingVolume,GGameUserSettingsIni);
     GConfig->GetInt(Section,TEXT("FeedbackVolume"),Preferences.FeedbackVolume,GGameUserSettingsIni);
+    GConfig->GetBool(Section,TEXT("ReducedPresentationMotion"),Preferences.ReducedPresentationMotion,GGameUserSettingsIni);
     Preferences.Normalize();
 }
 void AMGPlayerCharacter::SavePreferences(){
@@ -1379,6 +1380,7 @@ void AMGPlayerCharacter::SavePreferences(){
     GConfig->SetInt(Section,TEXT("ScoreVolume"),Preferences.ScoreVolume,GGameUserSettingsIni);
     GConfig->SetInt(Section,TEXT("RadioRingVolume"),Preferences.RadioRingVolume,GGameUserSettingsIni);
     GConfig->SetInt(Section,TEXT("FeedbackVolume"),Preferences.FeedbackVolume,GGameUserSettingsIni);
+    GConfig->SetBool(Section,TEXT("ReducedPresentationMotion"),Preferences.ReducedPresentationMotion,GGameUserSettingsIni);
     GConfig->Flush(false,GGameUserSettingsIni);
 }
 void AMGPlayerCharacter::InitializeTitle(){

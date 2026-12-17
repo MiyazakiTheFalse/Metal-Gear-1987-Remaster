@@ -3,6 +3,8 @@
 #include <cassert>
 #include "../unreal/MGRemaster/Source/MGRemaster/Public/MGLocationIdentityRules.h"
 #include <initializer_list>
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGVisualPresentationRules.h"
+#include <limits>
 int main(){
     using namespace FrontEnd;
     for(int hz:{30,60,120}){
@@ -73,7 +75,7 @@ int main(){
     static_assert(Difficulty::AudioGain(0)==0.f&&Difficulty::AudioGain(4)==1.f);
     static_assert(Difficulty::AudioGain(-1)==1.f&&Difficulty::AudioGain(99)==1.f);
     assert(pref.ScoreGain()==1.f&&pref.RingGain()==1.f&&pref.FeedbackGain()==1.f);
-    for(int row=4;row<Difficulty::OptionCount;++row){
+    for(int row=4;row<7;++row){
         for(int level=0;level<5;++level){
             pref.Change(row);
             const float wanted=level*.25f;
@@ -85,7 +87,23 @@ int main(){
     }
     pref.ScoreVolume=-1;pref.RadioRingVolume=88;pref.FeedbackVolume=5;pref.Normalize();
     assert(pref.ScoreGain()==1.f&&pref.RingGain()==1.f&&pref.FeedbackGain()==1.f);
-    static_assert(.42f+(Difficulty::OptionCount-1)*.044f+.044f<.74f);
+    assert(!pref.ReducedPresentationMotion);pref.Change(7);assert(pref.ReducedPresentationMotion);
+    assert(pref.ScoreGain()==1.f&&pref.RingGain()==1.f&&pref.FeedbackGain()==1.f);
+    pref.Change(7);assert(!pref.ReducedPresentationMotion);
+    static_assert(.42f+Difficulty::OptionCount*.039f<.74f);
+    using namespace VisualPresentation;
+    assert(Wide(1280,720)&&Wide(1280,800)&&!Wide(600,480)&&!Wide(0,0));
+    for(int i=0;i<1920;++i){
+        double t=i/60.;const auto a=Sample(t,false),b=Sample(t+Loop,false),r=Sample(t,true);
+        for(float x:{a.Haze,a.Drift,a.Sweep,a.Glow})assert(x>=0.f&&x<=1.f);
+        assert(std::abs(a.Haze-b.Haze)<1e-5f&&std::abs(a.Sweep-b.Sweep)<1e-5f);
+        assert(r.Haze==Sample(0,true).Haze&&r.Drift==Sample(0,true).Drift&&r.Sweep==Sample(0,true).Sweep);
+        assert(ThreatAccent(3,t,false)>=.699f&&ThreatAccent(3,t,false)<=.901f);
+        assert(ThreatAccent(3,t,true)==.9f&&ThreatAccent(0,t,false)==.55f);
+    }
+    assert(Sample(std::numeric_limits<double>::quiet_NaN(),false).Haze==Sample(0,false).Haze);
+    assert(Sample(-5.,false).Sweep==Sample(0,false).Sweep);
+    assert(RowY(0)> .26f&&RowY(5)+RowHeight<.77f);
     for(unsigned m=0;m<128;++m)
         assert(ShowTitle(m&1,m&2,m&4,m&8,m&16,m&32,m&64)==(m==0||(m&1)!=0));
     for(auto slot:{Slot::Empty,Slot::Readable,Slot::Unavailable}){

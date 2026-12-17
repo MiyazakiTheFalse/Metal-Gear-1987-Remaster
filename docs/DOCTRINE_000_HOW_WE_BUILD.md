@@ -100,3 +100,5 @@ The ten [production review passes](PRODUCTION_REVIEW_PASSES.md) are binding acce
 ## Binding series identity and cross-doctrine review
 
 [Doctrine 025](DOCTRINE_025_SERIES_IDENTITY.md) binds the existing [series convention matrix](../data/series_conventions.csv) to specialist doctrines, research and production review. Before substantive changes, identify applicable convention IDs, at least two materially relevant specialist doctrines (or record a justified isolated exception), and affected stage/pass IDs. Doctrine 000 and 024 always govern. Recognisability comes from integrated experience, not mechanical accumulation or borrowed assets.
+
+**Game-wide visual quality / dynamism:** [Doctrine 026](DOCTRINE_026_DYNAMIC_VISUAL_IDENTITY.md) is binding alongside 024/025. Quality, meaningful motion, composition, material/lighting identity, performance and accessibility are part of every feature's player experience, not optional end-of-project polish. Real gameplay state and control remain authoritative; do not use visual flair to hide an incomplete mechanic.

@@ -106,6 +106,20 @@ class FrontEndContract(unittest.TestCase):
         self.assertIn("DrawPreferences(Left,PanelW,.42f,S.OptionRow)",hud)
         self.assertIn("DrawPreferences(X,W,.42f,Pause.OptionRow)",hud)
         self.assertEqual(hud.count('TEXT("SECURITY MUSIC")'),1)
+    def test_dynamic_title_is_presentation_only_and_motion_is_optional(self):
+        player=read("MGPlayerCharacter.cpp")
+        self.assertIn('GetBool(Section,TEXT("ReducedPresentationMotion")',player)
+        self.assertIn('SetBool(Section,TEXT("ReducedPresentationMotion")',player)
+        hud=read("MGPrototypeHUD.cpp")
+        title=hud.split("if(Player->IsTitleScreen())",1)[1].split("if(Player->IsGameOver())",1)[0]
+        self.assertIn("S.At==FrontEnd::Page::Menu&&VisualPresentation::Wide",title)
+        self.assertIn("DrawTitleArt(this",title)
+        self.assertIn("ReducedPresentationMotion",title)
+        self.assertIn("VisualPresentation::RowY(I)",title)
+        for forbidden in ("SpawnActor(", "SetGamePaused(", "SaveGameToSlot(", "OpenLevel("):
+            self.assertNotIn(forbidden,title)
+        self.assertIn("VisualPresentation::ThreatAccent(unsigned(MaxThreat)",hud)
+        self.assertEqual(hud.count('TEXT("PRESENTATION MOTION")'),1)
     def test_difficulty_persists_and_preferences_are_independent(self):
         player=read("MGPlayerCharacter.cpp")
         mission=read("MGGrayFoxMission.cpp")

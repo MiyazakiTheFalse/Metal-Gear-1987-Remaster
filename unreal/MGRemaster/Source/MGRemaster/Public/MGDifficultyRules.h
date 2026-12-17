@@ -12,11 +12,12 @@ constexpr int Cycle(int value,int count,int delta){return (value+(delta<0?count-
 // local configuration recovers to original gain, never an accidental mute.
 constexpr int AudioLevel(int v){return v>=0&&v<=4?v:4;}
 constexpr float AudioGain(int v){return float(AudioLevel(v))*.25f;}
-inline constexpr int OptionCount=7;
+inline constexpr int OptionCount=8;
 struct Preferences{
     int Sensitivity=1;
     bool InvertY=false,AutomaticHints=true,RadarAssist=false;
     int ScoreVolume=4,RadioRingVolume=4,FeedbackVolume=4;
+    bool ReducedPresentationMotion=false;
     void Normalize(){
         if(Sensitivity<0||Sensitivity>2)Sensitivity=1;
         ScoreVolume=AudioLevel(ScoreVolume);RadioRingVolume=AudioLevel(RadioRingVolume);
@@ -36,6 +37,7 @@ struct Preferences{
         case 4:ScoreVolume=Cycle(AudioLevel(ScoreVolume),5,1);break;
         case 5:RadioRingVolume=Cycle(AudioLevel(RadioRingVolume),5,1);break;
         case 6:FeedbackVolume=Cycle(AudioLevel(FeedbackVolume),5,1);break;
+        case 7:ReducedPresentationMotion=!ReducedPresentationMotion;break;
         }
     }
 };

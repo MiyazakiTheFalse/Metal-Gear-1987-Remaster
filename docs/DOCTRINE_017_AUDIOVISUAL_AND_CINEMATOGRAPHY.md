@@ -38,3 +38,7 @@ One shared presentation-only mission query now covers the existing annex (Gunner
 ### Independent player audio preferences
 
 Title Options cycles security music, incoming ring and player interface/action feedback independently in five levels, including mute. Defaults preserve original gain; invalid stored values restore 100%. Save to user configuration, not campaign progress. Ring eligibility, offer timing, captions, equipment feedback, guard perception and world-space warning cues remain unchanged. These are scoped controls, not a master or complete SFX/voice mixer. Native menu input, low-resolution layout, actual gain and persistent reload require verification. MGS-19/21; REV-ALL-UI/SOUND/UX; FIX-035/042.
+
+## Dynamic visual identity
+
+[Doctrine 026](DOCTRINE_026_DYNAMIC_VISUAL_IDENTITY.md) defines the binding whole-campaign lookdev, state/motion grammar, title production direction, performance and motion-accessibility gates. This extends existing sector identities rather than replacing them. Source title and actual-state radar accent are the first increment; final hero art, score, lighting, camera, characters and native quality captures remain production work.

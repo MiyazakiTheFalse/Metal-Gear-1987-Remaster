@@ -31,3 +31,5 @@ Hard's disabled radar does not remove the existing mine detector's in-world haza
 ## In-field accessibility access
 
 The seven currently implemented operator preferences can be changed from normal pause without abandoning progress. Title and pause share the same labels, value presentation, preferences and config writer. Difficulty remains deployment-owned; no checkpoint write, resume or encounter mutation from Options. A press inside pause must precede confirmation release; Back clears pending confirmation. Native validation: keyboard/controller, invalid config, current encounter frozen, post-resume sensitivity/audio/radar and 720p/800p fit. Full remapping, text scale and reduced-motion settings remain separate.
+
+**Presentation motion:** the eighth shared operator preference reduces nonessential title motion and the decorative radar accent only, without changing alerts, text, timing, audio or gameplay. This is not a global camera/motion accessibility solution; camera shake, other effects and full text scaling remain pending. See Doctrine 026.

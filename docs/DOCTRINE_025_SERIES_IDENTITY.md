@@ -25,3 +25,5 @@ For guards, item windows, radio, Game Over, exploration and optional humour, use
 Native review: play without prior franchise knowledge and with experienced fans, observe rather than prompt recognition, ask what they understood and what they tried. Compare route/encounter decisions, player agency, actual state agreement, audio/caption priority and retry behaviour. Record revision, inputs/settings, captures, findings, confounds, fix IDs and reviewer. Missing source evidence, engine, final assets or player tests stay explicit blockers. No new native tests are claimed by adopting this doctrine.
 
 The [series identity implementation pass](SERIES_IDENTITY_IMPLEMENTATION_PASS.md) provides the current 28-convention coverage and actionable sequencing. It supplements the matrix, not the formal native review.
+
+Apply [Doctrine 026](DOCTRINE_026_DYNAMIC_VISUAL_IDENTITY.md) to every visual/metagame change and the whole-campaign production reviews: dynamic style is a series convention expressed through actual world, input and narrative state. Do not add gratuitous motion or imitate a specific title's assets.

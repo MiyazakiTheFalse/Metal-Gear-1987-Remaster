@@ -22,6 +22,7 @@
 #include "MGFireTrooper.h"
 #include "MGPlayerCharacter.h"
 #include "MGLateCampaignIntegration.h"
+#include "MGVisualPresentationRules.h"
 #include "Engine/Canvas.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -41,6 +42,60 @@ namespace
     {
         HUD->DrawRect(FLinearColor(0.12f, 0.18f, 0.16f, 0.95f), X, Y, W, H);
         HUD->DrawRect(Foreground, X, Y, W * FMath::Clamp(Pct, 0.f, 1.f), H);
+    }
+
+    // Original graphic key-art foundation: isolated HUD only, bounded
+    // procedural layers, no world actors, texture or mission dependencies.
+    void DrawTitleArt(AHUD* HUD,float W,float H,const VisualPresentation::TitleFrame& F)
+    {
+        const float X=W*.53f,Y=H*.09f,AW=W*.43f,AH=H*.80f;
+        auto Rect=[&](FLinearColor C,float A,float B,float RW,float RH){
+            HUD->DrawRect(C,X+A*AW,Y+B*AH,RW*AW,RH*AH);
+        };
+        auto Line=[&](FLinearColor C,float A,float B,float D,float E,float Thick){
+            HUD->DrawLine(X+A*AW,Y+B*AH,X+D*AW,Y+E*AH,C,Thick);
+        };
+        const FLinearColor Ink(.012f,.027f,.026f,1.f),Hill(.036f,.073f,.071f,1.f),Steel(.055f,.098f,.094f,1.f);
+        // Restrained sky bands and atmospheric parallax. No time-dependent
+        // labels or gameplay information are authored by these layers.
+        for(int I=0;I<24;++I){
+            const float T=float(I)/23.f;
+            Rect(FLinearColor(.022f+.075f*T,.049f+.105f*T,.065f+.091f*T,1.f),0,float(I)/24.f,1,1.f/24.f+.0001f);
+        }
+        for(int I=0;I<32;++I){
+            const float A=float(I)/32.f;
+            const float Ridge=.48f+.065f*FMath::Sin(A*13.f+F.Drift*.25f)+.035f*FMath::Cos(A*31.f);
+            Rect(Hill,A,Ridge,1.f/32.f+.0001f,1.f-Ridge);
+            const float Front=.67f+.045f*FMath::Sin(A*17.f-F.Drift*.35f)+.024f*FMath::Cos(A*45.f);
+            Rect(Ink,A,Front,1.f/32.f+.0001f,1.f-Front);
+        }
+        // Industrial skyline: stepped fortress silhouette, watchtower,
+        // antenna and restrained window lights. Artistic, not a map.
+        Rect(Steel,.31f,.51f,.53f,.22f);Rect(Ink,.34f,.48f,.19f,.25f);
+        Rect(Steel,.55f,.42f,.22f,.31f);Rect(Ink,.59f,.37f,.14f,.36f);
+        Rect(Ink,.78f,.46f,.12f,.27f);Rect(Ink,.16f,.55f,.15f,.18f);
+        Rect(Ink,.64f,.27f,.045f,.10f);
+        Line(Ink,.662f,.27f,.662f,.15f,2.f);
+        Line(Ink,.61f,.19f,.71f,.19f,1.5f);
+        const FLinearColor Window(.44f,.31f,.14f,1.f);
+        for(int I=0;I<7;++I)Rect(Window,.35f+I*.07f,.58f,.012f,.009f);
+        // Soft, narrow sweep represented by graduated lines, not a bright
+        // flash. Entirely inside the decorative art region.
+        for(int I=0;I<9;++I){
+            const float Target=.09f+.76f*F.Sweep+(I-4)*.009f;
+            Line(FLinearColor(.36f,.43f,.29f,.018f+.007f*(4-FMath::Abs(I-4))),.662f,.31f,Target,.76f,2.f);
+        }
+        for(int I=0;I<5;++I){
+            const float B=.57f+I*.052f+F.Haze*.012f;
+            Rect(FLinearColor(.23f,.29f,.23f,.045f+F.Glow*.025f),.03f,B,.94f,.023f);
+        }
+        // Foreground coastal rail and framing: stronger near silhouette.
+        Rect(Ink,0,.81f,1,.19f);
+        Line(Steel,0,.82f,1,.74f,3.f);
+        for(int I=0;I<6;++I){const float A=.05f+I*.18f;Line(Ink,A,.79f-A*.065f,A,.94f,4.f);}
+        const FLinearColor Rule(.25f,.35f,.30f,.75f);
+        Line(Rule,0,0,.17f,0,1.f);Line(Rule,0,0,0,.10f,1.f);
+        Line(Rule,1,1,.83f,1,1.f);Line(Rule,1,1,1,.90f,1.f);
     }
 
     FString SlotLabel(const TArray<FMGEquipmentEntry>& Entries, int32 Index)
@@ -71,11 +126,11 @@ void AMGPrototypeHUD::DrawHUD()
         const auto& P=Player->GetPreferences();
         const TCHAR* Sens[]={TEXT("LOW"),TEXT("NORMAL"),TEXT("HIGH")};
         const TCHAR* Vol[]={TEXT("MUTE"),TEXT("25%"),TEXT("50%"),TEXT("75%"),TEXT("100%")};
-        const TCHAR* Names[]={TEXT("CAMERA SENSITIVITY"),TEXT("INVERT VERTICAL LOOK"),TEXT("INCOMING HINT PROMPTS"),TEXT("RADAR ASSIST"),TEXT("SECURITY MUSIC"),TEXT("INCOMING RADIO RING"),TEXT("INTERFACE / ACTION CUES")};
-        const TCHAR* Values[]={Sens[P.Sensitivity],P.InvertY?TEXT("ON"):TEXT("OFF"),P.AutomaticHints?TEXT("ON"):TEXT("OFF"),P.RadarAssist?TEXT("ON"):TEXT("OFF"),Vol[Difficulty::AudioLevel(P.ScoreVolume)],Vol[Difficulty::AudioLevel(P.RadioRingVolume)],Vol[Difficulty::AudioLevel(P.FeedbackVolume)]};
+        const TCHAR* Names[]={TEXT("CAMERA SENSITIVITY"),TEXT("INVERT VERTICAL LOOK"),TEXT("INCOMING HINT PROMPTS"),TEXT("RADAR ASSIST"),TEXT("SECURITY MUSIC"),TEXT("INCOMING RADIO RING"),TEXT("INTERFACE / ACTION CUES"),TEXT("PRESENTATION MOTION")};
+        const TCHAR* Values[]={Sens[P.Sensitivity],P.InvertY?TEXT("ON"):TEXT("OFF"),P.AutomaticHints?TEXT("ON"):TEXT("OFF"),P.RadarAssist?TEXT("ON"):TEXT("OFF"),Vol[Difficulty::AudioLevel(P.ScoreVolume)],Vol[Difficulty::AudioLevel(P.RadioRingVolume)],Vol[Difficulty::AudioLevel(P.FeedbackVolume)],P.ReducedPresentationMotion?TEXT("REDUCED"):TEXT("FULL")};
         static_assert(UE_ARRAY_COUNT(Names)==Difficulty::OptionCount&&UE_ARRAY_COUNT(Values)==Difficulty::OptionCount);
         DrawText(TEXT("OPERATOR PREFERENCES"),HudGreen,X,Height*(Top-.055f),nullptr,.95f*UiScale,false);
-        const float Row=Height*.044f,Inner=PanelWidth-36.f*UiScale;
+        const float Row=Height*.039f,Inner=PanelWidth-36.f*UiScale;
         auto Fit=[&](const FString& Text,const FLinearColor& Color,float AtX,float AtY,float MaxWidth){
             float Scale=.86f*UiScale,TW=0.f,TH=0.f;
             GetTextSize(Text,TW,TH,nullptr,Scale);
@@ -92,27 +147,43 @@ void AMGPrototypeHUD::DrawHUD()
     };
     if(Player->IsTitleScreen()){
         const auto& S=Player->GetTitleFlow();
-        const float PanelW=FMath::Min(Width-2*Margin,690.f*UiScale),Left=(Width-PanelW)*.5f;
+        const bool Hero=S.At==FrontEnd::Page::Menu&&VisualPresentation::Wide(Width,Height);
+        const float PanelW=FMath::Min(Hero?Width*.44f:Width-2*Margin,690.f*UiScale);
+        const float Left=Hero?Width*.055f:(Width-PanelW)*.5f;
         DrawRect(FLinearColor(.012f,.024f,.025f,1.f),0,0,Width,Height);
-        DrawRect(HudGreen,Left,Height*.12f,PanelW,2.f*UiScale);
-        DrawText(TEXT("FOXHOUND / 1995 / CLASSIFIED"),HudMuted,Left,Height*.078f,nullptr,.88f*UiScale,false);
-        DrawText(TEXT("METAL GEAR"),HudGreen,Left,Height*.15f,nullptr,3.25f*UiScale,false);
-        DrawText(TEXT("OUTER HEAVEN  /  OPERATION INTRUDE N313"),FLinearColor::White,Left,Height*.26f,nullptr,1.f*UiScale,false);
+        if(Hero)DrawTitleArt(this,Width,Height,VisualPresentation::Sample(GetWorld()?GetWorld()->GetRealTimeSeconds():0.,Player->GetPreferences().ReducedPresentationMotion));
+        auto TitleLine=[&](const FString& Text,FLinearColor Color,float Y,float Scale){
+            Scale*=UiScale;float TW=0.f,TH=0.f;GetTextSize(Text,TW,TH,nullptr,Scale);
+            if(TW>PanelW&&TW>0.f)Scale*=PanelW/TW;
+            DrawText(Text,Color,Left,Height*Y,nullptr,Scale,false);
+        };
+        DrawRect(HudAmber,Left,Height*.12f,PanelW*.19f,3.f*UiScale);
+        DrawRect(FLinearColor(.19f,.30f,.26f,1.f),Left+PanelW*.20f,Height*.12f,PanelW*.80f,1.f*UiScale);
+        TitleLine(TEXT("FOXHOUND  /  1995  /  CLASSIFIED"),HudMuted,.078f,.83f);
+        TitleLine(TEXT("METAL GEAR"),FLinearColor(.89f,.89f,.81f,1.f),.15f,3.25f);
+        TitleLine(TEXT("OUTER HEAVEN  /  OPERATION INTRUDE N313"),HudGreen,.26f,.95f);
         if(S.At==FrontEnd::Page::Menu){
             const TCHAR* Labels[]={TEXT("CONTINUE"),TEXT("NEW GAME"),TEXT("RESCUE PRACTICE"),TEXT("MISSION BRIEFING"),TEXT("OPTIONS"),TEXT("EXIT GAME")};
             for(int I=0;I<6;++I){
                 const auto Item=FrontEnd::Item(I);const bool Selected=S.Selected==Item,Enabled=S.Enabled(Item);
-                const float Y=Height*.32f+I*42.f*UiScale;
-                DrawRect(Selected?FLinearColor(.12f,.21f,.17f,1.f):HudPanel,Left,Y,PanelW,40.f*UiScale);
-                if(Selected)DrawRect(HudGreen,Left,Y,4.f*UiScale,40.f*UiScale);
-                DrawText(Labels[I],!Enabled?FLinearColor(.38f,.44f,.41f,1.f):Selected?FLinearColor::White:HudMuted,Left+18.f*UiScale,Y+9.f*UiScale,nullptr,1.f*UiScale,false);
-                if(!Enabled)DrawText(TEXT("UNAVAILABLE"),HudAmber,Left+PanelW-145.f*UiScale,Y+11.f*UiScale,nullptr,.75f*UiScale,false);
+                const float Y=Height*VisualPresentation::RowY(I),RH=Height*VisualPresentation::RowHeight;
+                DrawRect(Selected?FLinearColor(.12f,.21f,.17f,1.f):HudPanel,Left,Y,PanelW,RH);
+                if(Selected)DrawRect(HudAmber,Left,Y,3.f*UiScale,RH);
+                const float LabelW=PanelW*(Enabled?.90f:.62f);
+                float TW=0.f,TH=0.f,Scale=.98f*UiScale;GetTextSize(Labels[I],TW,TH,nullptr,Scale);
+                if(TW>LabelW-14.f*UiScale&&TW>0.f)Scale*=FMath::Max(1.f,LabelW-14.f*UiScale)/TW;
+                DrawText(Labels[I],!Enabled?FLinearColor(.38f,.44f,.41f,1.f):Selected?FLinearColor::White:HudMuted,Left+12.f*UiScale,Y+RH*.17f,nullptr,Scale,false);
+                if(!Enabled){
+                    float SW=0.f,SH=0.f,SS=.72f*UiScale;GetTextSize(TEXT("UNAVAILABLE"),SW,SH,nullptr,SS);
+                    if(SW>PanelW*.30f&&SW>0.f)SS*=PanelW*.30f/SW;
+                    DrawText(TEXT("UNAVAILABLE"),HudAmber,Left+PanelW*.67f,Y+RH*.22f,nullptr,SS,false);
+                }
             }
             const TCHAR* Status=S.Save==FrontEnd::Slot::Empty?TEXT("NO CAMPAIGN CHECKPOINT"):S.Save==FrontEnd::Slot::Readable?TEXT("CHECKPOINT FOUND / VALIDATED ON LOAD"):TEXT("CHECKPOINT UNREADABLE / PROTECTED");
-            DrawText(Status,HudMuted,Left,Height*.77f,nullptr,.82f*UiScale,false);
-            if(GetWorld()->URL.HasOption(TEXT("BackupFailed")))DrawText(TEXT("BACKUP FAILED / EXISTING SAVE PRESERVED"),HudAmber,Left,Height*.82f,nullptr,.85f*UiScale,false);
-            else if(GetWorld()->URL.HasOption(TEXT("CheckpointUnavailable")))DrawText(TEXT("CHECKPOINT COULD NOT BE LOADED / NO WRITE"),HudAmber,Left,Height*.82f,nullptr,.85f*UiScale,false);
-            DrawText(TEXT("UP / DOWN OR D-PAD    ENTER / A: SELECT"),HudMuted,Left,Height*.91f,nullptr,.84f*UiScale,false);
+            TitleLine(Status,HudMuted,.77f,.82f);
+            if(GetWorld()->URL.HasOption(TEXT("BackupFailed")))TitleLine(TEXT("BACKUP FAILED / EXISTING SAVE PRESERVED"),HudAmber,.82f,.85f);
+            else if(GetWorld()->URL.HasOption(TEXT("CheckpointUnavailable")))TitleLine(TEXT("CHECKPOINT COULD NOT BE LOADED / NO WRITE"),HudAmber,.82f,.85f);
+            TitleLine(TEXT("UP / DOWN OR D-PAD    ENTER / A: SELECT"),HudMuted,.91f,.84f);
         }else{
             DrawRect(HudPanel,Left,Height*.35f,PanelW,Height*.39f);
             const float X=Left+18.f*UiScale;
@@ -269,6 +340,10 @@ void AMGPrototypeHUD::DrawHUD()
     const float RadarX = Width - Margin - RadarSize;
     const float RadarY = Margin;
     DrawRect(HudPanel, RadarX, RadarY, RadarSize, RadarSize * 0.79f);
+    // A small decorative accent follows actual threat, never hides text.
+    FLinearColor Accent=MaxThreat>=3?HudRed:MaxThreat>0?HudAmber:HudGreen;
+    Accent.A=VisualPresentation::ThreatAccent(unsigned(MaxThreat),GetWorld()?GetWorld()->GetTimeSeconds():0.,Player->GetPreferences().ReducedPresentationMotion);
+    DrawRect(Accent,RadarX,RadarY,RadarSize,2.f*UiScale);
     if (MaxThreat >= 2)
     {
         const FLinearColor ThreatColor = MaxThreat >= 3 ? HudRed : HudAmber;
