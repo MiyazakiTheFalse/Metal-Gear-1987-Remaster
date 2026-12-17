@@ -797,7 +797,13 @@ void AMGPrototypeHUD::DrawHUD()
             DrawText(TEXT("TX-55 / OBSERVATION ONLY"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.8f*UiScale,false);
             DrawText(Mission->TX55Status(),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.72f*UiScale,false);
         }
-        if(EscapeRehearsal::Local(Here.X,Here.Y,Here.Z)){
+        if(EscapeRehearsal::Local(Here.X,Here.Y,Here.Z)&&Mission->IsFinalCampaignArea()){
+            const float X=Width*.24f,Y=Height*.035f,W=Width*.52f;
+            DrawRect(HudPanel,X,Y,W,44.f*UiScale);
+            DrawText(Mission->IsFinalConfrontationActive()?TEXT("BIG BOSS"):TEXT("EAST SERVICE PASSAGE"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.8f*UiScale,false);
+            const FString Line=Mission->FinalStatus();float TW=0,TH=0,S=.72f*UiScale;GetTextSize(Line,TW,TH,nullptr,S);if(TW>W-16*UiScale&&TW>0)S*= (W-16*UiScale)/TW;
+            DrawText(Line,FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,S,false);
+        }else if(EscapeRehearsal::Local(Here.X,Here.Y,Here.Z)){
             using namespace EscapeRehearsal;
             const auto& Run=Mission->GetEscapePracticeRun();
             const auto Result=Run.ReadResult();

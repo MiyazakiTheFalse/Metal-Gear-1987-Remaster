@@ -111,6 +111,10 @@ public:
     bool IsTX55Disabled()const{return bTX55Disabled;}
     FString EscapeRehearsalStatus() const;
     const EscapeRehearsal::Run& GetEscapePracticeRun()const{return EscapeRun;}
+    bool IsFinalCampaignArea()const{return UsesAuthoredLateCards();}
+    bool IsFinalConfrontationActive()const{return FinalFight.Active;}
+    bool HandleFinalShot(AMGPlayerCharacter* Player,AActor* Contact);
+    FString FinalStatus()const;
     FString DuckAimHint(const AActor* Contact) const;
     const AMGFireTrooper* GetFireTrooper() const;
     bool CommitFireTrooperCredit(const AMGFireTrooper* Owner,AMGPlayerCharacter* Player,unsigned Next);
@@ -289,6 +293,13 @@ private:
     B2Drain::Use FocusedEscapeRehearsal(const AMGPlayerCharacter* Player) const;
     bool InteractEscapeRehearsal(AMGPlayerCharacter* Player,B2Drain::Use Action);
     unsigned EscapeRehearsalProgress=0;
+    unsigned FinalProgress=0;
+    EscapeRehearsal::Confrontation FinalFight;
+    UPROPERTY(Transient) AStaticMeshActor* FinalReserveActor=nullptr;
+    UPROPERTY(Transient) AStaticMeshActor* FinalOpponentActor=nullptr;
+    UPROPERTY(Transient) class UTextRenderComponent* FinalLabel=nullptr;
+    bool FinalVisible(const AMGPlayerCharacter* Player)const;
+    void RefreshFinal();
     EscapeRehearsal::Run EscapeRun;
     UPROPERTY(Transient) AStaticMeshActor* EscapeStartStation=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* EscapeNorthStation=nullptr;

@@ -5,6 +5,16 @@
 #include <limits>
 int main(){
     using namespace EscapeRehearsal;
+    for(unsigned s=0;s<16;++s)for(unsigned f=0;f<4;++f)assert(RestoreFinal(s,f&1,f&2)==((f==3&&s<=4)?s:0));
+    for(unsigned s=1;s<4;++s){Confrontation fight;assert(fight.Begin(s,true));assert(!fight.CanCredit(s,true,true));
+        for(int i=0;i<30;++i)fight.Step(.1,true,false);
+        assert(fight.At==FinalPhase::Pressure);assert(fight.Step(.1,true,true));assert(!fight.Step(.1,true,true));
+        for(int i=0;i<8;++i)fight.Step(.1,true,false);
+        assert(fight.CanCredit(s,true,true)&&!fight.CanCredit(s,false,true)&&!fight.CanCredit(s,true,false));
+        fight.CommitCredit(s+1);assert(!fight.CanCredit(s+1,true,true));fight.Step(.1,false,true);assert(!fight.Active);
+    }
+    static_assert(FinalLocal(74150,0,289)&&!FinalLocal(74150,0,-11)&&!FinalLocal(75200,0,289));
+    using namespace EscapeRehearsal;
     constexpr unsigned cards=B2Drain::Card|B2Drain::Six;
     for(unsigned s=0;s<16;++s){auto r=Restore(s,true,cards);assert(Restore(r,true,cards)==r);assert(!Restore(s,false,cards));if(!Has(s,Ready)||s>=4)assert(!r);}
     for(int hz:{30,60,120}){

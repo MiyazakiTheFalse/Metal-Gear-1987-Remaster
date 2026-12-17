@@ -25,12 +25,13 @@ constexpr bool PackingAside(bool manualSchneider,bool opening,bool local,bool ow
     return manualSchneider&&opening&&local&&owned&&selected&&quiet;
 }
 inline constexpr char PackingDialogue[]="SNAKE: This box is marked empty.\nSCHNEIDER: That's the inventory description.\nSNAKE: Not if I get in it.";
-enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby,Static,RecordsRoom,ReturnLift,Six,LateRequest,LateReleased,LateLink,LateReported,SurveyApproach,SurveyRead,SurveyArrival,FloodedSearch,FloodedGear,FloodedExit,DuckObserve,DuckRelease,DuckClear,TxChart,TxRecord,TxComplete,EscapeObserve,EscapeComplete,LateMeet, TxConfirm, TxOffline, Count };
+enum class Context { None, TankObserve,TankSecure,DesertSurvey,CourtSearch,CourtSecure,RoofLookout,RoofSecure,RoofDetector,RoofDetectorOwned,RoofDeck,B2Approach,B2Receiving,Works,Held,Store,Carry,Lobby,Static,RecordsRoom,ReturnLift,Six,LateRequest,LateReleased,LateLink,LateReported,SurveyApproach,SurveyRead,SurveyArrival,FloodedSearch,FloodedGear,FloodedExit,DuckObserve,DuckRelease,DuckClear,TxChart,TxRecord,TxComplete,EscapeObserve,EscapeComplete,LateMeet, TxConfirm, TxOffline, FinalDirective, FinalSilent, Count };
 struct Evidence {bool opening=false,atCourt=false,tank=false,tankWon=false,desert=false,card4=false,roofReady=false,detectorRoom=false,detector=false,lookout=false,hindWon=false,deck=false,b2=false,b2Inside=false,works=false,worksRoof=false,hold=false,card5=false,basement=false,antenna=false,card6=false,lateLocal=false,lateRequest=false,lateReleased=false,lateReported=false,lateLink=false,survey=false,surveySeen=false,surveyArrival=false;
-    bool flooded=false,floodGear=false,floodExit=false,duck=false,duckWon=false,duckReleased=false,tx=false,txChart=false,txComplete=false,escape=false,escapeComplete=false,briefingNeeded=false,txCampaign=false,txDisabled=false;
+    bool flooded=false,floodGear=false,floodExit=false,duck=false,duckWon=false,duckReleased=false,tx=false,txChart=false,txComplete=false,escape=false,escapeComplete=false,briefingNeeded=false,txCampaign=false,txDisabled=false,finalDirective=false,finalRefused=false;
 };
 constexpr Context Select(Evidence e){
     if(e.opening)return Context::None;
+    if(e.finalDirective)return e.finalRefused?Context::FinalSilent:Context::FinalDirective;
     // Existing local rehearsal evidence takes priority over generic courtyard/works advice.
     // Outcomes must be earned; optional trial completion cannot imply canonical victory.
     if(e.atCourt){
@@ -106,6 +107,8 @@ inline constexpr Record Records[]={
     {"late.contact.meet","SCHNEIDER: Look for the scientist in the north laboratory, B2 second floor, before the thermal wing.","BIG BOSS: Find out what he knows before you investigate the machine."},
     {"tx.confirm","SCHNEIDER: All three observations are recorded. Return to the east station to confirm the objective.","BIG BOSS: Confirm the result before moving on."},
     {"tx.offline","SCHNEIDER: The machine is offline. Find the eastern approach.","BIG BOSS: Stand by for further instructions."},
+    {"final.directive","SCHNEIDER: The machine is offline. The east service passage remains open.","BIG BOSS: Snake. End the operation."},
+    {"final.silent","SCHNEIDER: The east service passage remains open. Check the west reserve if needed.","BIG BOSS: [No response from HQ.]"},
 };
 static_assert(sizeof(Records)/sizeof(Records[0])==static_cast<unsigned>(Context::Count));
 constexpr const Record& Read(Context c){return Records[static_cast<unsigned>(c)];}

@@ -1058,7 +1058,7 @@ void AMGPlayerCharacter::FireStun()
     else CombatNoiseTimer=FMath::Max(CombatNoiseTimer,bSmg?0.95f:0.55f);
     if(bHit&&MuzzleHit.GetActor()){
         if(auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass())))
-            if(Mission->HandleDuckShot(this,MuzzleHit.GetActor()))return;
+            if(Mission->HandleFinalShot(this,MuzzleHit.GetActor())||Mission->HandleDuckShot(this,MuzzleHit.GetActor()))return;
     }
     if(bHit&&MuzzleHit.GetActor())
         UGameplayStatics::ApplyDamage(MuzzleHit.GetActor(),Combat::ShotDamage(bSmg,MuzzleHit.GetActor()->IsA<AMGGuardActor>()),Controller,this,UDamageType::StaticClass());

@@ -8,10 +8,11 @@ struct Evidence {
     bool ready=false, opening=false, escapedPrison=false, foxRescued=false;
     bool lateSourceVerified=false, conflictingOrderIssued=false, finalOrderIssued=false;
     bool crossedRefusalThreshold=false, betrayalConfirmed=false, escapeActive=false;
+    bool authoredFinal=false;
 };
 constexpr Order Read(Evidence e){
     if(!e.ready)return Order::None;
-    if(e.lateSourceVerified&&!e.opening&&e.escapedPrison&&e.foxRescued){
+    if((e.lateSourceVerified||e.authoredFinal)&&!e.opening&&e.escapedPrison&&e.foxRescued){
         if(e.betrayalConfirmed||e.escapeActive||(e.finalOrderIssued&&e.crossedRefusalThreshold))return Order::Disconnected;
         if(e.finalOrderIssued)return Order::Abort;
         if(e.conflictingOrderIssued)return Order::Halt;
