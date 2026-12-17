@@ -9,6 +9,7 @@ DIAGNOSTIC = re.compile(
     r"\bfatal error\b|\berror (?:C|LNK|MSB|CS|RC)\d+\b|"
     r"\berror\[E\d+\]|(?:^|\s)error:\s+|"
     r"\b(?:Unable to|Could not|Cannot find|Missing):?\s+|"
+    r"^\s*(?:AssertionError|FileNotFoundError|ModuleNotFoundError|ImportError|ValueError|RuntimeError|OSError):|"
     r"MG_EXCEPTION:", re.IGNORECASE)
 SUMMARY = re.compile(
     r"\[Upgrade\]|(?:^|\s)warning(?:\s|:)|"
@@ -50,8 +51,11 @@ def summarize(text, ubt_text=None):
     diagnostic = None
     if not success:
         diagnostic = first_diagnostic(lines[stage_index + 1:], "editor_build", stage_index + 1)
-        if not diagnostic and stage == "ubt" and ubt_text:
-            diagnostic = first_diagnostic(ubt_text.splitlines(), "ubt")
+        # A wrapper exception may be the only console error; prefer the actual
+        # compiler diagnostic from the fresh UBT log when it exists.
+        if stage == "ubt" and ubt_text and (not diagnostic or
+                diagnostic["message"].startswith("MG_EXCEPTION:")):
+            diagnostic = first_diagnostic(ubt_text.splitlines(), "ubt") or diagnostic
     # Exit zero without a recorded native stage is not a verified editor build.
     return {"schema": 1, "revision": revision, "engine_version": engine,
             "last_stage": stage, "exit_code": code, "editor_build_succeeded": success,
