@@ -119,7 +119,7 @@
       "next": "Verify 9/27 and conditional responses; design lab footprint after source trace.",
       "implementation": {
         "status": "partial_source_prototype",
-        "scope": "Optional authored contacts and factual observation only; source story triggers and rewards unbound",
+        "scope": "Authored contact chain, durable report and existing reversible service transfer; report grants development observation briefing without source claim",
         "paths": [
           "unreal/MGRemaster/Source/MGRemaster/Private/MGLateContacts.cpp",
           "unreal/MGRemaster/Source/MGRemaster/Public/MGLateContactRules.h",
@@ -127,7 +127,7 @@
           "tools/test_b2_drainage.cpp",
           "docs/MADNAR_ELLEN_CONTACTS.md"
         ],
-        "next": "Playback-verify original contact and causal order; native test current provisional route; map underground connection before binding canonical story."
+        "next": "Native-test request, release, return, no-radio route, failed writes and observed briefing comprehension; compare exact original dialogue and physical tunnel separately."
       }
     },
     {
@@ -203,7 +203,7 @@
       "next": "Source trace 4/29 and underground route, map actual connection to existing B1.",
       "implementation": {
         "status": "partial_source_prototype",
-        "scope": "Provisional contact chain plus locally unlocked two-way service transfer; no canonical reward or underground geometry",
+        "scope": "Authored contact chain, durable report and existing reversible service transfer; report grants development observation briefing without source claim",
         "paths": [
           "unreal/MGRemaster/Source/MGRemaster/Private/MGLateContacts.cpp",
           "unreal/MGRemaster/Source/MGRemaster/Public/MGLateContactRules.h",
@@ -215,7 +215,7 @@
           "tools/validate_campaign_balance.py",
           "docs/B1_B2_SERVICE_LINK.md"
         ],
-        "next": "Verify source underground geometry, flashlight and armour placement; native measure actual return duration and contact comprehension."
+        "next": "Native-test request, release, return, no-radio route, failed writes and observed briefing comprehension; compare exact original dialogue and physical tunnel separately."
       }
     },
     {
@@ -371,13 +371,13 @@
       "next": "Private playback and sequence audit; design cannot authorize binding until evidence exists.",
       "implementation": {
         "status": "partial_source_prototype",
-        "scope": "Stationary sculpture and optional fictional display survey; no canonical sabotage or sequence",
+        "scope": "Authored observation chart and three display records gated by earned Madnar report and Card 8 in campaign; practice unchanged; no sabotage or countdown",
         "paths": [
           "tools/test_tx55_survey.cpp",
           "tools/test_b2_drainage.cpp",
           "docs/TX55_OBSERVATION.md"
         ],
-        "next": "Source playback and native verification before any mandatory adapter."
+        "next": "Design abstract authored sabotage payoff separately from observation and compare exact original event; native test permission, recovery and legacy progress."
       }
     },
     {

@@ -361,3 +361,6 @@ Implemented the optional drill's countdown priority and local saved-result prese
 ## Authored integration increment — 17 December
 
 Under the revised Doctrine 000 policy, the existing Brad pair and detention encounter now support provisional campaign Card 7/8 collection and numbered access. See [late card access](LATE_CARD_ACCESS.md). Original order and exact acquisition remain unverified; no source or native acceptance promotion. Practice retains optional routes. Subsequent narrative/finale work may proceed as explicitly authored adaptation, subject to its own state and recovery contracts.
+
+### Authored Madnar/Ellen knowledge dependency
+The durable request, release and report chain now leads to the development observation briefing, paired with Card 8 access. Existing return geometry and shortcut stay reversible; physical doors, optional rank and escape rehearsal do not depend on this report. The observation chart repeats the earned fictional display instructions. Original source dialogue, sabotage and final event order remain independently unverified. See [contact integration](MADNAR_ELLEN_CONTACTS.md).
