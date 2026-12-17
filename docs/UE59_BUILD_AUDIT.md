@@ -28,3 +28,6 @@ The revised diagnostic separates preflight, Rust and UBT stages, preserves a UTF
 ### Native input readiness — source-only follow-on
 
 The shared public gate now exercises full content catalog/geometry checks, literal feedback package paths, actual generated PCM for every required SoundWave, required OBJ inputs and synthetic J2ME readers. Both editor diagnosis and content preparation invoke native-input preflight before Rust/UBT or editor mutation. The preflight uses a temporary output directory; it does not overwrite artist assets or existing generated audio. This catches source-input errors, not Unreal API compatibility. The private archive and complete current Win64 log were not available. FIX-001/003 stay blocked.
+
+### Revision-specific native handoff
+PR #27 passed source CI (50130321638); native evidence remains absent. The diagnostic accepts an optional full `-ExpectedRevision` and rejects a mismatch or dirty/unknown tree before invoking the engine. The JSON parser reports exact revision, expected revision, tree status and `baseline_build_candidate` only for a matching clean UE5.9 successful UBT attempt. Ordinary exploratory diagnostics remain available without a pin. The build guide no longer points to the obsolete PR #16. Synthetic tests exercise the candidate gate; no Windows build was performed.

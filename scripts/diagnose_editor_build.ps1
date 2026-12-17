@@ -1,6 +1,6 @@
 # Capture a revision-specific native build and its earliest actionable diagnostic.
 [CmdletBinding()]
-param([Parameter(Mandatory=$true)][string]$UnrealRoot, [switch]$SkipRustBuild)
+param([Parameter(Mandatory=$true)][string]$UnrealRoot, [switch]$SkipRustBuild, [string]$ExpectedRevision = '')
 $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Project = Join-Path $Repo 'unreal\MGRemaster\MGRemaster.uproject'
@@ -13,10 +13,18 @@ $Log = Join-Path $Logs ($Stem + '.txt')
 $Report = Join-Path $Logs ($Stem + '.json')
 $UbtCopy = Join-Path $Logs ($Stem + '-UBT.txt')
 $Meta = @("Project: $Project", "Engine: $UnrealRoot")
+$Revision = ''
+$TreeState = 'unknown'
 if ((Get-Command git -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $Repo '.git'))) {
-    $Meta += "Revision: $(& git -C $Repo rev-parse HEAD)"
-    $Meta += "Working tree status: $(& git -C $Repo status --porcelain)"
+    $Revision = (& git -C $Repo rev-parse HEAD)
+    if ($LASTEXITCODE -ne 0) { $Revision = '' }
+    $Changes = @(& git -C $Repo status --porcelain --untracked-files=normal)
+    if ($LASTEXITCODE -eq 0) { $TreeState = if ($Changes.Count -eq 0) { 'clean' } else { 'dirty' } }
+    $Meta += "Revision: $Revision"
+    $Meta += "Working tree status: $TreeState"
+    $Meta += @($Changes | ForEach-Object { "Change: $_" })
 }
+if ($ExpectedRevision) { $Meta += "Expected revision: $ExpectedRevision" }
 $Meta | Set-Content -LiteralPath $Log -Encoding UTF8
 function Write-BuildLine {
     param([string]$Line)
@@ -28,6 +36,12 @@ $Stage = 'preflight'
 $BuildStarted = $null
 try {
     Write-BuildLine "MG_STAGE: $Stage"
+    if ($ExpectedRevision) {
+        if ($ExpectedRevision -notmatch '^[0-9a-fA-F]{40}$') { throw 'ExpectedRevision must be a full 40-character Git commit SHA.' }
+        if ($Revision -ne $ExpectedRevision -or $TreeState -ne 'clean') {
+            throw 'Revision mismatch or dirty/unknown working tree. Preserve local work; use a separate clean checkout for baseline evidence.'
+        }
+    }
     foreach ($File in @($Project,$Build,$Version)) {
         if (!(Test-Path -LiteralPath $File -PathType Leaf)) { throw "Missing: $File" }
     }

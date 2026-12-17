@@ -48,6 +48,12 @@ def summarize(text, ubt_text=None):
     engine = next((line.removeprefix("Engine version: ").strip() for line in lines
                    if line.startswith("Engine version: ")), None)
     success = code == 0 and stage == "ubt"
+    expected = next((line.removeprefix("Expected revision: ").strip() for line in lines
+                     if line.startswith("Expected revision: ")), None)
+    tree = next((line.removeprefix("Working tree status: ").strip() for line in lines
+                 if line.startswith("Working tree status: ")), "unknown")
+    pinned = bool(expected and re.fullmatch(r"[0-9a-fA-F]{40}", expected) and revision and
+                  revision.lower() == expected.lower() and tree == "clean")
     diagnostic = None
     if not success:
         diagnostic = first_diagnostic(lines[stage_index + 1:], "editor_build", stage_index + 1)
@@ -57,7 +63,10 @@ def summarize(text, ubt_text=None):
                 diagnostic["message"].startswith("MG_EXCEPTION:")):
             diagnostic = first_diagnostic(ubt_text.splitlines(), "ubt") or diagnostic
     # Exit zero without a recorded native stage is not a verified editor build.
-    return {"schema": 1, "revision": revision, "engine_version": engine,
+    return {"schema": 2, "revision": revision, "engine_version": engine,
+            "expected_revision": expected, "working_tree_status": tree,
+            "revision_pinned_clean": pinned,
+            "baseline_build_candidate": bool(success and pinned and engine and re.fullmatch(r"5\.9\.\d+", engine)),
             "last_stage": stage, "exit_code": code, "editor_build_succeeded": success,
             "status": "editor_build_succeeded" if success else
                       "failed" if code is not None and code != 0 else "incomplete",
