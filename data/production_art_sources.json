@@ -40,6 +40,19 @@
       "usage": "M_ConcreteDetailV1 stone finish; no gameplay material authority",
       "sampling": "mirror",
       "sha256": "59ab4fbf6c632ac019fa8391d948289227d222992d6902cec14d0a182b16c71a"
+    },
+    {
+      "id": "steel_albedo_v1",
+      "file": "steel_albedo_v1.png",
+      "package": "/Game/Foundry/steel_albedo_v1",
+      "module": "physical_surface_art",
+      "width": 1024,
+      "height": 1024,
+      "color_type": 2,
+      "role": "Original neutral rolled mild steel albedo with subtle fine scuffs and mottling, even diffuse light; technically resampled from 1254 to 1024 for mips.",
+      "usage": "M_SteelDetailV1 static profiled Iron finish only; no gameplay material authority",
+      "sampling": "mirror",
+      "sha256": "6a5dd0483542f53304b54b596ced520796d686fd3a3098b475b9e400f68cf118"
     }
   ]
 }

@@ -13,6 +13,20 @@
       "next": "Review native concrete material on actual Foundry Stone batches and direct VentFloor/Annex3Floor; do not apply to water, characters, metal or cues."
     },
     {
+      "id": "foundry-steel",
+      "status": "source_candidate",
+      "next": "Verify stationary OpeningFloor, Floor, AnnexFloor, LinkFloor and Annex3Structure Iron against former Coastal finish, actual asset path, texture stability, close/distant light and stealth readability. Moving lift/shutter, gates, weak walls, Zinc, Petrol, cues and late unprofiled batches intentionally excluded; retain previous material and finish profiles. Record actual captures before extending.",
+      "previous_binding": "/Game/Foundry/M_CoastalSurface; existing cube fallback",
+      "preferred_binding": "/Game/Foundry/M_SteelDetailV1 using /Game/Foundry/steel_albedo_v1",
+      "runtime_scope": [
+        "OpeningFloor/BellArt::Interior (Iron only)",
+        "Floor/Foundry::Hall and RescueFixtures (Iron only)",
+        "AnnexFloor and LinkFloor/Foundry::Annex (Iron only)",
+        "Annex3Structure (Iron only)"
+      ],
+      "native_evidence": "Pending UE5.9 material compile, captures, frame measurements and fallback/cue review"
+    },
+    {
       "id": "shared-props",
       "status": "audit_required",
       "next": "Audit runtime-used doors, crates, cover, consoles, pickups and fixtures; author original meshes/materials preserving bounds and authority."

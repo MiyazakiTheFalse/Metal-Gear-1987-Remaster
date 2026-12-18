@@ -35,6 +35,8 @@ struct FBatch
     UStaticMesh* Cube;
     TArray<FTransform> Parts[Foundry::Count];
     bool bCoastalLookdev=false,bB1Lookdev=false;
+    // World-anchored steel detail is opt-in for stationary environment batches.
+    bool bStaticSteelDetail=false;
     FirstActLookdev::Sector Sector=FirstActLookdev::Sector::None;
 
     explicit FBatch(UStaticMeshComponent* InParent)
@@ -61,6 +63,7 @@ struct FBatch
         if(bCoastalLookdev||bB1Lookdev||Sector!=FirstActLookdev::Sector::None)
             Coastal=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
         UMaterialInterface* Concrete=Parts[Foundry::Stone].IsEmpty()?nullptr:LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConcreteDetailV1.M_ConcreteDetailV1"));
+        UMaterialInterface* Steel=bStaticSteelDetail&&Coastal&&!Parts[Foundry::Iron].IsEmpty()?LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_SteelDetailV1.M_SteelDetailV1")):nullptr;
         for (int32 I=0; I<Foundry::Count; ++I)
         {
             if (Parts[I].IsEmpty()) continue;
@@ -72,7 +75,8 @@ struct FBatch
             Group->SetCanEverAffectNavigation(false);
             Group->SetCastShadow(I!=Foundry::Lamp&&I!=Foundry::Water);
             const bool bConcrete=I==Foundry::Stone&&Concrete;
-            auto* Material=UMaterialInstanceDynamic::Create(bConcrete?Concrete:Coastal?Coastal:Cube->GetMaterial(0),Group);
+            const bool bSteel=I==Foundry::Iron&&Steel;
+            auto* Material=UMaterialInstanceDynamic::Create(bConcrete?Concrete:bSteel?Steel:Coastal?Coastal:Cube->GetMaterial(0),Group);
             const FLinearColor Tint=FLinearColor::FromSRGBColor(RGB(Foundry::Palette[I]));
             Material->SetVectorParameterValue(TEXT("Color"),Tint*((Coastal||bConcrete)?1.f:I==Foundry::Lamp?7.f:1.f));
             if(Coastal||bConcrete){
@@ -385,6 +389,7 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         Mesh->SetVisibility(false,false);
     }else if(Tag==TEXT("OpeningFloor")){
         Batch.bB1Lookdev=true;
+        Batch.bStaticSteelDetail=true;
         BellArt::Interior(Batch);
         Batch.Build(-Mesh->GetComponentLocation());
     }else if(Tag==TEXT("LiftPlatform")){
@@ -418,6 +423,7 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     else if (Tag==TEXT("Floor") || Tag==TEXT("AnnexFloor") || Tag==TEXT("LinkFloor") || Tag==TEXT("SortFloor"))
     {
         const FVector Origin=Mesh->GetComponentLocation();
+        Batch.bStaticSteelDetail=Tag!=TEXT("SortFloor");
         Batch.Sector=Tag==TEXT("Floor")?FirstActLookdev::Sector::Prison:
             Tag==TEXT("AnnexFloor")||Tag==TEXT("LinkFloor")?FirstActLookdev::Sector::Tideworks:FirstActLookdev::Sector::None;
         auto AddLight=[&](int X,int Y,int Z,unsigned Color,int Lumens,int Radius,bool bShadows)
@@ -449,6 +455,8 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
             Tag==TEXT("Annex3Structure")?(Mesh->GetComponentScale().Z>=3.8?Foundry::Petrol:Foundry::Iron):
             Tag==TEXT("WeakWall_Annex")?Foundry::Zinc:Foundry::Iron;
         UMaterialInterface* Base=Finish==Foundry::Stone?LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConcreteDetailV1.M_ConcreteDetailV1")):nullptr;
+        if(!Base&&Tag==TEXT("Annex3Structure")&&Finish==Foundry::Iron)
+            Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_SteelDetailV1.M_SteelDetailV1"));
         if(!Base)Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
         if(Base){
             auto* M=UMaterialInstanceDynamic::Create(Base,Mesh);

@@ -33,9 +33,9 @@ def build():
 build()
 
 
-def build_coastal(detail=False):
+def build_coastal(detail=None):
     """Separate environment PBR material; do not alter existing character material."""
-    name = "M_ConcreteDetailV1" if detail else "M_CoastalSurface"
+    name = {"concrete": "M_ConcreteDetailV1", "steel": "M_SteelDetailV1", None: "M_CoastalSurface"}[detail]
     package = path + "/" + name
     assets = unreal.EditorAssetLibrary
     if assets.does_asset_exist(package):
@@ -94,13 +94,13 @@ def build_coastal(detail=False):
     color=binary("Multiply",tint,weight,0,0)
     glow=binary("Multiply",tint,emission,0,650)
     if detail:
-        # Original albedo scan: world-space triplanar mapping keeps scale
+        # Original generated albedo: world-space triplanar mapping keeps scale
         # consistent across the existing floor, wall and prop instances.
         # RGB only; never modifies normals, displacement, opacity, collision,
         # material evidence/footsteps, light emission or simulation.
-        source=assets.load_asset(path + "/concrete_albedo_v1")
+        source=assets.load_asset(path + {"concrete": "/concrete_albedo_v1", "steel": "/steel_albedo_v1"}[detail])
         if not isinstance(source,unreal.Texture2D):
-            raise RuntimeError("Missing verified concrete source texture")
+            raise RuntimeError("Missing verified surface source texture: " + detail)
         scale=node("Constant",-1600,850)
         scale.set_editor_property("r",.01) # one metre per texture tile
         coords=binary("Multiply",pos,scale,-1350,850)
@@ -123,12 +123,18 @@ def build_coastal(detail=False):
             value=binary("DotProduct",sample,luminance,-620,y)
             weighted.append(binary("Multiply",value,mask(weight_vectors,axis,-1100,y+110),-400,y))
         total=binary("Add",binary("Add",weighted[0],weighted[1],-200,950),weighted[2],0,1100)
-        # Preserve authored palette: modulation is bounded in [0.85, 1.25]
-        # for source samples in [0,1]; no invented wear-based affordance.
-        amount=node("Constant",0,1300);amount.set_editor_property("r",.4)
-        bias=node("Constant",0,1400);bias.set_editor_property("r",.85)
+        # Preserve authored palette and physical properties: concrete [0.85, 1.25],
+        # steel [0.90, 1.12] for source samples in [0,1]. No wear-based affordance.
+        amount=node("Constant",0,1300);amount.set_editor_property("r",.4 if detail=="concrete" else 1.3)
+        bias=node("Constant",0,1400);bias.set_editor_property("r",.85 if detail=="concrete" else .766)
         modulation=binary("Add",bias,binary("Multiply",total,amount,200,1100),400,1100)
-        color=binary("Multiply",color,modulation,600,0)
+        if detail=="steel":
+            # Centre on measured neutral albedo (~0.18 linear), with deliberate
+            # gain for fine scuffs. Cap extremes to keep route contrast intact.
+            lo=node("Constant",400,1280);lo.set_editor_property("r",.90)
+            hi=node("Constant",400,1380);hi.set_editor_property("r",1.12)
+            modulation=binary("Min",binary("Max",modulation,lo,600,1100),hi,800,1100)
+        color=binary("Multiply",color,modulation,1000 if detail=="steel" else 600,0)
     prop(color,unreal.MaterialProperty.MP_BASE_COLOR)
     prop(rough,unreal.MaterialProperty.MP_ROUGHNESS)
     prop(metal,unreal.MaterialProperty.MP_METALLIC)
@@ -140,4 +146,5 @@ def build_coastal(detail=False):
 
 
 build_coastal()
-build_coastal(detail=True)
+build_coastal(detail="concrete")
+build_coastal(detail="steel")

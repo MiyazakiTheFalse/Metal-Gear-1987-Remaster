@@ -565,6 +565,18 @@
       "type": "MaterialInterface",
       "extension": ".uasset",
       "module": "surface"
+    },
+    {
+      "package": "/Game/Foundry/steel_albedo_v1",
+      "type": "Texture2D",
+      "extension": ".uasset",
+      "module": "physical_surface_art"
+    },
+    {
+      "package": "/Game/Foundry/M_SteelDetailV1",
+      "type": "MaterialInterface",
+      "extension": ".uasset",
+      "module": "surface"
     }
   ],
   "optional": {
@@ -646,7 +658,7 @@
       "id": "physical_surface_art",
       "kind": "production_texture",
       "depends": [],
-      "purpose": "Versioned original neutral concrete albedo; source replacement candidate"
+      "purpose": "Versioned original neutral concrete and rolled steel albedo; source replacement candidates"
     },
     {
       "id": "test_map",
