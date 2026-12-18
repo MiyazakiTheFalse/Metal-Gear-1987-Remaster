@@ -6,7 +6,7 @@ The [fix log](../data/fix_log.csv) is the issue-level record; see [triage rules]
 
 Follow Doctrine 000 for acceptance tests, evidence and compatible saves and controls. Reserve done for a packaged playtest with all dependencies complete.
 
-Reviewed source baseline: PR #32 at `b27e4f3dcb083f5e2332280dbe7b76f5a48403dd` (CI 50137871975: success). Main remains at `551e98b2053661b0e36f7d2b8bfb175954ed1bc0`. Native build: not verified; native playthrough: not verified; packaged: not verified.
+Reviewed source baseline: PR #33 at `54150f95856f2ded9b1f5c4bb51d58b774bd3245` (CI 50292933183: success). Main remains at `551e98b2053661b0e36f7d2b8bfb175954ed1bc0`. Native build: not verified; native playthrough: not verified; packaged: not verified.
 
 | ID | Priority | Work | Status | Dependencies |
 |---|---|---|---|---|
@@ -71,7 +71,7 @@ Reviewed source baseline: PR #32 at `b27e4f3dcb083f5e2332280dbe7b76f5a48403dd` (
 
 ## Next-action register (not delivery status)
 
-Delivery status measures full acceptance; dispatch gate determines next action. Do not select a partially implemented work package merely because its status is partial. A source or native gate is not an instruction to rewrite existing mechanics. Separate implementation from fidelity/native acceptance: a documented, reversible authored adaptation may advance while original-edition verification is pending; never certify it as historical fact. Existing practice and saves remain protected. Stage priorities are delivery categories; open P0 defects take precedence (see fix log). Dispatch sequence: BUILD and QA when native host is available; SOURCE when exact-edition playback is available; otherwise take independently implementable work identified by a concrete design/implementation gap; title depth lookdev now awaits native benchmark. Do not repeat an implemented package or close formal passes.
+Delivery status measures full acceptance; dispatch gate determines next action. Do not select a partially implemented work package merely because its status is partial. A source or native gate is not an instruction to rewrite existing mechanics. Separate implementation from fidelity/native acceptance: a documented, reversible authored adaptation may advance while original-edition verification is pending; never certify it as historical fact. Existing practice and saves remain protected. Stage priorities are delivery categories; open P0 defects take precedence (see fix log). Dispatch sequence: BUILD and QA when native host is available; SOURCE when exact-edition playback is available; otherwise take independently implementable work identified by a concrete design/implementation gap; original title and Stone material replacement candidates now await native benchmark; independent rights-cleared art authoring may proceed, prioritising the shared environment kit and verified actual runtime bindings. Do not repeat an implemented package or close formal passes.
 
 | ID | Next gate | Specific remaining action |
 |---|---|---|
@@ -116,9 +116,9 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | TX55 | native | Test earned briefing/Card 8, all observation orders, explicit durable disable, actual presentation and reload; original sabotage separately. |
 | FINAL | native | Test refusal, confrontation, protected countdown retry, both extraction routes, committed report and title; finish rig/credits/audio and compare original separately. |
 | CIN | native | Review current scripted and source-bound scenes in engine; source gate actual late narrative events. |
-| ART | native | First-act source lookdev candidates span coast, B1, prison, Tideworks and Gunner. Verify shader import, actual cameras, readability, rigs, performance and captures before wider visual propagation; continue original title asset/scene work under MENU. |
+| ART | implementation | Follow data/production_art_coverage.json in priority order: native-check existing title/Stone/stationary Iron/console housing candidates wherever a host is available; audit actual shared wall/floor/cover/door/cargo/pickup/fixture consumers next, author original versioned meshes/materials and bind actual runtime visuals with authored collision and cue invariants. Review other area families/rigs and capture before sign-off. |
 | AUDIO | native | Original title study, independent score/ring/interface cue controls implemented; native import, loop/mix, world-space mix, VO and warning-priority acceptance remain. |
-| MENU | native | Original title illustration, wordmark, score and independent near/far depth planes source-integrated; native texture import, compositing, reduced-motion capture and frame-time benchmark before 3D title lookdev or further visual propagation. |
+| MENU | native | Native-check newly preferred original coastal pair, previous-pair/flat fallback, alpha/crop, motion-off, all input/navigation, frame time and texture memory; final original 3D lookdev and score remain open. |
 | EGGS | native | One optional discovery source prototype implemented; test discovery and tone before adding more. |
 | QA | native | Run s01–s17 keyboard/controller acceptance through final report and title after clean UE5.9 build; record failures, both routes and slot integrity. |
 | PASS_BASELINE | dependency | Blocked on native build and s01–s17 playable authored-route acceptance; track original-edition fidelity independently, not as a reason to rewrite implemented mechanics. |
@@ -129,7 +129,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | PASS_PACE | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
 | PASS_DRESS | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
 | PASS_UI | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
-| PASS_ART | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
+| PASS_ART | dependency | After playable baseline, execute all 18 ART reviews against the 63-area replacement register, record actual preferred asset/native path and verified capture; link dress/light/UI/cinematic and packaged evidence. Do not certify a room from shared material alone. |
 | PASS_SOUND | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
 | PASS_LIGHT | dependency | Execute the linked production review only after playable baseline; record concrete findings, not repeated speculative source passes. |
 | FAILURE | source | Life-depletion and authored campaign escape expiry Game Over implemented; verify original required-hostage and escape rules independently; native Continue/Exit and final report acceptance. |

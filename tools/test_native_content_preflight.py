@@ -86,7 +86,8 @@ class NativeContentPreflight(unittest.TestCase):
         for row in plan(load(),profile="package")["required"]:
             if row["type"]=="StaticMesh":
                 stem=row["package"].rsplit("/",1)[-1]
-                self.assertTrue((ROOT/"assets/greybox"/(stem+".obj")).is_file(),row["package"])
+                directory="production_meshes" if row["module"]=="production_mesh" else "greybox"
+                self.assertTrue((ROOT/"assets"/directory/(stem+".obj")).is_file(),row["package"])
 
 if __name__=="__main__":
     unittest.main()

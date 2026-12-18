@@ -5,8 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "unreal/MGRemaster/Content/ContentManifest.json"
-KINDS = {"material": "MaterialInterface", "mesh": "StaticMesh",
-         "audio": "SoundWave", "map": "World", "data_table": "DataTable", "title_texture": "Texture2D"}
+KINDS = {"material": "MaterialInterface", "mesh": "StaticMesh", "production_mesh": "StaticMesh",
+         "audio": "SoundWave", "map": "World", "data_table": "DataTable", "title_texture": "Texture2D", "production_texture": "Texture2D"}
 
 
 def load(path=MANIFEST):

@@ -35,6 +35,8 @@ struct FBatch
     UStaticMesh* Cube;
     TArray<FTransform> Parts[Foundry::Count];
     bool bCoastalLookdev=false,bB1Lookdev=false;
+    // World-anchored steel detail is opt-in for stationary environment batches.
+    bool bStaticSteelDetail=false;
     FirstActLookdev::Sector Sector=FirstActLookdev::Sector::None;
 
     explicit FBatch(UStaticMeshComponent* InParent)
@@ -60,6 +62,8 @@ struct FBatch
         UMaterialInterface* Coastal=nullptr;
         if(bCoastalLookdev||bB1Lookdev||Sector!=FirstActLookdev::Sector::None)
             Coastal=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
+        UMaterialInterface* Concrete=Parts[Foundry::Stone].IsEmpty()?nullptr:LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConcreteDetailV1.M_ConcreteDetailV1"));
+        UMaterialInterface* Steel=bStaticSteelDetail&&Coastal&&!Parts[Foundry::Iron].IsEmpty()?LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_SteelDetailV1.M_SteelDetailV1")):nullptr;
         for (int32 I=0; I<Foundry::Count; ++I)
         {
             if (Parts[I].IsEmpty()) continue;
@@ -70,13 +74,15 @@ struct FBatch
             Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             Group->SetCanEverAffectNavigation(false);
             Group->SetCastShadow(I!=Foundry::Lamp&&I!=Foundry::Water);
-            auto* Material=UMaterialInstanceDynamic::Create(Coastal?Coastal:Cube->GetMaterial(0),Group);
+            const bool bConcrete=I==Foundry::Stone&&Concrete;
+            const bool bSteel=I==Foundry::Iron&&Steel;
+            auto* Material=UMaterialInstanceDynamic::Create(bConcrete?Concrete:bSteel?Steel:Coastal?Coastal:Cube->GetMaterial(0),Group);
             const FLinearColor Tint=FLinearColor::FromSRGBColor(RGB(Foundry::Palette[I]));
-            Material->SetVectorParameterValue(TEXT("Color"),Tint*(Coastal?1.f:I==Foundry::Lamp?7.f:1.f));
-            if(Coastal){
+            Material->SetVectorParameterValue(TEXT("Color"),Tint*((Coastal||bConcrete)?1.f:I==Foundry::Lamp?7.f:1.f));
+            if(Coastal||bConcrete){
                 const auto Finish=static_cast<Foundry::Finish>(I);
                 const auto S=Sector!=FirstActLookdev::Sector::None?FirstActLookdev::Material(Sector,Finish):
-                    bB1Lookdev?B1Lookdev::Material(Finish):CoastalLookdev::Material(Finish);
+                    (bB1Lookdev||!Coastal)?B1Lookdev::Material(Finish):CoastalLookdev::Material(Finish);
                 Material->SetScalarParameterValue(TEXT("Roughness"),S.Roughness);
                 Material->SetScalarParameterValue(TEXT("Metallic"),S.Metallic);
                 Material->SetScalarParameterValue(TEXT("Variation"),S.Variation);
@@ -325,10 +331,48 @@ void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow,float HeadYaw)
     }
 }
 
+// Two source-authored, centred housings are preferred as a pair. The
+// parent remains the original interaction / collision / trace authority.
+static bool ValidConsoleHousing(UStaticMesh* Asset,FVector Extent)
+{
+    if(!Asset||Asset->GetStaticMaterials().Num()!=1)return false;
+    const auto Bounds=Asset->GetBounds();
+    return Bounds.Origin.Equals(FVector::ZeroVector,.25) && Bounds.BoxExtent.Equals(Extent,.25);
+}
+static void AddConsoleHousing(FBatch& Batch,UStaticMesh* Asset,UMaterialInterface* Base,
+                              Foundry::Finish Finish,double Z,float Roughness,float Metallic)
+{
+    auto* Part=NewObject<UStaticMeshComponent>(Batch.Parent->GetOwner());
+    Batch.Attach(Part);
+    Part->SetRelativeLocation(FVector(0,0,Z)/Batch.Parent->GetComponentScale());
+    Part->SetStaticMesh(Asset);
+    Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Part->SetCanEverAffectNavigation(false);
+    Part->SetCastShadow(true);
+    auto* Mat=UMaterialInstanceDynamic::Create(Base,Part);
+    Mat->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Finish])));
+    Mat->SetScalarParameterValue(TEXT("Roughness"),Roughness);
+    Mat->SetScalarParameterValue(TEXT("Metallic"),Metallic);
+    Part->SetMaterial(0,Mat);
+    Part->RegisterComponent();
+}
+
 void DressConsole(UStaticMeshComponent* Mesh,int Bars,bool Used)
 {
+    if(!Mesh)return;
     FBatch Batch(Mesh);
-    // Console takes its template argument by value. Keep the filled instance list.
+    auto* Pedestal=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Foundry/console_pedestal_v1.console_pedestal_v1"));
+    auto* Head=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Foundry/console_head_v1.console_head_v1"));
+    auto* Finish=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConsoleHousingV1.M_ConsoleHousingV1"));
+    if(Finish&&ValidConsoleHousing(Pedestal,FVector(25,25,62))&&ValidConsoleHousing(Head,FVector(26.5,26.5,32.5)))
+    {
+        Foundry::ConsoleIndicators(Batch,Bars,Used);
+        if(!Batch.Build())return;
+        AddConsoleHousing(Batch,Pedestal,Finish,Foundry::Black,0,.66f,.24f);
+        AddConsoleHousing(Batch,Head,Finish,Foundry::Iron,19,.55f,.42f);
+        return;
+    }
+    // Missing or invalid mesh/material: reproduce the former body and cues.
     Foundry::Console<FBatch&>(Batch,Bars,Used);
     Batch.Build();
 }
@@ -383,6 +427,7 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         Mesh->SetVisibility(false,false);
     }else if(Tag==TEXT("OpeningFloor")){
         Batch.bB1Lookdev=true;
+        Batch.bStaticSteelDetail=true;
         BellArt::Interior(Batch);
         Batch.Build(-Mesh->GetComponentLocation());
     }else if(Tag==TEXT("LiftPlatform")){
@@ -398,7 +443,9 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         // Same mesh and dimensions; only the surface changes.
         const auto Finish=Tag==TEXT("VentFloor")?Foundry::Stone:
             Tag==TEXT("VentStructure")?Foundry::Petrol:Tag==TEXT("VentThreshold")?Foundry::Amber:Foundry::Zinc;
-        if(auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"))){
+        UMaterialInterface* Base=Finish==Foundry::Stone?LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConcreteDetailV1.M_ConcreteDetailV1")):nullptr;
+        if(!Base)Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
+        if(Base){
             auto* M=UMaterialInstanceDynamic::Create(Base,Mesh);
             const auto S=B1Lookdev::Material(Finish);
             M->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Finish])));
@@ -414,6 +461,7 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     else if (Tag==TEXT("Floor") || Tag==TEXT("AnnexFloor") || Tag==TEXT("LinkFloor") || Tag==TEXT("SortFloor"))
     {
         const FVector Origin=Mesh->GetComponentLocation();
+        Batch.bStaticSteelDetail=Tag!=TEXT("SortFloor");
         Batch.Sector=Tag==TEXT("Floor")?FirstActLookdev::Sector::Prison:
             Tag==TEXT("AnnexFloor")||Tag==TEXT("LinkFloor")?FirstActLookdev::Sector::Tideworks:FirstActLookdev::Sector::None;
         auto AddLight=[&](int X,int Y,int Z,unsigned Color,int Lumens,int Radius,bool bShadows)
@@ -444,7 +492,11 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         const auto Finish=Tag==TEXT("Annex3Floor")?Foundry::Stone:
             Tag==TEXT("Annex3Structure")?(Mesh->GetComponentScale().Z>=3.8?Foundry::Petrol:Foundry::Iron):
             Tag==TEXT("WeakWall_Annex")?Foundry::Zinc:Foundry::Iron;
-        if(auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"))){
+        UMaterialInterface* Base=Finish==Foundry::Stone?LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConcreteDetailV1.M_ConcreteDetailV1")):nullptr;
+        if(!Base&&Tag==TEXT("Annex3Structure")&&Finish==Foundry::Iron)
+            Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_SteelDetailV1.M_SteelDetailV1"));
+        if(!Base)Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
+        if(Base){
             auto* M=UMaterialInstanceDynamic::Create(Base,Mesh);
             const auto S=FirstActLookdev::Material(FirstActLookdev::Sector::Security,Finish);
             M->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Finish])));
