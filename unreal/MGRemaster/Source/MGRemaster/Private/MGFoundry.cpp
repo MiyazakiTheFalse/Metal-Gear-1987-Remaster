@@ -60,6 +60,7 @@ struct FBatch
         UMaterialInterface* Coastal=nullptr;
         if(bCoastalLookdev||bB1Lookdev||Sector!=FirstActLookdev::Sector::None)
             Coastal=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
+        UMaterialInterface* Concrete=Parts[Foundry::Stone].IsEmpty()?nullptr:LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConcreteDetailV1.M_ConcreteDetailV1"));
         for (int32 I=0; I<Foundry::Count; ++I)
         {
             if (Parts[I].IsEmpty()) continue;
@@ -70,13 +71,14 @@ struct FBatch
             Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             Group->SetCanEverAffectNavigation(false);
             Group->SetCastShadow(I!=Foundry::Lamp&&I!=Foundry::Water);
-            auto* Material=UMaterialInstanceDynamic::Create(Coastal?Coastal:Cube->GetMaterial(0),Group);
+            const bool bConcrete=I==Foundry::Stone&&Concrete;
+            auto* Material=UMaterialInstanceDynamic::Create(bConcrete?Concrete:Coastal?Coastal:Cube->GetMaterial(0),Group);
             const FLinearColor Tint=FLinearColor::FromSRGBColor(RGB(Foundry::Palette[I]));
-            Material->SetVectorParameterValue(TEXT("Color"),Tint*(Coastal?1.f:I==Foundry::Lamp?7.f:1.f));
-            if(Coastal){
+            Material->SetVectorParameterValue(TEXT("Color"),Tint*((Coastal||bConcrete)?1.f:I==Foundry::Lamp?7.f:1.f));
+            if(Coastal||bConcrete){
                 const auto Finish=static_cast<Foundry::Finish>(I);
                 const auto S=Sector!=FirstActLookdev::Sector::None?FirstActLookdev::Material(Sector,Finish):
-                    bB1Lookdev?B1Lookdev::Material(Finish):CoastalLookdev::Material(Finish);
+                    (bB1Lookdev||!Coastal)?B1Lookdev::Material(Finish):CoastalLookdev::Material(Finish);
                 Material->SetScalarParameterValue(TEXT("Roughness"),S.Roughness);
                 Material->SetScalarParameterValue(TEXT("Metallic"),S.Metallic);
                 Material->SetScalarParameterValue(TEXT("Variation"),S.Variation);
@@ -398,7 +400,9 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         // Same mesh and dimensions; only the surface changes.
         const auto Finish=Tag==TEXT("VentFloor")?Foundry::Stone:
             Tag==TEXT("VentStructure")?Foundry::Petrol:Tag==TEXT("VentThreshold")?Foundry::Amber:Foundry::Zinc;
-        if(auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"))){
+        UMaterialInterface* Base=Finish==Foundry::Stone?LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConcreteDetailV1.M_ConcreteDetailV1")):nullptr;
+        if(!Base)Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
+        if(Base){
             auto* M=UMaterialInstanceDynamic::Create(Base,Mesh);
             const auto S=B1Lookdev::Material(Finish);
             M->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Finish])));
@@ -444,7 +448,9 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         const auto Finish=Tag==TEXT("Annex3Floor")?Foundry::Stone:
             Tag==TEXT("Annex3Structure")?(Mesh->GetComponentScale().Z>=3.8?Foundry::Petrol:Foundry::Iron):
             Tag==TEXT("WeakWall_Annex")?Foundry::Zinc:Foundry::Iron;
-        if(auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"))){
+        UMaterialInterface* Base=Finish==Foundry::Stone?LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConcreteDetailV1.M_ConcreteDetailV1")):nullptr;
+        if(!Base)Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
+        if(Base){
             auto* M=UMaterialInstanceDynamic::Create(Base,Mesh);
             const auto S=FirstActLookdev::Material(FirstActLookdev::Sector::Security,Finish);
             M->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Finish])));

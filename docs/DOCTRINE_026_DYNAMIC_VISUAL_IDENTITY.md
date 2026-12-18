@@ -90,3 +90,7 @@ Prison, Tideworks and Shoot Gunner security wing source lookdev candidates: dist
 
 ### Title depth follow-on
 The original hero now has independent opaque distant and transparent near planes in source. A small differential UV drift with shared overscan gives depth; atmospheric cues sit between planes rather than over the operative. Keep the 32-second continuous loop, centred reduced-motion frame, flat/procedural fallback, and stationary controls. Native texture import, alpha edge quality, frame budget and final 3D character/scene remain unverified. See TITLE_AND_BRIEFING_DESIGN.md.
+
+### Versioned production art replacement
+
+[Production art replacement](PRODUCTION_ART_REPLACEMENT.md) is binding for every future asset swap. Original raster coastal planes now take precedence as an atomic pair over earlier prototype planes. A new original neutral concrete albedo gives selected Stone surfaces scale-consistent detail; previous profiles, collision, state and cues remain authoritative. Audit all 63 current area contracts and shared asset families with exact old/new path and native evidence; never treat a new material or imported file as final area approval. Keep fallback until native/playtest evidence, then retire only unused prototypes. No exact existing game artwork. All native and formal reviews remain pending.

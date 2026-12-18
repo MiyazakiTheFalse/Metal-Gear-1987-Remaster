@@ -1,0 +1,978 @@
+{
+  "schema": 1,
+  "scope": "All currently registered areas (not an assertion that the register itself is exhaustive). No area is certified by shared source integration.",
+  "shared": [
+    {
+      "id": "title-depth",
+      "status": "source_candidate",
+      "next": "Capture actual new pair, reduced motion, missing layer fallback and narrow layout; original hero 3D scene remains open."
+    },
+    {
+      "id": "foundry-concrete",
+      "status": "source_candidate",
+      "next": "Review native concrete material on actual Foundry Stone batches and direct VentFloor/Annex3Floor; do not apply to water, characters, metal or cues."
+    },
+    {
+      "id": "shared-props",
+      "status": "audit_required",
+      "next": "Audit runtime-used doors, crates, cover, consoles, pickups and fixtures; author original meshes/materials preserving bounds and authority."
+    },
+    {
+      "id": "characters-outfits",
+      "status": "audit_required",
+      "next": "Original rights-cleared rigs and animations, readable silhouettes, state-linked clothing and performance; do not reuse copied franchise assets."
+    },
+    {
+      "id": "metagame",
+      "status": "audit_required",
+      "next": "Original UI/equipment imagery, portraits, cinematics and failure/results graphics; preserve real state and accessibility."
+    }
+  ],
+  "areas": [
+    {
+      "area_id": "prison.snake_cell",
+      "priority": "1-first-act",
+      "source_status": "source_greybox",
+      "brief": "Matte concrete, restrained luminance, bunk and breach detail; preserve material sound and discoverable seam/committed opening.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "prison.gray_fox_cell",
+      "priority": "1-first-act",
+      "source_status": "source_greybox",
+      "brief": "Matte concrete, restrained luminance, bunk and breach detail; preserve material sound and discoverable seam/committed opening.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "prison.escape_corridor",
+      "priority": "1-first-act",
+      "source_status": "source_greybox",
+      "brief": "Matte concrete, restrained luminance, bunk and breach detail; preserve material sound and discoverable seam/committed opening.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "tideworks.intake",
+      "priority": "1-first-act",
+      "source_status": "source_prototype",
+      "brief": "Wet industrial stone and steel, machinery, cargo and controlled reflections; water and real pressure cues remain authoritative.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "tideworks.pumps",
+      "priority": "1-first-act",
+      "source_status": "source_prototype",
+      "brief": "Wet industrial stone and steel, machinery, cargo and controlled reflections; water and real pressure cues remain authoritative.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "tideworks.quay",
+      "priority": "1-first-act",
+      "source_status": "source_prototype",
+      "brief": "Wet industrial stone and steel, machinery, cargo and controlled reflections; water and real pressure cues remain authoritative.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "freight.watch",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Distinct original freight logistics/shift props; practice-only where applicable, verify realistic material sound cues and return state.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "freight.clock",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Distinct original freight logistics/shift props; practice-only where applicable, verify realistic material sound cues and return state.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "tideworks.gallery",
+      "priority": "1-first-act",
+      "source_status": "source_prototype",
+      "brief": "Wet industrial stone and steel, machinery, cargo and controlled reflections; water and real pressure cues remain authoritative.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "freight.sorting",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Distinct original freight logistics/shift props; practice-only where applicable, verify realistic material sound cues and return state.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "freight.yard",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Distinct original freight logistics/shift props; practice-only where applicable, verify realistic material sound cues and return state.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "freight.issue",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Distinct original freight logistics/shift props; practice-only where applicable, verify realistic material sound cues and return state.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "annex3.armoury",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Armoury/service infrastructure, industrial storage and consistent cover silhouettes; verify warning/recovery and earned access.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "annex3.shoot_gunner",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Armoury/service infrastructure, industrial storage and consistent cover silhouettes; verify warning/recovery and earned access.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "annex3.card_store",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Armoury/service infrastructure, industrial storage and consistent cover silhouettes; verify warning/recovery and earned access.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "annex3.charge_store",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Armoury/service infrastructure, industrial storage and consistent cover silhouettes; verify warning/recovery and earned access.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "annex3.uniform_room",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Armoury/service infrastructure, industrial storage and consistent cover silhouettes; verify warning/recovery and earned access.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "annex3.service_landing",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Armoury/service infrastructure, industrial storage and consistent cover silhouettes; verify warning/recovery and earned access.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "opening.perimeter",
+      "priority": "1-first-act",
+      "source_status": "source_prototype",
+      "brief": "Coastal/industrial security: weathered surfaces, practical lighting and period fixtures; verify door/route silhouettes, no deceptive access cues.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "opening.security",
+      "priority": "1-first-act",
+      "source_status": "source_prototype",
+      "brief": "Coastal/industrial security: weathered surfaces, practical lighting and period fixtures; verify door/route silhouettes, no deceptive access cues.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "opening.transfer",
+      "priority": "1-first-act",
+      "source_status": "source_prototype",
+      "brief": "Coastal/industrial security: weathered surfaces, practical lighting and period fixtures; verify door/route silhouettes, no deceptive access cues.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "upper.utility",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Dry institutional finishes, functional utility fixtures, credible protective clothing and yard/roof transitions; preserve detection and hazard visibility.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "upper.barracks",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Dry institutional finishes, functional utility fixtures, credible protective clothing and yard/roof transitions; preserve detection and hazard visibility.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "upper.roof_store",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Dry institutional finishes, functional utility fixtures, credible protective clothing and yard/roof transitions; preserve detection and hazard visibility.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "opening.ventilation",
+      "priority": "1-first-act",
+      "source_status": "source_prototype",
+      "brief": "Coastal/industrial security: weathered surfaces, practical lighting and period fixtures; verify door/route silhouettes, no deceptive access cues.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "opening.bell_house",
+      "priority": "1-first-act",
+      "source_status": "source_prototype",
+      "brief": "Coastal/industrial security: weathered surfaces, practical lighting and period fixtures; verify door/route silhouettes, no deceptive access cues.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "opening.east_landing",
+      "priority": "1-first-act",
+      "source_status": "source_prototype",
+      "brief": "Coastal/industrial security: weathered surfaces, practical lighting and period fixtures; verify door/route silhouettes, no deceptive access cues.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "opening.yard_link",
+      "priority": "1-first-act",
+      "source_status": "source_prototype",
+      "brief": "Coastal/industrial security: weathered surfaces, practical lighting and period fixtures; verify door/route silhouettes, no deceptive access cues.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "opening.coast",
+      "priority": "1-first-act",
+      "source_status": "source_prototype",
+      "brief": "Coastal/industrial security: weathered surfaces, practical lighting and period fixtures; verify door/route silhouettes, no deceptive access cues.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "opening.mercenary_store",
+      "priority": "1-first-act",
+      "source_status": "source_greybox",
+      "brief": "Coastal/industrial security: weathered surfaces, practical lighting and period fixtures; verify door/route silhouettes, no deceptive access cues.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "annex3.kennel",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Armoury/service infrastructure, industrial storage and consistent cover silhouettes; verify warning/recovery and earned access.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "annex3.service_return",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Armoury/service infrastructure, industrial storage and consistent cover silhouettes; verify warning/recovery and earned access.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "upper.social_post",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Dry institutional finishes, functional utility fixtures, credible protective clothing and yard/roof transitions; preserve detection and hazard visibility.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "upper.service_loop",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Dry institutional finishes, functional utility fixtures, credible protective clothing and yard/roof transitions; preserve detection and hazard visibility.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "upper.roof_deck",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Dry institutional finishes, functional utility fixtures, credible protective clothing and yard/roof transitions; preserve detection and hazard visibility.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "upper.roof_lookout",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Dry institutional finishes, functional utility fixtures, credible protective clothing and yard/roof transitions; preserve detection and hazard visibility.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "upper.detector_store",
+      "priority": "2-shared-kit",
+      "source_status": "source_prototype",
+      "brief": "Dry institutional finishes, functional utility fixtures, credible protective clothing and yard/roof transitions; preserve detection and hazard visibility.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "court.landing",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Wind-worn courtyard and durable approach landmarks; maintain real landing, safe route, numbered access and recovery.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "court.card_corridor",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Wind-worn courtyard and durable approach landmarks; maintain real landing, safe route, numbered access and recovery.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "court.card_store",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Wind-worn courtyard and durable approach landmarks; maintain real landing, safe route, numbered access and recovery.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "desert.supply_road",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Warm dry mineral palette, sparse terrain and industrial logistics; preserve detector cues, sightlines and cover.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "desert.vehicle_post",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Warm dry mineral palette, sparse terrain and industrial logistics; preserve detector cues, sightlines and cover.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.personnel_approach",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.receiving",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.drainage",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.weighbridge",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.north_lift",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.roof_loop",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.south_lift",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.card5_store",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.lower_lobby",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.radio_recess",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.pump_hall",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.records",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.contact_room",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.second_floor",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.thermal_approach",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b2.paired_security",
+      "priority": "3-mid-campaign",
+      "source_status": "source_prototype",
+      "brief": "Tall industrial works, logical pipe/vent/console families and floor differentiation; maintain actual moving machinery, lift and committed hazards.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "desert2.survey",
+      "priority": "4-late-campaign",
+      "source_status": "source_prototype",
+      "brief": "Dry mineral weathering, strong route landmarks and readable survey markers; preserve existing local risk and route feedback.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b3.flooded_service",
+      "priority": "4-late-campaign",
+      "source_status": "source_prototype",
+      "brief": "Flooded service, detention and observation: distinct wet/dry, institutional and emergency palettes; preserve timed, local and committed feedback; no invented canonical story.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b3.detention_trial",
+      "priority": "4-late-campaign",
+      "source_status": "source_prototype",
+      "brief": "Flooded service, detention and observation: distinct wet/dry, institutional and emergency palettes; preserve timed, local and committed feedback; no invented canonical story.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b3.tx55_survey",
+      "priority": "4-late-campaign",
+      "source_status": "source_prototype",
+      "brief": "Flooded service, detention and observation: distinct wet/dry, institutional and emergency palettes; preserve timed, local and committed feedback; no invented canonical story.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    },
+    {
+      "area_id": "b3.escape_practice",
+      "priority": "4-late-campaign",
+      "source_status": "source_prototype",
+      "brief": "Flooded service, detention and observation: distinct wet/dry, institutional and emergency palettes; preserve timed, local and committed feedback; no invented canonical story.",
+      "asset_review": [
+        "architecture/materials",
+        "interactive props/cover",
+        "characters/outfits/rigs/animation",
+        "lighting/VFX/signage",
+        "native camera and perf"
+      ],
+      "status": "audit_required",
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+    }
+  ]
+}

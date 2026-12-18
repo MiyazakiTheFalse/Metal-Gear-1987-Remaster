@@ -156,8 +156,8 @@ void AMGPrototypeHUD::DrawHUD()
             bTitleTexturesChecked=true;
             TitleHero=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_hero.outer_heaven_hero"));
             TitleWordmark=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/intrude_wordmark.intrude_wordmark"));
-            TitleDepthFar=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_depth_far.outer_heaven_depth_far"));
-            TitleDepthNear=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_depth_near.outer_heaven_depth_near"));
+            TitleDepthFar=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/coast_far_v1.coast_far_v1")); TitleDepthNear=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/coast_near_v1.coast_near_v1"));
+            if(!TitleDepthFar||!TitleDepthNear){ TitleDepthFar=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_depth_far.outer_heaven_depth_far")); TitleDepthNear=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_depth_near.outer_heaven_depth_near")); }
         }
         const bool Reduced=Player->GetPreferences().ReducedPresentationMotion;
         const auto Frame=VisualPresentation::Sample(GetWorld()?GetWorld()->GetRealTimeSeconds():0.,Reduced);

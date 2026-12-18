@@ -33,9 +33,10 @@ def build():
 build()
 
 
-def build_coastal():
+def build_coastal(detail=False):
     """Separate environment PBR material; do not alter existing character material."""
-    package = path + "/M_CoastalSurface"
+    name = "M_ConcreteDetailV1" if detail else "M_CoastalSurface"
+    package = path + "/" + name
     assets = unreal.EditorAssetLibrary
     if assets.does_asset_exist(package):
         if not isinstance(assets.load_asset(package), unreal.MaterialInterface):
@@ -43,7 +44,7 @@ def build_coastal():
         unreal.log("Preserving existing " + package)
         return
     material = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
-        "M_CoastalSurface", path, unreal.Material, unreal.MaterialFactoryNew())
+        name, path, unreal.Material, unreal.MaterialFactoryNew())
     if not material:
         raise RuntimeError("Unable to create " + package)
     ed = unreal.MaterialEditingLibrary
@@ -92,6 +93,42 @@ def build_coastal():
     weight=binary("Add",one,modulation,-230,-240)
     color=binary("Multiply",tint,weight,0,0)
     glow=binary("Multiply",tint,emission,0,650)
+    if detail:
+        # Original albedo scan: world-space triplanar mapping keeps scale
+        # consistent across the existing floor, wall and prop instances.
+        # RGB only; never modifies normals, displacement, opacity, collision,
+        # material evidence/footsteps, light emission or simulation.
+        source=assets.load_asset(path + "/concrete_albedo_v1")
+        if not isinstance(source,unreal.Texture2D):
+            raise RuntimeError("Missing verified concrete source texture")
+        scale=node("Constant",-1600,850)
+        scale.set_editor_property("r",.01) # one metre per texture tile
+        coords=binary("Multiply",pos,scale,-1350,850)
+        normal=node("PixelNormalWS",-1600,1050)
+        weight_vectors=binary("Multiply",normal,normal,-1350,1050)
+        def mask(src,channels,x,y):
+            n=node("ComponentMask",x,y)
+            for channel in "rgba":
+                n.set_editor_property(channel,channel in channels)
+            connect(src,n,"Input")
+            return n
+        weighted=[]
+        for ix,(uv,axis) in enumerate((("gb","r"),("rb","g"),("rg","b"))):
+            y=900+ix*260
+            sample=node("TextureSample",-850,y)
+            sample.set_editor_property("texture",source)
+            connect(mask(coords,uv,-1100,y),sample,"UVs")
+            luminance=node("Constant3Vector",-850,y+100)
+            luminance.set_editor_property("constant",unreal.LinearColor(.2126,.7152,.0722,1))
+            value=binary("DotProduct",sample,luminance,-620,y)
+            weighted.append(binary("Multiply",value,mask(weight_vectors,axis,-1100,y+110),-400,y))
+        total=binary("Add",binary("Add",weighted[0],weighted[1],-200,950),weighted[2],0,1100)
+        # Preserve authored palette: modulation is bounded in [0.85, 1.25]
+        # for source samples in [0,1]; no invented wear-based affordance.
+        amount=node("Constant",0,1300);amount.set_editor_property("r",.4)
+        bias=node("Constant",0,1400);bias.set_editor_property("r",.85)
+        modulation=binary("Add",bias,binary("Multiply",total,amount,200,1100),400,1100)
+        color=binary("Multiply",color,modulation,600,0)
     prop(color,unreal.MaterialProperty.MP_BASE_COLOR)
     prop(rough,unreal.MaterialProperty.MP_ROUGHNESS)
     prop(metal,unreal.MaterialProperty.MP_METALLIC)
@@ -103,3 +140,4 @@ def build_coastal():
 
 
 build_coastal()
+build_coastal(detail=True)

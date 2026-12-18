@@ -63,6 +63,9 @@ for module in selection["modules"]:
             tasks.append(task)
         if tasks:
             unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
+    elif kind == "production_texture":
+        from production_art import import_module
+        import_module(repo, selection, module["id"])
     elif kind == "data_table":
         runpy.run_path(str(repo / "tools/import_equipment_catalog.py"))["prepare_equipment_catalog"](repo)
     elif kind == "map":
