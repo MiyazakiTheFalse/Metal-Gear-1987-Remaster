@@ -6,7 +6,7 @@ The [fix log](../data/fix_log.csv) is the issue-level record; see [triage rules]
 
 Follow Doctrine 000 for acceptance tests, evidence and compatible saves and controls. Reserve done for a packaged playtest with all dependencies complete.
 
-Reviewed source baseline: PR #32 at `b27e4f3dcb083f5e2332280dbe7b76f5a48403dd` (CI 50137871975: success). Main remains at `551e98b2053661b0e36f7d2b8bfb175954ed1bc0`. Native build: not verified; native playthrough: not verified; packaged: not verified.
+Reviewed source baseline: PR #33 at `f631c017b05b260cd959dd81a17176ce33f5b9a2` (CI 50264287475: success). Main remains at `551e98b2053661b0e36f7d2b8bfb175954ed1bc0`. Native build: not verified; native playthrough: not verified; packaged: not verified.
 
 | ID | Priority | Work | Status | Dependencies |
 |---|---|---|---|---|
