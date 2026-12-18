@@ -42,6 +42,9 @@ for module in selection["modules"]:
         run("tools/build_field_material.py")
     elif kind == "mesh":
         run("unreal/MGRemaster/Python/import_greybox_assets.py")
+    elif kind == "production_mesh":
+        from production_meshes import import_module
+        import_module(repo, selection)
     elif kind == "audio":
         if audio_importer is None:
             audio_importer = runpy.run_path(str(repo / "tools/import_surveillance_audio.py"))["import_cues"]

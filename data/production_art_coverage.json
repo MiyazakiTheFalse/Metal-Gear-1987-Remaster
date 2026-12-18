@@ -29,7 +29,19 @@
     {
       "id": "shared-props",
       "status": "audit_required",
-      "next": "Audit runtime-used doors, crates, cover, consoles, pickups and fixtures; author original meshes/materials preserving bounds and authority."
+      "next": "Console body source candidate added separately; audit actual runtime-used doors, cover, cargo/crates and fixtures, author original visual meshes/materials preserving bounds and authority. Do not treat registered unused greybox mesh as replaced."
+    },
+    {
+      "id": "console-housing",
+      "status": "source_candidate",
+      "previous_binding": "Foundry::Console body: Black and Iron instanced /Engine/BasicShapes/Cube.Cube",
+      "preferred_binding": "/Game/Foundry/console_pedestal_v1 + console_head_v1; /Game/Foundry/M_ConsoleHousingV1; atomic valid bounds/material preference",
+      "runtime_scope": [
+        "MGFoundry::DressConsole: shared opening/exterior, bell house, prison station, annex, drainage, basement, kennel, desert, roof, specialist store and practice call sites inspected at parent revision"
+      ],
+      "invariants": "Original 50×50×124 and 53×53×65 cm, centred pivots; Z 0/+19 cm, existing gameplay parent, exact separate state bars/cap/markers/handwheel and fallback; no child collision/navigation. Local UVs, no new state.",
+      "native_evidence": "Pending UE5.9 import/shader, native captures, profile and fallback/state verification; Blender isolated shape review only.",
+      "next": "Native review all Used/bar variants and actual shared callers; test committed refresh, pickups, movement, interaction and practice isolation; audit actual door, cover and cargo consumers next."
     },
     {
       "id": "characters-outfits",

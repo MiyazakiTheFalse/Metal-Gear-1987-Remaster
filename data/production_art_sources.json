@@ -50,7 +50,7 @@
       "height": 1024,
       "color_type": 2,
       "role": "Original neutral rolled mild steel albedo with subtle fine scuffs and mottling, even diffuse light; technically resampled from 1254 to 1024 for mips.",
-      "usage": "M_SteelDetailV1 static profiled Iron finish only; no gameplay material authority",
+      "usage": "M_SteelDetailV1 static profiled Iron; M_ConsoleHousingV1 local-UV shell only; no gameplay material authority",
       "sampling": "mirror",
       "sha256": "6a5dd0483542f53304b54b596ced520796d686fd3a3098b475b9e400f68cf118"
     }

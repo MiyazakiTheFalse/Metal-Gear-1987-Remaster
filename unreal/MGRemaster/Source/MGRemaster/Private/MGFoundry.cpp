@@ -331,10 +331,48 @@ void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow,float HeadYaw)
     }
 }
 
+// Two source-authored, centred housings are preferred as a pair. The
+// parent remains the original interaction / collision / trace authority.
+static bool ValidConsoleHousing(UStaticMesh* Asset,FVector Extent)
+{
+    if(!Asset||Asset->GetStaticMaterials().Num()!=1)return false;
+    const auto Bounds=Asset->GetBounds();
+    return Bounds.Origin.Equals(FVector::ZeroVector,.25) && Bounds.BoxExtent.Equals(Extent,.25);
+}
+static void AddConsoleHousing(FBatch& Batch,UStaticMesh* Asset,UMaterialInterface* Base,
+                              Foundry::Finish Finish,double Z,float Roughness,float Metallic)
+{
+    auto* Part=NewObject<UStaticMeshComponent>(Batch.Parent->GetOwner());
+    Batch.Attach(Part);
+    Part->SetRelativeLocation(FVector(0,0,Z)/Batch.Parent->GetComponentScale());
+    Part->SetStaticMesh(Asset);
+    Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Part->SetCanEverAffectNavigation(false);
+    Part->SetCastShadow(true);
+    auto* Mat=UMaterialInstanceDynamic::Create(Base,Part);
+    Mat->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Finish])));
+    Mat->SetScalarParameterValue(TEXT("Roughness"),Roughness);
+    Mat->SetScalarParameterValue(TEXT("Metallic"),Metallic);
+    Part->SetMaterial(0,Mat);
+    Part->RegisterComponent();
+}
+
 void DressConsole(UStaticMeshComponent* Mesh,int Bars,bool Used)
 {
+    if(!Mesh)return;
     FBatch Batch(Mesh);
-    // Console takes its template argument by value. Keep the filled instance list.
+    auto* Pedestal=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Foundry/console_pedestal_v1.console_pedestal_v1"));
+    auto* Head=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Foundry/console_head_v1.console_head_v1"));
+    auto* Finish=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConsoleHousingV1.M_ConsoleHousingV1"));
+    if(Finish&&ValidConsoleHousing(Pedestal,FVector(25,25,62))&&ValidConsoleHousing(Head,FVector(26.5,26.5,32.5)))
+    {
+        Foundry::ConsoleIndicators(Batch,Bars,Used);
+        if(!Batch.Build())return;
+        AddConsoleHousing(Batch,Pedestal,Finish,Foundry::Black,0,.66f,.24f);
+        AddConsoleHousing(Batch,Head,Finish,Foundry::Iron,19,.55f,.42f);
+        return;
+    }
+    // Missing or invalid mesh/material: reproduce the former body and cues.
     Foundry::Console<FBatch&>(Batch,Bars,Used);
     Batch.Build();
 }

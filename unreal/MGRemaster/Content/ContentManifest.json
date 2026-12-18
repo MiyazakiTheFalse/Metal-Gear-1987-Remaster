@@ -577,6 +577,24 @@
       "type": "MaterialInterface",
       "extension": ".uasset",
       "module": "surface"
+    },
+    {
+      "package": "/Game/Foundry/console_head_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/console_pedestal_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/M_ConsoleHousingV1",
+      "type": "MaterialInterface",
+      "extension": ".uasset",
+      "module": "surface"
     }
   ],
   "optional": {
@@ -661,6 +679,14 @@
       "purpose": "Versioned original neutral concrete and rolled steel albedo; source replacement candidates"
     },
     {
+      "id": "production_mesh",
+      "kind": "production_mesh",
+      "depends": [
+        "surface"
+      ],
+      "purpose": "Original dimension- and pivot-checked visual-only console housing meshes; preserve previous cue/state geometry."
+    },
+    {
       "id": "test_map",
       "kind": "map",
       "depends": [
@@ -674,7 +700,8 @@
         "machinegun_kid_audio",
         "equipment_catalog",
         "title_art",
-        "title_production_art"
+        "title_production_art",
+        "production_mesh"
       ],
       "purpose": "Native launch shell for existing runtime-built world; complete dependency closure."
     }

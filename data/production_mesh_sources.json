@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "provenance": "Original deterministic authored industrial prop geometry; no third-party assets, copied game meshes, or branding. Source checked, native acceptance pending.",
+  "assets": [
+    {
+      "id": "console_head_v1",
+      "package": "/Game/Foundry/console_head_v1",
+      "module": "production_mesh",
+      "sha256": "b98a0ff9421bb0fc4d29d7b4a55c4b757998e4c3923f0d7fa033abf3f8bf3e33",
+      "geometry": {
+        "min": [
+          -26.5,
+          -26.5,
+          -32.5
+        ],
+        "max": [
+          26.5,
+          26.5,
+          32.5
+        ],
+        "triangles": 700
+      }
+    },
+    {
+      "id": "console_pedestal_v1",
+      "package": "/Game/Foundry/console_pedestal_v1",
+      "module": "production_mesh",
+      "sha256": "b2abf0f3d0929e212c49aaab21773d52d888eaafffdc142a12d422aaf525a67b",
+      "geometry": {
+        "min": [
+          -25.0,
+          -25.0,
+          -62.0
+        ],
+        "max": [
+          25.0,
+          25.0,
+          62.0
+        ],
+        "triangles": 700
+      }
+    }
+  ]
+}
