@@ -21,8 +21,11 @@ constexpr unsigned Rescue(unsigned s,unsigned i){return Has(s,Victory)&&i<2?s|un
 enum class Phase{Covered,North,South};
 enum class Contact{Other,Opponent,Hostage};
 enum class Outcome{Ignore,Protected,Credit,Finish,Failed};
+// Authored fictional encounter pressure, independent of protected-contact outcomes.
+inline constexpr double ExposedSeconds=3.,WarningSeconds=1.25;
+inline constexpr float PressureDamage=10.f;
 struct Trial{
-    bool Active=false,Failed=false;
+    bool Active=false,Failed=false,PressureUsed=false;
     unsigned Credits=0,NextSide=1;
     Phase At=Phase::Covered;
     double Left=2.;
@@ -32,8 +35,15 @@ struct Trial{
         if(!Active||!std::isfinite(dt)||dt<=0.)return;
         Left-=std::min(dt,.1);
         if(Left>1.e-8)return;
-        if(At==Phase::Covered){At=NextSide==1?Phase::North:Phase::South;Left=3.;NextSide=3-NextSide;}
+        if(At==Phase::Covered){At=NextSide==1?Phase::North:Phase::South;Left=ExposedSeconds;PressureUsed=false;NextSide=3-NextSide;}
         else{At=Phase::Covered;Left=2.;}
+    }
+    bool PressureDue()const{return Active&&At!=Phase::Covered&&!PressureUsed&&Left<=ExposedSeconds-WarningSeconds+1.e-8;}
+    // Consume once whether the player is in cover or visible. Never delay a
+    // missed pulse until the player emerges; no protected-contact side effect.
+    bool ConsumePressure(bool local,bool visible){
+        if(!local||!PressureDue())return false;
+        PressureUsed=true;return visible;
     }
     unsigned Position()const{return At==Phase::Covered?0:At==Phase::North?1:2;}
     Outcome Hit(Contact c,bool local,bool clear)const{
