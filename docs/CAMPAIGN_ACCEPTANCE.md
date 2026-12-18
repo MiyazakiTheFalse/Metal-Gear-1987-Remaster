@@ -63,3 +63,5 @@ Source CI for PR #27 passed (50130321638). Use the current integrated head, not 
 Title depth candidate: native-test full and missing-layer assets, alpha/overscan at target aspects, motion-off, menu/briefing/Continue latency, controller, and frame-time/texture memory on the actual integrated revision. No formal art or UX pass closure.
 
 FIX-021 authored detention response: native-test warning and one LOS-checked pressure pulse per exposure, cover and recovery timing, early clean contact, no opponent collateral, retreat/retry, both releases and separate Card 8 pickup; verify source fidelity and character performance independently. Source-only pressure regression does not close formal s15 review.
+
+PR #32 source gate passed (50137871975), following corrected PR #31 (50137273667). Native acceptance remains outstanding; use the latest integrated revision for the diagnostic.
