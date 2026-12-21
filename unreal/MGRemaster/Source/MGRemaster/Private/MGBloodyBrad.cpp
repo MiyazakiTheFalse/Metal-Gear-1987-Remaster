@@ -31,7 +31,7 @@ void AMGGrayFoxMission::CreateBradArena(){
     Sign(FVector(48600,820,Z+140),TEXT("SPECIALIST STORE"));
     for(unsigned I=0;I<2;++I){
         const auto P=Brad::Unit[I];const auto R=Brad::Lane[I];
-        auto* A=SpawnBlock(TEXT("B2Machine"),FVector(P.X,P.Y,Z+20),FVector(1,1,2.4),true);
+        auto* A=SpawnBlock(TEXT("SecurityUnit"),FVector(P.X,P.Y,Z+20),FVector(1,1,2.4),true);
         BradUnits.Add(A);
         BradPads.Add(SpawnBlock(TEXT("ThermalSector"),FVector(R.X,R.Y,Z-97),FVector(R.W*.01,R.D*.01,.04),false));
         BradLabels.Add(Sign(FVector(R.X-R.W/2-30,R.Y,Z+115),I==0?TEXT("N / STANDBY"):TEXT("S / STANDBY")));
@@ -58,7 +58,7 @@ bool AMGGrayFoxMission::BradVisible(const AMGPlayerCharacter* Player,unsigned Un
         Player->GetActorLocation()+FVector(0,0,40),ECC_Visibility,Q)||Hit.GetActor()==Player;
 }
 FString AMGGrayFoxMission::BradStatus()const{
-    if(Brad::Done(BradProgress))return UsesAuthoredLateCards()?TEXT("PAIR CLEAR / ISSUE 07 EAST"):TEXT("PAIR COMPLETE / NO CAMPAIGN AWARD");
+    if(Brad::Done(BradProgress))return UsesAuthoredLateCards()?LateAccessHint(7):FString(TEXT("PAIR COMPLETE / NO CAMPAIGN AWARD"));
     if(!BradCycle.Active)return TEXT("STANDBY");
     const TCHAR* Lead=BradCycle.Lead==0?TEXT("N"):TEXT("S");
     const TCHAR* Target=BradCycle.Target(BradProgress)==0?TEXT("N"):TEXT("S");
@@ -79,7 +79,8 @@ void AMGGrayFoxMission::RefreshBrad(){
         if(BradUnits.IsValidIndex(I)&&IsValid(BradUnits[I])){
             auto* A=BradUnits[I];
             A->SetActorHiddenInGame(!Active);A->SetActorEnableCollision(Active);
-            A->SetActorRotation(FRotator(Exposed?-12.f:0.f,180.f,0.f));
+            A->SetActorRotation(FRotator(0.f,180.f,0.f));
+            MGFoundry::SetUnitPanel(A->GetStaticMeshComponent(),Exposed);
         }
         if(BradLabels.IsValidIndex(I)&&IsValid(BradLabels[I])){
             const TCHAR* Label=!Alive?TEXT("DISABLED"):!Active?TEXT("STANDBY"):Exposed?TEXT("PANEL OPEN"):
@@ -116,6 +117,9 @@ bool AMGGrayFoxMission::InteractBrad(AMGPlayerCharacter* Player,bool Reserve){
         if(Result==InventoryRules::AwardResult::Committed){RefreshSpecialistStore();Player->NotifyFeedback(TEXT("SPECIALIST STORE / READY"),TEXT("select"));}
         else Player->NotifyFeedback(TEXT("SPECIALIST STORE / FULL OR SAVE FAILED / RETRY"),TEXT("denied"));
         return true;
+    }
+    if(Brad::Done(BradProgress)&&CanReach(Player,BradConsole,175.f)){
+        Player->NotifyFeedback(BradStatus(),TEXT("select"));return true;
     }
     if(!BradReady()||!CanReach(Player,BradConsole,175.f)||!bLauncherOwned||E->GetLauncherRounds()<=0||!BradCycle.Begin(BradProgress,true)){
         Player->NotifyFeedback(TEXT("BRAD / CHECK SPECIALIST STORE OR TRIAL COMPLETE"),TEXT("denied"));return true;

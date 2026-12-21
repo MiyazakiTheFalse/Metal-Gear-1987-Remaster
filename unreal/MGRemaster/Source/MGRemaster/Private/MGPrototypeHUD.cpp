@@ -8,6 +8,7 @@
 #include "MGGuardDog.h"
 #include "MGShotmaker.h"
 #include "MGSecurityCamera.h"
+#include "MGCameraPresentation.h"
 #include "MGAnnexRules.h"
 #include "MGOpeningRules.h"
 #include "MGExteriorRules.h"
@@ -156,8 +157,8 @@ void AMGPrototypeHUD::DrawHUD()
             bTitleTexturesChecked=true;
             TitleHero=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_hero.outer_heaven_hero"));
             TitleWordmark=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/intrude_wordmark.intrude_wordmark"));
-            TitleDepthFar=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_depth_far.outer_heaven_depth_far"));
-            TitleDepthNear=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_depth_near.outer_heaven_depth_near"));
+            TitleDepthFar=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/coast_far_v1.coast_far_v1")); TitleDepthNear=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/coast_near_v1.coast_near_v1"));
+            if(!TitleDepthFar||!TitleDepthNear){ TitleDepthFar=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_depth_far.outer_heaven_depth_far")); TitleDepthNear=LoadObject<UTexture2D>(nullptr,TEXT("/Game/Title/outer_heaven_depth_near.outer_heaven_depth_near")); }
         }
         const bool Reduced=Player->GetPreferences().ReducedPresentationMotion;
         const auto Frame=VisualPresentation::Sample(GetWorld()?GetWorld()->GetRealTimeSeconds():0.,Reduced);
@@ -631,8 +632,13 @@ void AMGPrototypeHUD::DrawHUD()
             if(It->IsDisabled())continue;
             const FVector D=It->Direction().GetSafeNormal2D();
             for(int Side:{-1,1}){
-                const FVector End=P+D.RotateAngleAxis(Side*Surveillance::HalfCone,FVector::UpVector)*Surveillance::Range;
-                for(int S=1;S<=6;++S)MarkPoint(FMath::Lerp(P,End,S/6.f),Tint,1.6f);
+                const FVector Ray=D.RotateAngleAxis(Side*Surveillance::HalfCone,FVector::UpVector);
+                const double Reach=Surveillance::FieldReach(Surveillance::Cameras[It->Index()],Ray.X,Ray.Y,Progress);
+                for(int S=1;S<=6;++S){
+                    const double Distance=S*(Surveillance::Range/6.);
+                    if(Distance>Reach)break;
+                    MarkPoint(P+Ray*Distance,Tint,1.6f);
+                }
             }
         }
         MarkPoint(Player->GetActorLocation(), HudGreen, 7.f);
@@ -793,7 +799,7 @@ void AMGPrototypeHUD::DrawHUD()
         if(Brad::Local(Here.X,Here.Y,Here.Z)&&Mission->IsBradActive()){
             const float X=Width*.27f,Y=Height*.035f;
             DrawRect(HudPanel,X,Y,Width*.46f,68.f*UiScale);
-            DrawText(TEXT("BLOODY BRAD / OPTIONAL PAIR"),HudAmber,X+8*UiScale,Y+5*UiScale,nullptr,.8f*UiScale,false);
+            DrawText(Mission->IsFinalCampaignArea()?TEXT("BLOODY BRAD / ACCESS 07"):TEXT("BLOODY BRAD / OPTIONAL PAIR"),HudAmber,X+8*UiScale,Y+5*UiScale,nullptr,.8f*UiScale,false);
             const unsigned S=Mission->GetBradProgress();
             DrawText(FString::Printf(TEXT("N %u/2     S %u/2"),Brad::Credits(S,0),Brad::Credits(S,1)),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.76f*UiScale,false);
             DrawText(Mission->BradStatus(),FLinearColor::White,X+8*UiScale,Y+42*UiScale,nullptr,.72f*UiScale,false);
@@ -821,13 +827,13 @@ void AMGPrototypeHUD::DrawHUD()
         if(Duck::Local(Here.X,Here.Y,Here.Z)){
             const float X=Width*.26f,Y=Height*.035f;
             DrawRect(HudPanel,X,Y,Width*.48f,44.f*UiScale);
-            DrawText(TEXT("COWARD DUCK / OPTIONAL RESCUE TRIAL"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.76f*UiScale,false);
+            DrawText(Mission->IsFinalCampaignArea()?TEXT("COWARD DUCK / ACCESS 08"):TEXT("COWARD DUCK / OPTIONAL RESCUE TRIAL"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.76f*UiScale,false);
             DrawText(Mission->DuckStatus(),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.72f*UiScale,false);
         }
         if(TX55::Local(Here.X,Here.Y,Here.Z)){
             const float X=Width*.25f,Y=Height*.035f;
             DrawRect(HudPanel,X,Y,Width*.50f,44.f*UiScale);
-            DrawText(TEXT("TX-55 / OBSERVATION ONLY"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.8f*UiScale,false);
+            DrawText(Mission->IsFinalCampaignArea()?TEXT("TX-55 / DEVELOPMENT GALLERY"):TEXT("TX-55 / OBSERVATION ONLY"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.8f*UiScale,false);
             DrawText(Mission->TX55Status(),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.72f*UiScale,false);
         }
         if(EscapeRehearsal::Local(Here.X,Here.Y,Here.Z)&&Mission->IsFinalCampaignArea()){

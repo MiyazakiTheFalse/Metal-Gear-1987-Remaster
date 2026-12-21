@@ -317,7 +317,7 @@ FString AMGGrayFoxMission::DrainagePrompt(B2Drain::Use Action)const{
     case Use::WaterGear:return TEXT("E / X   Recover diving air kit");
     case Use::WaterRefuge:return TEXT("E / X   Save at dry air refuge");
     case Use::WaterExit:return TEXT("E / X   Save at dry exit vestibule");
-    case Use::DuckStart:return Duck::Has(DuckProgress,Duck::Victory)?TEXT("TRIAL COMPLETE / RELEASE CONTACTS"):DuckTrial.Active?TEXT("TRIAL ACTIVE"):(UsesAuthoredLateCards()?TEXT("E / X   Start detention rescue"):TEXT("E / X   Start optional rescue trial"));
+    case Use::DuckStart:return Duck::Has(DuckProgress,Duck::Victory)?(UsesAuthoredLateCards()?LateAccessHint(8):DuckStatus()):DuckTrial.Active?TEXT("TRIAL ACTIVE"):(UsesAuthoredLateCards()?TEXT("E / X   Start detention rescue"):TEXT("E / X   Start optional rescue trial"));
     case Use::DuckReserve:return TEXT("E / X   Refill handgun reserve");
     case Use::DuckRescueA:case Use::DuckRescueB:return TEXT("E / X   Release protected contact");
     case Use::TxDisable:return bTX55Disabled?TEXT("TX-55 / OFFLINE / RECORDED"):SurveyBriefingState()==LateContact::Briefing::Ready?TEXT("E / X   Confirm TX-55 objective"):SurveyBriefingHint();
@@ -328,7 +328,7 @@ FString AMGGrayFoxMission::DrainagePrompt(B2Drain::Use Action)const{
     case Use::EscapeNorth:case Use::EscapeSouth:return TEXT("E / X   Confirm route marker");
     case Use::EscapeFinish:return UsesAuthoredLateCards()?TEXT("E / X   Confirm extraction"):TEXT("E / X   Finish optional rehearsal");
     case Use::BradReserve:return bLauncherOwned?TEXT("E / X   Refill specialist stock"):TEXT("E / X   Recover specialist launcher");
-    case Use::BradTrial:return Brad::Done(BradProgress)?TEXT("BRAD TRIAL / COMPLETE"):BradCycle.Active?TEXT("BRAD TRIAL / ACTIVE"):(UsesAuthoredLateCards()?TEXT("E / X   Engage paired security"):TEXT("E / X   Optional paired trial"));
+    case Use::BradTrial:return Brad::Done(BradProgress)?BradStatus():BradCycle.Active?TEXT("BRAD TRIAL / ACTIVE"):(UsesAuthoredLateCards()?TEXT("E / X   Engage paired security"):TEXT("E / X   Optional paired trial"));
     case Use::FireTrial:return IsValid(FireTrooperActor)&&FireTrooperActor->IsDefeated()?TEXT("FIRE TROOPER / COMPLETE / RECORDED"):IsValid(FireTrooperActor)&&FireTrooperActor->IsEngaged()?TEXT("FIRE TRIAL / ACTIVE"):TEXT("E / X   Optional Fire Trooper trial (uses ammo)");
     case Use::Locked:return TEXT("CARD 05 / ISSUE STORE ON ROOF");
     default:return FString();

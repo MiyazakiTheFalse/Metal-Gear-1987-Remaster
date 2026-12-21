@@ -9,6 +9,24 @@
 3. **Remake-only invention:** new documents, plausible architecture, minor side stories, optional conversations and extra stealth routes must be labelled proposals. Never present invention as already established canon.
 4. **Player-facing spoiler discipline:** late-series revelations can be hinted at subtly in production design; preserve the original game's perspective for first-time players. A post-game contextual epilogue is preferable to front-loading the twist.
 
+## Who is Big Boss in 1995?
+
+Production decision, 21 December 2026. Keep the 1995 perspective separate from the later explanation. See [CHAR-002 and CHAR-003](../data/reference_ledger.json).
+
+| Role | What the sources support | Direction for this project |
+|---|---|---|
+| FOXHOUND radio | Konami identifies Big Boss as Snake’s commander and radio adviser. The later chronology places the original Big Boss, Naked Snake, in command of FOXHOUND. | Attribute the HQ role to the original commander in production. Keep “Big Boss” on the transceiver. The sources do not identify the body behind every transmission or establish a handover. |
+| Outer Heaven | The original commander establishes the military nation. The later Master Book identifies Venom Snake as the man leading the fortress in the Big Boss identity. | Keep strategic ownership and field leadership distinct. A direction issued on the radio cannot establish who is physically in the room. |
+| Confrontation | Solid Snake kills Venom Snake in the 1995 uprising. Snake understands that he has faced Big Boss. | Internally distinguish the physical opponent. Use the familiar name in the room, HUD and dialogue. No double reveal, caller swap, extra frequency or post-credit speaker assignment is implied. |
+
+Evidence reviewed for this distinction
+
+- [Konami character guide](https://www.konami.com/mg/archive/mg/chara.html) and [the N313 briefing retrospective](https://www.konami.com/mg/archive/mg25th/truth/mg.html) establish the commander and radio role.
+- [Episode 46 chronology, 1995 entry transcribed in the references](https://en.wikipedia.org/wiki/Big_Boss_(Metal_Gear)#References) and the [Master Book transcription at 01:29, 04:16 and 05:15](https://www.youtube.com/watch?v=bYMWWKA_W9M) explain the two roles. These are third-party transcriptions of later material. [Konami describes the Master Books](https://www.konami.com/games/us/en/products/mgsmc/) as story and character references.
+- A [March 2012 account of Kojima’s Washington Q&A](https://www.metalgearinformer.com/kojima-on-metal-gear-remake-id-have-to-rewrite-it-and-i-dont-feel-like-doing-that/) records that revisiting the MSX games would require substantial rewriting. It predates the published MGSV ending and gives no instructions about individual radio calls.
+
+For the supplied edition, verify SF-06 calls 210 and 211 separately, SF-09 call 212 against the prisoner event, and SF-11 call 264 against the confrontation and exit. These are static row references. Only playback can establish timing and wording. Do not treat a row number, a frequency change or character knowledge as proof of a new speaker.
+
 ## Opportunities, confidence and boundaries
 
 | Continuity detail | Established by later games | Enhancement to consider | Boundary |
@@ -49,7 +67,6 @@ For every lore addition, enter it in a story change log with fields:
 - Official Konami MGS3 backstory: https://eu-support.konami.com/hc/en-gb/articles/9731056113303-Backstory-What-is-the-story-of-Metal-Gear-Solid-3-Snake-Eater
 - Official Konami Peace Walker backstory: https://eu-support.konami.com/hc/en-gb/articles/9769470038039-Backstory-What-is-the-story-of-Metal-Gear-Solid-Peace-Walker
 - Official Konami MGSV site: https://www.konami.com/games/eu/en/products/mgs5tpp/
-- Secondary summary of the Venom Snake retcon (check against the ending of MGSV before scene writing): https://metalgear.fandom.com/wiki/Venom_Snake
 - Official Konami MGS4 context: https://www.konami.com/games/eu/en/products/mgs4/
 
 **Narrative doctrine:** add depth and dramatic foreshadowing; do not retcon the player's objective or replace the original game's central mystery.

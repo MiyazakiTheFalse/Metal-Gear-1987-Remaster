@@ -39,6 +39,12 @@
       "module": "surveillance_audio"
     },
     {
+      "package": "/Game/Feedback/camera_servo",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "surveillance_audio"
+    },
+    {
       "package": "/Game/Feedback/boss_aim",
       "type": "SoundWave",
       "extension": ".uasset",
@@ -541,6 +547,102 @@
       "type": "Texture2D",
       "extension": ".uasset",
       "module": "title_art"
+    },
+    {
+      "package": "/Game/Title/coast_far_v1",
+      "type": "Texture2D",
+      "extension": ".uasset",
+      "module": "title_production_art"
+    },
+    {
+      "package": "/Game/Title/coast_near_v1",
+      "type": "Texture2D",
+      "extension": ".uasset",
+      "module": "title_production_art"
+    },
+    {
+      "package": "/Game/Foundry/concrete_albedo_v1",
+      "type": "Texture2D",
+      "extension": ".uasset",
+      "module": "physical_surface_art"
+    },
+    {
+      "package": "/Game/Foundry/M_ConcreteDetailV1",
+      "type": "MaterialInterface",
+      "extension": ".uasset",
+      "module": "surface"
+    },
+    {
+      "package": "/Game/Foundry/steel_albedo_v1",
+      "type": "Texture2D",
+      "extension": ".uasset",
+      "module": "physical_surface_art"
+    },
+    {
+      "package": "/Game/Foundry/M_SteelDetailV1",
+      "type": "MaterialInterface",
+      "extension": ".uasset",
+      "module": "surface"
+    },
+    {
+      "package": "/Game/Foundry/console_head_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/console_pedestal_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/M_ConsoleHousingV1",
+      "type": "MaterialInterface",
+      "extension": ".uasset",
+      "module": "surface"
+    },
+    {
+      "package": "/Game/Foundry/shutter_fold_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/cover_baffle_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/freight_case_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/lamp_tray_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/camera_mount_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/camera_hood_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/camera_optic_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
     }
   ],
   "optional": {
@@ -553,7 +655,9 @@
     {
       "id": "surface",
       "kind": "material",
-      "depends": [],
+      "depends": [
+        "physical_surface_art"
+      ],
       "purpose": "Shared procedural environment surface; preserve existing artist material."
     },
     {
@@ -611,6 +715,26 @@
       "purpose": "Original title illustration and custom lettering; preserve artist replacements."
     },
     {
+      "id": "title_production_art",
+      "kind": "production_texture",
+      "depends": [],
+      "purpose": "Versioned original cinematic coastal source plates; preferred together, preserve prototype fallback"
+    },
+    {
+      "id": "physical_surface_art",
+      "kind": "production_texture",
+      "depends": [],
+      "purpose": "Versioned original neutral concrete and rolled steel albedo; source replacement candidates"
+    },
+    {
+      "id": "production_mesh",
+      "kind": "production_mesh",
+      "depends": [
+        "surface"
+      ],
+      "purpose": "Original dimension- and pivot-checked visual bodies for consoles, shutters, low cover, cargo and luminaires. Preserve separate cues and collision."
+    },
+    {
       "id": "test_map",
       "kind": "map",
       "depends": [
@@ -623,7 +747,9 @@
         "shoot_gunner_audio",
         "machinegun_kid_audio",
         "equipment_catalog",
-        "title_art"
+        "title_art",
+        "title_production_art",
+        "production_mesh"
       ],
       "purpose": "Native launch shell for existing runtime-built world; complete dependency closure."
     }

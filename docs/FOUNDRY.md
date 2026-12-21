@@ -14,6 +14,12 @@ The portable GLB contains an 18-joint rig, a 1.2-second walk and a 3.6-second br
 
 Blender 4.3 re-imported the model and both actions. The left ankle stayed within 1 mm of its expected height and floor position over the planted half-cycle after compensating for travel. The Khronos glTF validator reported zero errors, warnings, info messages or hints. These checks do not establish foot contact on slopes, full-body collision clearance or Unreal animation compatibility.
 
+## Playable field outfit
+
+![Sprint, crouch, confiscated walk and aimed strafe with four current procedural outfits](art/field-outfits-v1.jpg)
+
+The [player movement study](SOLID_SNAKE_PERFORMANCE.md#fix-051-source-evidence) evaluates the runtime joint transforms on the original procedural meshes. Blender supplies the inspection lights and level reference floor. Check the same stances in the editor and packaged build. The original static geometry counts below describe the older comparison models.
+
 ## What the Unreal source uses
 
 The Unreal code still uses procedural sections attached to the existing collision proxies. The GLB is a review asset. The runtime has breathing, speed-dependent lean and a 1.35-second head and chest response to rescue. It does not play the GLB walk or have a full skeletal animation system. A restored rescue selects the final pose immediately. Panel removal, collisions, checkpoints and control remain with the gameplay actors.
@@ -54,7 +60,7 @@ python tools/validate_area_contracts.py
 python tools/export_field_rig.py
 blender -b --python-exit-code 1 -P tools/check_field_rig.py
 blender -b --python-exit-code 1 -P tools/render_stride.py
-for pose in pair seized equipped detail
+for pose in pair seized equipped detail field
 do
     POSE=$pose blender -b --python-exit-code 1 -P tools/foundry_preview.py
 done

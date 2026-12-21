@@ -28,23 +28,33 @@ inline float Sweep(float t,float phase){
     return Arc*(1.f-4.f*std::abs(u-.5f));
 }
 struct State{
-    float Suspicion=0,Disabled=0,Lost=0;
+    float Suspicion=0,Lost=0;
+    double Disabled=0;
+    bool Watching=false;
     bool Confirmed=false;
     unsigned Threat()const{
         if(Confirmed)return Lost<1.f?3u:Lost<5.f?2u:1u;
         return Suspicion>=Warn?1u:0u;
     }
-    bool Jam(float time){if(!std::isfinite(time)||time<=0||Disabled>=time)return false;Disabled=time;return true;}
+    bool Jam(float time){
+        if(!std::isfinite(time)||time<=0||Disabled>=time)return false;
+        Disabled=time;
+        Watching=false;
+        return true;
+    }
     bool Step(float dt,bool visible,bool transmitter=false,float scanFactor=1.f){
         if(!std::isfinite(dt)||dt<=0)return false;
+        // Interference follows elapsed game time even across a frame hitch,
+        // while a missed frame can never supply a whole second of evidence.
+        const bool blocked=Disabled>0.;
+        Disabled=std::max(0.,Disabled-dt);
+        Watching=visible&&!blocked;
         dt=std::min(dt,.1f);
-        Disabled=std::max(0.f,Disabled-dt);
-        visible=visible&&Disabled<=0;
-        Suspicion=std::clamp(Suspicion+dt*(visible?(transmitter?1.125f:.9f)*ScanFactor(scanFactor,false):-.9f),0.f,1.f);
+        Suspicion=std::clamp(Suspicion+dt*(Watching?(transmitter?1.125f:.9f)*ScanFactor(scanFactor,false):-.9f),0.f,1.f);
         const bool raised=!Confirmed&&Suspicion>=Confirm;
         if(raised)Confirmed=true;
         if(Confirmed){
-            if(visible)Lost=0;
+            if(Watching)Lost=0;
             else Lost+=dt;
             if(Lost>=10.f){Confirmed=false;Lost=0;Suspicion=0;}
         }

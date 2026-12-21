@@ -3,6 +3,7 @@
 #include "MGTX55SurveyRules.h"
 #include "BellHouseArt.h"
 #include "B2DrainageArt.h"
+#include "EncounterArt.h"
 #include "ExteriorArt.h"
 #include "CoastalLookdev.h"
 #include "B1Lookdev.h"
@@ -11,6 +12,7 @@
 #include "FreightGait.h"
 #include "TideworksArt.h"
 #include "FoundrySurface.h"
+#include "FoundryFieldPose.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/PackageName.h"
 #include "ProceduralMeshComponent.h"
@@ -27,6 +29,13 @@ static FColor RGB(unsigned C)
     return FColor((C>>16)&255,(C>>8)&255,C&255);
 }
 
+bool ValidHousing(UStaticMesh* Asset,FVector Extent)
+{
+    if(!Asset||Asset->GetStaticMaterials().Num()!=1)return false;
+    const auto Bounds=Asset->GetBounds();
+    return Bounds.Origin.Equals(FVector::ZeroVector,.25) && Bounds.BoxExtent.Equals(Extent,.25);
+}
+
 // Each group belongs to the gameplay actor. Destroying a panel removes its
 // details too. The original mesh remains the only collision/trace target.
 struct FBatch
@@ -34,7 +43,11 @@ struct FBatch
     UStaticMeshComponent* Parent;
     UStaticMesh* Cube;
     TArray<FTransform> Parts[Foundry::Count];
+    TArray<Industrial::Body> Bodies[Industrial::Count];
+    void operator()(const Industrial::Body& Body){ Bodies[Body.Role].Add(Body); }
     bool bCoastalLookdev=false,bB1Lookdev=false;
+    // World-anchored steel detail is opt-in for stationary environment batches.
+    bool bStaticSteelDetail=false;
     FirstActLookdev::Sector Sector=FirstActLookdev::Sector::None;
 
     explicit FBatch(UStaticMeshComponent* InParent)
@@ -54,12 +67,65 @@ struct FBatch
         Parent->GetOwner()->AddInstanceComponent(Component);
     }
 
+    void BuildBodies(const FVector& Offset)
+    {
+        static const TCHAR* const Paths[]={
+            TEXT("/Game/Foundry/shutter_fold_v1.shutter_fold_v1"),
+            TEXT("/Game/Foundry/cover_baffle_v1.cover_baffle_v1"),
+            TEXT("/Game/Foundry/freight_case_v1.freight_case_v1"),
+            TEXT("/Game/Foundry/lamp_tray_v1.lamp_tray_v1")
+        };
+        static_assert(UE_ARRAY_COUNT(Paths)==Industrial::Count);
+        UMaterialInterface* Skin=nullptr;
+        bool bTriedSkin=false;
+        for(int32 I=0;I<Industrial::Count;++I)
+        {
+            if(Bodies[I].IsEmpty())continue;
+            if(!bTriedSkin){
+                Skin=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConsoleHousingV1.M_ConsoleHousingV1"));
+                bTriedSkin=true;
+            }
+            const auto& Spec=Industrial::Models[I];
+            auto* Asset=Skin?LoadObject<UStaticMesh>(nullptr,Paths[I]):nullptr;
+            if(!ValidHousing(Asset,FVector(Spec.W,Spec.D,Spec.H)*.5)){
+                // Queue the original body in its original finish group before
+                // the stationary steel / ordinary material decision below.
+                for(const auto& Body:Bodies[I])Body.Fallback(*this);
+                continue;
+            }
+            TArray<FTransform> Instances;
+            Instances.Reserve(Bodies[I].Num());
+            for(const auto& Body:Bodies[I]){
+                const auto Fit=Body.Fit();
+                Instances.Emplace(FRotator(0,Fit.Yaw,0),FVector(Body.X,Body.Y,Body.Z),
+                                  FVector(Fit.XScale,Fit.YScale,Fit.ZScale));
+            }
+            auto* Group=NewObject<UInstancedStaticMeshComponent>(Parent->GetOwner());
+            Attach(Group);
+            Group->SetRelativeLocation(Offset / Parent->GetComponentScale());
+            Group->SetStaticMesh(Asset);
+            Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Group->SetCanEverAffectNavigation(false);
+            auto* Material=UMaterialInstanceDynamic::Create(Skin,Group);
+            const auto Profile=B1Lookdev::Material(Spec.Tint);
+            Material->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Spec.Tint])));
+            Material->SetScalarParameterValue(TEXT("Roughness"),Profile.Roughness);
+            Material->SetScalarParameterValue(TEXT("Metallic"),Profile.Metallic);
+            Group->SetMaterial(0,Material);
+            Group->AddInstances(Instances,false,false,false);
+            Group->RegisterComponent();
+        }
+    }
+
     bool Build(FVector Offset=FVector::ZeroVector)
     {
         if (!Cube || !Cube->GetMaterial(0)) return false;
+        BuildBodies(Offset);
         UMaterialInterface* Coastal=nullptr;
         if(bCoastalLookdev||bB1Lookdev||Sector!=FirstActLookdev::Sector::None)
             Coastal=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
+        UMaterialInterface* Concrete=Parts[Foundry::Stone].IsEmpty()?nullptr:LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConcreteDetailV1.M_ConcreteDetailV1"));
+        UMaterialInterface* Steel=bStaticSteelDetail&&Coastal&&!Parts[Foundry::Iron].IsEmpty()?LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_SteelDetailV1.M_SteelDetailV1")):nullptr;
         for (int32 I=0; I<Foundry::Count; ++I)
         {
             if (Parts[I].IsEmpty()) continue;
@@ -70,13 +136,15 @@ struct FBatch
             Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             Group->SetCanEverAffectNavigation(false);
             Group->SetCastShadow(I!=Foundry::Lamp&&I!=Foundry::Water);
-            auto* Material=UMaterialInstanceDynamic::Create(Coastal?Coastal:Cube->GetMaterial(0),Group);
+            const bool bConcrete=I==Foundry::Stone&&Concrete;
+            const bool bSteel=I==Foundry::Iron&&Steel;
+            auto* Material=UMaterialInstanceDynamic::Create(bConcrete?Concrete:bSteel?Steel:Coastal?Coastal:Cube->GetMaterial(0),Group);
             const FLinearColor Tint=FLinearColor::FromSRGBColor(RGB(Foundry::Palette[I]));
-            Material->SetVectorParameterValue(TEXT("Color"),Tint*(Coastal?1.f:I==Foundry::Lamp?7.f:1.f));
-            if(Coastal){
+            Material->SetVectorParameterValue(TEXT("Color"),Tint*((Coastal||bConcrete)?1.f:I==Foundry::Lamp?7.f:1.f));
+            if(Coastal||bConcrete){
                 const auto Finish=static_cast<Foundry::Finish>(I);
                 const auto S=Sector!=FirstActLookdev::Sector::None?FirstActLookdev::Material(Sector,Finish):
-                    bB1Lookdev?B1Lookdev::Material(Finish):CoastalLookdev::Material(Finish);
+                    (bB1Lookdev||!Coastal)?B1Lookdev::Material(Finish):CoastalLookdev::Material(Finish);
                 Material->SetScalarParameterValue(TEXT("Roughness"),S.Roughness);
                 Material->SetScalarParameterValue(TEXT("Metallic"),S.Metallic);
                 Material->SetScalarParameterValue(TEXT("Variation"),S.Variation);
@@ -175,12 +243,12 @@ struct FBodyBuilder
         }
     }
 
-    bool Build(FBatch& Batch,Foundry::Finish Cloth,bool bSeized=false,bool Moving=false,Foundry::Workwear Wear=Foundry::Workwear::Standard)
+    bool Build(FBatch& Batch,Foundry::Finish Cloth,bool bSeized=false,bool Moving=false,Foundry::Workwear Wear=Foundry::Workwear::Standard,bool Player=false)
     {
         if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return false;
         if (FPackageName::DoesPackageExist(TEXT("/Game/Foundry/M_FieldSurface")))
             Painted=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_FieldSurface.M_FieldSurface"));
-        Foundry::Suit(*this,Cloth,bSeized,Moving,Wear);
+        Foundry::Suit(*this,Cloth,bSeized,Moving,Wear,Player);
         // Build the replacement only on wardrobe transitions. Keep source
         // collision and unrelated attachments intact.
         TArray<USceneComponent*> Old;
@@ -188,13 +256,14 @@ struct FBodyBuilder
         for (int32 I=Old.Num()-1; I>=0; --I)
             if (Old[I]->ComponentHasTag(TEXT("FoundryBody"))) Old[I]->DestroyComponent();
         if(Moving){
-            for(int I=Foundry::BootL;I<Foundry::RegionCount;++I){
+            const int EndRegion=Player?Foundry::RegionCount:Foundry::ForearmL;
+            for(int I=Foundry::BootL;I<EndRegion;++I){
                 auto* Part=CreateRegion(Batch,static_cast<Foundry::BodyRegion>(I),nullptr);
                 Part->ComponentTags.Add(FName(TEXT("FreightLimb"),I));
             }
         }else if(Wear!=Foundry::Workwear::Hanger)CreateRegion(Batch,Foundry::BaseBody,nullptr);
         USceneComponent* Chest=CreateRegion(Batch,Foundry::Torso,nullptr);
-        if (Cloth!=Foundry::Petrol) CreateRegion(Batch,Foundry::Head,Chest);
+        if (Player || Cloth!=Foundry::Petrol) CreateRegion(Batch,Foundry::Head,Chest);
         Batch.Parent->SetVisibility(false,false);
         return true;
     }
@@ -255,10 +324,34 @@ bool DressSuit(UStaticMeshComponent* Mesh,bool bPatrol,bool bSeized)
     return FBodyBuilder().Build(Batch,bPatrol ? Foundry::Petrol : Foundry::Moss,bSeized);
 }
 
-bool DressMaintenance(UStaticMeshComponent* Mesh)
+bool DressPlayer(UStaticMeshComponent* Mesh,bool bPatrol,bool bMaintenance,bool bSeized)
 {
+    // FBatch cancels the attachment scale on construction. Always start in
+    // centimetres, including when a checkpoint restores kit during prone.
+    Mesh->SetRelativeScale3D(FVector::OneVector);
     FBatch Batch(Mesh);
-    return FBodyBuilder().Build(Batch,Foundry::Navy,true);
+    const auto Cloth=bMaintenance?Foundry::Navy:bPatrol?Foundry::Petrol:Foundry::Moss;
+    return FBodyBuilder().Build(Batch,Cloth,bMaintenance||bSeized,true,Foundry::Workwear::Standard,true);
+}
+void PosePlayer(UStaticMeshComponent* Mesh,const FieldGait::Pose& Frame)
+{
+    auto Turn=[](const FieldGait::Rotation& Q){return FQuat(Q.V.X,Q.V.Y,Q.V.Z,Q.W);};
+    for(USceneComponent* Part:Mesh->GetAttachChildren()){
+        if(!Part || !Part->ComponentHasTag(TEXT("FoundryBody")))continue;
+        int Region=Foundry::Torso;
+        if(Part->ComponentHasTag(TEXT("FoundryChest"))){
+            for(USceneComponent* Child:Part->GetAttachChildren())
+                if(Child && Child->ComponentHasTag(TEXT("FoundryHead")))
+                    Child->SetRelativeRotation(Turn(Frame.Parts[Foundry::Head].Turn));
+        }else{
+            for(Region=Foundry::BootL;Region<Foundry::RegionCount;++Region)
+                if(Part->ComponentHasTag(FName(TEXT("FreightLimb"),Region)))break;
+            if(Region==Foundry::RegionCount)continue;
+        }
+        const auto& Joint=Frame.Parts[Region];
+        const auto& P=Joint.Offset;
+        Part->SetRelativeLocationAndRotation(FVector(P.X,P.Y,P.Z),Turn(Joint.Turn));
+    }
 }
 bool DressRunner(UStaticMeshComponent* Mesh,bool Relief)
 {
@@ -290,7 +383,7 @@ void Stride(UStaticMeshComponent* Mesh,const Freight::Gait& Gait)
             Part->SetRelativeLocation(FVector(0,0,-Gait.Dip())/Scale);
             continue;
         }
-        for(int I=Foundry::BootL;I<Foundry::RegionCount;++I){
+        for(int I=Foundry::BootL;I<Foundry::ForearmL;++I){
             if(!Part->ComponentHasTag(FName(TEXT("FreightLimb"),I)))continue;
             const bool R=(I-Foundry::BootL)%2!=0;
             const auto& Leg=R?Right:Left;
@@ -325,12 +418,52 @@ void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow,float HeadYaw)
     }
 }
 
+// Two source-authored, centred housings are preferred as a pair. The
+// parent remains the original interaction / collision / trace authority.
+static void AddConsoleHousing(FBatch& Batch,UStaticMesh* Asset,UMaterialInterface* Base,
+                              Foundry::Finish Finish,double Z,float Roughness,float Metallic)
+{
+    auto* Part=NewObject<UStaticMeshComponent>(Batch.Parent->GetOwner());
+    Batch.Attach(Part);
+    Part->SetRelativeLocation(FVector(0,0,Z)/Batch.Parent->GetComponentScale());
+    Part->SetStaticMesh(Asset);
+    Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Part->SetCanEverAffectNavigation(false);
+    Part->SetCastShadow(true);
+    auto* Mat=UMaterialInstanceDynamic::Create(Base,Part);
+    Mat->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Finish])));
+    Mat->SetScalarParameterValue(TEXT("Roughness"),Roughness);
+    Mat->SetScalarParameterValue(TEXT("Metallic"),Metallic);
+    Part->SetMaterial(0,Mat);
+    Part->RegisterComponent();
+}
+
 void DressConsole(UStaticMeshComponent* Mesh,int Bars,bool Used)
 {
+    if(!Mesh)return;
     FBatch Batch(Mesh);
-    // Console takes its template argument by value. Keep the filled instance list.
+    auto* Pedestal=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Foundry/console_pedestal_v1.console_pedestal_v1"));
+    auto* Head=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Foundry/console_head_v1.console_head_v1"));
+    auto* Finish=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConsoleHousingV1.M_ConsoleHousingV1"));
+    if(Finish&&ValidHousing(Pedestal,FVector(25,25,62))&&ValidHousing(Head,FVector(26.5,26.5,32.5)))
+    {
+        Foundry::ConsoleIndicators(Batch,Bars,Used);
+        if(!Batch.Build())return;
+        AddConsoleHousing(Batch,Pedestal,Finish,Foundry::Black,0,.66f,.24f);
+        AddConsoleHousing(Batch,Head,Finish,Foundry::Iron,19,.55f,.42f);
+        return;
+    }
+    // Missing or invalid mesh/material: reproduce the former body and cues.
     Foundry::Console<FBatch&>(Batch,Bars,Used);
     Batch.Build();
+}
+
+void SetUnitPanel(UStaticMeshComponent* Mesh,bool bOpen)
+{
+    if(!Mesh)return;
+    for(USceneComponent* Part:Mesh->GetAttachChildren())
+        if(Part&&Part->ComponentHasTag(TEXT("UnitPlate")))
+            Part->SetRelativeLocation(FVector(47,0,EncounterArt::PlateZ(bOpen))/Mesh->GetComponentScale());
 }
 
 void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
@@ -368,6 +501,29 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     }else if(Tag==TEXT("B2DrainDeck")||Tag==TEXT("B2RoofDeck")){
         B2WorksArt::Deck(Batch,Tag==TEXT("B2RoofDeck"));
         Batch.Build(-Mesh->GetComponentLocation());
+    }else if(Tag==TEXT("SurveyFrame")){
+        EncounterArt::SurveyFrame(Batch);
+        Batch.Build();
+    }else if(Tag==TEXT("SecurityUnit")){
+        EncounterArt::Unit(Batch);
+        if(!Batch.Build())return;
+        auto* Plate=NewObject<UStaticMeshComponent>(Mesh->GetOwner());
+        Batch.Attach(Plate);
+        Plate->SetStaticMesh(Batch.Cube);
+        Plate->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Plate->SetCanEverAffectNavigation(false);
+        Plate->SetRelativeScale3D(FVector(.06,.58,.48)/Mesh->GetComponentScale());
+        Plate->ComponentTags.Add(TEXT("UnitPlate"));
+        auto* Material=UMaterialInstanceDynamic::Create(Batch.Cube->GetMaterial(0),Plate);
+        Material->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Foundry::Zinc])));
+        Plate->SetMaterial(0,Material);
+        Plate->RegisterComponent();
+        SetUnitPanel(Mesh,false);
+    }else if(Tag==TEXT("ProtectedContact")){
+        FBodyBuilder().Build(Batch,Foundry::Denim);
+        Pose(Mesh,15.f,11.f);
+    }else if(Tag==TEXT("DetentionOpponent")||Tag==TEXT("PassageOpponent")){
+        DressBoss(Mesh,Tag==TEXT("DetentionOpponent"));
     }else if(Tag==TEXT("B2Machine")){
         B2WorksArt::Machine(Batch);
         Batch.Build();
@@ -383,6 +539,7 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         Mesh->SetVisibility(false,false);
     }else if(Tag==TEXT("OpeningFloor")){
         Batch.bB1Lookdev=true;
+        Batch.bStaticSteelDetail=true;
         BellArt::Interior(Batch);
         Batch.Build(-Mesh->GetComponentLocation());
     }else if(Tag==TEXT("LiftPlatform")){
@@ -398,7 +555,9 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         // Same mesh and dimensions; only the surface changes.
         const auto Finish=Tag==TEXT("VentFloor")?Foundry::Stone:
             Tag==TEXT("VentStructure")?Foundry::Petrol:Tag==TEXT("VentThreshold")?Foundry::Amber:Foundry::Zinc;
-        if(auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"))){
+        UMaterialInterface* Base=Finish==Foundry::Stone?LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConcreteDetailV1.M_ConcreteDetailV1")):nullptr;
+        if(!Base)Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
+        if(Base){
             auto* M=UMaterialInstanceDynamic::Create(Base,Mesh);
             const auto S=B1Lookdev::Material(Finish);
             M->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Finish])));
@@ -414,6 +573,7 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     else if (Tag==TEXT("Floor") || Tag==TEXT("AnnexFloor") || Tag==TEXT("LinkFloor") || Tag==TEXT("SortFloor"))
     {
         const FVector Origin=Mesh->GetComponentLocation();
+        Batch.bStaticSteelDetail=Tag!=TEXT("SortFloor");
         Batch.Sector=Tag==TEXT("Floor")?FirstActLookdev::Sector::Prison:
             Tag==TEXT("AnnexFloor")||Tag==TEXT("LinkFloor")?FirstActLookdev::Sector::Tideworks:FirstActLookdev::Sector::None;
         auto AddLight=[&](int X,int Y,int Z,unsigned Color,int Lumens,int Radius,bool bShadows)
@@ -444,7 +604,11 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         const auto Finish=Tag==TEXT("Annex3Floor")?Foundry::Stone:
             Tag==TEXT("Annex3Structure")?(Mesh->GetComponentScale().Z>=3.8?Foundry::Petrol:Foundry::Iron):
             Tag==TEXT("WeakWall_Annex")?Foundry::Zinc:Foundry::Iron;
-        if(auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"))){
+        UMaterialInterface* Base=Finish==Foundry::Stone?LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConcreteDetailV1.M_ConcreteDetailV1")):nullptr;
+        if(!Base&&Tag==TEXT("Annex3Structure")&&Finish==Foundry::Iron)
+            Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_SteelDetailV1.M_SteelDetailV1"));
+        if(!Base)Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
+        if(Base){
             auto* M=UMaterialInstanceDynamic::Create(Base,Mesh);
             const auto S=FirstActLookdev::Material(FirstActLookdev::Sector::Security,Finish);
             M->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Finish])));

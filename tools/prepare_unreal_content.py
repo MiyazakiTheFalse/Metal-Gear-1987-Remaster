@@ -42,6 +42,9 @@ for module in selection["modules"]:
         run("tools/build_field_material.py")
     elif kind == "mesh":
         run("unreal/MGRemaster/Python/import_greybox_assets.py")
+    elif kind == "production_mesh":
+        from production_meshes import import_module
+        import_module(repo, selection)
     elif kind == "audio":
         if audio_importer is None:
             audio_importer = runpy.run_path(str(repo / "tools/import_surveillance_audio.py"))["import_cues"]
@@ -63,6 +66,9 @@ for module in selection["modules"]:
             tasks.append(task)
         if tasks:
             unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
+    elif kind == "production_texture":
+        from production_art import import_module
+        import_module(repo, selection, module["id"])
     elif kind == "data_table":
         runpy.run_path(str(repo / "tools/import_equipment_catalog.py"))["prepare_equipment_catalog"](repo)
     elif kind == "map":

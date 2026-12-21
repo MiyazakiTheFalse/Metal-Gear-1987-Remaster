@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "provenance": "Original deterministic authored industrial prop geometry; no third-party assets, copied game meshes, or branding. Source checked, native acceptance pending.",
+  "assets": [
+    {
+      "id": "console_head_v1",
+      "package": "/Game/Foundry/console_head_v1",
+      "module": "production_mesh",
+      "sha256": "b98a0ff9421bb0fc4d29d7b4a55c4b757998e4c3923f0d7fa033abf3f8bf3e33",
+      "geometry": {
+        "min": [
+          -26.5,
+          -26.5,
+          -32.5
+        ],
+        "max": [
+          26.5,
+          26.5,
+          32.5
+        ],
+        "triangles": 700
+      }
+    },
+    {
+      "id": "console_pedestal_v1",
+      "package": "/Game/Foundry/console_pedestal_v1",
+      "module": "production_mesh",
+      "sha256": "b2abf0f3d0929e212c49aaab21773d52d888eaafffdc142a12d422aaf525a67b",
+      "geometry": {
+        "min": [
+          -25.0,
+          -25.0,
+          -62.0
+        ],
+        "max": [
+          25.0,
+          25.0,
+          62.0
+        ],
+        "triangles": 700
+      }
+    },
+    {
+      "id": "shutter_fold_v1",
+      "package": "/Game/Foundry/shutter_fold_v1",
+      "module": "production_mesh",
+      "sha256": "b0c78ea92f0fb93bafc09140cf32658e27abcb2b05e9ff0d04d5652ee113e983",
+      "geometry": {
+        "min": [
+          -26.5,
+          -200.0,
+          -12.0
+        ],
+        "max": [
+          26.5,
+          200.0,
+          12.0
+        ],
+        "triangles": 476
+      }
+    },
+    {
+      "id": "cover_baffle_v1",
+      "package": "/Game/Foundry/cover_baffle_v1",
+      "module": "production_mesh",
+      "sha256": "394732a69b498a331383d92440fd7053dd3b0b8cda98a7d5f00f084e00a01854",
+      "geometry": {
+        "min": [
+          -110.0,
+          -110.0,
+          -100.0
+        ],
+        "max": [
+          110.0,
+          110.0,
+          100.0
+        ],
+        "triangles": 828
+      }
+    },
+    {
+      "id": "freight_case_v1",
+      "package": "/Game/Foundry/freight_case_v1",
+      "module": "production_mesh",
+      "sha256": "35043fd4b402cf3a0fb1218117473f599caa8e0eebbcca85bf95ce7af1b238a1",
+      "geometry": {
+        "min": [
+          -150.0,
+          -110.0,
+          -90.0
+        ],
+        "max": [
+          150.0,
+          110.0,
+          90.0
+        ],
+        "triangles": 748
+      }
+    },
+    {
+      "id": "lamp_tray_v1",
+      "package": "/Game/Foundry/lamp_tray_v1",
+      "module": "production_mesh",
+      "sha256": "236227e5e79399f15ee07a524c5746a42ac7ae869317957f55ecef980c67b79a",
+      "geometry": {
+        "min": [
+          -80.0,
+          -4.0,
+          -14.0
+        ],
+        "max": [
+          80.0,
+          4.0,
+          14.0
+        ],
+        "triangles": 308
+      }
+    },
+    {
+      "id": "camera_mount_v1",
+      "package": "/Game/Foundry/camera_mount_v1",
+      "module": "production_mesh",
+      "sha256": "6eb3fab0e5fe556dd4967a09c3b0ad05bf8f66bd54d584ba5a24440ceca8ffd3",
+      "geometry": {
+        "min": [
+          -16.0,
+          -9.5,
+          -14.875
+        ],
+        "max": [
+          16.0,
+          9.5,
+          14.875
+        ],
+        "triangles": 896
+      }
+    },
+    {
+      "id": "camera_hood_v1",
+      "package": "/Game/Foundry/camera_hood_v1",
+      "module": "production_mesh",
+      "sha256": "86dcb187b7c442aecb55dcffc1d1e595ffdcb5f64ace6db968b46f9c203144d8",
+      "geometry": {
+        "min": [
+          -19.0,
+          -11.5,
+          -11.0
+        ],
+        "max": [
+          19.0,
+          11.5,
+          11.0
+        ],
+        "triangles": 968
+      }
+    },
+    {
+      "id": "camera_optic_v1",
+      "package": "/Game/Foundry/camera_optic_v1",
+      "module": "production_mesh",
+      "sha256": "a65c3e2a979d01a1437b5e04388e68f27a6c1d1e3804e152b0c4b5c88f0debae",
+      "geometry": {
+        "min": [
+          -3.25,
+          -7.2,
+          -7.2
+        ],
+        "max": [
+          3.25,
+          7.2,
+          7.2
+        ],
+        "triangles": 956
+      }
+    }
+  ]
+}

@@ -28,7 +28,8 @@ void AMGSecurityDoor::ApplyUnlockedState(bool bUnlocked)
     // Collision and visibility move together; no invisible barrier.
     auto* Mesh=GetStaticMeshComponent();
     Mesh->SetCollisionProfileName(bOpen?TEXT("NoCollision"):TEXT("BlockAll"));
-    Mesh->SetVisibility(!bOpen,true);
+    // Dressing owns per-part visibility. Never reveal a hidden collision proxy.
+    Mesh->SetHiddenInGame(bOpen,true);
     if(bChanged)OnAccessStateChanged(bOpen);
 }
 

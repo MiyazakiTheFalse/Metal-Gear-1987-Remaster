@@ -1,6 +1,7 @@
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/FoundrySurface.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/SortingFloor.h"
 #include "../unreal/MGRemaster/Source/MGRemaster/Private/TideworksArt.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Private/FoundryFieldPose.h"
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -14,6 +15,8 @@ struct Draw {
 struct Model {
     double Y=0, Lean=0, Bow=0;
     bool Hanging=false;
+    const FieldGait::Pose* Field=nullptr;
+    double Placement=0.,Angle=0.;
     BodyRegion Part=BaseBody;
     void Region(BodyRegion Value){Part=Value;}
     std::vector<Swatch> Colors;
@@ -26,6 +29,11 @@ struct Model {
             P.X=X+DX*std::cos(A)+DZ*std::sin(A);
             P.Z=Z+DZ*std::cos(A)-DX*std::sin(A);
         };
+        if(Field){
+            const auto Q=Field->Vertex(Part,{P.X,P.Y,P.Z});
+            P={Placement+Q.X*std::cos(Angle)-Q.Y*std::sin(Angle),
+               Q.X*std::sin(Angle)+Q.Y*std::cos(Angle),Q.Z};
+        }
         if(Part==Head) Bend(Bow,5,53);
         if(Part!=BaseBody) Bend(Lean,0,0);
         // The body preview normally subtracts (950,0,11). Mount the
@@ -52,6 +60,29 @@ struct Model {
 };
 int main(int argc,char** argv) {
     const std::string Mode=argc>1 ? argv[1] : "";
+    if(Mode=="field"){
+        // Same rest geometry, paint and articulated transforms as the player.
+        // Four independent velocity samples, each on the same flat reference.
+        auto sample=[](double x,double degrees,Finish cloth,bool seized,double speed,
+                       double direction,double phase,bool low,bool aim){
+            const double rad=FieldGait::Pi/180.;
+            FieldGait::Motion motion;
+            for(int i=0;i<120;++i)motion.Advance(1./60.,speed*std::cos(direction*rad),
+                speed*std::sin(direction*rad),true,low,aim,false,false);
+            motion.Cycle=phase;
+            const FieldGait::Pose frame(motion,speed>400?14.:6.,low?-5.:-3.,0.,0.,0.,0.,false);
+            Model suit;
+            suit.Field=&frame;
+            suit.Placement=x;
+            suit.Angle=degrees*rad;
+            Suit(suit,cloth,seized,true,Workwear::Standard,true);
+        };
+        sample(-178.,36.,Moss,false,600.,0.,.02,false,false);
+        sample(-58.,48.,Navy,true,170.,0.,.46,true,false);
+        sample(48.,132.,Moss,true,350.,0.,.50,false,false);
+        sample(157.,48.,Petrol,false,210.,90.,.19,false,true);
+        return 0;
+    }
     Draw world{};
     Draw exitPanel{470,0,0};
     if(Mode=="sorting" || Mode=="issue"){

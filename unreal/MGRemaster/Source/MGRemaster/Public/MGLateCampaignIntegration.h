@@ -27,6 +27,22 @@ constexpr Sector At(double x,double y,double z){
     if(FireSector::InApproach(x,y,z))return Sector::Thermal;
     return Sector::Lobby;
 }
+// Read the existing issue conditions. A clear encounter permits collection,
+// while only a separately committed card reports access to the player.
+enum class GateCue { Off, Pair, Protect, Both, First, Second, Collect, Open };
+constexpr GateCue Guidance(int card,bool campaign,bool six,unsigned cards,unsigned pair,unsigned detention){
+    if(!campaign||!six||(card!=7&&card!=8))return GateCue::Off;
+    const bool won=Duck::Has(detention,Duck::Victory);
+    const bool a=Duck::Has(detention,Duck::RescueA), b=Duck::Has(detention,Duck::RescueB);
+    const auto valid=Keycards::LateMask(cards,campaign,six,Brad::Done(pair),won&&a&&b);
+    if(valid!=cards||(card==8&&!Keycards::Owns(valid,7)))return GateCue::Off;
+    if(Keycards::Owns(valid,card))return GateCue::Open;
+    if(Keycards::CollectLate(valid,card,campaign,six,Brad::Done(pair),won&&a&&b)!=valid)
+        return GateCue::Collect;
+    if(card==7)return GateCue::Pair;
+    if(!won)return GateCue::Protect;
+    return a?GateCue::Second:b?GateCue::First:GateCue::Both;
+}
 struct Notes {unsigned Contact=0,Pair=0,Survey=0,Water=0,Detention=0,Machine=0,Escape=0;};
 // The earlier B2 floor restoration owns access. Optional milestones only select
 // a fixed, local recovery pad, never a raw saved transform or a later sector.

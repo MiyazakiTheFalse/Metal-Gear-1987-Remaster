@@ -188,10 +188,15 @@ template<class B,class L> void Annex(B& Box,L Light,bool Connected=false)
     }
 }
 
-template<class B> void Console(B& Box,int Bars,bool Used)
+// Original dimensions/pivots are the invariant for both authored housing
+// meshes and cube fallback. Indicators remain the same separate geometry.
+template<class B> void ConsoleBody(B& Box)
 {
     Box(Black,0,0,0,50,50,124);
     Box(Iron,0,0,19,53,53,65);
+}
+template<class B> void ConsoleIndicators(B& Box,int Bars,bool Used)
+{
     Box(Used?Petrol:Amber,0,0,57,54,54,9);
     const Finish Glow=Used?Zinc:Lamp;
     for(int S : {-1,1})
@@ -216,5 +221,10 @@ template<class B> void Console(B& Box,int Bars,bool Used)
         for(int A : {0,60,120}) Box(Iron,0,0,74,40,4,4,0,0,A);
     }
     if(!Used) Box(Lamp,0,0,66,17,17,10);
+}
+template<class B> void Console(B& Box,int Bars,bool Used)
+{
+    ConsoleBody(Box);
+    ConsoleIndicators(Box,Bars,Used);
 }
 }

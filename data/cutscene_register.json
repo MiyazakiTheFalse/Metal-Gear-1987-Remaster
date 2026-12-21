@@ -57,7 +57,7 @@
       "handoff": "E/X, timeout and missing camera converge on FinishOpeningIntro. A failed write gives control back with a warning. Brief remains in memory until a later successful checkpoint. An earlier save may replay the opening.",
       "assets": "Snake infiltration rig, shore, distant fortress, camera anchors, radio/subtitles",
       "source": "MGOpeningCampaign.cpp::GetOpeningIntroText; existing 12-second prototype; proposed shot refinements",
-      "notes": ""
+      "notes": "Production only / CHAR-002. Big Boss on the FOXHOUND net. Treat the original commander as the working attribution. No evidenced change of operator."
     },
     {
       "id": "cin.02.prisoner",
@@ -924,7 +924,7 @@
       "handoff": "Candidate line only; exact original order and consequence source-gated. Physical facts remain truthful, no forced delay or new gate.",
       "assets": "Existing HQ strip, Codec transcript, normal cues",
       "source": "BIG_BOSS_AUTHORITY_DESIGN.md, candidate s14 only",
-      "notes": ""
+      "notes": "Production only / CHAR-002. Big Boss on the FOXHOUND net. Treat the original commander as the working attribution. No evidenced change of operator."
     },
     {
       "id": "cin.15.duck",
@@ -1111,7 +1111,7 @@
       "handoff": "Example line only. No fake quit dialog, no intercepted real controls, no forced dwell or requirement to listen. Persist source event; silence only after verified refusal/reveal. May precede s16 if source demands.",
       "assets": "Existing interface, repeatable transcript, actual route",
       "source": "BIG_BOSS_AUTHORITY_DESIGN.md; original final order comparative; trigger/order pending",
-      "notes": ""
+      "notes": "Production only / CHAR-002. Big Boss on the FOXHOUND net. Treat the original commander as the working attribution. No evidenced change of operator."
     },
     {
       "id": "cin.17.confront",
@@ -1156,7 +1156,7 @@
       "handoff": "Exact original confrontation dialogue and causal order source-gated. Skip and natural completion agree on boss start; no damage while locked.",
       "assets": "Big Boss and Snake rigs, facial animation, collision-safe arena",
       "source": "Comparative original finale; remake wording; source mapping pending",
-      "notes": ""
+      "notes": "Production only / CHAR-003. Venom Snake leads the fortress as Big Boss. Preserve Snake’s understanding in captions, HUD and performance. No reveal of the double."
     },
     {
       "id": "cin.17.escape",

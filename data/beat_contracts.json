@@ -1120,13 +1120,13 @@
       "action": "Observe sweep; cross, hide, chaff or prototype disruption; retrieve Card 3",
       "visual": {
         "foreshadow": "Mount at (8890,-958,155); observe from victory aperture",
-        "impact": "Warning, alarm and denial",
+        "impact": "Single pan pivot. One steady bar when clear, two at warning or caution, three under lockdown. A diagonal stripe marks disruption without clearing prior lockdown.",
         "aftermath": "Recovery opens interaction; gate state committed on pickup"
       },
       "audio": {
-        "origin": "Local world source or non-spatial inventory cue",
-        "response": "Servo candidate, local warning/alarm, caption and radar",
-        "non_audio_equivalent": "Readable motion, text, shape and state; no reliance on colour"
+        "origin": "Local camera head for movement, warning and alarm. Equipment feedback for disruption.",
+        "response": "Quiet, visible turn or restart only when calm. Motor follows action gain. World warnings and alarm retain priority and separate gain.",
+        "non_audio_equivalent": "Housing direction, steady bars and diagonal shutter, captions, wall-limited radar when available, independent denial prompt."
       },
       "timing": {
         "start_event": "Boss defeated; camera activates",
@@ -1149,7 +1149,8 @@
       "verification": [
         "All 32 phases zero resources; detection then recovery; chaff; old save; no boss overlap",
         "Both shoulders, controller and muted audio; 30/60/120 Hz",
-        "Fail the write and verify cache, selection and door before retrying."
+        "Fail the write and verify cache, selection and door before retrying.",
+        "Compare the pre-tick phase and both wall limits. Disrupt a live scan by shot and by chaff, repeat and reacquire. Check missing mesh set, no radar, reduced motion, feedback muted and occluded motor."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -1163,13 +1164,13 @@
       "action": "Observe opposite sweep; cross or disrupt; retrieve charge",
       "visual": {
         "foreshadow": "Mount (9320,958,155); observe from central gate",
-        "impact": "Warning and local cache lock",
+        "impact": "Single pan pivot. One steady bar when clear, two at warning or caution, three under lockdown. A diagonal stripe marks disruption without clearing prior lockdown.",
         "aftermath": "Charge pickup and retreat"
       },
       "audio": {
-        "origin": "Local world source or non-spatial inventory cue",
-        "response": "Same vocabulary; offset motion and local warning",
-        "non_audio_equivalent": "Readable motion, text, shape and state; no reliance on colour"
+        "origin": "Local camera head for movement, warning and alarm. Equipment feedback for disruption.",
+        "response": "Quiet, visible turn or restart only when calm. Motor follows action gain. World warnings and alarm retain priority and separate gain.",
+        "non_audio_equivalent": "Housing direction, steady bars and diagonal shutter, captions, wall-limited radar when available, independent denial prompt."
       },
       "timing": {
         "start_event": "Card 3 acquired; second camera activates",
@@ -1192,7 +1193,8 @@
       "verification": [
         "All 32 phases; no chaff; retreat; no permanent denial",
         "Both shoulders, controller and muted audio; 30/60/120 Hz",
-        "Fail pickup, retry, reload and verify exactly one item."
+        "Fail pickup, retry, reload and verify exactly one item.",
+        "Compare the pre-tick phase and both wall limits. Disrupt a live scan by shot and by chaff, repeat and reacquire. Check missing mesh set, no radar, reduced motion, feedback muted and occluded motor."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -3042,6 +3044,54 @@
       "test_evidence": [
         "tools/test_codec_expansion.cpp",
         "tools/test_transceiver_contract.py"
+      ]
+    },
+    {
+      "id": "player.field_gait",
+      "kind": "locomotion",
+      "provenance": "original_extension",
+      "intent": "Recognise actual travel and readiness from the body and audible ground contacts.",
+      "trigger": "Existing grounded player movement and accepted stance on the procedural player.",
+      "action": "Move, stop, crouch, back out, aim or use cover. No added input.",
+      "visual": {
+        "foreshadow": "Shoulders follow aim. The stance follows confirmed clearance.",
+        "impact": "One alternating boot lands in the direction of movement while the opposite arm moves.",
+        "aftermath": "Blocked travel and stopping settle the weight. Prone leaves the standing cycle."
+      },
+      "audio": {
+        "origin": "Existing dry step at the landing boot, using the current surface.",
+        "response": "Each plant can play at most one cue. Water and crawling use their existing paths.",
+        "non_audio_equivalent": "Sole contact, weight transfer and restrained shoulders."
+      },
+      "timing": {
+        "start_event": "Movement update after stance acceptance",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Presentation reads velocity and equipment. No root motion or event authority.",
+        "persistence": "Transient gait and posture only.",
+        "ai_knowledge": "Movement noise remains authoritative. No extra hearing stimulus."
+      },
+      "interruptions": [
+        "Loss of ground",
+        "Blocked travel",
+        "Prone entry",
+        "Pause and dialogue audio suppression",
+        "Skeletal rig or visibility change"
+      ],
+      "verification": [
+        "Measure joints, actual vertices and alternating contact at 30/60/120 Hz.",
+        "Compare all outfits, rig replacement, low clearance and slopes in UE."
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_field_gait.cpp",
+        "tools/test_field_performance.py",
+        "docs/art/field-outfits-v1.jpg"
       ]
     }
   ],
