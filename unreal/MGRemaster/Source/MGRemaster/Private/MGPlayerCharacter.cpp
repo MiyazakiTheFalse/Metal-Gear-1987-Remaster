@@ -210,6 +210,13 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
     Acting.Cover=bInCover;Acting.Crouch=bIsCrouched;Acting.Aim=bAiming;Acting.Sprint=IsSprinting();
     Acting.Peek=IsCornerPeeking();Acting.Knock=IsWallKnocking();Acting.Melee=MeleeVisualTimer>0.f;
     Acting.Radio=bCodecOpen;Acting.Change=Uniforms.Remaining>0.f;
+    if(Acting.Speed>15.f||Acting.Down||Acting.Hurt>0.f||Acting.Evading||Acting.Aim||Acting.Cover||Acting.Prone||Acting.Recoil>0.f||Acting.Melee||Acting.Knock||Acting.Radio||Acting.Change)
+        InteractionRemaining=0.f;
+    if(InteractionRemaining>0.f){
+        Acting.Action=InteractionAction;
+        Acting.ActionPhase=1.f-InteractionRemaining/InteractionDuration;
+        InteractionRemaining=FMath::Max(0.f,InteractionRemaining-DeltaSeconds);
+    }
     const auto TargetPerformance=SnakePerformance::Resolve(Acting);
     Performance.State=TargetPerformance.State;
     const bool Snap=Acting.Prone||Acting.Down;
