@@ -628,6 +628,24 @@ bool AMGGrayFoxMission::ApplyAction(uint32 Action, AMGPlayerCharacter* Player)
         if(Player)Player->NotifyFeedback(TEXT("CHECKPOINT FAILED / RETRY INTERACTION"),TEXT("denied"));
         return true; // Consume the press without triggering a second interaction.
     }
+    // Align the body with the accepted interaction, not the free camera.
+    // Do this only after durable success and before destroying the target.
+    const AActor* InteractionTarget = nullptr;
+    switch (Action)
+    {
+    case MG_FOX_BREACH_FIRST_WALL: InteractionTarget = WeakWall; break;
+    case MG_FOX_RESCUE: InteractionTarget = FoxProxy; break;
+    case MG_FOX_BREACH_EXIT_WALL: InteractionTarget = EscapeWall; break;
+    default: break;
+    }
+    if (IsValid(Player) && IsValid(InteractionTarget))
+    {
+        const FVector Direction = (InteractionTarget->GetActorLocation()
+            - Player->GetActorLocation()).GetSafeNormal2D();
+        if (!Direction.IsNearlyZero())
+            Player->SetActorRotation(FRotator(0.f, Direction.Rotation().Yaw, 0.f));
+    }
+
     ElapsedSinceBeat = 0.f;
     SecondsSinceExploration = 0.f;
     bHasObservedPlayer = false;
