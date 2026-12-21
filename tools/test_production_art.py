@@ -20,7 +20,7 @@ class ProductionArt(unittest.TestCase):
         self.assertTrue(all(typed[r["package"]]=="Texture2D" for r,_ in files))
         self.assertEqual(typed["/Game/Foundry/M_ConcreteDetailV1"],"MaterialInterface")
         self.assertEqual(typed["/Game/Foundry/M_SteelDetailV1"],"MaterialInterface")
-        self.assertEqual(len(selected["required"]),103)
+        self.assertEqual(len(selected["required"]),107)
         surface=plan(load(),["surface"])
         self.assertEqual({r["package"] for r in surface["required"] if r["module"]=="physical_surface_art"},
                          {"/Game/Foundry/concrete_albedo_v1","/Game/Foundry/steel_albedo_v1"})

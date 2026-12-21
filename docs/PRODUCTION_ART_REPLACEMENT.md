@@ -71,3 +71,33 @@ Version new asset paths; do not overwrite a manually authored existing package o
 - For each gameplay area pair the actual geometry, sounds, motion and world state, including normal/alert/evasion, cover, material-dependent footsteps/knocks, breach, doors, pickup, damage, traversal/reload/backtracking. Avoid false cues and inaccessible exits. No clearance change; no extra simulation events. Confirm actual path selection. 
 - Performance provisional Doctrine 026 target 1080p Balanced 60 fps / 16.7 ms, lower 30 fps, optional Deck 800p; measure not assert. Decorative quality degrades before critical cue or collision. Desktop/console only.
 - A final art pass cannot be signed off until native baseline, all 18 art review rows, linked set-dressing/lighting and integrated packaged review are evidenced. Other generic greybox props, full PBR map sets and additional material families beyond concrete/steel, all original meshes/rigs and other UI/portraits remain open. Source-level coverage and tests do not certify artistic quality.
+
+### Security store cameras · 21 December 2026
+
+![Studio check of the source assembly in clear, lockdown and disrupted states](art/camera-assembly-v1.jpg)
+
+Blender geometry inspection under studio lights. From left to right the three
+views show one active bar, three lockdown bars and the diagonal disruption
+stripe. The two-bar warning uses the same display. These views illustrate
+states of the two existing cameras. The game still places one in each store.
+
+| Model in /Game/Foundry | Size in cm | Triangles | Pivot and purpose |
+|---|---|---:|---|
+| camera_mount_v1 | 32 × 19 × 29.75 | 896 | Fixed bracket. Back plate sits 0.5 cm into the wall |
+| camera_hood_v1 | 38 × 23 × 22 | 968 | Rotates about the scan origin with pressed cover, side vents and gasket |
+| camera_optic_v1 | 6.5 × 14.4 × 14.4 | 956 | Recessed lens and barrel at local X 19.25, Z 0.7 |
+
+[Mesh authoring](../tools/author_camera_meshes.py) uses original geometry and
+local UVs. [The actor](../unreal/MGRemaster/Source/MGRemaster/Private/MGSecurityCamera.cpp)
+requires all three valid centred meshes, one slot each, and M_ConsoleHousingV1.
+Failed validation keeps the whole basic assembly. Both versions leave the
+original three query targets in charge and use separate signal strips.
+The live scan, sound origin and visual head share the same unscaled pivot.
+The first rear cover cut through the wall by 0.21 cm. The revised profile
+clears it by over 0.5 cm throughout the sampled sweep. The fixed shaft was
+also lengthened to seat into the hood.
+
+See [the signal contract](DOCTRINE_008_SURVEILLANCE.md#annex-camera-assembly-and-signal-contract)
+and FIX-050. Compare geometry, moving contact, attenuation, camera shots,
+true collision, wall occlusion, equipment and shutter return with missing
+and complete package sets in UE5.9. Check both frame cost and recognition.

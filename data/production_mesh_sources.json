@@ -115,6 +115,63 @@
         ],
         "triangles": 308
       }
+    },
+    {
+      "id": "camera_mount_v1",
+      "package": "/Game/Foundry/camera_mount_v1",
+      "module": "production_mesh",
+      "sha256": "6eb3fab0e5fe556dd4967a09c3b0ad05bf8f66bd54d584ba5a24440ceca8ffd3",
+      "geometry": {
+        "min": [
+          -16.0,
+          -9.5,
+          -14.875
+        ],
+        "max": [
+          16.0,
+          9.5,
+          14.875
+        ],
+        "triangles": 896
+      }
+    },
+    {
+      "id": "camera_hood_v1",
+      "package": "/Game/Foundry/camera_hood_v1",
+      "module": "production_mesh",
+      "sha256": "86dcb187b7c442aecb55dcffc1d1e595ffdcb5f64ace6db968b46f9c203144d8",
+      "geometry": {
+        "min": [
+          -19.0,
+          -11.5,
+          -11.0
+        ],
+        "max": [
+          19.0,
+          11.5,
+          11.0
+        ],
+        "triangles": 968
+      }
+    },
+    {
+      "id": "camera_optic_v1",
+      "package": "/Game/Foundry/camera_optic_v1",
+      "module": "production_mesh",
+      "sha256": "a65c3e2a979d01a1437b5e04388e68f27a6c1d1e3804e152b0c4b5c88f0debae",
+      "geometry": {
+        "min": [
+          -3.25,
+          -7.2,
+          -7.2
+        ],
+        "max": [
+          3.25,
+          7.2,
+          7.2
+        ],
+        "triangles": 956
+      }
     }
   ]
 }

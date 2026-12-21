@@ -8,6 +8,7 @@
 #include "MGGuardDog.h"
 #include "MGShotmaker.h"
 #include "MGSecurityCamera.h"
+#include "MGCameraPresentation.h"
 #include "MGAnnexRules.h"
 #include "MGOpeningRules.h"
 #include "MGExteriorRules.h"
@@ -631,8 +632,13 @@ void AMGPrototypeHUD::DrawHUD()
             if(It->IsDisabled())continue;
             const FVector D=It->Direction().GetSafeNormal2D();
             for(int Side:{-1,1}){
-                const FVector End=P+D.RotateAngleAxis(Side*Surveillance::HalfCone,FVector::UpVector)*Surveillance::Range;
-                for(int S=1;S<=6;++S)MarkPoint(FMath::Lerp(P,End,S/6.f),Tint,1.6f);
+                const FVector Ray=D.RotateAngleAxis(Side*Surveillance::HalfCone,FVector::UpVector);
+                const double Reach=Surveillance::FieldReach(Surveillance::Cameras[It->Index()],Ray.X,Ray.Y,Progress);
+                for(int S=1;S<=6;++S){
+                    const double Distance=S*(Surveillance::Range/6.);
+                    if(Distance>Reach)break;
+                    MarkPoint(P+Ray*Distance,Tint,1.6f);
+                }
             }
         }
         MarkPoint(Player->GetActorLocation(), HudGreen, 7.f);

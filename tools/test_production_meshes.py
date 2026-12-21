@@ -4,6 +4,7 @@ import shutil
 import tempfile
 import unittest
 
+from author_camera_meshes import build as cameras
 from author_console_meshes import build
 from author_industrial_meshes import build as industrial
 from content_catalog import ROOT,load,plan
@@ -18,21 +19,24 @@ class ProductionMeshes(unittest.TestCase):
         ids=[m["id"] for m in selection["modules"]]
         self.assertEqual(ids,["physical_surface_art","surface","production_mesh"])
         rows=validate_sources(ROOT,selection)
-        expected={**build(),**industrial()}
+        expected={**build(),**industrial(),**cameras()}
         self.assertEqual({r["id"] for r,_ in rows},set(expected))
-        self.assertEqual(len(rows),6)
+        self.assertEqual(len(rows),9)
         sizes={"console_head_v1":([26.5,26.5,32.5],700),
                "console_pedestal_v1":([25,25,62],700),
                "shutter_fold_v1":([26.5,200,12],476),
                "cover_baffle_v1":([110,110,100],828),
                "freight_case_v1":([150,110,90],748),
-               "lamp_tray_v1":([80,4,14],308)}
+               "lamp_tray_v1":([80,4,14],308),
+               "camera_mount_v1":([16,9.5,14.875],896),
+               "camera_hood_v1":([19,11.5,11],968),
+               "camera_optic_v1":([3.25,7.2,7.2],956)}
         for row,path in rows:
             self.assertEqual(expected[row["id"]],path.read_text())
             self.assertEqual((row["geometry"]["max"],row["geometry"]["triangles"]),sizes[row["id"]])
         full=plan(load(),profile="package")
         self.assertTrue(full["complete"])
-        self.assertEqual(len(full["required"]),103)
+        self.assertEqual(len(full["required"]),107)
         self.assertIn("/Game/Foundry/M_ConsoleHousingV1",{r["package"] for r in full["required"]})
 
     def test_bad_geometry_and_tamper_fail(self):

@@ -28,7 +28,7 @@ static FColor RGB(unsigned C)
     return FColor((C>>16)&255,(C>>8)&255,C&255);
 }
 
-static bool ValidHousing(UStaticMesh* Asset,FVector Extent)
+bool ValidHousing(UStaticMesh* Asset,FVector Extent)
 {
     if(!Asset||Asset->GetStaticMaterials().Num()!=1)return false;
     const auto Bounds=Asset->GetBounds();

@@ -94,7 +94,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | TRACKER | native | Test unwanted transmitter acquisition, local CCTV sensitivity, discard rollback and legacy isolation. |
 | BASEMENT | native | Test kennel avoidance, blast suit store, uniform and optional service-return route; original spiral layout separate. |
 | DOGS | native | Test rest, movement evidence, occlusion, pursuit recovery and handler/rig presentation. |
-| SECURITY | native | Test evidence priorities, ordinary patrols, reporting, camera and body discovery, difficulty and recovery across floors. |
+| SECURITY | native | Test evidence priorities, ordinary patrols, reporting, camera and body discovery, difficulty and recovery across floors. Check both cameras under disruption, shutter reopening and prior lockdown (FIX-050). |
 | DISGUISE | native | Test attire privacy, interrupted change and B2 re-entry inspection with safe egress. |
 | UTILITY | native | Test power/infrared, service loop, hazard, floor-local sound and supplies. |
 | KID | native | Test four-counter encounter, alternative weapons, reserve and chute unlock on both approaches. |
@@ -116,7 +116,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | TX55 | native | Test earned briefing/Card 8, all observation orders, explicit durable disable, actual presentation and reload; original sabotage separately. |
 | FINAL | native | Test refusal, confrontation, protected countdown retry, both extraction routes, committed report and title; finish rig/credits/audio and compare original separately. |
 | CIN | native | Review current scripted and source-bound scenes in engine; source gate actual late narrative events. |
-| ART | implementation | Review the four kit bodies, upright encounter proxies, existing console pair and surfaces in UE5.9. Continue the actual runtime audit of wall/floor assemblies, storage, other shutters and cameras. Keep individual area and character approval open. |
+| ART | implementation | Inspect the moving camera kit and shared props in UE5.9, with full and missing packages. Audit the remaining wall and floor assemblies, storage and general shutters. Keep area and character approvals open. |
 | AUDIO | native | Original title study, independent score/ring/interface cue controls implemented; native import, loop/mix, world-space mix, VO and warning-priority acceptance remain. |
 | MENU | native | Native-check newly preferred original coastal pair, previous-pair/flat fallback, alpha/crop, motion-off, all input/navigation, frame time and texture memory; final original 3D lookdev and score remain open. |
 | EGGS | native | One optional discovery source prototype implemented; test discovery and tone before adding more. |

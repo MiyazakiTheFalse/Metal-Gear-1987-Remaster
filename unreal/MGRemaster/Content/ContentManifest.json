@@ -39,6 +39,12 @@
       "module": "surveillance_audio"
     },
     {
+      "package": "/Game/Feedback/camera_servo",
+      "type": "SoundWave",
+      "extension": ".uasset",
+      "module": "surveillance_audio"
+    },
+    {
       "package": "/Game/Feedback/boss_aim",
       "type": "SoundWave",
       "extension": ".uasset",
@@ -616,6 +622,24 @@
     },
     {
       "package": "/Game/Foundry/lamp_tray_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/camera_mount_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/camera_hood_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/camera_optic_v1",
       "type": "StaticMesh",
       "extension": ".uasset",
       "module": "production_mesh"

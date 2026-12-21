@@ -2,9 +2,11 @@
 #include "CoreMinimal.h"
 
 class UStaticMeshComponent;
+class UStaticMesh;
 namespace Freight { struct Gait; }
 namespace MGFoundry
 {
+    bool ValidHousing(UStaticMesh* Asset,FVector Extent);
     void DressConsole(UStaticMeshComponent* Mesh,int Bars,bool Used);
     void SetUnitPanel(UStaticMeshComponent* Mesh,bool bOpen);
     void DressBlock(UStaticMeshComponent* Mesh, FName Tag);

@@ -50,3 +50,60 @@ Each camera must have a one-to-one entry in the placement ledger and source defi
 Camera eligibility now uses the existing annex security district (X 8200–10200, Y ±1200) and the player's capsule feet within 75 cm of its authored −100 cm floor. This avoids comparing a crouching player's centre to a ceiling mount. The same locality governs camera scanning, chaff targeting, radar/alert and clothing/personal-kit safety. Chaff still uses its existing 800 cm range and only spends stock when an eligible active camera exists; electronic disruption through nearby cover remains the existing abstract burst, not human invisibility. Camera alarm memory persists and decays normally after departure. Ordinary guard combat-state and uniform privacy use the same floor boundary as mission gating. Authored dog and vehicle alert behaviour unchanged.
 
 Posture and cover visibility now influence the scan accumulation rate, not the cone or trace: an exposed upright target uses 1.0, cautious posture has a 0.65 floor, and an exposed box uses 1.0. A settled plausible box still has its own existing concealment predicate, including transmitter and camera-memory restrictions. Tracking still accelerates acquisition. Sustained exposed crouch therefore remains detectable (nominal ~1.71 s instead of ~1.11 s before transmitter); these are source tuning estimates, not player observations. Uniforms do not spoof CCTV. No new controls, gear, camera, patrol, gate or persistence flag. Native test feet under posture changes/stairs, both routes, camera cone/occlusion, transmitter, box, chaff, privacy, HUD and save/return. Do not promote authored provisional annex to canonical placement.
+
+## Annex camera assembly and signal contract
+
+**system.cctv_assembly · original adaptation · s06**. Applies only to
+`annex3.card_camera` and `annex3.charge_camera`. The two fixed plates meet
+the inside faces of the north and south walls. The head turns from the first
+frame at its assigned phase. The same pivot drives the lens, shot targets,
+scan and radar. Players can read a turn from the central lane, time the dash
+and withdraw without spending stock. A chaff charge trades radar for time.
+A shot spends ammunition and can make noise. Neither cancels a recorded alarm.
+
+| What the player sees | What the player can infer |
+|---|---|
+| One steady bar | Camera running without a warning |
+| Two steady bars | Suspicion or lingering caution |
+| Three steady bars | Confirmed contact or evasion. The associated cache is locked |
+| A diagonal shutter stripe over the lens | No new scan. A previous lockdown can still be in force |
+
+The motor keeps its phase under interference. A quiet mechanical cue may
+punctuate a nearby visible turn or restart. Suppress it on a warning or
+alarm, behind cover, during a call and when feedback is muted. No artificial
+wait or camera cut. Preserve actual cache denial, radar suppression, warning
+text and the local memory timer. A blue shutter during lockdown is the
+counterexample to assuming the store has unlocked. Radar describes the
+horizontal sweep up to structural walls. Live sight still requires the
+visibility trace and the current posture and concealment checks.
+
+Doctrines 000, 004, 005, 008, 010, 017, 018, 024, 025 and 026.
+MGS-05/09/13/24/28. P02/03/04/05/14/15/16/18/19/22.
+Game design, environment art, UX, UI, lighting and sound review under
+REV-S06-NUANCE, REV-S06-LEVEL, REV-S06-DRESS, REV-S06-ART,
+REV-S06-UX, REV-S06-UI, REV-S06-LIGHT, REV-S06-SOUND and REV-ALL-ART.
+Check both mounts from either shoulder, both directions and every sweep
+phase. Try no equipment, the box, chaff, repeated hits, an interrupted
+interaction, a failed save, reload, radar off, motion reduction and silence.
+Require a native test of trace agreement, fallback, wall fit, mix, frame
+time and player recognition before approval. No original-edition placement
+or measured player performance is inferred.
+
+### Source rehearsal · 21 December
+
+[The repeatable route test](../tools/test_camera_routes.cpp) walks from each
+entry along the aisle, approaches to 120 cm from the cache, stays for 0.4 s
+and returns. It assumes 160 cm/s, a 35 cm radius, no concealment and
+unobstructed sight. It tries starts in quarter-second increments rounded up
+to the next frame. At 30, 60 and 120 Hz both stores admitted an unexposed
+round trip for every one of 32 starting phases. Immediate departure exposed
+the path in 19 card phases and 24 charge phases at each rate. On this model
+the longest waits were 4.77 s and 6.00 s respectively. This is a test of one
+route and the sweep, with no measurement of player speed changes, facing,
+interaction execution, contact shadows or native line traces.
+
+The original [surveillance tests](../tools/test_surveillance.cpp) now run in
+the public gate, with disruption during contact, retained memory, early
+restarts, phase and hitch tests. [Asset tests](../tools/test_camera_assets.py)
+check wall fit, bindings and generated audio. Inspect the [studio view](art/camera-assembly-v1.jpg)
+beside the two live stores before art approval.

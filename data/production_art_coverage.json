@@ -29,7 +29,7 @@
     {
       "id": "shared-props",
       "status": "audit_required",
-      "next": "Audit remaining actual wall and floor assemblies, storage, general shutters and cameras. Test the separate industrial kit and existing consoles first."
+      "next": "Audit wall and floor assemblies, storage and general shutters. Verify camera, industrial kit and console candidates natively."
     },
     {
       "id": "console-housing",
@@ -66,6 +66,18 @@
       "invariants": "Retain black backing and separate cues. Preserve original collision, clearance, traces, local transform and state. Fallback per body family.",
       "native_evidence": "Pending UE5.9. Source-only inspection in docs/art/industrial-kit-v1.jpg.",
       "next": "Compare valid, absent and invalid packages. Test saved return, missing skin, interactions, shadows, motion reduction and cost."
+    },
+    {
+      "id": "annex-cameras",
+      "status": "source_candidate",
+      "previous_binding": "Mount and Head cubes with Lens cylinder",
+      "preferred_binding": "/Game/Foundry/camera_mount_v1, camera_hood_v1 and camera_optic_v1 with M_ConsoleHousingV1",
+      "runtime_scope": [
+        "MGSecurityCamera::PrepareVisuals for cctv.annex.card and cctv.annex.charge"
+      ],
+      "invariants": "Original visibility queries and head pivot, one phase, independent lockdown, complete kit or basic body. No new camera or gate.",
+      "native_evidence": "Pending UE5.9. Blender geometry inspection at docs/art/camera-assembly-v1.jpg.",
+      "next": "Compare both sweep limits, phase, fallback, shots, disruption and visual indicators with the real stores, including radar off."
     }
   ],
   "areas": [
@@ -290,7 +302,8 @@
         "interactive props/cover",
         "characters/outfits/rigs/animation",
         "lighting/VFX/signage",
-        "native camera and perf"
+        "native camera and perf",
+        "annex-cameras / FIX-050"
       ],
       "status": "audit_required",
       "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
@@ -305,7 +318,8 @@
         "interactive props/cover",
         "characters/outfits/rigs/animation",
         "lighting/VFX/signage",
-        "native camera and perf"
+        "native camera and perf",
+        "annex-cameras / FIX-050"
       ],
       "status": "audit_required",
       "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."

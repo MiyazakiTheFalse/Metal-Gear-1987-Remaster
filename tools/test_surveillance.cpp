@@ -1,5 +1,6 @@
-#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGSurveillanceRules.h"
+#include "../unreal/MGRemaster/Source/MGRemaster/Public/MGCameraPresentation.h"
 #include <cassert>
+#include <limits>
 #include <initializer_list>
 using namespace Surveillance;
 int main(){
@@ -13,8 +14,42 @@ int main(){
     assert(ScanFactor(.21f,false)==.65f&&ScanFactor(.36f,false)==.65f);
     assert(ScanFactor(.36f,true)==1.f&&ScanFactor(1.f,false)==1.f);
     assert(Sweep(0,0)==-Arc&&Sweep(4,0)==Arc&&Sweep(8,0)==-Arc);
+    static_assert(Bars(ReadSignal(false,0))==1&&Bars(ReadSignal(false,1))==2);
+    static_assert(Bars(ReadSignal(false,2))==3&&Bars(ReadSignal(false,3))==3);
+    static_assert(Bars(ReadSignal(true,3))==0&&ReadSignal(true,0)==Signal::Disrupted);
+    PanCycle paused;
+    assert(!paused.Advance(std::numeric_limits<float>::quiet_NaN())&&!paused.Advance(-1.f));
+    assert(!paused.Advance(0.f)&&paused.Yaw()==-Arc);
+    assert(!paused.Advance(40.f)&&paused.Yaw()==-Arc);
+    State hitch;
+    assert(hitch.Jam(JamTime)&&!hitch.Step(.5f,true)&&hitch.Disabled==7.5);
+    assert(!hitch.Step(7.5f,true)&&!hitch.Watching&&hitch.Disabled==0.);
+    assert(!hitch.Step(2.f,true)&&hitch.Watching&&hitch.Suspicion<=.1f);
     for(float hz:{30.f,60.f,120.f}){
         State s;float dt=1/hz,t=0,warning=-1;int alarms=0;
+        for(const auto& camera:Cameras){
+            PanCycle cycle{camera.Phase};
+            assert(cycle.Yaw()==Sweep(0,camera.Phase));
+            int turns=0;
+            for(int frame=1;frame<=int(80*hz);++frame){
+                turns+=cycle.Advance(dt);
+                assert(std::abs(cycle.Yaw()-Sweep(frame/hz,camera.Phase))<.001f);
+                assert(cycle.Time>=0.&&cycle.Time<Period);
+            }
+            assert(turns==20);
+        }
+        State shot;
+        for(int i=0;i<int(2*hz);++i)shot.Step(dt,true);
+        assert(shot.Watching&&shot.HoldsAccess());
+        assert(shot.Jam(PulseTime)&&!shot.Watching&&shot.HoldsAccess());
+        assert(!shot.Jam(PulseTime)&&!shot.Jam(-1.f)&&!shot.Jam(std::numeric_limits<float>::infinity()));
+        for(int i=0;i<int(2*hz);++i)shot.Step(dt,true);
+        assert(!shot.Watching&&shot.HoldsAccess()&&shot.Threat()==2);
+        assert(shot.Jam(JamTime)&&!shot.Jam(PulseTime)); // never shorten interference
+        for(int i=0;i<int(8*hz);++i)assert(!shot.Step(dt,true)&&!shot.Watching);
+        assert(!shot.HoldsAccess()&&shot.Disabled==0.);
+        shot.Step(dt,true);
+        assert(shot.Watching);
         while(t<2){
             alarms+=s.Step(dt,true);t+=dt;
             if(s.Threat()==1&&warning<0)warning=t;
