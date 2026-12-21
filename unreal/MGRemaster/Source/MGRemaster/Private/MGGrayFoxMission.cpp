@@ -644,6 +644,8 @@ bool AMGGrayFoxMission::ApplyAction(uint32 Action, AMGPlayerCharacter* Player)
             - Player->GetActorLocation()).GetSafeNormal2D();
         if (!Direction.IsNearlyZero())
             Player->SetActorRotation(FRotator(0.f, Direction.Rotation().Yaw, 0.f));
+        Player->PlayInteractionPerformance(Action==MG_FOX_RESCUE?
+            SnakePerformance::Interaction::Rescue:SnakePerformance::Interaction::Breach);
     }
 
     ElapsedSinceBeat = 0.f;
