@@ -12,6 +12,7 @@
 #include "FreightGait.h"
 #include "TideworksArt.h"
 #include "FoundrySurface.h"
+#include "FoundryFieldPose.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/PackageName.h"
 #include "ProceduralMeshComponent.h"
@@ -242,12 +243,12 @@ struct FBodyBuilder
         }
     }
 
-    bool Build(FBatch& Batch,Foundry::Finish Cloth,bool bSeized=false,bool Moving=false,Foundry::Workwear Wear=Foundry::Workwear::Standard)
+    bool Build(FBatch& Batch,Foundry::Finish Cloth,bool bSeized=false,bool Moving=false,Foundry::Workwear Wear=Foundry::Workwear::Standard,bool Player=false)
     {
         if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return false;
         if (FPackageName::DoesPackageExist(TEXT("/Game/Foundry/M_FieldSurface")))
             Painted=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_FieldSurface.M_FieldSurface"));
-        Foundry::Suit(*this,Cloth,bSeized,Moving,Wear);
+        Foundry::Suit(*this,Cloth,bSeized,Moving,Wear,Player);
         // Build the replacement only on wardrobe transitions. Keep source
         // collision and unrelated attachments intact.
         TArray<USceneComponent*> Old;
@@ -255,13 +256,14 @@ struct FBodyBuilder
         for (int32 I=Old.Num()-1; I>=0; --I)
             if (Old[I]->ComponentHasTag(TEXT("FoundryBody"))) Old[I]->DestroyComponent();
         if(Moving){
-            for(int I=Foundry::BootL;I<Foundry::RegionCount;++I){
+            const int EndRegion=Player?Foundry::RegionCount:Foundry::ForearmL;
+            for(int I=Foundry::BootL;I<EndRegion;++I){
                 auto* Part=CreateRegion(Batch,static_cast<Foundry::BodyRegion>(I),nullptr);
                 Part->ComponentTags.Add(FName(TEXT("FreightLimb"),I));
             }
         }else if(Wear!=Foundry::Workwear::Hanger)CreateRegion(Batch,Foundry::BaseBody,nullptr);
         USceneComponent* Chest=CreateRegion(Batch,Foundry::Torso,nullptr);
-        if (Cloth!=Foundry::Petrol) CreateRegion(Batch,Foundry::Head,Chest);
+        if (Player || Cloth!=Foundry::Petrol) CreateRegion(Batch,Foundry::Head,Chest);
         Batch.Parent->SetVisibility(false,false);
         return true;
     }
@@ -322,10 +324,34 @@ bool DressSuit(UStaticMeshComponent* Mesh,bool bPatrol,bool bSeized)
     return FBodyBuilder().Build(Batch,bPatrol ? Foundry::Petrol : Foundry::Moss,bSeized);
 }
 
-bool DressMaintenance(UStaticMeshComponent* Mesh)
+bool DressPlayer(UStaticMeshComponent* Mesh,bool bPatrol,bool bMaintenance,bool bSeized)
 {
+    // FBatch cancels the attachment scale on construction. Always start in
+    // centimetres, including when a checkpoint restores kit during prone.
+    Mesh->SetRelativeScale3D(FVector::OneVector);
     FBatch Batch(Mesh);
-    return FBodyBuilder().Build(Batch,Foundry::Navy,true);
+    const auto Cloth=bMaintenance?Foundry::Navy:bPatrol?Foundry::Petrol:Foundry::Moss;
+    return FBodyBuilder().Build(Batch,Cloth,bMaintenance||bSeized,true,Foundry::Workwear::Standard,true);
+}
+void PosePlayer(UStaticMeshComponent* Mesh,const FieldGait::Pose& Frame)
+{
+    auto Turn=[](const FieldGait::Rotation& Q){return FQuat(Q.V.X,Q.V.Y,Q.V.Z,Q.W);};
+    for(USceneComponent* Part:Mesh->GetAttachChildren()){
+        if(!Part || !Part->ComponentHasTag(TEXT("FoundryBody")))continue;
+        int Region=Foundry::Torso;
+        if(Part->ComponentHasTag(TEXT("FoundryChest"))){
+            for(USceneComponent* Child:Part->GetAttachChildren())
+                if(Child && Child->ComponentHasTag(TEXT("FoundryHead")))
+                    Child->SetRelativeRotation(Turn(Frame.Parts[Foundry::Head].Turn));
+        }else{
+            for(Region=Foundry::BootL;Region<Foundry::RegionCount;++Region)
+                if(Part->ComponentHasTag(FName(TEXT("FreightLimb"),Region)))break;
+            if(Region==Foundry::RegionCount)continue;
+        }
+        const auto& Joint=Frame.Parts[Region];
+        const auto& P=Joint.Offset;
+        Part->SetRelativeLocationAndRotation(FVector(P.X,P.Y,P.Z),Turn(Joint.Turn));
+    }
 }
 bool DressRunner(UStaticMeshComponent* Mesh,bool Relief)
 {
@@ -357,7 +383,7 @@ void Stride(UStaticMeshComponent* Mesh,const Freight::Gait& Gait)
             Part->SetRelativeLocation(FVector(0,0,-Gait.Dip())/Scale);
             continue;
         }
-        for(int I=Foundry::BootL;I<Foundry::RegionCount;++I){
+        for(int I=Foundry::BootL;I<Foundry::ForearmL;++I){
             if(!Part->ComponentHasTag(FName(TEXT("FreightLimb"),I)))continue;
             const bool R=(I-Foundry::BootL)%2!=0;
             const auto& Leg=R?Right:Left;

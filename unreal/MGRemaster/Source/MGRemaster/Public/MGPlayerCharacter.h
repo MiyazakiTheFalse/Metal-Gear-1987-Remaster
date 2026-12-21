@@ -6,6 +6,7 @@
 #include "MGWardrobeRules.h"
 #include "MGCombatRules.h"
 #include "MGSnakePerformance.h"
+#include "MGFieldGait.h"
 #include "MGFireInputRules.h"
 #include "MGStealthFeedbackRules.h"
 #include "MGCodecExpansion.h"
@@ -100,6 +101,8 @@ public:
     UFUNCTION(BlueprintPure, Category="Snake|Performance")
     FVector GetPerformanceLocalVelocity() const {return GetActorTransform().InverseTransformVectorNoScale(GetVelocity());}
     UFUNCTION(BlueprintPure, Category="Snake|Performance")
+    float GetPerformanceGaitPhase() const {return float(FieldMotion.Cycle);}
+    UFUNCTION(BlueprintPure, Category="Snake|Performance")
     bool IsPerformanceSeized() const;
     UFUNCTION(BlueprintPure, Category="Snake|Performance")
     uint8 GetPerformanceUniform() const {return GetWornUniform();}
@@ -143,6 +146,9 @@ private:
     uint8 VisualUniform = 255;
     bool CanChangeUniform() const;
     void RequestUniform(unsigned Id);
+    void RefreshFieldOutfit();
+    void UpdateFieldPerformance(float DeltaSeconds);
+    FieldGait::Motion FieldMotion;
     bool bHasFoundrySuit = false;
     bool bVisualSeized = true;
     float VisualTime = 0.f;

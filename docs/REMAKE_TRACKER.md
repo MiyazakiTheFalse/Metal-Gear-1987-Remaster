@@ -98,7 +98,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | DISGUISE | native | Test attire privacy, interrupted change and B2 re-entry inspection with safe egress. |
 | UTILITY | native | Test power/infrared, service loop, hazard, floor-local sound and supplies. |
 | KID | native | Test four-counter encounter, alternative weapons, reserve and chute unlock on both approaches. |
-| MOVEMENT | native | Test stance, roll, prone, cover, restraint and controller input/camera; refine animation from observed defects. |
+| MOVEMENT | native | Test stance, roll, prone, cover, restraint and controller input/camera; refine animation from observed defects. Check FIX-051 with both shoulders, all outfits, slopes, water, stoppage and capture on a restored save. |
 | CODEC | native | Check the first scientist conversation and all five return contexts, final directive, unvoiced silence and no-radio route. Compare SF-06/09/11 playback separately. |
 | ROOF | native | Test wind, bridge, suit, detector, selected parachute and return landing; original sequence separate. |
 | HIND | native | Test distinct rooftop encounter, durable specialist credits, reserve and retreat; source placement separate. |

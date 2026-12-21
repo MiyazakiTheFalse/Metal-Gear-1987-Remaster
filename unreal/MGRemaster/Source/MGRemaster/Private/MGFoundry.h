@@ -3,6 +3,7 @@
 
 class UStaticMeshComponent;
 class UStaticMesh;
+namespace FieldGait { struct Pose; }
 namespace Freight { struct Gait; }
 namespace MGFoundry
 {
@@ -11,7 +12,8 @@ namespace MGFoundry
     void SetUnitPanel(UStaticMeshComponent* Mesh,bool bOpen);
     void DressBlock(UStaticMeshComponent* Mesh, FName Tag);
     bool DressSuit(UStaticMeshComponent* Mesh, bool bPatrol,bool bSeized=false);
-    bool DressMaintenance(UStaticMeshComponent* Mesh);
+    bool DressPlayer(UStaticMeshComponent* Mesh,bool bPatrol,bool bMaintenance,bool bSeized);
+    void PosePlayer(UStaticMeshComponent* Mesh,const FieldGait::Pose& Pose);
     bool DressRunner(UStaticMeshComponent* Mesh,bool Relief=false);
     bool DressBoss(UStaticMeshComponent* Mesh,bool Mobile);
     bool DressHanger(UStaticMeshComponent* Mesh);

@@ -501,9 +501,10 @@ int main(){
     Foundry::Suit(Hanging,Foundry::Petrol,false,false,Foundry::Workwear::Hanger);
     Foundry::Suit(Worn,Foundry::Petrol,false,true,Foundry::Workwear::Relief);
     assert(Hanging.Counts[Foundry::Torso]>100 && Worn.Counts[Foundry::Torso]>Hanging.Counts[Foundry::Torso]);
-    for(int I=Foundry::BootL;I<Foundry::RegionCount;++I)assert(!Hanging.Counts[I] && Worn.Counts[I]>100);
+    for(int I=Foundry::BootL;I<Foundry::ForearmL;++I)assert(!Hanging.Counts[I] && Worn.Counts[I]>100);
+    assert(!Worn.Counts[Foundry::ForearmL] && !Worn.Counts[Foundry::ForearmR]);
     Geometry Body;Foundry::Suit(Body,Foundry::Petrol,false,true);
-    for(int I=Foundry::BootL;I<Foundry::RegionCount;++I)assert(Body.Counts[I]>100);
+    for(int I=Foundry::BootL;I<Foundry::ForearmL;++I)assert(Body.Counts[I]>100);
     for(int Lane=0;Lane<4;++Lane)for(bool Log:{false,true})Route(Lane,Log);
     for(int Hz:{30,60,120}){
         for(bool Early:{false,true}){

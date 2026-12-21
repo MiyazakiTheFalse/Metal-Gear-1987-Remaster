@@ -46,7 +46,10 @@
     {
       "id": "characters-outfits",
       "status": "audit_required",
-      "next": "Original rights-cleared rigs and animations, readable silhouettes, state-linked clothing and performance; do not reuse copied franchise assets."
+      "next": "Original rights-cleared rigs and animations, readable silhouettes, state-linked clothing and performance; do not reuse copied franchise assets.",
+      "preferred_binding": "MGFoundry::DressPlayer and PosePlayer on the procedural player when no skeletal asset is assigned.",
+      "invariants": "Four appearances, original equipment ownership, local velocity, capsule base and dry contacts. Ordinary staff retain eight moving parts. No added collisions or navigation.",
+      "native_evidence": "Pending. Source geometry inspection in docs/art/field-outfits-v1.jpg (FIX-051)."
     },
     {
       "id": "metagame",

@@ -3045,6 +3045,54 @@
         "tools/test_codec_expansion.cpp",
         "tools/test_transceiver_contract.py"
       ]
+    },
+    {
+      "id": "player.field_gait",
+      "kind": "locomotion",
+      "provenance": "original_extension",
+      "intent": "Recognise actual travel and readiness from the body and audible ground contacts.",
+      "trigger": "Existing grounded player movement and accepted stance on the procedural player.",
+      "action": "Move, stop, crouch, back out, aim or use cover. No added input.",
+      "visual": {
+        "foreshadow": "Shoulders follow aim. The stance follows confirmed clearance.",
+        "impact": "One alternating boot lands in the direction of movement while the opposite arm moves.",
+        "aftermath": "Blocked travel and stopping settle the weight. Prone leaves the standing cycle."
+      },
+      "audio": {
+        "origin": "Existing dry step at the landing boot, using the current surface.",
+        "response": "Each plant can play at most one cue. Water and crawling use their existing paths.",
+        "non_audio_equivalent": "Sole contact, weight transfer and restrained shoulders."
+      },
+      "timing": {
+        "start_event": "Movement update after stance acceptance",
+        "feedback_target_ms": 100,
+        "max_forced_lock_seconds": 0,
+        "optional_hint_seconds": [],
+        "timing_status": "provisional_until_playtested"
+      },
+      "state": {
+        "transaction": "Presentation reads velocity and equipment. No root motion or event authority.",
+        "persistence": "Transient gait and posture only.",
+        "ai_knowledge": "Movement noise remains authoritative. No extra hearing stimulus."
+      },
+      "interruptions": [
+        "Loss of ground",
+        "Blocked travel",
+        "Prone entry",
+        "Pause and dialogue audio suppression",
+        "Skeletal rig or visibility change"
+      ],
+      "verification": [
+        "Measure joints, actual vertices and alternating contact at 30/60/120 Hz.",
+        "Compare all outfits, rig replacement, low clearance and slopes in UE."
+      ],
+      "implementation_status": "source_prototype",
+      "verification_status": "source_checked",
+      "test_evidence": [
+        "tools/test_field_gait.cpp",
+        "tools/test_field_performance.py",
+        "docs/art/field-outfits-v1.jpg"
+      ]
     }
   ],
   "supreme_doctrine": "DOCTRINE_000",

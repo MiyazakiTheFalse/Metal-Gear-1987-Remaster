@@ -145,6 +145,31 @@ if mode=='issue':
     cam.location=(-21.3,13.3,1.45)
     cam.rotation_euler=(Vector((-18.07,17.7,1.36))-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.data.lens=27
-name={'issue':'issue','sorting':'sorting','gallery':'gallery','records':'records','threshold':'threshold','annex':'annex','detail':'detail','pair':'pair','seized':'hall','equipped':'suit'}[mode]
+if mode=='field':
+    scene.render.resolution_x=1728
+    scene.render.resolution_y=784
+    scene.cycles.max_bounces=4
+    scene.view_settings.exposure=.25
+    scene.world=bpy.data.worlds.new('Inspection')
+    scene.world.color=(.2,.25,.32)
+    cam.location=(-9.5,-9.,1.12)
+    cam.rotation_euler=(Vector((-9.5,0.,-.08))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.type='ORTHO'
+    cam.data.ortho_scale=4.91
+    bpy.ops.mesh.primitive_plane_add(size=120.,location=(-9.5,0.,-1.))
+    floor=bpy.data.materials.new('Reference floor')
+    floor.diffuse_color=(.07,.09,.1,1.)
+    bpy.context.object.data.materials.append(floor)
+    for pos,energy,size,rgb in [
+            ((-11.8,-3.,4.),565,4.,(1.,.92,.78)),
+            ((-8.,1.9,2.6),530,3.,(.68,.86,1.)),
+            ((-6.3,-2.,1.7),150,2.,(.8,.9,1.))]:
+        bpy.ops.object.light_add(type='AREA',location=pos)
+        lamp=bpy.context.object
+        lamp.data.energy=energy
+        lamp.data.size=size
+        lamp.data.color=rgb
+        lamp.rotation_euler=(Vector((-9.5,0,0))-lamp.location).to_track_quat('-Z','Y').to_euler()
+name={'field':'field-outfits-v1','issue':'issue','sorting':'sorting','gallery':'gallery','records':'records','threshold':'threshold','annex':'annex','detail':'detail','pair':'pair','seized':'hall','equipped':'suit'}[mode]
 scene.render.filepath=os.path.abspath('docs/art/'+name+'.jpg')
 bpy.ops.render.render(write_still=True)

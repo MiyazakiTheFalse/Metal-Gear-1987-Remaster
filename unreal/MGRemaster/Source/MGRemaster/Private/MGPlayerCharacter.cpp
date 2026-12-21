@@ -3,6 +3,7 @@
 #include "MGRoofRules.h"
 #include "MGRescueRankRules.h"
 #include "MGFoundry.h"
+#include "FoundryFieldPose.h"
 #include "MGGrayFoxMission.h"
 #include "MGGuardActor.h"
 #include "MGMachinegunKid.h"
@@ -107,8 +108,7 @@ void AMGPlayerCharacter::BeginPlay()
     if(auto* Shape=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Greybox/cardboard_085.cardboard_085"))){
         CardboardMesh->SetStaticMesh(Shape);CardboardMesh->SetRelativeScale3D(FVector::OneVector);
     }
-    bVisualSeized = !Equipment || Equipment->IsConfiscated();
-    bHasFoundrySuit = MGFoundry::DressSuit(PrototypeBody, false, bVisualSeized);
+    RefreshFieldOutfit();
     if (GEngine && GEngine->GetGameUserSettings())
     {
         QualityPreset = FMath::Clamp(GEngine->GetGameUserSettings()->GetOverallScalabilityLevel(), 0, 3);
@@ -142,6 +142,74 @@ void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
         UGameplayStatics::SetGlobalTimeDilation(this, 1.f);
     }
     Super::EndPlay(EndPlayReason);
+}
+
+void AMGPlayerCharacter::RefreshFieldOutfit()
+{
+    const bool bHasRig=GetMesh() && GetMesh()->GetSkeletalMeshAsset()!=nullptr;
+    const bool bSeized=!Equipment || Equipment->IsConfiscated();
+    if(!bHasRig && (bVisualSeized!=bSeized || VisualUniform!=GetWornUniform())){
+        bVisualSeized=bSeized;
+        VisualUniform=GetWornUniform();
+        bHasFoundrySuit=MGFoundry::DressPlayer(PrototypeBody,Uniforms.Worn==Wardrobe::Enemy,
+                                               Uniforms.Worn==Wardrobe::Maintenance,bSeized);
+    }
+    const bool bStowed=IsBoxActive() || IsBinocularActive();
+    PrototypeBody->SetHiddenInGame(bHasRig || bStowed,true);
+    PrototypeBody->SetVisibility(!bHasFoundrySuit,false);
+    if(GetMesh())GetMesh()->SetHiddenInGame(bStowed,true);
+    CardboardMesh->SetHiddenInGame(!IsBoxActive(),true);
+}
+
+void AMGPlayerCharacter::UpdateFieldPerformance(float DeltaSeconds)
+{
+    RefreshFieldOutfit();
+    const bool bHasRig=GetMesh() && GetMesh()->GetSkeletalMeshAsset()!=nullptr;
+    const bool bArticulated=!bHasRig && bHasFoundrySuit;
+    const bool bGrounded=GetCharacterMovement()->IsMovingOnGround();
+    const FVector Local=GetPerformanceLocalVelocity();
+    const int Plant=FieldMotion.Advance(DeltaSeconds,Local.X,Local.Y,bGrounded,bIsCrouched,
+                                         bAiming,bInCover,bIsProne);
+    const float Strike=FMath::Sin(FMath::Clamp(MeleeVisualTimer/.22f,0.f,1.f)*PI);
+    const float Knock=FMath::Sin(FMath::Clamp(WallKnockVisualTimer/.30f,0.f,1.f)*PI);
+    const double HalfHeight=GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
+    if(bArticulated){
+        // Standing and crouch use the same centimetre scale. Prone is a
+        // separate, bounded full-body placement after the clearance check.
+        PrototypeBody->SetRelativeTransform(bIsProne ?
+            FTransform(FRotator(-90.,0.,0.),FVector(0,0,19.-HalfHeight),FVector(.8)) :
+            FTransform(FQuat::Identity,FVector(0,0,89.-HalfHeight)));
+        const FieldGait::Pose Frame(FieldMotion,Performance.Lean,Performance.Bow,Performance.HeadYaw,
+                                     GetPerformanceRecoil(),Strike,Knock,bIsProne);
+        MGFoundry::PosePlayer(PrototypeBody,Frame);
+    }else if(!bHasRig){
+        // Keep a readable primitive if the procedural kit could not load.
+        const FVector Scale=bIsProne?FVector(.5,.5,1.48):FVector(.7,.7,bIsCrouched?1.1:1.78);
+        const FRotator Turn=bIsProne?FRotator(88,0,0):FRotator::ZeroRotator;
+        const FVector Offset=FVector(17.*Strike,0,0)+CoverNormal*(4.f*Knock);
+        PrototypeBody->SetRelativeTransform(FTransform(Turn,Offset,Scale));
+    }
+
+    // Reuse the floor material and mix. The animation never emits an AI
+    // stimulus. Crawling, the optional rig and primitive retain their stride.
+    const bool bActive=Health>0.f && !bOpeningCinematic && !bCodecOpen;
+    const bool bUsePlant=bArticulated && !bIsProne;
+    const bool bStep=FootstepStride.Step(DeltaSeconds,float(GetVelocity().Size2D()),bGrounded,
+                                         bWading,bActive && !bUsePlant,bIsProne);
+    if(bUsePlant ? (!Plant || !bActive || bWading || !bGrounded) : !bStep)return;
+    const auto Surface=GetFootstepSurface();
+    const TCHAR* Key=Surface==StealthFeedback::Surface::Metal?TEXT("step_metal"):
+                     Surface==StealthFeedback::Surface::Wood?TEXT("step_wood"):TEXT("step_concrete");
+    const FString Ref=FString::Printf(TEXT("/Game/Feedback/%s.%s"),Key,Key);
+    const float Level=FMath::Clamp(GetNoiseFactor()*.65f,.08f,.65f);
+    FVector Sole(0.,0.,-HalfHeight);
+    if(bUsePlant){
+        const auto Contact=FieldMotion.Sample(Plant).AnkleAt;
+        Sole.X=Contact.X;
+        Sole.Y=Contact.Y;
+    }
+    if(auto* Sound=LoadObject<USoundBase>(nullptr,*Ref))
+        UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorTransform().TransformPosition(Sole),Level);
 }
 
 void AMGPlayerCharacter::Tick(float DeltaSeconds)
@@ -179,15 +247,6 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
                 UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorLocation()-FVector(0,0,65),bWadingProtected?.35f:.65f);
         }
     }else SplashRemaining=0.f;
-    const auto Surface=GetFootstepSurface();
-    if(FootstepStride.Step(DeltaSeconds,float(GetVelocity().Size2D()),GetCharacterMovement()->IsMovingOnGround(),bWading,
-        Health>0.f&&!bOpeningCinematic&&!bCodecOpen,bIsProne)){
-        const TCHAR* Key=Surface==StealthFeedback::Surface::Metal?TEXT("step_metal"):Surface==StealthFeedback::Surface::Wood?TEXT("step_wood"):TEXT("step_concrete");
-        const FString Ref=FString::Printf(TEXT("/Game/Feedback/%s.%s"),Key,Key);
-        const float Level=FMath::Clamp(GetNoiseFactor()*.65f,.08f,.65f);
-        if(auto* Sound=LoadObject<USoundBase>(nullptr,*Ref))
-            UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorLocation()-FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()),Level);
-    }
     if(Evasion.Running())AddMovementInput(EvadeDirection,1.f);
     if(Evasion.Step(DeltaSeconds)){
         GetCharacterMovement()->StopMovementImmediately();
@@ -237,29 +296,9 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
     Performance.Lean=Snap?TargetPerformance.Lean:FMath::FInterpTo(Performance.Lean,TargetPerformance.Lean,DeltaSeconds,14.f);
     Performance.Bow=Snap?TargetPerformance.Bow:FMath::FInterpTo(Performance.Bow,TargetPerformance.Bow,DeltaSeconds,14.f);
     Performance.HeadYaw=Snap||Acting.Aim?TargetPerformance.HeadYaw:FMath::FInterpTo(Performance.HeadYaw,TargetPerformance.HeadYaw,DeltaSeconds,10.f);
-    if (GetMesh())
-    {
-        const bool bHasRig = GetMesh()->GetSkeletalMeshAsset() != nullptr;
-        const bool bSeized = !Equipment || Equipment->IsConfiscated();
-        if (!bHasRig && (bSeized != bVisualSeized || VisualUniform != GetWornUniform()))
-        {
-            bVisualSeized = bSeized;
-            VisualUniform=GetWornUniform();
-            bHasFoundrySuit=Uniforms.Worn==Wardrobe::Maintenance ?
-                MGFoundry::DressMaintenance(PrototypeBody) : MGFoundry::DressSuit(PrototypeBody,Uniforms.Worn==Wardrobe::Enemy,bSeized);
-        }
-        if (!bHasRig && bHasFoundrySuit)
-        {
-            MGFoundry::Pose(PrototypeBody,Performance.Lean,Performance.Bow,Performance.HeadYaw);
-        }
-        PrototypeBody->SetHiddenInGame(bHasRig||IsBoxActive()||IsBinocularActive(), true);
-        GetMesh()->SetHiddenInGame(IsBoxActive()||IsBinocularActive(),true);
-        CardboardMesh->SetHiddenInGame(!IsBoxActive(),true);
-        PrototypeBody->SetVisibility(!bHasFoundrySuit, false);
-    }
+    UpdateFieldPerformance(DeltaSeconds);
 
-    // A temporary prone/cover camera uses real collision and interpolated
-    // pivot/shoulder geometry. Artists can replace the cylinder with a rig.
+    // Keep the shoulder camera on its own collision-tested pivot.
     const float TargetLength = bIsProne ? (bAiming ? 170.f : 275.f) :
         (bAiming ? 190.f : (bInCover ? 320.f : 420.f));
     const float TargetFOV = bAiming ? 65.f : 85.f;
@@ -287,21 +326,6 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
 
     const FVector TargetPivot = PivotLocal;
     CameraBoom->SetRelativeLocation(FMath::VInterpTo(CameraBoom->GetRelativeLocation(), TargetPivot, DeltaSeconds, 12.f));
-    const FVector TargetProxyScale = bIsProne ?
-        FVector(0.50f, 0.50f, 1.48f) :
-        FVector(0.7f, 0.7f, bIsCrouched ? 1.10f : 1.78f);
-    const FRotator ProxyRotation = bIsProne ? FRotator(88.f, 0.f, 0.f) : FRotator::ZeroRotator;
-    PrototypeBody->SetRelativeRotation(FMath::RInterpTo(
-        PrototypeBody->GetRelativeRotation(), ProxyRotation, DeltaSeconds, 12.f));
-    PrototypeBody->SetRelativeScale3D(FMath::VInterpTo(PrototypeBody->GetRelativeScale3D(), TargetProxyScale, DeltaSeconds, 12.f));
-    // Clear visual windup/recovery cue until a source-accurate animation rig exists.
-    const float AttackOffset = MeleeVisualTimer > 0.f ?
-        17.f * FMath::Sin(FMath::Clamp(MeleeVisualTimer / 0.22f, 0.f, 1.f) * PI) : 0.f;
-    const float KnockOffset = WallKnockVisualTimer > 0.f ?
-        4.f * FMath::Sin(FMath::Clamp(WallKnockVisualTimer / 0.30f, 0.f, 1.f) * PI) : 0.f;
-    PrototypeBody->SetRelativeLocation(FMath::VInterpTo(
-        PrototypeBody->GetRelativeLocation(), FVector(AttackOffset, 0.f, 0.f) + CoverNormal * KnockOffset,
-        DeltaSeconds, 19.f));
     CameraBoom->TargetArmLength = FMath::FInterpTo(CameraBoom->TargetArmLength, TargetLength, DeltaSeconds, 10.f);
     CameraBoom->SocketOffset = FMath::VInterpTo(CameraBoom->SocketOffset, TargetSocket, DeltaSeconds, 10.f);
     FollowCamera->SetFieldOfView(FMath::FInterpTo(FollowCamera->FieldOfView, TargetFOV, DeltaSeconds, 11.f));
