@@ -34,7 +34,7 @@ void AMGGrayFoxMission::CreateDesertTwo(){
     Sign(FVector(57600,0,Z+160),TEXT("BUILDING 3 / EAST"));
     Sign(FVector(58400,0,Z+160),TEXT("THRESHOLD / FLOODED SERVICE WING EAST"));
     Sign(FVector(57700,0,Z+130),TEXT("BUILDING 2 / WEST"),0);
-    SpawnBlock(TEXT("B2Machine"),FVector(54500,0,Z+100),FVector(1.5,1.5,3.8),false);
+    SpawnBlock(TEXT("SurveyFrame"),FVector(54500,0,Z+100),FVector(1.5,1.5,3.8),false);
     for(int X:{53400,54000,55200,56200})SpawnBlock(TEXT("Station"),FVector(X,-940,Z+30),FVector(.18,.18,2.4),false);
     for(int X:{53400,54700,55700})SpawnBlock(TEXT("Annex3Structure"),FVector(X,940,Z+80),FVector(1.3,.24,3.2),false);
     for(int X:{52400,53800,55200,56600,58200}){

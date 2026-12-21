@@ -3,6 +3,7 @@
 #include "MGTX55SurveyRules.h"
 #include "BellHouseArt.h"
 #include "B2DrainageArt.h"
+#include "EncounterArt.h"
 #include "ExteriorArt.h"
 #include "CoastalLookdev.h"
 #include "B1Lookdev.h"
@@ -27,6 +28,13 @@ static FColor RGB(unsigned C)
     return FColor((C>>16)&255,(C>>8)&255,C&255);
 }
 
+static bool ValidHousing(UStaticMesh* Asset,FVector Extent)
+{
+    if(!Asset||Asset->GetStaticMaterials().Num()!=1)return false;
+    const auto Bounds=Asset->GetBounds();
+    return Bounds.Origin.Equals(FVector::ZeroVector,.25) && Bounds.BoxExtent.Equals(Extent,.25);
+}
+
 // Each group belongs to the gameplay actor. Destroying a panel removes its
 // details too. The original mesh remains the only collision/trace target.
 struct FBatch
@@ -34,6 +42,8 @@ struct FBatch
     UStaticMeshComponent* Parent;
     UStaticMesh* Cube;
     TArray<FTransform> Parts[Foundry::Count];
+    TArray<Industrial::Body> Bodies[Industrial::Count];
+    void operator()(const Industrial::Body& Body){ Bodies[Body.Role].Add(Body); }
     bool bCoastalLookdev=false,bB1Lookdev=false;
     // World-anchored steel detail is opt-in for stationary environment batches.
     bool bStaticSteelDetail=false;
@@ -56,9 +66,60 @@ struct FBatch
         Parent->GetOwner()->AddInstanceComponent(Component);
     }
 
+    void BuildBodies(const FVector& Offset)
+    {
+        static const TCHAR* const Paths[]={
+            TEXT("/Game/Foundry/shutter_fold_v1.shutter_fold_v1"),
+            TEXT("/Game/Foundry/cover_baffle_v1.cover_baffle_v1"),
+            TEXT("/Game/Foundry/freight_case_v1.freight_case_v1"),
+            TEXT("/Game/Foundry/lamp_tray_v1.lamp_tray_v1")
+        };
+        static_assert(UE_ARRAY_COUNT(Paths)==Industrial::Count);
+        UMaterialInterface* Skin=nullptr;
+        bool bTriedSkin=false;
+        for(int32 I=0;I<Industrial::Count;++I)
+        {
+            if(Bodies[I].IsEmpty())continue;
+            if(!bTriedSkin){
+                Skin=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConsoleHousingV1.M_ConsoleHousingV1"));
+                bTriedSkin=true;
+            }
+            const auto& Spec=Industrial::Models[I];
+            auto* Asset=Skin?LoadObject<UStaticMesh>(nullptr,Paths[I]):nullptr;
+            if(!ValidHousing(Asset,FVector(Spec.W,Spec.D,Spec.H)*.5)){
+                // Queue the original body in its original finish group before
+                // the stationary steel / ordinary material decision below.
+                for(const auto& Body:Bodies[I])Body.Fallback(*this);
+                continue;
+            }
+            TArray<FTransform> Instances;
+            Instances.Reserve(Bodies[I].Num());
+            for(const auto& Body:Bodies[I]){
+                const auto Fit=Body.Fit();
+                Instances.Emplace(FRotator(0,Fit.Yaw,0),FVector(Body.X,Body.Y,Body.Z),
+                                  FVector(Fit.XScale,Fit.YScale,Fit.ZScale));
+            }
+            auto* Group=NewObject<UInstancedStaticMeshComponent>(Parent->GetOwner());
+            Attach(Group);
+            Group->SetRelativeLocation(Offset / Parent->GetComponentScale());
+            Group->SetStaticMesh(Asset);
+            Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Group->SetCanEverAffectNavigation(false);
+            auto* Material=UMaterialInstanceDynamic::Create(Skin,Group);
+            const auto Profile=B1Lookdev::Material(Spec.Tint);
+            Material->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Spec.Tint])));
+            Material->SetScalarParameterValue(TEXT("Roughness"),Profile.Roughness);
+            Material->SetScalarParameterValue(TEXT("Metallic"),Profile.Metallic);
+            Group->SetMaterial(0,Material);
+            Group->AddInstances(Instances,false,false,false);
+            Group->RegisterComponent();
+        }
+    }
+
     bool Build(FVector Offset=FVector::ZeroVector)
     {
         if (!Cube || !Cube->GetMaterial(0)) return false;
+        BuildBodies(Offset);
         UMaterialInterface* Coastal=nullptr;
         if(bCoastalLookdev||bB1Lookdev||Sector!=FirstActLookdev::Sector::None)
             Coastal=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_CoastalSurface.M_CoastalSurface"));
@@ -333,12 +394,6 @@ void Pose(UStaticMeshComponent* Mesh,float Lean,float Bow,float HeadYaw)
 
 // Two source-authored, centred housings are preferred as a pair. The
 // parent remains the original interaction / collision / trace authority.
-static bool ValidConsoleHousing(UStaticMesh* Asset,FVector Extent)
-{
-    if(!Asset||Asset->GetStaticMaterials().Num()!=1)return false;
-    const auto Bounds=Asset->GetBounds();
-    return Bounds.Origin.Equals(FVector::ZeroVector,.25) && Bounds.BoxExtent.Equals(Extent,.25);
-}
 static void AddConsoleHousing(FBatch& Batch,UStaticMesh* Asset,UMaterialInterface* Base,
                               Foundry::Finish Finish,double Z,float Roughness,float Metallic)
 {
@@ -364,7 +419,7 @@ void DressConsole(UStaticMeshComponent* Mesh,int Bars,bool Used)
     auto* Pedestal=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Foundry/console_pedestal_v1.console_pedestal_v1"));
     auto* Head=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Foundry/console_head_v1.console_head_v1"));
     auto* Finish=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_ConsoleHousingV1.M_ConsoleHousingV1"));
-    if(Finish&&ValidConsoleHousing(Pedestal,FVector(25,25,62))&&ValidConsoleHousing(Head,FVector(26.5,26.5,32.5)))
+    if(Finish&&ValidHousing(Pedestal,FVector(25,25,62))&&ValidHousing(Head,FVector(26.5,26.5,32.5)))
     {
         Foundry::ConsoleIndicators(Batch,Bars,Used);
         if(!Batch.Build())return;
@@ -375,6 +430,14 @@ void DressConsole(UStaticMeshComponent* Mesh,int Bars,bool Used)
     // Missing or invalid mesh/material: reproduce the former body and cues.
     Foundry::Console<FBatch&>(Batch,Bars,Used);
     Batch.Build();
+}
+
+void SetUnitPanel(UStaticMeshComponent* Mesh,bool bOpen)
+{
+    if(!Mesh)return;
+    for(USceneComponent* Part:Mesh->GetAttachChildren())
+        if(Part&&Part->ComponentHasTag(TEXT("UnitPlate")))
+            Part->SetRelativeLocation(FVector(47,0,EncounterArt::PlateZ(bOpen))/Mesh->GetComponentScale());
 }
 
 void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
@@ -412,6 +475,29 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     }else if(Tag==TEXT("B2DrainDeck")||Tag==TEXT("B2RoofDeck")){
         B2WorksArt::Deck(Batch,Tag==TEXT("B2RoofDeck"));
         Batch.Build(-Mesh->GetComponentLocation());
+    }else if(Tag==TEXT("SurveyFrame")){
+        EncounterArt::SurveyFrame(Batch);
+        Batch.Build();
+    }else if(Tag==TEXT("SecurityUnit")){
+        EncounterArt::Unit(Batch);
+        if(!Batch.Build())return;
+        auto* Plate=NewObject<UStaticMeshComponent>(Mesh->GetOwner());
+        Batch.Attach(Plate);
+        Plate->SetStaticMesh(Batch.Cube);
+        Plate->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Plate->SetCanEverAffectNavigation(false);
+        Plate->SetRelativeScale3D(FVector(.06,.58,.48)/Mesh->GetComponentScale());
+        Plate->ComponentTags.Add(TEXT("UnitPlate"));
+        auto* Material=UMaterialInstanceDynamic::Create(Batch.Cube->GetMaterial(0),Plate);
+        Material->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(RGB(Foundry::Palette[Foundry::Zinc])));
+        Plate->SetMaterial(0,Material);
+        Plate->RegisterComponent();
+        SetUnitPanel(Mesh,false);
+    }else if(Tag==TEXT("ProtectedContact")){
+        FBodyBuilder().Build(Batch,Foundry::Denim);
+        Pose(Mesh,15.f,11.f);
+    }else if(Tag==TEXT("DetentionOpponent")||Tag==TEXT("PassageOpponent")){
+        DressBoss(Mesh,Tag==TEXT("DetentionOpponent"));
     }else if(Tag==TEXT("B2Machine")){
         B2WorksArt::Machine(Batch);
         Batch.Build();

@@ -19,7 +19,7 @@ int main(){
     const Part Pedestal={Foundry::Black,0,0,0,50,50,124,0,0,0};
     const Part Head={Foundry::Iron,0,0,19,53,53,65,0,0,0};
     assert(Body.Parts[0]==Pedestal&&Body.Parts[1]==Head);
-    for(int Bars=1;Bars<=3;++Bars)for(bool Used : {false,true}){
+    for(int Bars=1;Bars<=5;++Bars)for(bool Used : {false,true}){
         Sink All,Indicators;
         Foundry::Console(All,Bars,Used);
         Foundry::ConsoleIndicators(Indicators,Bars,Used);

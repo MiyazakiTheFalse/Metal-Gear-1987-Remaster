@@ -31,6 +31,37 @@ int main(){
     assert(equal(Resume(all,true,true,works,true,std::numeric_limits<double>::quiet_NaN(),0,289),B2Drain::SecondArrival));
     // Actual authored dependency chain, including rollback before each permission.
     const unsigned seven=Keycards::Bit(7),eight=Keycards::Bit(8);
+    // Releasing contacts, making a card available and actually taking it
+    // are three different events. Neither practice nor malformed data grants access.
+    for(unsigned side:{0u,1u}){
+        unsigned cards=0;
+        unsigned room=Duck::Ready;
+        auto cue=[&](int n){return Guidance(n,true,true,cards,Brad::Complete,room);};
+        assert(Guidance(7,true,true,cards,0,room)==GateCue::Pair);
+        assert(cue(7)==GateCue::Collect&&cue(8)==GateCue::Off);
+        assert(!Keycards::Commit(cards,seven,[]{return false;}));
+        assert(cue(7)==GateCue::Collect);
+        assert(Keycards::Commit(cards,seven,[]{return true;}));
+        assert(cue(7)==GateCue::Open&&cue(8)==GateCue::Protect);
+        room|=Duck::Victory;
+        assert(cue(8)==GateCue::Both);
+        room=Duck::Rescue(room,side);
+        assert(cue(8)==(side==0?GateCue::Second:GateCue::First));
+        const auto last=Duck::Rescue(room,1-side);
+        assert(!Keycards::Commit(room,last,[]{return false;}));
+        assert(cue(8)==(side==0?GateCue::Second:GateCue::First));
+        assert(Keycards::Commit(room,last,[]{return true;}));
+        assert(cue(8)==GateCue::Collect);
+        assert(!Keycards::Commit(cards,seven|eight,[]{return false;}));
+        assert(cue(8)==GateCue::Collect);
+        assert(Keycards::Commit(cards,seven|eight,[]{return true;}));
+        assert(cue(8)==GateCue::Open&&cue(7)==GateCue::Open);
+        for(int n:{7,8}){
+            assert(Guidance(n,false,true,cards,Brad::Complete,room)==GateCue::Off);
+            assert(Guidance(n,true,false,cards,Brad::Complete,room)==GateCue::Off);
+            assert(Guidance(n,true,true,eight,Brad::Complete,room)==GateCue::Off);
+        }
+    }
     for(unsigned mask:{0u,seven,seven|eight})for(int x:{51500,52000,53000,60000,65200,68599,68600,69500,73400,78200}){
         const auto p=ResumeAuthored({},true,true,works,true,mask,x,0,289);
         assert(p.X<B2Drain::DoorSevenX||Keycards::Owns(mask,7));

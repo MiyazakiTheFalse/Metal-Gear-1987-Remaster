@@ -1,5 +1,6 @@
 #pragma once
 #include "Foundry.h"
+#include "IndustrialKit.h"
 #include "../Public/MGBellHouseRules.h"
 
 // One static instance batch for the opening, one for each moving part.
@@ -19,7 +20,8 @@ template<class B> void Slab(B& Box,const Opening::Block& Base,int Z){
 template<class B> void Bulkhead(B& Box,const Opening::Block& Part,int Floor){
     const int X=Part.X,Y=Part.Y,H=Part.H,W=Part.W,D=Part.D;
     const bool Wall=H>=380;
-    Box(Wall?Stone:Iron,X,Y,Floor+H*.5,W,D,H);
+    if(Wall)Box(Stone,X,Y,Floor+H*.5,W,D,H);
+    else Industrial::Emit(Box,Industrial::Baffle,X,Y,Floor+H*.5,W,D,H);
     Box(Black,X,Y,Floor+8,W+3,D+3,16);
     Box(Wall?Petrol:Zinc,X,Y,Floor+66,W+2,D+2,96);
     Box(Chalk,X,Y,Floor+116,W+3,D+3,5);
@@ -47,7 +49,7 @@ template<class B> void Interior(B& Box){
     // Wall-backed conduit and fixtures within the existing perimeter,
     // above head level. No new cover, route or detection cue.
     for(int X:{-9100,-8050,-6550,-4350}){
-        Box(Iron,X,974,230,160,8,28);
+        Industrial::Emit(Box,Industrial::Tray,X,974,230,160,8,28);
         Box(Lamp,X,967,230,120,4,8);
         Box(Zinc,X,974,250,160,10,7);
     }
@@ -114,7 +116,7 @@ template<class B> void Shutter(B& Box,double W,double D,double H){
     const bool Cross=W>D;
     Box(Black,0,0,0,W,D,H);
     for(double Z=-H*.5+14;Z<H*.5-5;Z+=28)
-        Box(Iron,0,0,Z,W+(Cross?0:5),D+(Cross?5:0),24);
+        Industrial::Emit(Box,Industrial::Fold,0,0,Z,W+(Cross?0:5),D+(Cross?5:0),24);
     for(int S:{-1,1}){
         Box(Amber,Cross?S*(W*.5-20):0,Cross?0:S*(D*.5-20),0,
             Cross?18:W+8,Cross?D+8:18,H);

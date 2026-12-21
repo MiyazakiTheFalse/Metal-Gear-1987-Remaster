@@ -23,7 +23,31 @@ The generic greybox crate/console/cover OBJ files are available in the Content D
 
 The two original source OBJ bodies are deterministically authored by `tools/author_console_meshes.py`; 700 closed triangles each (including 16 low-poly captive fasteners per body), hard panel normals, centimetre units, centred pivots and local UVs. `data/production_mesh_sources.json` pins SHA-256, explicit min/max and triangle counts. One material slot; /Game/Foundry/M_ConsoleHousingV1 uses the existing original steel raster under neutral bounded [0.90,1.12] tint modulation, with Black/Iron palette retained and deliberate matte/satin roughness and metalness. Unlike world-space steel, object UVs travel with their actor. No emissive, normal, displacement or activity state added to the housing. Isolated Blender geometry render inspected; no Unreal capture or material-performance claim.
 
-Native preparation checks both min/max within 0.25 cm, exact classes and one material slot; runtime requires both valid bounds and the material, otherwise uses the old full body and existing indicators. `production_mesh` depends on `surface` and its texture module, so both clean and already prepared content use versioned paths. Keep source and runtime fallback until native evidence and ref audit. Next kit audit must identify actual runtime door, cover and cargo mesh consumers; do not replace unused greybox source assets or falsely certify an area.
+Native preparation checks both min/max within 0.25 cm, exact classes and one material slot; runtime requires both valid bounds and the material, otherwise uses the old full body and existing indicators. `production_mesh` depends on `surface` and its texture module, so both clean and already prepared content use versioned paths. Keep source and runtime fallback until native evidence and ref audit. The following audit maps the runtime consumers. Existing unused greybox files stay available.
+
+### Shared prop and encounter audit · 21 December 2026
+
+![Blender inspection of original folded shutter, luminaire, cover, freight case and two panel states](art/industrial-kit-v1.jpg)
+
+Blender inspection of source geometry with the existing trim, relative scale and tint palette. The left security plate is closed. The right plate exposes three pale ribs. The props have been brought together for inspection under studio lighting. This is neither a gameplay location nor an Unreal capture.
+
+| Source mesh | Nominal size in cm | Triangles | Where the body is replaced | Existing cue retained |
+|---|---:|---:|---|---|
+| shutter_fold_v1 | 53 × 400 × 24 | 476 | BellArt::Shutter, one instanced group per ServiceShutter, both axes | Black backing, amber edges and zinc bars |
+| cover_baffle_v1 | 220 × 220 × 200 | 828 | BellArt::Bulkhead, 14 short blocks in the opening and loft | Foot, skirt, lid, stripe, stencil and labels |
+| lamp_tray_v1 | 160 × 8 × 28 | 308 | BellArt::Interior, four wall luminaires | Separate light strip and visor |
+| freight_case_v1 | 300 × 220 × 180 | 748 | Sorting::Art, five practice cases | Straps, ticket and barcode |
+
+- [x] Author deterministic local-UV meshes in [author_industrial_meshes.py](../tools/author_industrial_meshes.py). Record original geometry, SHA-256 and centred bounds in [the mesh ledger](../data/production_mesh_sources.json). All six source meshes pass the single-slot import contract at source level. One slot and imported bounds still require Unreal checks.
+- [x] Bind each family by its actual consumer. Each uses the shared local-UV skin and original tint. A missing material or invalid mesh returns the corresponding original box to its normal batch. Visual children never own traces or navigation. The parent retains original scale and collision. Long-axis swaps rotate after local scaling.
+- [x] Keep the original collision proxy hidden on a dressed door or pickup when refreshing the state. An undressed fallback still shows the root. A locked door, a reclosed door and a failed award must each remain legible. Do not clear independent actor-level availability.
+- [x] Restrict the drainage vehicle to its actual 400 × 340 cm actor. A security unit fits its 100 × 100 × 240 cm body, with a sliding plate driven by its own exchange state. A non-blocking survey marker has open sides. Detention and passage use existing provisional human forms, with poses on the chest and upright shot queries. Protected contacts retain the original traces. There is no new weak-point rule.
+- [x] Inspect the assembly in Blender. The first cover top shared a plane with its cap. Recessing the inner face retained the outer rim and bounds and removed the black patch in the second render.
+- [ ] Clean and incremental UE5.9 import and cook, missing-package trials, both approaches at card gates and lift, contact occlusion, independent shutdown and return after reload. Inspect shadows, legibility with motion reduction, original colour-independent cues, per-group cost, frame time and controller play.
+
+Design IDs system.industrial_kit and system.encounter_silhouettes. Doctrines 000/024/025/026, specialists 005/010/013/017/018/021/022/023. MGS-13/14/22/24/26/27 and P03/P04/P06/P07/P13/P14/P15/P18/P20/P22. REV-S01-ART/DRESS/LIGHT, REV-S02-ART, REV-S05-ART, REV-S10-ART, REV-S12-ART, REV-S14-ART, REV-S15-ART, REV-S17-ART and REV-ALL-ART. FIX-034/046/047.
+
+Players can wait behind a recognised barrier, inspect supplies and backtrack, or use the other approach. They can wait for a clear shot beside protected contacts. A false cover slab, decorative control or panel that rotates the hitbox would change the decision. The old bodies must remain usable when the preferred meshes fail. Full character work, other wall and floor families, storage, cameras and native acceptance remain open.
 
 ## Incremental rollout and replacement contract
 
@@ -38,7 +62,7 @@ Version new asset paths; do not overwrite a manually authored existing package o
 
 ## Native acceptance / remaining gates
 
-- Console-family benchmark: inspect both newly prepared assets, pivot/bounds, normals/material slot, local UV under motion, source and fallback path, imported and packaged appearance. Compare all 1–3 bar and Used/unspent variants, cap/mark/handwheel and original rule/cue contrast in inspection lighting, interaction reach, no new collisions, no shadow obscuring cues, actor destruction/recreation, pickups, saved return and practice isolation. Check 720p/1080p/Deck, draw calls and frame/texture budget. If either mesh or material fails, confirm old complete body (never a mixed pair). Distinct later prop families must follow the same source/native acceptance, not imply console-like interactions.
+- Console-family benchmark: inspect both newly prepared assets, pivot/bounds, normals/material slot, local UV under motion, source and fallback path, imported and packaged appearance. Compare all 1–5 bar and Used/unspent variants, cap/mark/handwheel and original rule/cue contrast in inspection lighting, interaction reach, no new collisions, no shadow obscuring cues, actor destruction/recreation, pickups, saved return and practice isolation. Check 720p/1080p/Deck, draw calls and frame/texture budget. If either mesh or material fails, confirm old complete body (never a mixed pair). Distinct later prop families must follow the same source/native acceptance, not imply console-like interactions.
 
 - For the stationary steel increment specifically: capture the existing Coastal baseline and preferred material side-by-side in OpeningFloor, prison hall, stationary Tideworks annex and link, and Iron on Annex3Structure; check fine scuffs at traversal camera distances and under different existing local light pools. Inspect actual bound material and old fallback with the new asset unavailable. Test moving lift/shutter, weak walls, gates, zinc trim and Petrol separately to ensure no texture assignment or signal regression. Shader still depends on actual native import and compilation; only then profile GPU/texture budget and decide expansion to later static areas.
 

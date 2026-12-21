@@ -1,4 +1,4 @@
-"""Source contract and Unreal import for original versioned console housings."""
+"""Source contract and Unreal import for original versioned industrial meshes."""
 import hashlib
 import json
 import math
@@ -35,6 +35,9 @@ def inspect_obj(path):
         for p in face:
             if not all(1<=idx<=n for idx,n in zip(p,(len(vertices),len(uvs),len(normals)))):
                 raise ValueError("Mesh index out of range")
+        r,s,t=[uvs[p[1]-1] for p in face]
+        if abs((s[0]-r[0])*(t[1]-r[1])-(s[1]-r[1])*(t[0]-r[0]))<1e-12:
+            raise ValueError("Collapsed UV triangle")
         ids=[p[0] for p in face]
         if len(set(ids))!=3:raise ValueError("Degenerate face")
         a,b,c=[vertices[i-1] for i in ids]
@@ -49,6 +52,8 @@ def inspect_obj(path):
         for x,y in zip(ids,ids[1:]+ids[:1]):directed[x,y]+=1
     if any(count!=1 or directed[y,x]!=1 for (x,y),count in directed.items()):
         raise ValueError("Open or inconsistent mesh shell")
+    if len({i for i,j in directed})!=len(vertices):
+        raise ValueError("Unused vertex affects mesh bounds")
     return {"min":[min(p[i] for p in vertices) for i in range(3)],
             "max":[max(p[i] for p in vertices) for i in range(3)],
             "triangles":len(faces)}

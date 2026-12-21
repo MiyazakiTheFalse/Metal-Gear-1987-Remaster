@@ -1,12 +1,11 @@
 """Original authored mesh closure, integrity, render-only runtime preference."""
-import hashlib
-import json
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
 
 from author_console_meshes import build
+from author_industrial_meshes import build as industrial
 from content_catalog import ROOT,load,plan
 from production_meshes import validate_sources,inspect_obj
 
@@ -19,15 +18,21 @@ class ProductionMeshes(unittest.TestCase):
         ids=[m["id"] for m in selection["modules"]]
         self.assertEqual(ids,["physical_surface_art","surface","production_mesh"])
         rows=validate_sources(ROOT,selection)
-        self.assertEqual(len(rows),2)
+        expected={**build(),**industrial()}
+        self.assertEqual({r["id"] for r,_ in rows},set(expected))
+        self.assertEqual(len(rows),6)
+        sizes={"console_head_v1":([26.5,26.5,32.5],700),
+               "console_pedestal_v1":([25,25,62],700),
+               "shutter_fold_v1":([26.5,200,12],476),
+               "cover_baffle_v1":([110,110,100],828),
+               "freight_case_v1":([150,110,90],748),
+               "lamp_tray_v1":([80,4,14],308)}
         for row,path in rows:
-            self.assertEqual(build()[row["id"]],path.read_text())
-            self.assertEqual(row["geometry"]["triangles"],700)
-        self.assertEqual({row["id"]:row["geometry"]["max"] for row,_ in rows},
-                         {"console_head_v1":[26.5,26.5,32.5],"console_pedestal_v1":[25,25,62]})
+            self.assertEqual(expected[row["id"]],path.read_text())
+            self.assertEqual((row["geometry"]["max"],row["geometry"]["triangles"]),sizes[row["id"]])
         full=plan(load(),profile="package")
         self.assertTrue(full["complete"])
-        self.assertEqual(len(full["required"]),99)
+        self.assertEqual(len(full["required"]),103)
         self.assertIn("/Game/Foundry/M_ConsoleHousingV1",{r["package"] for r in full["required"]})
 
     def test_bad_geometry_and_tamper_fail(self):
@@ -43,12 +48,75 @@ class ProductionMeshes(unittest.TestCase):
             mesh.write_text("\n".join(mesh.read_text().splitlines()[:-3])+"\n")
             with self.assertRaisesRegex(ValueError,"Open or inconsistent"):inspect_obj(mesh)
 
+    def test_uv_and_unused_extents_are_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/"test.obj"
+            data=industrial()["shutter_fold_v1"]
+            bad=data.splitlines()
+            i=next(i for i,line in enumerate(bad) if line.startswith("vt "))
+            bad[i+1]=bad[i]
+            path.write_text("\n".join(bad))
+            with self.assertRaisesRegex(ValueError,"Collapsed UV"):inspect_obj(path)
+            path.write_text(data+"v 500 500 500\n")
+            with self.assertRaisesRegex(ValueError,"Unused vertex"):inspect_obj(path)
+
+    def test_industrial_runtime_bindings(self):
+        code=(SRC/"MGFoundry.cpp").read_text()
+        helper=code.split("void BuildBodies(",1)[1].split("bool Build(FVector",1)[0]
+        names=["shutter_fold_v1","cover_baffle_v1","freight_case_v1","lamp_tray_v1"]
+        self.assertEqual(set(names),set(industrial()))
+        self.assertEqual([line.strip().split("/")[-1].split(".")[0] for line in helper.splitlines()
+                          if 'TEXT("/Game/Foundry/' in line and "M_Console" not in line],names)
+        for name in names:
+            self.assertIn('"/Game/Foundry/'+name+'.'+name+'"',helper)
+        for token in ("M_ConsoleHousingV1.M_ConsoleHousingV1","Skin?LoadObject<UStaticMesh>",
+                      "ValidHousing(Asset,FVector(Spec.W,Spec.D,Spec.H)*.5)",
+                      "Body.Fallback(*this)","Body.Fit()","Attach(Group)",
+                      "SetCollisionEnabled(ECollisionEnabled::NoCollision)",
+                      "SetCanEverAffectNavigation(false)","AddInstances(Instances,false,false,false)"):
+            self.assertIn(token,helper)
+        self.assertLess(code.index("BuildBodies(Offset)"),code.index("bStaticSteelDetail&&Coastal"))
+        self.assertNotIn("Parent->SetStaticMesh",helper)
+        self.assertIn("Asset->GetStaticMaterials().Num()!=1",code)
+        self.assertIn("Bounds.Origin.Equals(FVector::ZeroVector,.25)",code)
+        self.assertIn("Bounds.BoxExtent.Equals(Extent,.25)",code)
+
+    def test_doors_and_pickups_keep_per_component_visibility(self):
+        for file,state in [("MGSecurityDoor.cpp","bOpen"),("MGEquipmentPickup.cpp","bCollected")]:
+            source=(SRC/file).read_text()
+            self.assertIn('SetCollisionProfileName('+state+'?TEXT("NoCollision"):TEXT("BlockAll"))',source)
+            self.assertIn('Mesh->SetHiddenInGame('+state+',true)',source)
+            self.assertNotIn('Mesh->SetVisibility(',source)
+        self.assertIn("if(Result==AwardResult::Committed)ApplyCollectedState(true)",
+                      (SRC/"MGEquipmentPickup.cpp").read_text())
+        self.assertIn("if(bChanged)OnAccessStateChanged(bOpen)",(SRC/"MGSecurityDoor.cpp").read_text())
+
+    def test_encounter_identity_and_query_ownership(self):
+        visuals=(SRC/"MGFoundry.cpp").read_text()
+        vehicles={p.name for p in SRC.glob("*.cpp") if 'TEXT("B2Machine")' in p.read_text()}
+        self.assertEqual(vehicles,{"MGB2Drainage.cpp","MGFoundry.cpp"})
+        for file,roles in [("MGCowardDuck.cpp",["ProtectedContact","DetentionOpponent"]),
+                           ("MGEscapeRehearsal.cpp",["PassageOpponent"]),
+                           ("MGBloodyBrad.cpp",["SecurityUnit"]),("MGDesertTwo.cpp",["SurveyFrame"])]:
+            code=(SRC/file).read_text()
+            for role in roles:
+                self.assertIn('TEXT("'+role+'")',code)
+                self.assertIn('Tag==TEXT("'+role+'")',visuals)
+            if "Opponent" in roles[0] or "DetentionOpponent" in roles:
+                self.assertIn("ECollisionEnabled::QueryOnly",code)
+                self.assertIn("SetCollisionResponseToChannel(ECC_Visibility,ECR_Block)",code)
+                self.assertIn("MGFoundry::Pose(",code)
+                self.assertIn("SetActorRotation(FRotator(0,180,0))",code)
+        self.assertIn("MGFoundry::SetUnitPanel(A->GetStaticMeshComponent(),Exposed)",(SRC/"MGBloodyBrad.cpp").read_text())
+        self.assertIn("Plate->SetCollisionEnabled(ECollisionEnabled::NoCollision)",visuals)
+        self.assertIn("Plate->SetCanEverAffectNavigation(false)",visuals)
+
     def test_actual_runtime_pair_and_fallback(self):
         code=(SRC/"MGFoundry.cpp").read_text()
         block=code.split("void DressConsole(",1)[1].split("void DressBlock(",1)[0]
         for name in ("console_pedestal_v1","console_head_v1","M_ConsoleHousingV1"):
             self.assertIn("/Game/Foundry/"+name+"."+name,block)
-        self.assertIn("Finish&&ValidConsoleHousing(Pedestal,FVector(25,25,62))&&ValidConsoleHousing(Head,FVector(26.5,26.5,32.5))",block)
+        self.assertIn("Finish&&ValidHousing(Pedestal,FVector(25,25,62))&&ValidHousing(Head,FVector(26.5,26.5,32.5))",block)
         self.assertIn("Foundry::ConsoleIndicators(Batch,Bars,Used)",block)
         self.assertIn("Foundry::Console<FBatch&>(Batch,Bars,Used)",block)
         self.assertIn("Foundry::Black,0,.66f,.24f",block)

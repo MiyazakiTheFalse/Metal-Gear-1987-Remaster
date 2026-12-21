@@ -995,7 +995,7 @@ FString AMGGrayFoxMission::GetPhaseText() const
     if(bOpeningActive)return CurrentLocation.X<-7200?TEXT("OUTER HEAVEN / PERIMETER"):CurrentLocation.X<-5200?TEXT("SECURITY WING"):TEXT("TRANSFER CORRIDOR");
     if(bB2Admitted&&EscapeRehearsal::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return UsesAuthoredLateCards()?TEXT("B3 / EAST SERVICE PASSAGE"):TEXT("B3 / ESCAPE REHEARSAL");
     if(bB2Admitted&&TX55::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("B3 / TX-55 OBSERVATION CHAMBER");
-    if(bB2Admitted&&Duck::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("B3 / DETENTION TRIAL");
+    if(bB2Admitted&&Duck::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return UsesAuthoredLateCards()?TEXT("B3 / DETENTION"):TEXT("B3 / DETENTION TRIAL");
     if(bB2Admitted&&Flooded::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("B3 / FLOODED SERVICE WING");
     if(bB2Admitted&&DesertTwo::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("DESERT II / SURVEY APPROACH");
     if(bB2Admitted&&B2Drain::Second(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("B2 / SECOND FLOOR");
@@ -1038,14 +1038,32 @@ FString AMGGrayFoxMission::GetCommandOrderText() const
     E.opening=bOpeningActive;
     E.foxRescued=(Flags&MG_FOX_RESCUED)!=0;
     E.escapedPrison=(Flags&MG_FOX_LEFT_PRISON)!=0;
+    E.scientistMet=UsesAuthoredLateCards()&&LateContact::Has(LateContacts,LateContact::Request);
     E.authoredFinal=UsesAuthoredLateCards()&&bTX55Disabled;E.finalOrderIssued=E.authoredFinal;
     E.crossedRefusalThreshold=FinalProgress!=0;E.betrayalConfirmed=FinalProgress!=0;
     switch(Command::Read(E)){
     case Command::Order::LocateFox:return TEXT("Locate Gray Fox.");
     case Command::Order::RegainFreedom:return TEXT("Regain your freedom.");
     case Command::Order::FindScientist:return TEXT("Find the scientist.");
+    case Command::Order::Investigate:return TEXT("Continue the investigation.");
     case Command::Order::Abort:return TEXT("End the operation.");
     case Command::Order::Disconnected:return TEXT("Contact unavailable.");
+    default:return FString();
+    }
+}
+
+FString AMGGrayFoxMission::LateAccessHint(int Card) const
+{
+    using Cue=LateCampaign::GateCue;
+    switch(LateCampaign::Guidance(Card,UsesAuthoredLateCards()&&bB2Admitted,
+            B2Drain::Has(WorksProgress,B2Drain::Six),LateCardFlags,BradProgress,DuckProgress)){
+    case Cue::Pair:return TEXT("Clear both units for Card 7. Check the west store.");
+    case Cue::Protect:return TEXT("Protect both contacts. Wait for a clear shot.");
+    case Cue::Both:return TEXT("Release contacts A and B in either order.");
+    case Cue::First:return TEXT("Release contact A on the south side.");
+    case Cue::Second:return TEXT("Release contact B on the north side.");
+    case Cue::Collect:return Card==7?TEXT("Collect Card 7 at Issue 07 to the east."):TEXT("Collect Card 8 at Issue 08 to the east.");
+    case Cue::Open:return Card==7?TEXT("Card 7 secured. The eastern road is open."):TEXT("Card 8 secured. The gallery is open.");
     default:return FString();
     }
 }
@@ -1096,9 +1114,17 @@ FString AMGGrayFoxMission::GetObjectiveText() const
     if(!Has(AnnexProgress,Uniform))return TEXT("Inspect the concealed equipment room.");
     if(bB2Admitted&&EscapeRehearsal::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return UsesAuthoredLateCards()?FinalStatus():TEXT("Optional timed route: start west, confirm either marker, finish east.");
     if(bB2Admitted&&TX55::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return bTX55Disabled?TEXT("TX-55 offline. Find the eastern escape approach."):SurveyBriefingState()!=LateContact::Briefing::Ready?SurveyBriefingHint():UsesAuthoredLateCards()&&TX55::Complete(TX55Progress)?TEXT("Confirm the objective at the east station."):TEXT("Read the survey chart; record the three matching displays in any order.");
-    if(bB2Admitted&&Duck::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Observe the protected contacts. Release them after a clean trial.");
+    if(bB2Admitted&&Duck::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z)){
+        const FString Hint=LateAccessHint(8);
+        if(!Hint.IsEmpty())return Hint;
+        return Duck::Has(DuckProgress,Duck::Victory)?DuckStatus():TEXT("Observe the protected contacts. Release them after a clean trial.");
+    }
+    if(bB2Admitted&&Brad::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z)){
+        const FString Hint=LateAccessHint(7);
+        if(!Hint.IsEmpty())return Hint;
+    }
     if(bB2Admitted&&Flooded::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Reach the next dry refuge. Either outer walkway remains safe.");
-    if(bB2Admitted&&DesertTwo::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Survey either landmark route to Building 3. Return west.");
+    if(bB2Admitted&&DesertTwo::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Follow the ridge or the service posts east to Building 3.");
     if(bB2Admitted&&B2Drain::Second(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z)){
         if(UsesAuthoredLateCards()&&!LateContact::Has(LateContacts,LateContact::Reported))return SurveyBriefingHint();
         return TEXT("Survey the thermal and paired security wings. Return lift stays open.");
@@ -1130,7 +1156,12 @@ FString AMGGrayFoxMission::GetPacingHint() const
     if(bOpeningActive&&CurrentLocation.X<-9600)return bWadersOwned?TEXT("Equip waders for the shallow route; the dry road remains open."):TEXT("Lorry 01 holds optional waders. Observe the road patrol before crossing.");
     if(bOpeningActive&&Ventilation::InWing(CurrentLocation.X,CurrentLocation.Y))return Opening::Has(OpeningProgress,Opening::VentOff)?TEXT("Ventilation isolated. Both exits lead back to security."):TEXT("Gas mask equipped protects you. Both airlocks remain open.");
     if(bOpeningActive)return IsOpeningIntro()?TEXT("E / X   Skip briefing"):TEXT("Observe patrols. Use cover and check supply consoles.");
-    if(bB2Admitted&&EscapeRehearsal::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return UsesAuthoredLateCards()?TEXT("West supply and return remain available."):TEXT("The practice clock is separate from the campaign. Return west at any time.");
+    if(bB2Admitted&&EscapeRehearsal::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z)){
+        if(!UsesAuthoredLateCards())return TEXT("The practice clock is separate from the campaign. Return west at any time.");
+        if(CampaignEscapeRun.At==EscapeRehearsal::State::Running)return TEXT("Leaving west cancels the clock. Either route leads east.");
+        if(FinalFight.Active)return TEXT("Use cover during warning. Counter during recovery.");
+        return TEXT("West supply and return remain available.");
+    }
     if(bB2Admitted&&TX55::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return SurveyBriefingState()==LateContact::Briefing::Ready?TEXT("The chart is repeatable. Both side routes and the west refuge remain open."):SurveyBriefingHint();
     if(bB2Admitted&&Duck::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Wait for a clear contact; the west reserve and return stay open.");
     if(bB2Admitted&&Flooded::Local(CurrentLocation.X,CurrentLocation.Y,CurrentLocation.Z))return TEXT("Equip diving air for the longer marked crossing, or use a dry edge.");
@@ -1284,8 +1315,8 @@ FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
     E.escapeComplete=EscapeRehearsal::Has(EscapeRehearsalProgress,EscapeRehearsal::Completed);
     const auto Context=CodecExpansion::Select(E);
     if(Context!=CodecExpansion::Context::None){
-        const auto& Record=CodecExpansion::Read(Context);
-        return FString(UTF8_TO_TCHAR(Channel==0?Record.Resistance:Record.Command));
+        const char* Line=CodecExpansion::Reply(Context,Channel==0,E.txCampaign&&E.lateRequest);
+        return FString(UTF8_TO_TCHAR(Line));
     }
     if(!bOpeningActive&&CurrentLocation.X>11420){
         if(UpperWing::Has(UpperProgress,UpperWing::KidDefeated)){
@@ -1305,6 +1336,8 @@ FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
         if(Channel==0)return Annex3::Has(AnnexProgress,Annex3::Defeated)?
             TEXT("SCHNEIDER: Look for repair seams in the security store.\nSNAKE: I'll check the walls."):
             TEXT("SCHNEIDER: Use the machinery as cover.\nSNAKE: I'll watch his movements.");
+        if(E.txCampaign&&E.lateRequest)
+            return FString(UTF8_TO_TCHAR(CodecExpansion::Read(CodecExpansion::Context::LateRequest).Command));
         return Annex3::Has(AnnexProgress,Annex3::Gear)?
             TEXT("BIG BOSS: Keep moving. Find the scientist.\nSNAKE: Understood."):
             TEXT("BIG BOSS: Recover your equipment first.\nSNAKE: On my way.");
@@ -1521,9 +1554,9 @@ FString AMGGrayFoxMission::GetArrivalTitle() const
     case Id::B2Second:return TEXT("BUILDING 2 / EAST SERVICE WING");
     case Id::DesertTwo:return TEXT("DESERT II / SURVEY APPROACH");
     case Id::Flooded:return TEXT("BUILDING 3 / FLOODED SERVICE WING");
-    case Id::Detention:return TEXT("BUILDING 3 / DETENTION TRIAL");
+    case Id::Detention:return UsesAuthoredLateCards()?TEXT("BUILDING 3 / DETENTION"):TEXT("BUILDING 3 / DETENTION TRIAL");
     case Id::Observation:return TEXT("BUILDING 3 / OBSERVATION GALLERY");
-    case Id::Rehearsal:return TEXT("BUILDING 3 / ESCAPE REHEARSAL");
+    case Id::Rehearsal:return UsesAuthoredLateCards()?TEXT("BUILDING 3 / EAST SERVICE PASSAGE"):TEXT("BUILDING 3 / ESCAPE REHEARSAL");
     default:return FString();
     }
 }

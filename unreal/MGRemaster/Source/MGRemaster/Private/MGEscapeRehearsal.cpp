@@ -33,7 +33,7 @@ void AMGGrayFoxMission::CreateEscapeRehearsal(){
         FinalReserveActor=Station(EscapeRehearsal::FinalReserve);
         const auto Cover=EscapeRehearsal::FinalCover;
         SpawnBlock(TEXT("Annex3Structure"),FVector(Cover.X,Cover.Y,Z+90),FVector(Cover.W*.01,Cover.D*.01,3.8),true);
-        FinalOpponentActor=SpawnBlock(TEXT("B2Machine"),FVector(EscapeRehearsal::FinalOpponent.X,0,Z-11),FVector(.6,.6,1.78),false);
+        FinalOpponentActor=SpawnBlock(TEXT("PassageOpponent"),FVector(EscapeRehearsal::FinalOpponent.X,0,Z-11),FVector(.6,.6,1.78),false);
         if(FinalOpponentActor){auto* M=FinalOpponentActor->GetStaticMeshComponent();M->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
             M->SetCollisionResponseToAllChannels(ECR_Ignore);M->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);}
         FinalLabel=Sign(FVector(74150,0,Z+190),TEXT("PASSAGE"));
@@ -77,7 +77,9 @@ void AMGGrayFoxMission::RefreshFinal(){
     if(!IsValid(FinalOpponentActor)||!IsValid(FinalLabel))return;
     const bool Active=FinalFight.Active&&!EscapeRehearsal::FinalWon(FinalProgress);
     FinalOpponentActor->SetActorHiddenInGame(!Active);FinalOpponentActor->SetActorEnableCollision(Active);
-    FinalOpponentActor->SetActorRotation(FRotator(FinalFight.At==EscapeRehearsal::FinalPhase::Recover?-12.f:0.f,180,0));
+    FinalOpponentActor->SetActorRotation(FRotator(0,180,0));
+    const bool Recover=Active&&FinalFight.At==EscapeRehearsal::FinalPhase::Recover;
+    MGFoundry::Pose(FinalOpponentActor->GetStaticMeshComponent(),Recover?12.f:0.f,Recover?8.f:0.f);
     FinalLabel->SetText(FText::FromString(Active?FinalStatus():EscapeRehearsal::FinalWon(FinalProgress)?TEXT("ROUTE CLEAR"):TEXT("PASSAGE")));
 }
 bool AMGGrayFoxMission::HandleFinalShot(AMGPlayerCharacter* Player,AActor* Contact){

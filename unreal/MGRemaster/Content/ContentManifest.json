@@ -595,6 +595,30 @@
       "type": "MaterialInterface",
       "extension": ".uasset",
       "module": "surface"
+    },
+    {
+      "package": "/Game/Foundry/shutter_fold_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/cover_baffle_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/freight_case_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/lamp_tray_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
     }
   ],
   "optional": {
@@ -684,7 +708,7 @@
       "depends": [
         "surface"
       ],
-      "purpose": "Original dimension- and pivot-checked visual-only console housing meshes; preserve previous cue/state geometry."
+      "purpose": "Original dimension- and pivot-checked visual bodies for consoles, shutters, low cover, cargo and luminaires. Preserve separate cues and collision."
     },
     {
       "id": "test_map",

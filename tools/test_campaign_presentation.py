@@ -45,13 +45,46 @@ class CampaignPresentation(unittest.TestCase):
             key, local, hq = json.loads("[" + row + "]")
             if key:
                 expected[key + ".sch"] = ("Schneider", "120.79", local)
-                expected[key + ".hq"] = ("Big Boss", "120.85", hq)
+                silent=key in {"final.silent","final.escape"}
+                if silent:
+                    self.assertEqual(hq,"[No response from HQ.]")
+                else:
+                    self.assertTrue(hq.startswith("BIG BOSS:"),key)
+                expected[key + ".hq"] = ("System (unvoiced)" if silent else "Big Boss", "120.85", hq)
         with (ROOT / "data/codec_expansion.csv").open(encoding="utf-8", newline="") as f:
             rows = list(csv.DictReader(f))
         self.assertEqual(len(rows), len(expected))
         self.assertEqual({row["ID"]: (row["Speaker"], row["Channel"], row["Dialogue"])
                           for row in rows}, expected)
         self.assertTrue(all(ROOT / row["Source"] == path for row in rows))
+
+    def test_shared_callsign_does_not_spoil_the_fortress_identity(self):
+        scenes={s["id"]:s for s in register.load("cutscene_register")["scenes"]}
+        for key in ("cin.01.insertion","cin.14.false_order","cin.17.final_order","cin.17.confront"):
+            scene=scenes[key]
+            self.assertIn("CHAR-003" if key=="cin.17.confront" else "CHAR-002",scene["notes"])
+            self.assertIn("Big Boss",[line["speaker"] for line in scene["dialogue"]])
+        for text in [json.dumps(s["dialogue"]) for s in scenes.values()] + [
+                (ROOT/"data/codec_expansion.csv").read_text(encoding="utf-8"),
+                (MODULE/"Private/MGEscapeRehearsal.cpp").read_text(encoding="utf-8"),
+                (MODULE/"Private/MGPrototypeHUD.cpp").read_text(encoding="utf-8")]:
+            self.assertNotRegex(text,r"(?i)\b(?:venom|naked) snake\b")
+        self.assertIn('TEXT("BIG BOSS")',(MODULE/"Private/MGPrototypeHUD.cpp").read_text(encoding="utf-8"))
+
+    def test_campaign_separates_required_passages_from_practice(self):
+        src=MODULE/"Private"
+        for name,label in [("MGFloodedSector","DETENTION / EAST"),("MGTX55Survey","SERVICE PASSAGE / EAST"),
+                           ("MGGrayFoxMission","BUILDING 3 / EAST SERVICE PASSAGE"),
+                           ("MGGrayFoxMission","BUILDING 3 / DETENTION")]:
+            self.assertIn('UsesAuthoredLateCards()?TEXT("'+label+'"):',(src/(name+".cpp")).read_text(encoding="utf-8"))
+        hud=(src/"MGPrototypeHUD.cpp").read_text(encoding="utf-8")
+        for label in ("BLOODY BRAD / ACCESS 07","COWARD DUCK / ACCESS 08","TX-55 / DEVELOPMENT GALLERY"):
+            self.assertIn('Mission->IsFinalCampaignArea()?TEXT("'+label+'"):',hud)
+        mission=(src/"MGGrayFoxMission.cpp").read_text(encoding="utf-8")
+        self.assertIn("CodecExpansion::Reply(Context,Channel==0,E.txCampaign&&E.lateRequest)",mission)
+        self.assertIn("E.scientistMet=UsesAuthoredLateCards()&&LateContact::Has(LateContacts,LateContact::Request)",mission)
+        for card in (7,8):
+            self.assertIn("const FString Hint=LateAccessHint("+str(card)+")",mission)
 
     def test_machine_audio_has_both_a_generator_and_a_package(self):
         source = (MODULE / "Private/MGB2Drainage.cpp").read_text(encoding="utf-8")

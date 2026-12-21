@@ -20,5 +20,14 @@ int main(){
     }
     Evidence authored;authored.ready=true;authored.escapedPrison=true;authored.foxRescued=true;authored.authoredFinal=true;authored.finalOrderIssued=true;
     assert(Read(authored)==Order::Abort);authored.crossedRefusalThreshold=true;assert(Read(authored)==Order::Disconnected);authored.foxRescued=false;assert(Read(authored)==Order::FindScientist);
+    for(unsigned m=0;m<128;++m){
+        Evidence e;
+        e.ready=m&1;e.opening=m&2;e.escapedPrison=m&4;e.foxRescued=m&8;
+        e.authoredFinal=m&16;e.finalOrderIssued=m&32;e.crossedRefusalThreshold=m&64;
+        const auto previous=Read(e);
+        e.scientistMet=true;
+        const bool advance=e.escapedPrison&&e.foxRescued&&previous==Order::FindScientist;
+        assert(Read(e)==(advance?Order::Investigate:previous));
+    }
     for(unsigned k=0;k<8;++k)assert(CanMentionLocation(k&1,k&2,k&4)==(k==7));
 }

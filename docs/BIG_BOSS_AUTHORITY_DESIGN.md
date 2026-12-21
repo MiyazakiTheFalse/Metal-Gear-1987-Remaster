@@ -1,6 +1,6 @@
 # The order that must not be obeyed
 **Signature encounter / campaign-wide design specification — 16 December 2026.**
-Status: authored design and early HUD foundation; finale not integrated. Binding review under Doctrines 000, 002–005, 009, 015, 016–018, 021–023. Source: comparative 1987 MSX betrayal and instruction to turn off the computer; exact J2ME line, timing, dependencies and return variants remain to be verified with the supplied edition. All example dialogue below is original remake writing, not a quotation. No obligation to preserve a gimmick if testing shows it detracts from the original.
+Status updated 21 December 2026. The authored confrontation and extraction are integrated in source. Native acceptance and original-edition event timing are open. Binding review under Doctrines 000, 002–005, 009, 015, 016–018, 021–023. Source: comparative 1987 MSX betrayal and instruction to turn off the computer; exact J2ME line, timing, dependencies and return variants remain to be verified with the supplied edition. All example dialogue below is original remake writing, not a quotation. No obligation to preserve a gimmick if testing shows it detracts from the original.
 
 ## 1. The experience, not the trick
 The player's learned relationship with orders is the mechanic. They should finish thinking “I chose to continue,” not “the designers made the UI lie.” The player's ordinary act of moving towards a physically available objective must resolve the sequence. No puzzle-specific button, fake menu, hidden key binding, controller-port trick, platform privilege, local file inspection, time manipulation, network dependency or simulated real system shutdown. The goal is a quiet recontextualisation of hours of otherwise useful direction, followed by a personal confrontation. Big Boss is the source of the lie; the application and its accessibility functions are trustworthy.
@@ -70,3 +70,15 @@ Doctrine 000/024/025, specialist 003/005/010/013/015/017/018/019/021/023; MGS-14
 
 ### Authored escape and final report
 After committed confrontation victory, ordinary west access begins a separate checkpointed campaign countdown. Actual east extraction after either route marker saves the result before final text epilogue/report. The real Game Over and title controls remain trustworthy. Practice is independent; exact source order and native presentation remain unverified.
+
+## Command continuity and late route guidance · 21 December
+
+[Radio and fortress attribution](CONTINUITY_AND_LORE_ENRICHMENT.md#who-is-big-boss-in-1995) governs production notes for cin.01.insertion, cin.14.false_order, cin.17.final_order and cin.17.confront. The scene notes are separate from the spoken lines. The order to stop remains intentional. An obsolete order to find a person already met undermines that contrast.
+
+- [x] On a committed first meeting in the authored campaign, retire the HQ search instruction. Reuse the existing investigation response for five stale backtracking calls. Preserve Schneider’s local advice, the original snapshot of an open call and the final directive’s priority.
+- [x] After a committed refusal, two radio states show an unvoiced status. The physical encounter still uses the familiar name. A failed save must leave the order available. No extra trigger, item, automatic call, clue or change to the player’s controls.
+- [x] Show the actual requirement at each late card station. Clear the pair, collect Card 7, protect and release each contact in either order, then collect Card 8. Keep the remaining contact identifiable. Display access only after the pickup commits. Players can return for equipment and may ignore the radio. No new ammo cost.
+- [x] Separate the campaign’s signs, arrival cards and encounter headings from practice text. The survey is repeatable. The campaign uses a separate confirmation at the east station. Retreat west during timed extraction cancels the attempt.
+- [ ] Check both routes, failed saves, return visits, closing and reopening the radio, mute, 720p and controller use in Unreal and in a packaged build. Compare the original sequence independently.
+
+Applies to system.late_guidance and system.final_confrontation, FIX-048/049, Doctrines 000/024/025/026 and 005/015/017/018/021. MGS-07/13/22/27, P02/P06/P09/P10/P18/P20/P21. Review REV-S01-CIN, REV-S12-UX, REV-S14-CIN, REV-S15-UX, REV-S16-UI and REV-S17-CIN/UI/SOUND. Counterexamples include giving away the double in a caption, labelling silence as a spoken line or sending the player back to collect a card already in hand.

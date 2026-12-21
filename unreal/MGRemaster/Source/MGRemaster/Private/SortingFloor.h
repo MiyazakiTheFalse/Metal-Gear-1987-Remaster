@@ -1,5 +1,6 @@
 #pragma once
 #include "Foundry.h"
+#include "IndustrialKit.h"
 #include "FreightRules.h"
 #include "FreightWatch.h"
 
@@ -143,7 +144,8 @@ template<class B,class L> void Art(B& Box,L Light){
     for(auto A:Walls){
         if(A.Y< -1100 && A.H<300)continue;
         bool Cargo=A.H<300;
-        Box(Cargo?Umber:Petrol,A.X,A.Y,A.H*.5,A.W,A.D,A.H);
+        if(Cargo)Industrial::Emit(Box,Industrial::Case,A.X,A.Y,A.H*.5,A.W,A.D,A.H);
+        else Box(Petrol,A.X,A.Y,A.H*.5,A.W,A.D,A.H);
         if(Cargo){
             for(int S:{-1,1}){
                 Box(Black,A.X+A.W*.32*S,A.Y,A.H*.5,11,A.D+4,A.H+4);

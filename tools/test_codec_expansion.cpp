@@ -37,6 +37,28 @@ int main(){
     brief.txCampaign=true;brief.txChart=true;brief.txComplete=true;assert(Select(brief)==Context::TxConfirm);
     brief.txDisabled=true;assert(Select(brief)==Context::TxOffline);
     brief.txCampaign=false;assert(Select(brief)==Context::TxComplete);
+    for(unsigned n=1;n<unsigned(Context::Count);++n){
+        const auto c=Context(n);
+        const auto& r=Read(c);
+        assert(Reply(c,true,true)==r.Resistance&&Reply(c,true,false)==r.Resistance);
+        assert(Reply(c,false,false)==r.Command);
+        const bool stale=c==Context::TankSecure||c==Context::CourtSearch||c==Context::B2Receiving||c==Context::Held||c==Context::Six;
+        assert(Reply(c,false,true)==(stale?Read(Context::LateRequest).Command:r.Command));
+        assert(!std::strstr(Reply(c,false,true),"Find the scientist"));
+        assert(!std::strstr(Reply(c,false,true),"looking for the scientist"));
+    }
+    // A fresh call after a committed refusal must stay silent, even when
+    // crossing a local advice boundary or returning from a failed escape.
+    for(unsigned mask=0;mask<256;++mask){
+        Evidence e;
+        e.atCourt=true;e.finalDirective=true;e.finalRefused=true;
+        e.flooded=mask&1;e.duck=mask&2;e.tx=mask&4;e.escape=mask&8;
+        e.lateLocal=mask&16;e.briefingNeeded=mask&32;e.works=mask&64;e.finalEscape=mask&128;
+        assert(Select(e)==(e.finalEscape?Context::FinalEscape:Context::FinalSilent));
+        assert(std::strcmp(Read(Select(e)).Command,"[No response from HQ.]")==0);
+        e.finalRefused=false;
+        assert(Select(e)==Context::FinalDirective);
+    }
     Evidence finale;finale.finalDirective=true;assert(Select(finale)==Context::FinalDirective);finale.finalRefused=true;assert(Select(finale)==Context::FinalSilent);finale.finalEscape=true;assert(Select(finale)==Context::FinalEscape);finale.opening=true;assert(Select(finale)==Context::None);
     Evidence survey;survey.atCourt=true;survey.survey=true;
     assert(Select(survey)==Context::SurveyApproach);
@@ -61,7 +83,10 @@ int main(){
     }
     for(unsigned n=unsigned(Context::FloodedSearch);n<unsigned(Context::Count);++n){
         const auto& r=Read(Context(n));
-        assert(*r.Id&&std::strncmp(r.Resistance,"SCHNEIDER:",10)==0&&std::strncmp(r.Command,"BIG BOSS:",9)==0);
+        assert(*r.Id&&std::strncmp(r.Resistance,"SCHNEIDER:",10)==0);
+        if(Context(n)==Context::FinalSilent||Context(n)==Context::FinalEscape)
+            assert(std::strcmp(r.Command,"[No response from HQ.]")==0);
+        else assert(std::strncmp(r.Command,"BIG BOSS:",9)==0);
     }
     for(unsigned n=0;n<16384;++n){
         Evidence e{bool(n&1),bool(n&2),bool(n&4),bool(n&8),bool(n&16),bool(n&32),bool(n&64),bool(n&128),bool(n&256),bool(n&512),bool(n&1024),bool(n&2048),bool(n&4096),bool(n&8192)};

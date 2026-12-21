@@ -29,5 +29,6 @@ void AMGEquipmentPickup::ApplyCollectedState(bool bValue)
     bCollected=bValue;
     auto* Mesh=GetStaticMeshComponent();
     Mesh->SetCollisionProfileName(bCollected?TEXT("NoCollision"):TEXT("BlockAll"));
-    Mesh->SetVisibility(!bCollected,true);
+    // Dressing owns per-part visibility. Never reveal a hidden collision proxy.
+    Mesh->SetHiddenInGame(bCollected,true);
 }

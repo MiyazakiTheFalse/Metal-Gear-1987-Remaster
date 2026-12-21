@@ -278,6 +278,7 @@ private:
     UPROPERTY(Transient) AStaticMeshActor* LateCardEight=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* LateDoorSeven=nullptr;
     UPROPERTY(Transient) AStaticMeshActor* LateDoorEight=nullptr;
+    FString LateAccessHint(int Card) const;
     bool UsesAuthoredLateCards() const;
     unsigned ValidLateCards(unsigned Raw) const;
     UPROPERTY(Transient) AStaticMeshActor* BradConsole=nullptr;

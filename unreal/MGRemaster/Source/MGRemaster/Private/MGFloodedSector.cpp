@@ -36,7 +36,7 @@ void AMGGrayFoxMission::CreateFloodedSector(){
     Sign(FVector(60400,0,Z+145),TEXT("DRY AIR REFUGE / CHECKPOINT"));
     Sign(FVector(60700,0,Z+185),TEXT("INLET 02 / LONG CROSSING / DRY EDGE ROUTE"));
     Sign(FVector(63400,0,Z+155),TEXT("DRY EXIT / CHECKPOINT"));
-    Sign(FVector(64600,0,Z+170),TEXT("OPTIONAL DETENTION TRIAL / EAST"));
+    Sign(FVector(64600,0,Z+170),UsesAuthoredLateCards()?TEXT("DETENTION / EAST"):TEXT("OPTIONAL DETENTION TRIAL / EAST"));
     // Local signs face both directions at the two actual dry safe stations.
     Sign(FVector(60540,0,Z+145),TEXT("AIR REFUGE / INLET 01 WEST"),0);
     Sign(FVector(63540,0,Z+155),TEXT("DRY REFUGE / INLET 02 WEST"),0);

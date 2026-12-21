@@ -99,7 +99,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | UTILITY | native | Test power/infrared, service loop, hazard, floor-local sound and supplies. |
 | KID | native | Test four-counter encounter, alternative weapons, reserve and chute unlock on both approaches. |
 | MOVEMENT | native | Test stance, roll, prone, cover, restraint and controller input/camera; refine animation from observed defects. |
-| CODEC | native | Test paired registered calls, optional offers, earned briefing, final silence, timer and no-radio progression; original dialogue separate. |
+| CODEC | native | Check the first scientist conversation and all five return contexts, final directive, unvoiced silence and no-radio route. Compare SF-06/09/11 playback separately. |
 | ROOF | native | Test wind, bridge, suit, detector, selected parachute and return landing; original sequence separate. |
 | HIND | native | Test distinct rooftop encounter, durable specialist credits, reserve and retreat; source placement separate. |
 | DESERT1 | native | Test detector, vehicle supplies, tank approach and return; actual original topology separate. |
@@ -116,7 +116,7 @@ Delivery status measures full acceptance; dispatch gate determines next action. 
 | TX55 | native | Test earned briefing/Card 8, all observation orders, explicit durable disable, actual presentation and reload; original sabotage separately. |
 | FINAL | native | Test refusal, confrontation, protected countdown retry, both extraction routes, committed report and title; finish rig/credits/audio and compare original separately. |
 | CIN | native | Review current scripted and source-bound scenes in engine; source gate actual late narrative events. |
-| ART | implementation | Follow data/production_art_coverage.json in priority order: native-check existing title/Stone/stationary Iron/console housing candidates wherever a host is available; audit actual shared wall/floor/cover/door/cargo/pickup/fixture consumers next, author original versioned meshes/materials and bind actual runtime visuals with authored collision and cue invariants. Review other area families/rigs and capture before sign-off. |
+| ART | implementation | Review the four kit bodies, upright encounter proxies, existing console pair and surfaces in UE5.9. Continue the actual runtime audit of wall/floor assemblies, storage, other shutters and cameras. Keep individual area and character approval open. |
 | AUDIO | native | Original title study, independent score/ring/interface cue controls implemented; native import, loop/mix, world-space mix, VO and warning-priority acceptance remain. |
 | MENU | native | Native-check newly preferred original coastal pair, previous-pair/flat fallback, alpha/crop, motion-off, all input/navigation, frame time and texture memory; final original 3D lookdev and score remain open. |
 | EGGS | native | One optional discovery source prototype implemented; test discovery and tone before adding more. |

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_on": "2026-11-18",
+  "updated_on": "2026-12-21",
   "policy": "This is an evidence ledger. Original J2ME level claims require verification against actual playable source. Do not fill missing metres with guesses.",
   "sources": [
     {
@@ -38,6 +38,30 @@
       "tier": "community_secondary",
       "title": "MSX game map atlas",
       "uri": "https://www.vgmaps.com/Atlas/MSX/index.htm"
+    },
+    {
+      "id": "konami_mg_radio",
+      "tier": "official_original",
+      "title": "Konami MG character guide, Big Boss, FOXHOUND and radio support",
+      "uri": "https://www.konami.com/mg/archive/mg/chara.html"
+    },
+    {
+      "id": "konami_mg_briefing",
+      "tier": "official_original",
+      "title": "Konami 25th anniversary retrospective, N313 opening command",
+      "uri": "https://www.konami.com/mg/archive/mg25th/truth/mg.html"
+    },
+    {
+      "id": "tpp_timeline_transcription",
+      "tier": "community_secondary",
+      "title": "MGSV Episode 46 ending chronology, 1995 entry, transcribed in the game citation",
+      "uri": "https://en.wikipedia.org/wiki/Big_Boss_(Metal_Gear)#References"
+    },
+    {
+      "id": "mg_master_book_transcription",
+      "tier": "community_secondary",
+      "title": "Master Collection Vol. 1, MG Master Book transcription. Radio at 01:29, confrontation at 04:16 and identity note at 05:15",
+      "uri": "https://www.youtube.com/watch?v=bYMWWKA_W9M"
     }
   ],
   "facts": [
@@ -114,6 +138,34 @@
       "confidence": "design_interpretation",
       "scope": "Not a statement that individual props occur in original",
       "action": "Rebuild or author models to source room measurements and camera clearance; mark additions"
+    },
+    {
+      "id": "CHAR-002",
+      "category": "character",
+      "subject": "FOXHOUND radio command",
+      "claim": "Big Boss is the commanding officer supporting Solid Snake by radio. The original Big Boss (Naked Snake) commands FOXHOUND and establishes Outer Heaven.",
+      "source_ids": [
+        "konami_mg_radio",
+        "konami_mg_briefing",
+        "tpp_timeline_transcription",
+        "mg_master_book_transcription"
+      ],
+      "confidence": "established_canon",
+      "scope": "1995 command roles. Individual transmissions are not authenticated to a particular body.",
+      "action": "Treat Naked Snake as the HQ production default. Keep Big Boss as the callsign. Do not assert a handover."
+    },
+    {
+      "id": "CHAR-003",
+      "category": "character",
+      "subject": "Outer Heaven field leadership",
+      "claim": "Venom Snake leads Outer Heaven in the Big Boss identity and is killed by Solid Snake during the uprising.",
+      "source_ids": [
+        "tpp_timeline_transcription",
+        "mg_master_book_transcription"
+      ],
+      "confidence": "verified_in_later_game",
+      "scope": "Later continuity for production. No claim that the 1987 player or the J2ME edition identifies the double.",
+      "action": "Separate the physical adversary from the radio role in production. Keep the shared identity in the player-facing encounter."
     }
   ]
 }

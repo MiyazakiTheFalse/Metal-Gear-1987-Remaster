@@ -19,10 +19,16 @@ void AMGGrayFoxMission::CreateDuckArena(){
         T->SetWorldSize(22.f);T->SetText(FText::FromString(Label));T->SetCollisionEnabled(ECollisionEnabled::NoCollision);
         AddInstanceComponent(T);T->RegisterComponent();return T;
     };
-    auto Station=[this](B2Drain::Point P){return SpawnBlock(TEXT("Station"),FVector(P.X,P.Y,B2Drain::SecondZ-38),FVector(.7,.7,1.24),true);};
+    auto Station=[this](B2Drain::Point P){
+        auto* A=SpawnBlock(TEXT("Station"),FVector(P.X,P.Y,B2Drain::SecondZ-38),FVector(.7,.7,1.24),true);
+        if(A)MGFoundry::DressConsole(A->GetStaticMeshComponent(),2,false);
+        return A;
+    };
     auto Proxy=[this](B2Drain::Point P,bool Enemy){
-        auto* A=SpawnBlock(Enemy?TEXT("B2Machine"):TEXT("Station"),FVector(P.X,P.Y,B2Drain::SecondZ-11),FVector(.6,.6,1.78),false);
-        if(A){auto* M=A->GetStaticMeshComponent();M->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        auto* A=SpawnBlock(Enemy?TEXT("DetentionOpponent"):TEXT("ProtectedContact"),FVector(P.X,P.Y,B2Drain::SecondZ-11),FVector(.6,.6,1.78),false);
+        if(A){
+            A->SetActorRotation(FRotator(0,180,0));
+            auto* M=A->GetStaticMeshComponent();M->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
             M->SetCollisionResponseToAllChannels(ECR_Ignore);M->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);}
         return A;
     };
@@ -47,6 +53,7 @@ bool AMGGrayFoxMission::DuckReady()const{
     return IsValid(DuckConsole)&&IsValid(DuckReserve)&&IsValid(DuckOpponent)&&IsValid(DuckLabel)&&DuckHostages.Num()==2&&IsValid(DuckHostages[0])&&IsValid(DuckHostages[1]);
 }
 FString AMGGrayFoxMission::DuckStatus()const{
+    if(UsesAuthoredLateCards()&&Duck::Has(DuckProgress,Duck::Victory))return LateAccessHint(8);
     if(Duck::Has(DuckProgress,Duck::Victory))return FString::Printf(TEXT("CONTACTS RELEASED / %u OF 2"),unsigned(Duck::Has(DuckProgress,Duck::RescueA))+unsigned(Duck::Has(DuckProgress,Duck::RescueB)));
     if(DuckTrial.Failed)return TEXT("CONTACT HIT / RETURN TO START AND RETRY");
     if(!DuckTrial.Active)return TEXT("STANDBY / START AT WEST STATION");
@@ -65,6 +72,8 @@ void AMGGrayFoxMission::RefreshDuck(){
     const bool Won=Duck::Has(DuckProgress,Duck::Victory);
     auto P=Duck::Target[DuckTrial.Position()];
     DuckOpponent->SetActorLocation(FVector(P.X,P.Y,B2Drain::SecondZ-11));
+    const bool Covered=DuckTrial.At==Duck::Phase::Covered;
+    MGFoundry::Pose(DuckOpponent->GetStaticMeshComponent(),Covered?20.f:0.f,Covered?10.f:0.f);
     DuckOpponent->SetActorHiddenInGame(!DuckTrial.Active||Won);
     DuckOpponent->SetActorEnableCollision(DuckTrial.Active&&!Won);
     for(unsigned I=0;I<2;++I){

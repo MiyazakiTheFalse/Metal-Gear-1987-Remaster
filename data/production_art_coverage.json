@@ -29,7 +29,7 @@
     {
       "id": "shared-props",
       "status": "audit_required",
-      "next": "Console body source candidate added separately; audit actual runtime-used doors, cover, cargo/crates and fixtures, author original visual meshes/materials preserving bounds and authority. Do not treat registered unused greybox mesh as replaced."
+      "next": "Audit remaining actual wall and floor assemblies, storage, general shutters and cameras. Test the separate industrial kit and existing consoles first."
     },
     {
       "id": "console-housing",
@@ -41,7 +41,7 @@
       ],
       "invariants": "Original 50×50×124 and 53×53×65 cm, centred pivots; Z 0/+19 cm, existing gameplay parent, exact separate state bars/cap/markers/handwheel and fallback; no child collision/navigation. Local UVs, no new state.",
       "native_evidence": "Pending UE5.9 import/shader, native captures, profile and fallback/state verification; Blender isolated shape review only.",
-      "next": "Native review all Used/bar variants and actual shared callers; test committed refresh, pickups, movement, interaction and practice isolation; audit actual door, cover and cargo consumers next."
+      "next": "Native review of 1–5 bars, both Used states, interaction, dressing on reset, inventory rollback and practice isolation."
     },
     {
       "id": "characters-outfits",
@@ -52,6 +52,20 @@
       "id": "metagame",
       "status": "audit_required",
       "next": "Original UI/equipment imagery, portraits, cinematics and failure/results graphics; preserve real state and accessibility."
+    },
+    {
+      "id": "industrial-kit",
+      "status": "source_candidate",
+      "previous_binding": "Instanced /Engine/BasicShapes/Cube.Cube in the same finish and bounds",
+      "preferred_binding": "/Game/Foundry/shutter_fold_v1, cover_baffle_v1, lamp_tray_v1, freight_case_v1 using M_ConsoleHousingV1",
+      "runtime_scope": [
+        "ServiceShutter / BellArt::Shutter on both axes",
+        "OpeningFloor / BellArt::Bulkhead low cover and BellArt::Interior fixtures",
+        "SortFloor / Sorting::Art cargo in freight practice"
+      ],
+      "invariants": "Retain black backing and separate cues. Preserve original collision, clearance, traces, local transform and state. Fallback per body family.",
+      "native_evidence": "Pending UE5.9. Source-only inspection in docs/art/industrial-kit-v1.jpg.",
+      "next": "Compare valid, absent and invalid packages. Test saved return, missing skin, interactions, shadows, motion reduction and cost."
     }
   ],
   "areas": [
@@ -203,7 +217,8 @@
         "native camera and perf"
       ],
       "status": "audit_required",
-      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately.",
+      "source_review": "SortFloor, five cases in practice only"
     },
     {
       "area_id": "freight.yard",
@@ -353,7 +368,8 @@
         "native camera and perf"
       ],
       "status": "audit_required",
-      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately.",
+      "source_review": "Low cover, four tray housings on the opening floor, gate return"
     },
     {
       "area_id": "opening.transfer",
@@ -443,7 +459,8 @@
         "native camera and perf"
       ],
       "status": "audit_required",
-      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately.",
+      "source_review": "OpeningFloor and ServiceShutter, tray, low bulkhead and both gate axes"
     },
     {
       "area_id": "opening.east_landing",
@@ -698,7 +715,8 @@
         "native camera and perf"
       ],
       "status": "audit_required",
-      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately.",
+      "source_review": "ServiceShutter reclosure and safe return"
     },
     {
       "area_id": "b2.receiving",
@@ -923,7 +941,8 @@
         "native camera and perf"
       ],
       "status": "audit_required",
-      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately.",
+      "source_review": "Two independent plate states with upright query volumes"
     },
     {
       "area_id": "desert2.survey",
@@ -938,7 +957,8 @@
         "native camera and perf"
       ],
       "status": "audit_required",
-      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately.",
+      "source_review": "Non-blocking open frame"
     },
     {
       "area_id": "b3.flooded_service",
@@ -968,7 +988,8 @@
         "native camera and perf"
       ],
       "status": "audit_required",
-      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately.",
+      "source_review": "Two separate contacts and one opponent, query-only, two dressed stations"
     },
     {
       "area_id": "b3.tx55_survey",
@@ -998,7 +1019,8 @@
         "native camera and perf"
       ],
       "status": "audit_required",
-      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
+      "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately.",
+      "source_review": "Campaign-only provisional opponent and cover, practice remains separate"
     }
   ]
 }

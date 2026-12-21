@@ -108,9 +108,17 @@ inline constexpr Record Records[]={
     {"tx.confirm","SCHNEIDER: All three observations are recorded. Return to the east station to confirm the objective.","BIG BOSS: Confirm the result before moving on."},
     {"tx.offline","SCHNEIDER: The machine is offline. Find the eastern approach.","BIG BOSS: Stand by for further instructions."},
     {"final.directive","SCHNEIDER: The machine is offline. The east service passage remains open.","BIG BOSS: Snake. End the operation."},
-    {"final.silent","SCHNEIDER: The east service passage remains open. Check the west reserve if needed.","BIG BOSS: [No response from HQ.]"},
-    {"final.escape","SCHNEIDER: Confirm either marked passage. Keep going east to extraction.","BIG BOSS: [No response from HQ.]"},
+    {"final.silent","SCHNEIDER: The east service passage remains open. Check the west reserve if needed.","[No response from HQ.]"},
+    {"final.escape","SCHNEIDER: Confirm either marked passage. Keep going east to extraction.","[No response from HQ.]"},
 };
 static_assert(sizeof(Records)/sizeof(Records[0])==static_cast<unsigned>(Context::Count));
 constexpr const Record& Read(Context c){return Records[static_cast<unsigned>(c)];}
+// Keep local resistance advice and the original received snapshot. Only
+// replace obsolete HQ search orders after the saved first conversation.
+constexpr const char* Reply(Context c,bool resistance,bool met){
+    if(resistance)return Read(c).Resistance;
+    if(met&&(c==Context::TankSecure||c==Context::CourtSearch||c==Context::B2Receiving||c==Context::Held||c==Context::Six))
+        return Read(Context::LateRequest).Command;
+    return Read(c).Command;
+}
 }

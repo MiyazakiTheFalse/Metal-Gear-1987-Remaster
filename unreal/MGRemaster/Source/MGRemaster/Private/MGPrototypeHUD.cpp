@@ -793,7 +793,7 @@ void AMGPrototypeHUD::DrawHUD()
         if(Brad::Local(Here.X,Here.Y,Here.Z)&&Mission->IsBradActive()){
             const float X=Width*.27f,Y=Height*.035f;
             DrawRect(HudPanel,X,Y,Width*.46f,68.f*UiScale);
-            DrawText(TEXT("BLOODY BRAD / OPTIONAL PAIR"),HudAmber,X+8*UiScale,Y+5*UiScale,nullptr,.8f*UiScale,false);
+            DrawText(Mission->IsFinalCampaignArea()?TEXT("BLOODY BRAD / ACCESS 07"):TEXT("BLOODY BRAD / OPTIONAL PAIR"),HudAmber,X+8*UiScale,Y+5*UiScale,nullptr,.8f*UiScale,false);
             const unsigned S=Mission->GetBradProgress();
             DrawText(FString::Printf(TEXT("N %u/2     S %u/2"),Brad::Credits(S,0),Brad::Credits(S,1)),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.76f*UiScale,false);
             DrawText(Mission->BradStatus(),FLinearColor::White,X+8*UiScale,Y+42*UiScale,nullptr,.72f*UiScale,false);
@@ -821,13 +821,13 @@ void AMGPrototypeHUD::DrawHUD()
         if(Duck::Local(Here.X,Here.Y,Here.Z)){
             const float X=Width*.26f,Y=Height*.035f;
             DrawRect(HudPanel,X,Y,Width*.48f,44.f*UiScale);
-            DrawText(TEXT("COWARD DUCK / OPTIONAL RESCUE TRIAL"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.76f*UiScale,false);
+            DrawText(Mission->IsFinalCampaignArea()?TEXT("COWARD DUCK / ACCESS 08"):TEXT("COWARD DUCK / OPTIONAL RESCUE TRIAL"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.76f*UiScale,false);
             DrawText(Mission->DuckStatus(),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.72f*UiScale,false);
         }
         if(TX55::Local(Here.X,Here.Y,Here.Z)){
             const float X=Width*.25f,Y=Height*.035f;
             DrawRect(HudPanel,X,Y,Width*.50f,44.f*UiScale);
-            DrawText(TEXT("TX-55 / OBSERVATION ONLY"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.8f*UiScale,false);
+            DrawText(Mission->IsFinalCampaignArea()?TEXT("TX-55 / DEVELOPMENT GALLERY"):TEXT("TX-55 / OBSERVATION ONLY"),HudAmber,X+8*UiScale,Y+4*UiScale,nullptr,.8f*UiScale,false);
             DrawText(Mission->TX55Status(),FLinearColor::White,X+8*UiScale,Y+23*UiScale,nullptr,.72f*UiScale,false);
         }
         if(EscapeRehearsal::Local(Here.X,Here.Y,Here.Z)&&Mission->IsFinalCampaignArea()){
