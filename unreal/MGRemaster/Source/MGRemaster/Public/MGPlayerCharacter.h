@@ -55,6 +55,11 @@ public:
     UFUNCTION(BlueprintPure, Category="Stealth|Wall")
     float GetCoverPeekAlpha() const { return CoverPeekAlpha; }
     UFUNCTION(BlueprintPure, Category="Stealth|Wall")
+    void PlayInteractionPerformance(SnakePerformance::Interaction Action) {
+        InteractionAction=Action;
+        InteractionDuration=Action==SnakePerformance::Interaction::Breach?.48f:.85f;
+        InteractionRemaining=InteractionDuration;
+    }
     bool IsWallKnocking() const { return WallKnockVisualTimer > 0.f; }
     UFUNCTION(BlueprintPure, Category="Stealth|Wall")
     float GetCoverShuffleDirection() const { return CoverShuffleDirection; }
@@ -118,6 +123,8 @@ private:
     void RequestUniform(unsigned Id);
     bool bHasFoundrySuit = false;
     bool bVisualSeized = true;
+    SnakePerformance::Interaction InteractionAction=SnakePerformance::Interaction::None;
+    float InteractionDuration=1.f, InteractionRemaining=0.f;
     float VisualTime = 0.f;
     float FireVisualTimer=0.f,HurtVisualTimer=0.f;
     SnakePerformance::Pose Performance{SnakePerformance::Beat::Observe,0,0,0};
