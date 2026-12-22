@@ -45,12 +45,20 @@ struct Pose {
          double strike,double knock,bool prone){
         const double low=motion.Low;
         Part& chest=Parts[Foundry::Torso];
-        chest=Part::Around(Belt,Belt+motion.Pelvis(),Rotation::PitchYaw(-lean*(1.-low)-50.*low));
-        Parts[Foundry::Head]=Part::Around(Neck,Neck,Rotation::PitchYaw(prone?18.:28.*low-bow,yaw));
+        // Counter-rotate the shoulder line against the advancing thigh.
+        // The eyes hold a steadier heading. Suppress twist for deliberate
+        // hand actions, prone bypass and shoulder aim.
+        const double free=prone?0.:(1.-motion.Ready)*(1.-std::clamp(std::max(strike,knock),0.,1.));
+        const double twist=-motion.Forward*free*(4.1+2.2*motion.Run-1.9*low)*
+                           std::cos(2.*Pi*motion.Cycle-.23);
+        chest=Part::Around(Belt,Belt+motion.Pelvis(),
+                           Rotation::PitchYaw(-lean*(1.-low)-50.*low,twist));
+        Parts[Foundry::Head]=Part::Around(Neck,Neck,Rotation::PitchYaw(prone?18.:28.*low-bow,yaw-.82*twist));
         for(int side:{-1,1}){
             const auto leg=motion.Sample(side);
             const bool left=side<0;
-            Parts[left?Foundry::BootL:Foundry::BootR]={{},leg.AnkleAt-Ankle(side)};
+            Parts[left?Foundry::BootL:Foundry::BootR]=Part::Around(
+                Ankle(side),leg.AnkleAt,Rotation::PitchYaw(leg.FootPitch));
             Parts[left?Foundry::CalfL:Foundry::CalfR]=Part::Around(Knee(side),leg.KneeAt,
                 Rotation::Align(Ankle(side)-Knee(side),leg.AnkleAt-leg.KneeAt));
             Parts[left?Foundry::ThighL:Foundry::ThighR]=Part::Around(Hip(side),leg.HipAt,
@@ -64,7 +72,9 @@ struct Pose {
             const double travel=leg.ArmSwing*(1.-action);
             const double upper=travel+(1.-ready)*(-8.*low-7.*motion.Run)+
                                64.*ready-5.*lift+action*(88.-64.*ready);
-            const double lower=travel+(1.-ready)*(50.*low+29.*motion.Run*(1.-low))+
+            const double lag=free*motion.Forward*side*(3.3+1.8*motion.Run)*
+                             std::sin(2.*Pi*motion.Cycle);
+            const double lower=.89*travel+lag+(1.-ready)*(50.*low+29.*motion.Run*(1.-low))+
                                82.*ready+6.*lift+action*(65.-82.*ready);
             auto& shoulder=Parts[left?Foundry::ArmL:Foundry::ArmR];
             shoulder=Part::Around(Shoulder(side),chest.Apply(Shoulder(side)),

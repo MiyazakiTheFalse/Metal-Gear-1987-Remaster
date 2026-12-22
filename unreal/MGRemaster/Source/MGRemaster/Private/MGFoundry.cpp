@@ -11,7 +11,7 @@
 #include "SortingFloor.h"
 #include "FreightGait.h"
 #include "TideworksArt.h"
-#include "FoundrySurface.h"
+#include "FoundryPortrait.h"
 #include "FoundryFieldPose.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/PackageName.h"
@@ -172,6 +172,8 @@ struct FBodyBuilder
     void Region(Foundry::BodyRegion Value) { Current=Value; }
     FSurface* Surface=nullptr;
     UMaterialInterface* Painted=nullptr;
+    UMaterialInterface* PortraitMaterial=nullptr;
+    UMaterialInterface* TextileMaterial=nullptr;
     int32 Base=0;
 
     void Start(Foundry::Finish F)
@@ -243,12 +245,48 @@ struct FBodyBuilder
         }
     }
 
-    bool Build(FBatch& Batch,Foundry::Finish Cloth,bool bSeized=false,bool Moving=false,Foundry::Workwear Wear=Foundry::Workwear::Standard,bool Player=false)
+    // The lead and the rescue subject each have an independent optional
+    // head. Never substitute a prisoner, guard or preview face by role tint.
+    bool TryRoleHead(FBatch& Batch,USceneComponent* Chest,Foundry::Portrait::Role Identity)
+    {
+        using Foundry::Portrait::Role;
+        const TCHAR* Package=Identity==Role::FieldLead?TEXT("/Game/Foundry/Heads/SM_FieldLeadV1"):
+            Identity==Role::RescueLead?TEXT("/Game/Foundry/Heads/SM_RescueLeadV1"):nullptr;
+        if(!Package || !FPackageName::DoesPackageExist(Package))return false;
+        const FString ObjectPath=FString(Package)+TEXT(".")+FPackageName::GetShortName(FString(Package));
+        auto* Asset=LoadObject<UStaticMesh>(nullptr,*ObjectPath);
+        if(!Asset || Asset->GetStaticMaterials().IsEmpty())return false;
+        for(const auto& Slot:Asset->GetStaticMaterials())
+            if(!Slot.MaterialInterface)return false;
+        const FBox Box=Asset->GetBoundingBox();
+        if(!Box.IsValid || !Foundry::Portrait::Fits(
+            {Box.Min.X,Box.Min.Y,Box.Min.Z},{Box.Max.X,Box.Max.Y,Box.Max.Z}))return false;
+        auto* Head=NewObject<UStaticMeshComponent>(Batch.Parent->GetOwner());
+        Head->SetMobility(EComponentMobility::Movable);
+        Head->SetupAttachment(Chest);
+        Head->SetRelativeLocation(FVector(5.,0.,53.));
+        Head->SetStaticMesh(Asset);
+        Head->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Head->SetCanEverAffectNavigation(false);
+        Head->ComponentTags.Add(TEXT("FoundryBody"));
+        Head->ComponentTags.Add(TEXT("FoundryHead"));
+        Batch.Parent->GetOwner()->AddInstanceComponent(Head);
+        Head->RegisterComponent();
+        return true;
+    }
+
+    bool Build(FBatch& Batch,Foundry::Finish Cloth,bool bSeized=false,bool Moving=false,Foundry::Workwear Wear=Foundry::Workwear::Standard,bool Player=false,
+               Foundry::Portrait::Role Identity=Foundry::Portrait::Role::Background)
     {
         if (!Batch.Cube || !Batch.Cube->GetMaterial(0)) return false;
         if (FPackageName::DoesPackageExist(TEXT("/Game/Foundry/M_FieldSurface")))
             Painted=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_FieldSurface.M_FieldSurface"));
-        Foundry::Suit(*this,Cloth,bSeized,Moving,Wear,Player);
+        if(Painted && Foundry::Portrait::UseStudy(Identity,Cloth) && Wear!=Foundry::Workwear::Hanger &&
+           FPackageName::DoesPackageExist(TEXT("/Game/Foundry/M_FieldPortraitV1")))
+            PortraitMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_FieldPortraitV1.M_FieldPortraitV1"));
+        if(Painted && FPackageName::DoesPackageExist(TEXT("/Game/Foundry/M_FieldTextileV1")))
+            TextileMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Foundry/M_FieldTextileV1.M_FieldTextileV1"));
+        Foundry::Suit(*this,Cloth,bSeized,Moving,Wear,Player,TextileMaterial!=nullptr||PortraitMaterial!=nullptr,PortraitMaterial!=nullptr);
         // Build the replacement only on wardrobe transitions. Keep source
         // collision and unrelated attachments intact.
         TArray<USceneComponent*> Old;
@@ -263,7 +301,11 @@ struct FBodyBuilder
             }
         }else if(Wear!=Foundry::Workwear::Hanger)CreateRegion(Batch,Foundry::BaseBody,nullptr);
         USceneComponent* Chest=CreateRegion(Batch,Foundry::Torso,nullptr);
-        if (Player || Cloth!=Foundry::Petrol) CreateRegion(Batch,Foundry::Head,Chest);
+        if (Player || Cloth!=Foundry::Petrol)
+        {
+            if(Cloth==Foundry::Petrol || !TryRoleHead(Batch,Chest,Identity))
+                CreateRegion(Batch,Foundry::Head,Chest);
+        }
         Batch.Parent->SetVisibility(false,false);
         return true;
     }
@@ -290,23 +332,64 @@ struct FBodyBuilder
         {
             auto& Part=Surfaces[RegionId][I];
             if(Part.Positions.IsEmpty()) continue;
+            const auto Finish=static_cast<Foundry::Finish>(I);
+            const auto Map=Foundry::Portrait::TextureFor(RegionId,Finish);
+            auto* Layer=Map==Foundry::Portrait::Face?PortraitMaterial:
+                        Map==Foundry::Portrait::Fabric?TextileMaterial:nullptr;
             TArray<FLinearColor> Paint;
+            TArray<FVector2D> UV;
             if (Painted) Paint.Reserve(Part.Positions.Num());
+            if (Layer) UV.Reserve(Part.Positions.Num());
             for (FVector& Position : Part.Positions)
             {
                 if (Painted)
                 {
-                    const auto Swatch=Foundry::Paint(static_cast<Foundry::Finish>(I),
-                        {Position.X,Position.Y,Position.Z});
+                    const Foundry::Point P{Position.X,Position.Y,Position.Z};
+                    Foundry::Swatch Swatch;
+                    if(Layer)
+                    {
+                        const auto Value=Foundry::Portrait::Surface(RegionId,Finish,P);
+                        UV.Emplace(Value.U,Value.V);
+                        Swatch=Value.Tint;
+                    }
+                    else Swatch=Foundry::Paint(Finish,P);
                     Paint.Emplace(float(Swatch.R),float(Swatch.G),float(Swatch.B),float(Swatch.Roughness));
                 }
                 if (Chest) Position-=Pivot;
             }
+            if(Layer && Map==Foundry::Portrait::Face)
+            {
+                // Split only the wrap seam, after averaging normals. A face
+                // crossing the rear meridian must never sample the nose.
+                TMap<int32,int32> Duplicates;
+                for(int32 K=0;K<Part.Indices.Num();K+=3)
+                {
+                    const double A=UV[Part.Indices[K]].X;
+                    const double B=UV[Part.Indices[K+1]].X;
+                    const double C=UV[Part.Indices[K+2]].X;
+                    if(FMath::Max3(A,B,C)-FMath::Min3(A,B,C)<=.5)continue;
+                    for(int32 J=0;J<3;++J)
+                    {
+                        int32& Old=Part.Indices[K+J];
+                        const auto Coord=UV[Old];
+                        if(Coord.X<=.5)continue;
+                        if(const int32* Existing=Duplicates.Find(Old)){Old=*Existing;continue;}
+                        const FVector Position=Part.Positions[Old],Normal=Part.Normals[Old];
+                        const FLinearColor Color=Paint[Old];
+                        const int32 NewIndex=Part.Positions.Add(Position);
+                        Part.Normals.Add(Normal);
+                        UV.Emplace(1.-Coord.X,Coord.Y);
+                        Paint.Add(Color);
+                        Duplicates.Add(Old,NewIndex);
+                        Old=NewIndex;
+                    }
+                }
+            }
             Body->CreateMeshSection_LinearColor(Section,Part.Positions,Part.Indices,
-                Part.Normals,TArray<FVector2D>(),Paint,TArray<FProcMeshTangent>(),false,false);
+                Part.Normals,UV,Paint,TArray<FProcMeshTangent>(),false,false);
             if (Painted)
             {
-                Body->SetMaterial(Section++,Painted);
+                Body->SetMaterial(Section++,Layer?Layer:Painted);
                 continue;
             }
             auto* Material=UMaterialInstanceDynamic::Create(Batch.Cube->GetMaterial(0),Body);
@@ -331,7 +414,8 @@ bool DressPlayer(UStaticMeshComponent* Mesh,bool bPatrol,bool bMaintenance,bool 
     Mesh->SetRelativeScale3D(FVector::OneVector);
     FBatch Batch(Mesh);
     const auto Cloth=bMaintenance?Foundry::Navy:bPatrol?Foundry::Petrol:Foundry::Moss;
-    return FBodyBuilder().Build(Batch,Cloth,bMaintenance||bSeized,true,Foundry::Workwear::Standard,true);
+    return FBodyBuilder().Build(Batch,Cloth,bMaintenance||bSeized,true,Foundry::Workwear::Standard,true,
+                                Foundry::Portrait::Role::FieldLead);
 }
 void PosePlayer(UStaticMeshComponent* Mesh,const FieldGait::Pose& Frame)
 {
@@ -365,7 +449,8 @@ bool DressBoss(UStaticMeshComponent* Mesh,bool Mobile)
     // Existing collision and performance attachments stay authoritative.
     FBatch Batch(Mesh);
     return FBodyBuilder().Build(Batch,Mobile?Foundry::Olive:Foundry::Navy,false,true,
-        Mobile?Foundry::Workwear::Relief:Foundry::Workwear::Standard);
+        Mobile?Foundry::Workwear::Relief:Foundry::Workwear::Standard,false,
+                                Foundry::Portrait::Role::OtherLead);
 }
 bool DressHanger(UStaticMeshComponent* Mesh)
 {
@@ -587,6 +672,10 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
             Light->SetLightColor(FLinearColor::FromSRGBColor(RGB(Color)));
             Light->SetAttenuationRadius(T.Radius);
             Light->SetSourceRadius(T.SourceRadius);
+            // Broaden the specular footprint under prison fixtures while
+            // retaining the authored reach, brightness and shadow budget.
+            if(Batch.Sector==FirstActLookdev::Sector::Prison)
+                Light->SetSoftSourceRadius(.65f*T.SourceRadius);
             Light->SetCastShadows(T.Shadow);
             Light->RegisterComponent();
         };
@@ -665,7 +754,8 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     }
     else if (Tag==TEXT("GrayFoxProxy"))
     {
-        FBodyBuilder().Build(Batch,Foundry::Denim);
+        FBodyBuilder().Build(Batch,Foundry::Denim,false,false,Foundry::Workwear::Standard,false,
+                             Foundry::Portrait::Role::RescueLead);
         Pose(Mesh,16.f,12.f);
     }
     else if (Tag==TEXT("EscapeMarker"))

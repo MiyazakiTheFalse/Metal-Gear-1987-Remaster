@@ -41,6 +41,20 @@ inline Swatch Paint(Finish F, Point P)
         Value-=.18*Bell((Z+62.)/6.)+.13*Bell((Z-4.)/2.);
         S.Roughness=.81+.04*Grain;
     }
+    else if(Z>68.&&Z<72.&&X>13.&&Y<5.&& (F==Linen||F==Iris||F==Black))
+    {
+        const double D=std::hypot(Y-3.14,Z-70.055);
+        const double Shadow=1.-.41*Bell((Z-70.55)/.29);
+        if(F==Iris)
+        {
+            const double Rays=std::sin(13.*std::atan2(Z-70.055,Y-3.14));
+            const double Hue=(.86+.20*Rays)*(1.-.80*Bell((D-.606)/.064))*Shadow;
+            return {.118*Hue,.091*Hue,.044*Hue,.16};
+        }
+        if(F==Black)return {.003,.0035,.004,.14};
+        const double White=Shadow*(.37-.17*Bell((D-1.36)/.41));
+        return {White,White*.91,White*.84,.21};
+    }
     else if(F==Linen || F==Iris || F==Visor) S.Roughness=.23;
     else if(F==Black || F==Iron) S.Roughness=.55+.06*Grain;
     else if(F==Zinc) S.Roughness=.35;

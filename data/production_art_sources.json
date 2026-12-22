@@ -53,6 +53,32 @@
       "usage": "M_SteelDetailV1 static profiled Iron; M_ConsoleHousingV1 local-UV shell only; no gameplay material authority",
       "sampling": "mirror",
       "sha256": "6a5dd0483542f53304b54b596ced520796d686fd3a3098b475b9e400f68cf118"
+    },
+    {
+      "id": "portraits_v1",
+      "file": "portraits_v1.png",
+      "package": "/Game/Foundry/portraits_v1",
+      "module": "physical_surface_art",
+      "width": 2048,
+      "height": 2048,
+      "color_type": 2,
+      "role": "Two original fictional adult faces. Front and profile reference projectors baked into separate horizontal head charts.",
+      "usage": "Rest-space UVs on unmasked head and lips. Separate geometric eyes and fibres.",
+      "sampling": "mirror",
+      "sha256": "ffeb61f1b46bdc1e2d591663d1fff8817c7e9b6e430b8e4ccf7ab0732c79ac62"
+    },
+    {
+      "id": "ripstop_v1",
+      "file": "ripstop_v1.png",
+      "package": "/Game/Foundry/ripstop_v1",
+      "module": "physical_surface_art",
+      "width": 1024,
+      "height": 1024,
+      "color_type": 2,
+      "role": "Original neutral ripstop fabric. Resampled to power of two for mipmaps.",
+      "usage": "Rest-space weave modulation for clothing and webbing. No gameplay authority.",
+      "sampling": "mirror",
+      "sha256": "ace21f82fc898cb1049af0efebae4aa400c2dabc6480c6f3f8ef1bc02e3b3d57"
     }
   ]
 }

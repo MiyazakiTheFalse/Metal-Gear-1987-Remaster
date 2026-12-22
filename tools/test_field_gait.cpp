@@ -55,9 +55,9 @@ struct Geometry {
     void EndIndexed(){}
 };
 
-static void outfit(Foundry::Finish fabric,bool seized){
+static void outfit(Foundry::Finish fabric,bool seized,bool detailed=false){
     Geometry model;
-    Foundry::Suit(model,fabric,seized,true,Foundry::Workwear::Standard,true);
+    Foundry::Suit(model,fabric,seized,true,Foundry::Workwear::Standard,true,detailed,false);
     assert(model.RegionPoints[Foundry::BaseBody].empty());
     for(int i=Foundry::Torso;i<Foundry::RegionCount;++i)assert(model.RegionPoints[i].size()>100);
     for(auto region:{Foundry::ArmL,Foundry::ArmR,Foundry::ForearmL,Foundry::ForearmR})
@@ -106,6 +106,30 @@ int main(){
     outfit(Foundry::Moss,true);
     outfit(Foundry::Navy,true);
     outfit(Foundry::Petrol,false);
+    outfit(Foundry::Moss,false,true);
+    outfit(Foundry::Moss,true,true);
+    outfit(Foundry::Navy,true,true);
+    outfit(Foundry::Petrol,false,true);
+    Motion walk;
+    for(int i=0;i<120;++i)walk.Advance(1./60.,137.,0.,true,false,false,false,false);
+    walk.Cycle=.25;
+    assert(walk.Pelvis().Y < -1. && walk.Sample(-1).FootPitch==0.);
+    assert(walk.Sample(1).AnkleAt.Z>-79.);
+    walk.Cycle=.625;
+    assert(walk.Sample(-1).FootPitch < -3. && walk.Sample(1).FootPitch==0.);
+    walk.Cycle=.875;
+    assert(walk.Sample(-1).FootPitch > 3.);
+    walk.Cycle=.75;
+    assert(walk.Pelvis().Y > 1.);
+    walk.Cycle=0.;
+    const Pose freeArm(walk,0.,0.,0.,0.,0.,0.,false);
+    const auto sight=freeArm.Parts[Foundry::Torso].Turn.Apply(
+        freeArm.Parts[Foundry::Head].Turn.Apply({1.,0.,0.}));
+    assert(std::abs(freeArm.Parts[Foundry::Torso].Turn.V.Z)>.03);
+    assert(std::abs(sight.Y)<.02);
+    walk.Ready=1.;
+    const Pose aim(walk,0.,0.,0.,0.,0.,0.,false);
+    assert(aim.Parts[Foundry::Torso].Turn.V.Z==0.);
     for(int hz:{30,60,120}){
         const double dt=1./hz;
         for(double speed:{-210.,40.,170.,350.,600.})contactSpeed(dt,speed,0.);

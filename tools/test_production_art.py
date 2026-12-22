@@ -15,15 +15,16 @@ class ProductionArt(unittest.TestCase):
         selected=plan(load(),profile="package")
         self.assertTrue(selected["complete"])
         files=validate_sources(ROOT,selected)
-        self.assertEqual(len(files),4)
+        self.assertEqual(len(files),6)
         typed={r["package"]:r["type"] for r in selected["required"]}
         self.assertTrue(all(typed[r["package"]]=="Texture2D" for r,_ in files))
         self.assertEqual(typed["/Game/Foundry/M_ConcreteDetailV1"],"MaterialInterface")
         self.assertEqual(typed["/Game/Foundry/M_SteelDetailV1"],"MaterialInterface")
-        self.assertEqual(len(selected["required"]),107)
+        self.assertEqual(len(selected["required"]),111)
         surface=plan(load(),["surface"])
         self.assertEqual({r["package"] for r in surface["required"] if r["module"]=="physical_surface_art"},
-                         {"/Game/Foundry/concrete_albedo_v1","/Game/Foundry/steel_albedo_v1"})
+                         {"/Game/Foundry/concrete_albedo_v1","/Game/Foundry/steel_albedo_v1",
+                          "/Game/Foundry/portraits_v1","/Game/Foundry/ripstop_v1"})
         module_ids=[m["id"] for m in selected["modules"]]
         self.assertLess(module_ids.index("physical_surface_art"),module_ids.index("surface"))
         self.assertLess(module_ids.index("title_production_art"),module_ids.index("test_map"))

@@ -643,6 +643,30 @@
       "type": "StaticMesh",
       "extension": ".uasset",
       "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/portraits_v1",
+      "type": "Texture2D",
+      "extension": ".uasset",
+      "module": "physical_surface_art"
+    },
+    {
+      "package": "/Game/Foundry/M_FieldPortraitV1",
+      "type": "MaterialInterface",
+      "extension": ".uasset",
+      "module": "surface"
+    },
+    {
+      "package": "/Game/Foundry/ripstop_v1",
+      "type": "Texture2D",
+      "extension": ".uasset",
+      "module": "physical_surface_art"
+    },
+    {
+      "package": "/Game/Foundry/M_FieldTextileV1",
+      "type": "MaterialInterface",
+      "extension": ".uasset",
+      "module": "surface"
     }
   ],
   "optional": {
@@ -658,7 +682,7 @@
       "depends": [
         "physical_surface_art"
       ],
-      "purpose": "Shared procedural environment surface; preserve existing artist material."
+      "purpose": "Environment and field character surfaces. Preserve existing artist materials."
     },
     {
       "id": "geometry",
@@ -724,7 +748,7 @@
       "id": "physical_surface_art",
       "kind": "production_texture",
       "depends": [],
-      "purpose": "Versioned original neutral concrete and rolled steel albedo; source replacement candidates"
+      "purpose": "Versioned concrete, rolled steel, head albedo and neutral ripstop for the shared surface module."
     },
     {
       "id": "production_mesh",

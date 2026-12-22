@@ -196,3 +196,38 @@ def build_console_housing():
 
 
 build_console_housing()
+
+
+def build_field_detail(material_name, texture_name):
+    """Versioned UV materials. Leave the artist and vertex-only fallback intact."""
+    assets = unreal.EditorAssetLibrary
+    package = path + "/" + material_name
+    if assets.does_asset_exist(package):
+        if not isinstance(assets.load_asset(package), unreal.MaterialInterface):
+            raise RuntimeError("Expected a field surface material at " + package)
+        unreal.log("Preserving existing " + package)
+        return
+    texture = assets.load_asset(path + "/" + texture_name)
+    if not isinstance(texture, unreal.Texture2D):
+        raise RuntimeError("Missing verified field texture " + texture_name)
+    material = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+        material_name, path, unreal.Material, unreal.MaterialFactoryNew())
+    if not material:
+        raise RuntimeError("Unable to create " + package)
+    ed = unreal.MaterialEditingLibrary
+    vertex = ed.create_material_expression(material, unreal.MaterialExpressionVertexColor, -610, 40)
+    sample = ed.create_material_expression(material, unreal.MaterialExpressionTextureSample, -610, -280)
+    sample.set_editor_property("texture", texture)
+    tint = ed.create_material_expression(material, unreal.MaterialExpressionMultiply, -240, -100)
+    if not (ed.connect_material_expressions(sample, "", tint, "A")
+            and ed.connect_material_expressions(vertex, "", tint, "B")
+            and ed.connect_material_property(tint, "", unreal.MaterialProperty.MP_BASE_COLOR)
+            and ed.connect_material_property(vertex, "A", unreal.MaterialProperty.MP_ROUGHNESS)):
+        raise RuntimeError("Field material connection failed at " + package)
+    ed.recompile_material(material)
+    if not assets.save_loaded_asset(material, only_if_is_dirty=False):
+        raise RuntimeError("Cannot save " + package)
+
+
+build_field_detail("M_FieldPortraitV1", "portraits_v1")
+build_field_detail("M_FieldTextileV1", "ripstop_v1")

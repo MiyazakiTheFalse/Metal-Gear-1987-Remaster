@@ -36,7 +36,7 @@ class ProductionMeshes(unittest.TestCase):
             self.assertEqual((row["geometry"]["max"],row["geometry"]["triangles"]),sizes[row["id"]])
         full=plan(load(),profile="package")
         self.assertTrue(full["complete"])
-        self.assertEqual(len(full["required"]),107)
+        self.assertEqual(len(full["required"]),111)
         self.assertIn("/Game/Foundry/M_ConsoleHousingV1",{r["package"] for r in full["required"]})
 
     def test_bad_geometry_and_tamper_fail(self):

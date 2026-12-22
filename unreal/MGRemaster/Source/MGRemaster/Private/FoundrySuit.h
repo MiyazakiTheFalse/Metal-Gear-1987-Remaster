@@ -35,9 +35,112 @@ void Emit(Sink& Out,Finish Tone,const short (&XYZ)[N],const unsigned short (&Fac
     static_assert(N%3==0 && M%3==0);
     Out.BeginIndexed(Tone);
     for(std::size_t I=0;I<N;I+=3)
-        Out.Add(Point{XYZ[I]*.01,XYZ[I+1]*(Mirror ? -.01 : .01),XYZ[I+2]*.01});
+    {
+        Point P{XYZ[I]*.01,XYZ[I+1]*(Mirror ? -.01 : .01),XYZ[I+2]*.01};
+        if(P.Z < -16.)
+        {
+            // The free fingers close towards the palm from the knuckles.
+            // Shorter little fingers curl earlier. Preserve the thumb and wrist.
+            const double Along=-P.Z-16.;
+            const double Flex=Along*(.029+.009*std::cos(P.X*.7));
+            P.Y-=std::copysign(Along*Flex,P.Y);
+            P.Z+=Along*Flex*.54;
+            P.X+=Flex*(14.5-P.X)*.16;
+        }
+        if((Tone==Skin||Tone==Umber)&&P.X>13.&&P.Z>68.&&P.Z<72.)
+        {
+            // Narrow the aperture under the upper lid without shifting the
+            // eye centre or forcing a permanent brow expression.
+            const double DY=(std::abs(P.Y)-3.1)/1.42,DZ=(P.Z-70.52)/.57;
+            P.Z-=.115*std::exp(-DY*DY-DZ*DZ);
+        }
+        Out.Add(P);
+    }
     for(std::size_t I=0;I<M;I+=3)
         Out.Triangle(Faces[I],Faces[I+(Mirror?2:1)],Faces[I+(Mirror?1:2)]);
+    Out.EndIndexed();
+}
+// Shallow, continuous corneal profile. Each ring shares its rim with the
+// next material, so a low-angle view cannot expose a floating pupil.
+template<class Sink> void Eyes(Sink& Out)
+{
+    for(int Side : {-1,1})
+    {
+        auto Cap=[&](Finish F,double R0,double R1,int Rows)
+        {
+            constexpr int N=32;
+            Out.BeginIndexed(F);
+            auto Vertex=[&](double R,double Angle)
+            {
+                const double Axial=14.76+std::sqrt(1.61*1.61-R*R)+.055*std::exp(-R*R*3.);
+                Out.Add(Point{Axial,Side*3.14+R*std::cos(Angle),70.055+R*std::sin(Angle)});
+            };
+            const int Start=R0==0.?1:0;
+            if(Start)Vertex(0.,0.);
+            for(int I=Start;I<=Rows;++I)
+                for(int K=0;K<N;++K)
+                    Vertex(R0+(R1-R0)*I/Rows,6.28318530718*K/N);
+            if(Start)
+                for(int K=0;K<N;++K)Out.Triangle(0,K+1,(K+1)%N+1);
+            for(int I=0;I<Rows-Start;++I)
+                for(int K=0;K<N;++K)
+                {
+                    const int A=Start+I*N+K,B=Start+I*N+(K+1)%N;
+                    Out.Triangle(A,A+N,B+N);
+                    Out.Triangle(A,B+N,B);
+                }
+            Out.EndIndexed();
+        };
+        Cap(Black,0.,.212,2);
+        Cap(Iris,.212,.606,4);
+        Cap(Linen,.606,1.58,6);
+    }
+}
+
+// Deterministic short fibres break the outline of the buzz cut and beard.
+// Sample actual skin triangles by area. No camera-facing cards, texture
+// opacity, simulation tick or random gameplay state.
+template<class Sink,std::size_t N,std::size_t M>
+void Fibres(Sink& Out,const short (&XYZ)[N],const unsigned short (&Faces)[M],bool Second)
+{
+    unsigned Seed=Second?78123u:178901u;
+    auto Unit=[&](){Seed=Seed*1664525u+1013904223u;return double(Seed>>8)/16777216.;};
+    auto At=[&](int I){const int J=3*Faces[I];return Point{XYZ[J]*.01,XYZ[J+1]*.01,XYZ[J+2]*.01};};
+    Out.BeginIndexed(Hair);
+    int Index=0;
+    for(int I=0;I<static_cast<int>(M);I+=3)
+    {
+        const Point A=At(I),B=At(I+1),C=At(I+2);
+        const Point U{B.X-A.X,B.Y-A.Y,B.Z-A.Z},V{C.X-A.X,C.Y-A.Y,C.Z-A.Z};
+        const Point D{U.Y*V.Z-U.Z*V.Y,U.Z*V.X-U.X*V.Z,U.X*V.Y-U.Y*V.X};
+        const double Magnitude=std::sqrt(D.X*D.X+D.Y*D.Y+D.Z*D.Z);
+        if(Magnitude<1.e-6)continue;
+        const Point Normal{D.X/Magnitude,D.Y/Magnitude,D.Z/Magnitude};
+        const int Samples=static_cast<int>(Magnitude*4.7+Unit());
+        for(int J=0;J<Samples;++J)
+        {
+            double S=Unit(),T=Unit();
+            if(S+T>1.){S=1.-S;T=1.-T;}
+            const Point P{A.X+U.X*S+V.X*T,A.Y+U.Y*S+V.Y*T,A.Z+U.Z*S+V.Z*T};
+            const double Y=std::abs(P.Y);
+            const double Border=75.95-.71*std::max(0.,15.-P.X)+.3*std::cos(Y);
+            const bool Scalp=P.Z>Border+Unit()*.66+(Second?1.:0.)&&!(Y>7.35&&P.Z<72.5);
+            const bool Jaw=P.X>8.&&P.Z>56.9&&P.Z<60.25+.74*Y+Unit()&&
+                           (Y>3.1||P.Z<60.15)&&Normal.X>-.35;
+            if(!Scalp&&!Jaw)continue;
+            const double Length=(Scalp?(Second?.085:.22):.14)*(.45+.75*Unit());
+            const double R=.011+.011*Unit();
+            const double Angle=6.28318530718*Unit();
+            const double H=R*std::cos(Angle),K=R*std::sin(Angle);
+            Out.Add(Point{P.X-H,P.Y-K,P.Z-.006});
+            Out.Add(Point{P.X+H,P.Y+K,P.Z-.006});
+            Out.Add(Point{P.X+Length*(Normal.X-(Scalp?.47:.23)),
+                          P.Y+Length*(Normal.Y+Unit()*.42-.21),
+                          P.Z+Length*(Normal.Z-(Scalp?.12:.78))});
+            Index+=3;
+        }
+    }
+    for(int I=0;I<Index;I+=3)Out.Triangle(I,I+1,I+2);
     Out.EndIndexed();
 }
 }
@@ -46,7 +149,7 @@ enum class Workwear { Standard, Relief, Hanger };
 
 // Loft cross-sections over anatomical landmarks. Soft goods have small
 // helical wrinkles. Rigid items use a squarer superellipse and rolled edges.
-template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Moving=false, Workwear Wear=Workwear::Standard, bool Player=false)
+template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Moving=false, Workwear Wear=Workwear::Standard, bool Player=false, bool Detailed=false, bool StudyHead=true)
 {
     const bool Prisoner=Cloth==Denim;
     const bool Patrol=Cloth==Petrol;
@@ -62,8 +165,11 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Mo
             {
                 const double U=6.28318530718*J/Sides;
                 const auto Curve=[&](double V){return std::copysign(std::pow(std::abs(V),Shape),V);};
-                const double Ripple=Wrinkle*(.62*std::sin(3*U+R.Z*.75)+.38*std::cos(5*U-R.Z*.43));
-                const double Drape=Wrinkle*(std::sin(2*U+R.Y*.19+R.Z*.16)+.45*std::sin(4*U+R.Z*.52));
+                const double Bend=Detailed&&Wrinkle>0.?
+                    .34*std::sin(6.*U+R.Z*.29)*std::cos(U*3.-R.Z*.21)+
+                    .19*std::sin(8.*U-R.Z*.26):0.;
+                const double Ripple=Bend+Wrinkle*(.62*std::sin(3*U+R.Z*.75)+.38*std::cos(5*U-R.Z*.43));
+                const double Drape=2.05*Bend+Wrinkle*(std::sin(2*U+R.Y*.19+R.Z*.16)+.45*std::sin(4*U+R.Z*.52));
                 Out.Add(Point{R.X+(R.A+Ripple)*Curve(std::cos(U)),
                               R.Y+(R.B+Ripple)*Curve(std::sin(U)),R.Z+Drape});
             }
@@ -74,6 +180,35 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Mo
     {
         Loft(F,{{Z-H,X,Y,A*.8,B*.8},{Z-H*.8,X,Y,A,B},{Z+H*.8,X,Y,A,B},
                 {Z+H,X,Y,A*.8,B*.8}},Shape);
+    };
+    // Hardware and stitched edges need far fewer sides than large fabric
+    // sections. Eight-sided piping follows the cut of each garment panel.
+    auto Piping=[&](Finish F,Point A,Point B,double Radius)
+    {
+        const double X=B.X-A.X,Y=B.Y-A.Y,Z=B.Z-A.Z;
+        const double D=std::sqrt(X*X+Y*Y+Z*Z),H=std::hypot(X,Y);
+        if(D<.001)return;
+        const Point U=H>.0001?Point{-Y/H,X/H,0.}:Point{1.,0.,0.};
+        const Point V{-Z*U.Y/D,Z*U.X/D,(X*U.Y-Y*U.X)/D};
+        Out.BeginIndexed(F);
+        for(auto P:{A,B})
+            for(int K=0;K<8;++K)
+            {
+                const double C=Radius*std::cos(.78539816339*K),S=Radius*std::sin(.78539816339*K);
+                Out.Add(Point{P.X+U.X*C+V.X*S,P.Y+U.Y*C+V.Y*S,P.Z+U.Z*C+V.Z*S});
+            }
+        for(int K=0;K<8;++K)
+        {
+            const int J=(K+1)%8;
+            Out.Triangle(K,J,K+8);
+            Out.Triangle(J,J+8,K+8);
+        }
+        for(int K=1;K<7;++K)
+        {
+            Out.Triangle(0,K+1,K);
+            Out.Triangle(8,8+K,9+K);
+        }
+        Out.EndIndexed();
     };
     // The same two reflective bands appear on the issued vest and on
     // the moving torso. The hanger variant flattens the fabric depth.
@@ -152,7 +287,22 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Mo
             Pad(Iron,X+10,Y,-45,2,5.6,6,.72);
             for(int I=-1;I<=1;++I) Pad(Black,X+12,Y,-45+I*2,.38,3,.38);
             if(Player)Out.Region(S<0?ThighL:ThighR);
-            Pad(Black,X*.63,Y*.9,-27,9.4,8.6,2,.9);
+            Pad(Black,X*.63,Y*.9,-27,Detailed?10.02:9.4,Detailed?9.5:8.6,2,.9);
+        }
+        if(Detailed)
+        {
+            // A cloth gusset closes the two knee shells on both outfits.
+            if(Player)Out.Region(S<0?ThighL:ThighR);
+            Loft(Cloth,{{-49.,X+1.5,Y,6.72,6.04},{-46.,X+1.3,Y,7.65,7.18},
+                        {-43.,X+1.,Y,7.4,7.1},{-40.,X+.8,Y,6.63,6.51}},.9,.12);
+            if(!Gear)
+            {
+                Pad(Prisoner?Navy:Olive,X+8.2,Y,-43.4,1.15,5.34,5.86,.52);
+                Pad(Cloth,X+8.81,Y,-43.5,.98,5.13,5.56,.53);
+            }
+            if(Prisoner)
+                Loft(Denim,{{-31,X,17.7*S,4.4,1.8},{-30,X,18.2*S,5.12,2.12},
+                             {-23,X,18.5*S,5.31,2.2},{-18,X,18.1*S,5.54,2.36}},.44,.16);
         }
         if(Prisoner) continue;
         Pad(Cloth,X*.6,S*20,-24,7,2.7,8);
@@ -180,6 +330,20 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Mo
         Loft(Cloth,{Sleeve(-9,12,25,4.3,4),Sleeve(-5,10,25,5,4.5),
             Sleeve(-3,8,25,4.6,4.2),Sleeve(4,3,26,6.5,5.5),Sleeve(9,0,26,6.6,5.6),
             Sleeve(14,-2,26,5,5)},1,.35);
+        if(Detailed)
+        {
+            Pad(Cloth,11.25,S*25,-6.4,5.17,4.72,2.29,.98);
+            Pad(Prisoner?Navy:Olive,6.9,S*25,-3.48,3.45,4.22,1.13,.9);
+            Piping(Prisoner?Navy:Olive,{1.,31.4*S,8.},{6.24,30.24*S,-1.},.14);
+            if(S<0&&!Prisoner)
+            {
+                Pad(Black,10.25,-25.,-4.67,5.47,5.17,1.32,.93);
+                Piping(Iron,{10.,-29.4,-4.78},{10.,-30.75,-4.78},2.18);
+                Piping(Black,{10.,-30.76,-4.78},{10.,-31.04,-4.78},1.77);
+                Piping(Zinc,{9.,-31.1,-5.},{10.23,-31.1,-4.78},.11);
+                Piping(Zinc,{10.23,-31.1,-4.78},{10.64,-31.1,-3.6},.11);
+            }
+        }
         if(Gear) Pad(Black,12,S*25,-8,4.8,4.6,2,.8);
         Anatomy::Emit(Out,Gear ? Iron : (Prisoner ? Umber : Skin),
                       Anatomy::FieldHandsXYZ,Anatomy::FieldHandsFaces,S<0);
@@ -198,10 +362,16 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Mo
             continue;
         }
         if(Player)Out.Region(S<0?ArmL:ArmR);
-        Pad(Trim,0,S*25,29,7.6,6.8,1.55,.93);
-        Pad(Iron,0,S*30,36,6.2,2.65,6.3,.68);
+        Pad(Trim,0,S*25,29,7.6,6.8,Detailed?.6:1.55,.93);
+        if(Detailed)
+        {
+            Pad(Olive,0.,S*25.,27.9,7.62,6.76,.63,.95);
+            Pad(Olive,.25,S*25.,30.1,7.74,6.88,.58,.95);
+            Pad(Cloth,0.,S*30.,35.,6.03,2.33,6.61,.5);
+        }
+        Pad(Detailed?Olive:Iron,0,S*30,36,6.2,2.65,6.3,.68);
         Pad(Black,0,S*32,36,4.8,1.2,4.7);
-        for(int I=-1;I<2;++I) Pad(Trim,I*2,S*33,36,.54,.48,2);
+        for(int I=-1;I<2;++I) Pad(Detailed?Zinc:Trim,I*2,S*33,36,.54,.48,2);
         if(Moving)Out.Region(Torso);
         if(Wear==Workwear::Relief)continue;
         Pad(Black,-1,S*17,0,6,3.3,5);
@@ -218,14 +388,55 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Mo
         Loft(Iron,{{9,1,0,12,16},{13,1,0,13.5,17},{32,3,0,14,20},
             {40,3,0,13,18},{44,3,0,11,13}},.58);
         // Stitched carrier webbing, chest tab and retention clips.
-        Pad(Black,16,0,35,1.6,13,5.5);
-        Pad(Cloth,17.7,0,35,.6,12.6,4.9);
-        for(int I=-3;I<=3;++I)
+        if(Detailed)
+        {
+            // Folded webbing, a flat hook-and-loop panel and retention loops.
+            Pad(Black,16.25,0.,35.,1.08,13.6,5.85,.19);
+            Pad(Olive,17.28,0.,35.,.34,13.35,5.62,.2);
             for(int J=-1;J<=1;++J)
-                Pad(Iron,18.45,I*3.5,35+J*2.6,.33,1.45,.96);
-        Pad(Black,19,-5,36,.45,6,2.45);
-        for(int K=-2;K<=2;++K)
-            Pad(K==-2 ? Trim : Linen,19.6,-5+K*1.9,36,.22,.52,1.17);
+            {
+                const double Z=35.+J*3.3;
+                Pad(Cloth,17.75,0.,Z,.35,13.,1.14,.17);
+                for(double Sign:{-1.,1.})
+                    Piping(Olive,{18.14,-12.8,Z+Sign*.9},{18.14,12.8,Z+Sign*.9},.067);
+                for(int K=-3;K<=3;++K)
+                    Piping(Olive,{18.18,3.7*K,Z-1.07},{18.18,3.7*K,Z+1.07},.115);
+            }
+            Pad(Black,18.4,-5.3,36.6,.45,5.3,2.1,.19);
+            Pad(Iron,18.86,-5.3,36.6,.11,5.,1.8,.14);
+            for(int K=0;K<7;++K)
+            {
+                const double Y=-9.+1.25*K;
+                Piping(K==0?Trim:Zinc,{19.,Y,35.72},{19.,Y,36.55+.34*(K%3)},.21);
+            }
+            // Receiver, channel dial and coiled cable stay on the chest.
+            Pad(Black,18.53,9.1,35.6,1.45,2.65,3.35,.25);
+            Pad(Iron,19.84,9.1,35.6,.37,2.44,3.1,.28);
+            for(int J=-2;J<=2;++J)
+                Piping(Black,{20.2,7.4,36.+J*.56},{20.2,10.8,36.+J*.56},.145);
+            Piping(Black,{18.6,8.,38.5},{18.6,8.,39.85},.58);
+            Piping(Black,{18.6,10.1,38.5},{18.6,10.1,39.85},.4);
+            Point Prev{18.6,10.1,39.85};
+            for(int K=1;K<=32;++K)
+            {
+                const double T=K/32.,Theta=T*3.14159265;
+                const Point Next{3.+15.6*std::cos(Theta),10.1+2.9*T+.28*std::sin(T*75.),
+                                 39.85+10.*std::sin(Theta)+.22*std::cos(T*75.)};
+                Piping(Black,Prev,Next,.285);
+                Prev=Next;
+            }
+        }
+        else
+        {
+            Pad(Black,16,0,35,1.6,13,5.5);
+            Pad(Cloth,17.7,0,35,.6,12.6,4.9);
+            for(int I=-3;I<=3;++I)
+                for(int J=-1;J<=1;++J)
+                    Pad(Iron,18.45,I*3.5,35+J*2.6,.33,1.45,.96);
+            Pad(Black,19,-5,36,.45,6,2.45);
+            for(int K=-2;K<=2;++K)
+                Pad(K==-2 ? Trim : Linen,19.6,-5+K*1.9,36,.22,.52,1.17);
+        }
         for(int S : {-1,1})
         {
             Pad(Black,11,S*14,40,3.4,3.2,6.7);
@@ -238,6 +449,15 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Mo
                 Pad(Iron,21,Y,20,.55,1.25,5);
                 Pad(Zinc,21.6,Y,18,.34,1.45,1.1);
                 Pad(Black,22,Y,18,.2,.95,.64);
+                if(Detailed)
+                {
+                    for(double DY:{-2.67,2.67})
+                        Piping(Olive,{21.,Y+DY,21.},{21.,Y+DY,27.3},.103);
+                    Piping(Olive,{21.,Y-2.67,27.3},{21.,Y+2.67,27.3},.11);
+                    Piping(Black,{21.64,Y-1.17,22.},{21.64,Y+1.17,22.},.14);
+                    Piping(Black,{21.64,Y-1.17,22.56},{21.64,Y+1.17,22.56},.14);
+                    Piping(Olive,{20.08,Y-2.35,13.41},{20.08,Y+2.35,13.41},.22);
+                }
             }
             if(Player)Out.Region(S<0?ForearmL:ForearmR);
             Pad(Black,-1,S*26,7,6.7,6.4,1.45,.9);
@@ -249,6 +469,13 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Mo
         for(int K=-2;K<=2;++K)
         {
             Pad(Black,-22,0,22+K*3,1,11,.98);
+            if(Detailed)
+            {
+                Pad(Cloth,-23,0,22+K*3,.48,11.,.95,.17);
+                for(int J=-2;J<=2;++J)
+                    Piping(Olive,{-23.56,J*4.,21.+K*3},{-23.56,J*4.,23.+K*3},.135);
+                continue;
+            }
             for(int J=-2;J<=2;++J) Pad(Cloth,-23,J*4.5,22+K*3,.55,1.75,.91);
         }
         Pad(Black,-22,0,34,1,10,3);
@@ -271,8 +498,47 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Mo
         // Original unmasked stand-ins. No legacy face or costume data.
         const Finish Seam=Prisoner ? Navy : Olive;
         const Finish Complexion=Prisoner ? Umber : Skin;
-        Loft(Complexion,{{44,4,0,7,7},{50,5,0,6.5,6.3},{57,5,0,5.3,5.6},{63,6,0,6,6}});
-        Loft(Seam,{{45,4,0,9,11},{48,4,0,9.7,10},{51,4,0,8,8.6}},.9);
+        if(Detailed)
+        {
+            // The head already contains a full upper neck. Hide the pivot in
+            // the shirt instead of intersecting it with a second smooth tube.
+            Loft(Complexion,{{44,4,0,5,5},{50,4.6,0,4.8,5.2},{54,5,0,3.2,3.4}});
+            // Thick folded stand collar. Edge drops at the throat, rolls over
+            // at the back and narrows around the two offset placket ends.
+            auto Collar=[&](Finish F,double Lift,double Radius,double Height)
+            {
+                Out.Start(F);
+                for(int I=0;I<7;++I)
+                {
+                    const double T=I/6.;
+                    for(int K=0;K<Sides;++K)
+                    {
+                        const double A=6.28318530718*K/Sides,C=std::cos(A),S=std::sin(A);
+                        const double Front=std::pow(.5+.5*C,9.);
+                        const double Drop=(Prisoner?1.45:2.1)*Front;
+                        const double Fold=std::sin(T*3.14159265);
+                        const double R=Radius+.46*Fold+.24*std::cos(4.*A+T*1.8)-T*.46;
+                        const double Z=Lift+Height*T-Drop+.42*std::sin(A*2.+1.4*T)+.28*S;
+                        Out.Add(Point{4.6+C*(R+.68),S*(R+.45),Z});
+                    }
+                }
+                Out.End();
+            };
+            Collar(Seam,47.3,9.,Prisoner?6.6:7.7);
+            Collar(Cloth,48.7,9.25,Prisoner?3.2:3.7);
+            Collar(Seam,Prisoner?53.2:54.2,8.96,.95);
+            if(!Prisoner)
+            {
+                Collar(Cloth,52.,9.01,1.67);
+                Loft(Seam,{{42,14.5,1.,1.1,1.2},{47,14,.5,1.2,1.3},{52,14.,-.5,1.2,1.4}},.42);
+                Pad(Black,15.35,-.6,51.,.27,.78,.78,.92);
+            }
+        }
+        else
+        {
+            Loft(Complexion,{{44,4,0,7,7},{50,5,0,6.5,6.3},{57,5,0,5.3,5.6},{63,6,0,6,6}});
+            Loft(Seam,{{45,4,0,9,11},{48,4,0,9.7,10},{51,4,0,8,8.6}},.9);
+        }
         if(!Prisoner)
         {
             // Centre placket and pocket flaps follow the field shirt.
@@ -288,8 +554,40 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Mo
         }
         else
         {
-            Pad(Navy,14,-9,34,1.6,5.7,4.8);
-            Pad(Linen,15.7,-9,36,.36,4.8,1.1);
+            if(Detailed)
+            {
+                // Loose work coverall. Turned placket, topstitching, buttons
+                // and a low-profile cloth tag, without invented lettering.
+                Loft(Navy,{{3,10,0,.75,1.66},{7,11.8,0,.92,1.64},{13,12.2,0,.88,1.65},
+                           {18,12.4,0,.75,1.58},{24,14.05,0,.8,1.61},{32,16.05,0,.84,1.64},
+                           {39,15.33,0,.79,1.69},{45,13.55,0,.85,1.65},{50,12.8,0,.73,1.6}},.27,.08);
+                for(auto Q:{Point{12.84,0.,9.},Point{13.11,0.,16.},Point{14.65,0.,23.},
+                            Point{16.5,0.,30.},Point{16.43,0.,37.},Point{14.74,0.,44.}})
+                    Piping(Iron,Q,{Q.X+.27,Q.Y,Q.Z},.51);
+                for(int S:{-1,1})
+                {
+                    const double Y=9.*S;
+                    Loft(Denim,{{22,12.75,Y,1.4,4.3},{23,13.5,Y,1.44,5.4},
+                        {30,14.54,Y,1.18,5.54},{35,14.4,Y,1.02,5.48}},.41,.17);
+                    Pad(Navy,15.48,Y,34.,.51,5.52,1.73,.27);
+                    Piping(Iron,{16.,Y,33.6},{16.3,Y,33.6},.44);
+                    Piping(Navy,{15.62,Y-4.64,32.5},{14.55,Y-4.64,23.8},.102);
+                    Piping(Navy,{15.62,Y+4.64,32.5},{14.55,Y+4.64,23.8},.102);
+                    Piping(Navy,{14.55,Y-4.64,23.8},{14.55,Y+4.64,23.8},.102);
+                }
+                Pad(Linen,15.67,-9.45,38.,.23,4.55,1.23,.23);
+                for(int K=0;K<8;++K)
+                {
+                    const double Y=-13.+K*.78;
+                    Piping(Navy,{15.94,Y,37.32},{15.94,Y,38.1+.21*(K%4)},K%2?.09:.18);
+                }
+                Pad(Navy,0.,0.,1.,12.6,17.65,1.76,.82);
+            }
+            else
+            {
+                Pad(Navy,14,-9,34,1.6,5.7,4.8);
+                Pad(Linen,15.7,-9,36,.36,4.8,1.1);
+            }
         }
         Out.Region(Head);
         using namespace Anatomy;
@@ -297,24 +595,25 @@ template<class Sink> void Suit(Sink& Out, Finish Cloth,bool Seized=false,bool Mo
         {
             Emit(Out,Complexion,VisitorFaceXYZ,VisitorFaceFaces);
             Emit(Out,LipDark,VisitorLipsXYZ,VisitorLipsFaces);
-            Emit(Out,Hair,VisitorCropXYZ,VisitorCropFaces);
-            Emit(Out,Hair,VisitorBrowsXYZ,VisitorBrowsFaces);
+            if(Detailed&&StudyHead)Fibres(Out,VisitorFaceXYZ,VisitorFaceFaces,Prisoner);
+            else
+            {
+                Emit(Out,Hair,VisitorCropXYZ,VisitorCropFaces);
+                Emit(Out,Hair,VisitorBrowsXYZ,VisitorBrowsFaces);
+            }
         }
         else
         {
             Emit(Out,Complexion,FieldFaceXYZ,FieldFaceFaces);
             Emit(Out,Lip,FieldLipsXYZ,FieldLipsFaces);
-            Emit(Out,Hair,FieldCropXYZ,FieldCropFaces);
-            Emit(Out,Hair,FieldBrowsXYZ,FieldBrowsFaces);
+            if(Detailed&&StudyHead)Fibres(Out,FieldFaceXYZ,FieldFaceFaces,Prisoner);
+            else
+            {
+                Emit(Out,Hair,FieldCropXYZ,FieldCropFaces);
+                Emit(Out,Hair,FieldBrowsXYZ,FieldBrowsFaces);
+            }
         }
-        for(int S : {-1,1})
-        {
-            const double Y=S*3.1;
-            Loft(Linen,{{69,14.7,Y,.38,.45},{69.4,14.7,Y,1.26,1.2},
-                {70.2,14.7,Y,1.56,1.51},{71,14.7,Y,1.26,1.2},{71.5,14.7,Y,.4,.43}});
-            Pad(Iris,16.18,Y,70.15,.12,.6,.58,.98);
-            Pad(Black,16.31,Y,70.15,.06,.26,.31,.97);
-        }
+        Eyes(Out);
         return;
     }
     // Insulated cowl, ear cups and recessed wraparound visor.

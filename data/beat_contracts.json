@@ -3055,7 +3055,7 @@
       "action": "Move, stop, crouch, back out, aim or use cover. No added input.",
       "visual": {
         "foreshadow": "Shoulders follow aim. The stance follows confirmed clearance.",
-        "impact": "One alternating boot lands in the direction of movement while the opposite arm moves.",
+        "impact": "The supporting leg takes weight while the recovering boot rolls and the shoulders counter-rotate. Wardrobe changes retain role identity.",
         "aftermath": "Blocked travel and stopping settle the weight. Prone leaves the standing cycle."
       },
       "audio": {
@@ -3084,14 +3084,17 @@
       ],
       "verification": [
         "Measure joints, actual vertices and alternating contact at 30/60/120 Hz.",
-        "Compare all outfits, rig replacement, low clearance and slopes in UE."
+        "Compare all outfits, rig replacement, low clearance and slopes in UE.",
+        "Check the helmet, missing or mismatched head, recovery contact and independent role assignment under practical lighting."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "source_checked",
       "test_evidence": [
         "tools/test_field_gait.cpp",
         "tools/test_field_performance.py",
-        "docs/art/field-outfits-v1.jpg"
+        "docs/art/field-outfits-v1.jpg",
+        "tools/test_field_portrait.cpp",
+        "docs/FIELD_CHARACTER_SURFACES.md"
       ]
     }
   ],

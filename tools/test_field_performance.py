@@ -37,3 +37,26 @@ class FieldPerformance(unittest.TestCase):
         self.assertIn("FieldMotion.Sample(Plant).AnkleAt",FIELD)
         self.assertIn("GetActorTransform().TransformPosition(Sole)",FIELD)
         self.assertEqual(PLAYER.count('TEXT("step_metal")'),1)
+
+    def test_role_heads_are_separate_and_optional(self):
+        build=BODY.split("bool TryRoleHead(",1)[1].split("bool Build(FBatch&",1)[0]
+        self.assertIn('Role::FieldLead?TEXT("/Game/Foundry/Heads/SM_FieldLeadV1")',build)
+        self.assertIn('Role::RescueLead?TEXT("/Game/Foundry/Heads/SM_RescueLeadV1")',build)
+        self.assertIn("Foundry::Portrait::Fits",build)
+        self.assertIn("NoCollision",build)
+        self.assertIn('ComponentTags.Add(TEXT("FoundryHead"))',build)
+        self.assertIn("Cloth==Foundry::Petrol || !TryRoleHead",BODY)
+        fox=BODY.split('Tag==TEXT("GrayFoxProxy")',1)[1].split('Pose(Mesh,16.f',1)[0]
+        contact=BODY.split('Tag==TEXT("ProtectedContact")',1)[1].split('Pose(Mesh,15.f',1)[0]
+        self.assertIn("Role::RescueLead",fox)
+        self.assertNotIn("Role::RescueLead",contact)
+        self.assertIn("Role::FieldLead",BODY.split("bool DressPlayer(",1)[1].split("void PosePlayer(",1)[0])
+
+    def test_surface_is_bound_in_rest_space(self):
+        block=BODY.split("struct FBodyBuilder",1)[1].split("bool DressSuit(",1)[0]
+        self.assertIn("Foundry::Portrait::UseStudy(Identity,Cloth)",block)
+        self.assertLess(block.index("Foundry::Portrait::Surface("),block.index("Position-=Pivot"))
+        self.assertIn("Part.Normals,UV,Paint",block)
+        self.assertIn("Layer?Layer:Painted",block)
+        self.assertIn("M_FieldPortraitV1.M_FieldPortraitV1",block)
+        self.assertIn("M_FieldTextileV1.M_FieldTextileV1",block)

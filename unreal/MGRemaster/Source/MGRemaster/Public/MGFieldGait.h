@@ -19,7 +19,7 @@ constexpr double Pi=3.141592653589793;
 constexpr Point Hip(int side){return {0.,10.*side,-9.};}
 constexpr Point Knee(int side){return {0.,13.*side,-44.};}
 constexpr Point Ankle(int side){return {0.,13.*side,-79.};}
-struct Leg {Point HipAt,KneeAt,AnkleAt;double ArmSwing;};
+struct Leg {Point HipAt,KneeAt,AnkleAt;double ArmSwing,FootPitch=0.;};
 
 inline Leg Solve(int side,Point pelvis,Point foot,double swing){
     const Point hip=Hip(side)+pelvis;
@@ -77,7 +77,11 @@ struct Motion {
     Point Pelvis()const{
         const double shift=Blend()*(1.-.55*Low);
         const double dip=shift*(6.2+3.3*Run+.95*std::cos(4.*Pi*Cycle));
-        return {-17.*Low,0.,-42.*Low-dip};
+        // Transfer weight over the supporting leg. Fade before the next
+        // strike and damp the shift while sighting, running or strafing.
+        const double support=-std::sin(2.*Pi*Cycle);
+        const double sway=support*shift*(1.82-.86*Run)*(1.-.47*Ready)*(1.-.56*std::abs(Right));
+        return {-17.*Low,sway,-42.*Low-dip};
     }
     Leg Sample(int side)const{
         const double t=std::fmod(Cycle+(side>0?.5:0.),1.);
@@ -95,7 +99,14 @@ struct Motion {
         const Point offset={reach*step*Forward,reach*(.2*side*std::abs(Right)+step*Right),
             Blend()*(9.+12.*Run-5.*Low)*(1.-.65*std::abs(Right))*lift*lift};
         const double swing=-step*Forward*(33.+19.*Run-13.*Low)*(1.-Ready);
-        return Solve(side,Pelvis(),offset,swing);
+        auto leg=Solve(side,Pelvis(),offset,swing);
+        // The toe trails on the first half of the recovery. Reverse the roll
+        // on backsteps. Limit pitch by actual sole clearance (17 cm to toe).
+        // Neither this rotation nor the lateral transfer moves a planted boot.
+        const double recovery=std::max(0.,t-toeOff)/(1.-toeOff);
+        const double roll=-std::sin(2.*Pi*recovery)*Forward;
+        leg.FootPitch=roll*std::min(15.+13.*Run,offset.Z*2.6);
+        return leg;
     }
 };
 }
