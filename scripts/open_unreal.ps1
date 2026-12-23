@@ -49,7 +49,7 @@ try {
  & (Join-Path $PSScriptRoot 'build_rust_windows.ps1')
  & (Join-Path $PSScriptRoot 'diagnose_editor_build.ps1') -UnrealRoot $Engine -SkipRustBuild
  if ($LASTEXITCODE -ne 0) { throw "Editor build failed: $LASTEXITCODE" }
- & (Join-Path $PSScriptRoot 'prepare_content.ps1') -UnrealRoot $Engine -SkipRustBuild -Launch:(!$NoLaunch)
+ & (Join-Path $PSScriptRoot 'prepare_content.ps1') -UnrealRoot $Engine -SkipRustBuild -SkipEditorBuild -Launch:(!$NoLaunch)
 } finally {
  Stop-Transcript
  Write-Host "Preflight report: $Log"
