@@ -645,6 +645,30 @@
       "module": "production_mesh"
     },
     {
+      "package": "/Game/Foundry/works_shutter_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/crew_cabinet_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/stores_bin_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
+      "package": "/Game/Foundry/shift_locker_v1",
+      "type": "StaticMesh",
+      "extension": ".uasset",
+      "module": "production_mesh"
+    },
+    {
       "package": "/Game/Foundry/portraits_v1",
       "type": "Texture2D",
       "extension": ".uasset",

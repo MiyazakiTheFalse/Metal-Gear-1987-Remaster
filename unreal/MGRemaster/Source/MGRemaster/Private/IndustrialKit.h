@@ -3,7 +3,7 @@
 #include <type_traits>
 
 namespace Industrial {
-enum Kind { Fold, Baffle, Case, Tray, Count };
+enum Kind { Fold, Baffle, Case, Tray, WorksLeaf, CrewCabinet, StoresBin, ShiftLocker, Count };
 struct Spec {
     Foundry::Finish Tint;
     double W,D,H;
@@ -12,7 +12,11 @@ inline constexpr Spec Models[Count]={
     {Foundry::Iron,53,400,24},
     {Foundry::Iron,220,220,200},
     {Foundry::Umber,300,220,180},
-    {Foundry::Iron,160,8,28}
+    {Foundry::Iron,160,8,28},
+    {Foundry::Iron,48,280,380},
+    {Foundry::Iron,110,180,196},
+    {Foundry::Iron,180,70,120},
+    {Foundry::Iron,69,30,196}
 };
 struct Body {
     Kind Role;

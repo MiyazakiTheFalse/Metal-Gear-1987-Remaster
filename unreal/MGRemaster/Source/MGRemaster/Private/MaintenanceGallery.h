@@ -8,6 +8,10 @@ namespace Gallery
 {
 using Tideworks::Rect;
 inline constexpr Rect Doors[]={{2680,-1200,280,40,380},{4180,-1200,280,40,380}};
+inline constexpr Rect IssueCabinet{4700,-1790,110,180,196};
+constexpr bool IsCabinet(const Rect& r){
+    return r.X==IssueCabinet.X && r.Y==IssueCabinet.Y;
+}
 inline constexpr Rect Desk{3800,-1760,162,76,118};
 inline constexpr Rect Walls[]={
     {1960,-1200,1160,40,380},{3430,-1200,1220,40,380},
@@ -15,7 +19,7 @@ inline constexpr Rect Walls[]={
     {2400,-1550,40,740,380},{5360,-1550,40,740,380},
     {3880,-1900,3000,40,380},
     {3060,-1300,100,180,172},{3340,-1780,174,200,242},
-    {4700,-1790,110,180,196},Desk
+    IssueCabinet,Desk
 };
 constexpr bool Replaced(const Rect& R){return R.Y==-1200 && R.W==4240;}
 constexpr bool West(unsigned S){return (S&Tideworks::Record)||((S&Tideworks::Tag)&&(S&Tideworks::Intake));}
@@ -51,7 +55,7 @@ constexpr Tideworks::Point Resume(unsigned S,unsigned Mission,bool Crew){
 constexpr unsigned Enter(unsigned S,double X,double Y){
     return Inside(X,Y)?S:Tideworks::Enter(S,X);
 }
-template<class B,class L> void Art(B Box,L Light)
+template<class B,class L> void Art(B& Box,L Light)
 {
     using namespace Foundry;
     Box(Black,3880,-1550,-105,3000,700,9);
@@ -67,6 +71,8 @@ template<class B,class L> void Art(B Box,L Light)
         }
     }
     for(const auto& W:Walls){
+        // The independently dressed locker owns its own shell and contents.
+        if(IsCabinet(W))continue;
         if(W.X==4840){
             // A glazed observation bay. Continuous collision and low sill.
             Box(Petrol,W.X,W.Y,-59,W.W,W.D,82);
@@ -101,7 +107,12 @@ template<class B,class L> void Art(B Box,L Light)
         for(int K=0;K<14;++K)Box(Black,2920+K*155,-1830+I*25,174,7,23,23);
     }
     for(auto Door:Doors){
-        for(int K=-1;K<=1;++K)Box(Amber,Door.X+K*25,Door.Y,190,12,56,50);
+        for(int S:{-1,1}){
+            const int y=Door.Y+S*(Door.D/2+17);
+            Box(Black,Door.X,y,190,120,9,68);
+            Box(Iron,Door.X,y,251,12,7,59);
+            for(int K=-1;K<=1;++K)Box(Amber,Door.X+K*25,y+S*6,190,12,4,50);
+        }
         for(int S:{-1,1})Box(Black,Door.X+S*144,Door.Y,90,10,56,380);
         for(int K=0;K<3;++K)Box(Lamp,Door.X+(K-1)*23,Door.Y+40, -99,9,76,1);
     }

@@ -73,7 +73,11 @@ struct FBatch
             TEXT("/Game/Foundry/shutter_fold_v1.shutter_fold_v1"),
             TEXT("/Game/Foundry/cover_baffle_v1.cover_baffle_v1"),
             TEXT("/Game/Foundry/freight_case_v1.freight_case_v1"),
-            TEXT("/Game/Foundry/lamp_tray_v1.lamp_tray_v1")
+            TEXT("/Game/Foundry/lamp_tray_v1.lamp_tray_v1"),
+            TEXT("/Game/Foundry/works_shutter_v1.works_shutter_v1"),
+            TEXT("/Game/Foundry/crew_cabinet_v1.crew_cabinet_v1"),
+            TEXT("/Game/Foundry/stores_bin_v1.stores_bin_v1"),
+            TEXT("/Game/Foundry/shift_locker_v1.shift_locker_v1")
         };
         static_assert(UE_ARRAY_COUNT(Paths)==Industrial::Count);
         UMaterialInterface* Skin=nullptr;
@@ -708,19 +712,17 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     }
     else if (Tag==TEXT("UniformLocker"))
     {
-        Batch(Foundry::Iron,0,0,0,110,180,196);
-        for(int S:{-1,1}){
-            Batch(Foundry::Zinc,S*28,92,4,51,5,170);
-            Batch(Foundry::Black,S*14,96,10,5,4,24);
-        }
-        Batch(Foundry::Black,0,94,62,84,8,28);
-        Batch(Foundry::Linen,0,101,82,45,2,7);
+        WorksArt::Cabinet(Batch);
         Batch.Build();
     }
     else if (Tag==TEXT("UniformKit"))
     {
-        Batch(Foundry::Navy,0,0,0,76,9,24);
-        Batch(Foundry::Linen,0,6,0,30,2,8);
+        WorksArt::Bundle(Batch);
+        Batch.Build();
+    }
+    else if (Tag==TEXT("SpareTag"))
+    {
+        WorksArt::SpareTag(Batch);
         Batch.Build();
     }
     else if (Tag==TEXT("AnnexBlock"))
@@ -733,11 +735,8 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
     else if (Tag==TEXT("Shutter"))
     {
         Batch.Sector=FirstActLookdev::Sector::Tideworks;
-        Batch(Foundry::Iron,0,0,0,48,280,380);
-        for(int Z=-175;Z<190;Z+=25)
-            Batch(Foundry::Zinc,0,0,Z,51,278,6);
-        for(int S : {-1,1})
-            Batch(Foundry::Amber,0,S*130,0,52,15,380);
+        const FVector Extents=Mesh->GetComponentScale().GetAbs()*100.;
+        WorksArt::Shutter(Batch,Extents.X,Extents.Y,Extents.Z);
         Batch.Build();
     }
     else if (Tag==TEXT("Bed"))

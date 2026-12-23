@@ -279,7 +279,7 @@ template<class B,class L> void Art(B& Box,L Light){
     Letter(-1524,-1869,185,14,{7,1,1,1,1},Chalk);
     for(int I=0;I<6;++I){
         int X=-2370+72*I;
-        Box(Iron,X,-1882,101,69,30,196);
+        Industrial::Emit(Box,Industrial::ShiftLocker,X,-1882,101,69,30,196);
         Box(Petrol,X,-1863,101,63,10,188);
         for(int J=0;J<5;++J)Box(Black,X,-1857,146+J*7,34,5,3);
         Box(Zinc,X-17,-1856,94,7,6,20);

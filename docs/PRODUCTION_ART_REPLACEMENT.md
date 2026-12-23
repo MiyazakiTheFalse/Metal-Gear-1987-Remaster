@@ -101,3 +101,7 @@ See [the signal contract](DOCTRINE_008_SURVEILLANCE.md#annex-camera-assembly-and
 and FIX-050. Compare geometry, moving contact, attenuation, camera shots,
 true collision, wall occlusion, equipment and shutter return with missing
 and complete package sets in UE5.9. Check both frame cost and recognition.
+
+## Service gallery and freight storage
+
+[FIX-053 and system.tideworks_fittings](TIDEWORKS_FITTINGS.md) cover the gallery geometry, permanent route plates, a visible spare tag and four pressed steel bodies. The runtime selects each body independently. Keep the room, controls, signs, folded kit and collision when a body falls back. The two Blender views document source geometry. Approval still requires both directions of travel in the editor and a packaged build.

@@ -5,6 +5,7 @@ import tempfile
 import unittest
 
 from author_camera_meshes import build as cameras
+from author_works_meshes import build as works
 from author_console_meshes import build
 from author_industrial_meshes import build as industrial
 from content_catalog import ROOT,load,plan
@@ -19,9 +20,9 @@ class ProductionMeshes(unittest.TestCase):
         ids=[m["id"] for m in selection["modules"]]
         self.assertEqual(ids,["physical_surface_art","surface","production_mesh"])
         rows=validate_sources(ROOT,selection)
-        expected={**build(),**industrial(),**cameras()}
+        expected={**build(),**industrial(),**cameras(),**works()}
         self.assertEqual({r["id"] for r,_ in rows},set(expected))
-        self.assertEqual(len(rows),9)
+        self.assertEqual(len(rows),13)
         sizes={"console_head_v1":([26.5,26.5,32.5],700),
                "console_pedestal_v1":([25,25,62],700),
                "shutter_fold_v1":([26.5,200,12],476),
@@ -30,13 +31,17 @@ class ProductionMeshes(unittest.TestCase):
                "lamp_tray_v1":([80,4,14],308),
                "camera_mount_v1":([16,9.5,14.875],896),
                "camera_hood_v1":([19,11.5,11],968),
-               "camera_optic_v1":([3.25,7.2,7.2],956)}
+               "camera_optic_v1":([3.25,7.2,7.2],956),
+               "works_shutter_v1":([24,140,190],980),
+               "crew_cabinet_v1":([55,90,98],988),
+               "stores_bin_v1":([90,35,60],860),
+               "shift_locker_v1":([34.5,15,98],748)}
         for row,path in rows:
             self.assertEqual(expected[row["id"]],path.read_text())
             self.assertEqual((row["geometry"]["max"],row["geometry"]["triangles"]),sizes[row["id"]])
         full=plan(load(),profile="package")
         self.assertTrue(full["complete"])
-        self.assertEqual(len(full["required"]),111)
+        self.assertEqual(len(full["required"]),115)
         self.assertIn("/Game/Foundry/M_ConsoleHousingV1",{r["package"] for r in full["required"]})
 
     def test_bad_geometry_and_tamper_fail(self):
@@ -67,8 +72,9 @@ class ProductionMeshes(unittest.TestCase):
     def test_industrial_runtime_bindings(self):
         code=(SRC/"MGFoundry.cpp").read_text()
         helper=code.split("void BuildBodies(",1)[1].split("bool Build(FVector",1)[0]
-        names=["shutter_fold_v1","cover_baffle_v1","freight_case_v1","lamp_tray_v1"]
-        self.assertEqual(set(names),set(industrial()))
+        names=["shutter_fold_v1","cover_baffle_v1","freight_case_v1","lamp_tray_v1",
+               "works_shutter_v1","crew_cabinet_v1","stores_bin_v1","shift_locker_v1"]
+        self.assertEqual(set(names),set(industrial())|set(works()))
         self.assertEqual([line.strip().split("/")[-1].split(".")[0] for line in helper.splitlines()
                           if 'TEXT("/Game/Foundry/' in line and "M_Console" not in line],names)
         for name in names:
@@ -84,6 +90,26 @@ class ProductionMeshes(unittest.TestCase):
         self.assertIn("Asset->GetStaticMaterials().Num()!=1",code)
         self.assertIn("Bounds.Origin.Equals(FVector::ZeroVector,.25)",code)
         self.assertIn("Bounds.BoxExtent.Equals(Extent,.25)",code)
+
+    def test_works_owners_and_receipt_refresh(self):
+        visuals=(SRC/"MGFoundry.cpp").read_text().split("void DressBlock(",1)[1]
+        for tag,part in [("Shutter","Shutter"),("UniformLocker","Cabinet"),
+                         ("UniformKit","Bundle"),("SpareTag","SpareTag")]:
+            handler=visuals.split('Tag==TEXT("'+tag+'")',1)[1].split("else if",1)[0]
+            self.assertIn("WorksArt::"+part+"(Batch",handler)
+            self.assertIn("Batch.Build()",handler)
+            self.assertNotIn("SetCollision",handler)
+        self.assertIn("WorksArt::Shutter(Batch,Extents.X,Extents.Y,Extents.Z)",visuals)
+        mission=(SRC/"MGGrayFoxMission.cpp").read_text()
+        self.assertIn('MGFoundry::DressBlock(Block->GetStaticMeshComponent(),TEXT("SpareTag"))',mission)
+        sync=mission.split("static void SyncSpareTag(",1)[1].split("void AMGGrayFoxMission::RefreshService()",1)[0]
+        self.assertIn('SetHiddenInGame(!RescueRounds::CanTakeTag(Mission,Service),true)',sync)
+        self.assertNotIn('SetVisibility',sync)
+        service=mission.split("void AMGGrayFoxMission::RefreshService()",1)[1].split("}",1)[0]
+        self.assertIn("SyncSpareTag(TagLocker,Flags,ServiceFlags)",service)
+        action=mission.split("bool AMGGrayFoxMission::ApplyAction(",1)[1].split("switch (Action)",1)[0]
+        self.assertLess(action.index("Keycards::Commit("),action.index("SyncSpareTag("))
+        self.assertIn("RestoreVisualState();\n    RefreshService();",mission)
 
     def test_doors_and_pickups_keep_per_component_visibility(self):
         for file,state in [("MGSecurityDoor.cpp","bOpen"),("MGEquipmentPickup.cpp","bCollected")]:

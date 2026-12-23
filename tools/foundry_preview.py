@@ -1,6 +1,7 @@
 """Run from repository root with blender -b -t 8 -P tools/foundry_preview.py."""
 import bpy, bmesh, math, os, subprocess, tempfile
 from mathutils import Vector, Euler
+from pathlib import Path
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 scene.render.engine='CYCLES'
@@ -11,6 +12,46 @@ scene.render.resolution_y=720
 scene.render.resolution_percentage=int(os.getenv('SCALE','100'))
 scene.view_settings.look='AgX - Medium High Contrast'
 scene.view_settings.exposure=1
+mode=os.getenv('POSE','pair')
+works=mode in ('gallery','lanes')
+steel={}
+def housing(name,col,loc,scale,yaw):
+    # Read the checked source triangles directly to retain the UE centimetre
+    # basis and per-corner UVs. A Y reflection also reverses face winding.
+    if name not in steel:
+        points=[];uv=[];faces=[];loops=[]
+        for line in (Path('assets/production_meshes')/(name+'.obj')).read_text().splitlines():
+            if line.startswith("v "):
+                x,y,z=map(float,line.split()[1:])
+                points.append((x/100,-y/100,z/100))
+            if line.startswith("vt "):uv.append(tuple(map(float,line.split()[1:])))
+            if line.startswith("f "):
+                face=[tuple(map(int,v.split('/'))) for v in reversed(line.split()[1:])]
+                faces.append([i-1 for i,_,_ in face])
+                loops.extend(uv[j-1] for _,j,_ in face)
+        data=bpy.data.meshes.new(name)
+        data.from_pydata(points,[],faces)
+        layer=data.uv_layers.new(name="Local")
+        for corner,pair in zip(layer.data,loops):corner.uv=pair
+        mat=mats[col].copy()
+        nodes=mat.node_tree.nodes
+        base=nodes.get('Principled BSDF')
+        tex=nodes.new('ShaderNodeTexImage')
+        tex.image=bpy.data.images.load(os.path.abspath('assets/production_art/steel_albedo_v1.png'),check_existing=True)
+        tex.extension='MIRROR'
+        tint=nodes.new('ShaderNodeMixRGB')
+        tint.blend_type='MULTIPLY';tint.inputs[0].default_value=1
+        tint.inputs[1].default_value=tuple(x*2.4 for x in base.inputs['Base Color'].default_value[:3])+(1.,)
+        mat.node_tree.links.new(tex.outputs['Color'],tint.inputs[2])
+        mat.node_tree.links.new(tint.outputs[0],base.inputs['Base Color'])
+        base.inputs['Roughness'].default_value=.48
+        base.inputs['Metallic'].default_value=.68
+        data.materials.append(mat)
+        steel[name]=data
+    ob=bpy.data.objects.new(name,steel[name])
+    scene.collection.objects.link(ob)
+    ob.location=loc;ob.scale=scale;ob.rotation_euler.z=math.radians(-yaw)
+
 mats={}
 batch=bmesh.new()
 paint=batch.verts.layers.float_color.new("Pigment")
@@ -35,7 +76,7 @@ for line in lines.splitlines():
         continue
     kind,col,*values=line.split()
     color=[(v/255)**2.2 for v in bytes.fromhex(col)]
-    x,y,z,*args=map(float,values[:3] if kind=="I" else values)
+    x,y,z,*args=map(float,values[:3] if kind in ("I","G") else values)
     loc=Vector((x,-y,z))/100
     if kind=='L':
         power,radius,shadow=args
@@ -54,10 +95,17 @@ for line in lines.splitlines():
         shader=mat.node_tree.nodes.get('Principled BSDF')
         shader.inputs['Base Color'].default_value=(*color,1)
         shader.inputs['Roughness'].default_value=.76 if col in ("485849","ae4223","94937a","292322","356da0","344638","1e3952") else .53
+        if works and col in ('28363c','637479','235055'):
+            rough,metal={'28363c':(.49,.72),'637479':(.37,.78),'235055':(.51,.15)}[col]
+            shader.inputs['Roughness'].default_value=rough
+            shader.inputs['Metallic'].default_value=metal
         if col=='eaffff':
             shader.inputs['Emission Color'].default_value=(*color,1)
             shader.inputs['Emission Strength'].default_value=4
         mats[col]=mat
+    if kind=='G':
+        housing(values[-1],col,loc,tuple(map(float,values[3:6])),float(values[6]))
+        continue
     if kind=='I':
         i=values.index('|')
         nums=list(map(float,values[:i]))
@@ -103,7 +151,6 @@ cam.data.lens=20
 scene.render.image_settings.file_format='JPEG'
 scene.render.image_settings.quality=93
 os.makedirs('docs/art',exist_ok=True)
-mode=os.getenv('POSE','pair')
 pair=mode=='pair'
 if pair:
     cam.location=(-6.37,-.73,1.03)
@@ -129,11 +176,17 @@ if mode in ('records','threshold'):
     target=(.63,4.04,.49) if mode=='records' else (.52,1.13,.39)
     cam.rotation_euler=(Vector(target)-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.data.lens=29 if mode=='records' else 19
+if mode=='lanes':
+    scene.cycles.max_bounces=3
+    scene.view_settings.exposure=.2
+    cam.location=(35.1,7.8,.62)
+    cam.rotation_euler=(Vector((39.2,8.,.93))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.lens=21
 if mode=='gallery':
-    scene.cycles.max_bounces=2
+    scene.cycles.max_bounces=3
     scene.view_settings.exposure=-.4
-    cam.location=(32.45,15.47,1.0)
-    cam.rotation_euler=(Vector((39.46,15.25,.37))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.location=(35.6,14.21,.72)
+    cam.rotation_euler=(Vector((42.25,16.28,.72))-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.data.lens=17
 if mode=='sorting':
     scene.cycles.max_bounces=3
@@ -170,6 +223,6 @@ if mode=='field':
         lamp.data.size=size
         lamp.data.color=rgb
         lamp.rotation_euler=(Vector((-9.5,0,0))-lamp.location).to_track_quat('-Z','Y').to_euler()
-name={'field':'field-outfits-v1','issue':'issue','sorting':'sorting','gallery':'gallery','records':'records','threshold':'threshold','annex':'annex','detail':'detail','pair':'pair','seized':'hall','equipped':'suit'}[mode]
+name={'field':'field-outfits-v1','issue':'issue','sorting':'sorting','gallery':'works-gallery-v1','lanes':'works-shutter-v1','records':'records','threshold':'threshold','annex':'annex','detail':'detail','pair':'pair','seized':'hall','equipped':'suit'}[mode]
 scene.render.filepath=os.path.abspath('docs/art/'+name+'.jpg')
 bpy.ops.render.render(write_still=True)

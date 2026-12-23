@@ -172,6 +172,82 @@
         ],
         "triangles": 956
       }
+    },
+    {
+      "id": "works_shutter_v1",
+      "package": "/Game/Foundry/works_shutter_v1",
+      "module": "production_mesh",
+      "sha256": "25094d5dfac5e67d2aedf045be53d280bfbd5177f054611e98b1059fe38c6071",
+      "geometry": {
+        "min": [
+          -24.0,
+          -140.0,
+          -190.0
+        ],
+        "max": [
+          24.0,
+          140.0,
+          190.0
+        ],
+        "triangles": 980
+      }
+    },
+    {
+      "id": "crew_cabinet_v1",
+      "package": "/Game/Foundry/crew_cabinet_v1",
+      "module": "production_mesh",
+      "sha256": "9d8cb35b8f8f14b78a0c2ab7c3587555b92c342df6440f663966059736f0091e",
+      "geometry": {
+        "min": [
+          -55.0,
+          -90.0,
+          -98.0
+        ],
+        "max": [
+          55.0,
+          90.0,
+          98.0
+        ],
+        "triangles": 988
+      }
+    },
+    {
+      "id": "stores_bin_v1",
+      "package": "/Game/Foundry/stores_bin_v1",
+      "module": "production_mesh",
+      "sha256": "2a76b8a5962459875949f3e8d4a33a6248c9820bf31aa7ff990638faf46e6d0c",
+      "geometry": {
+        "min": [
+          -90.0,
+          -35.0,
+          -60.0
+        ],
+        "max": [
+          90.0,
+          35.0,
+          60.0
+        ],
+        "triangles": 860
+      }
+    },
+    {
+      "id": "shift_locker_v1",
+      "package": "/Game/Foundry/shift_locker_v1",
+      "module": "production_mesh",
+      "sha256": "f494035d3e4992aeb74620653fb0a43d86e8dff2218ad03eba28127f6c4178c2",
+      "geometry": {
+        "min": [
+          -34.5,
+          -15.0,
+          -98.0
+        ],
+        "max": [
+          34.5,
+          15.0,
+          98.0
+        ],
+        "triangles": 748
+      }
     }
   ]
 }

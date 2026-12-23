@@ -8,8 +8,25 @@
 using namespace Foundry;
 struct Draw {
     double X,Y,Z;
+    bool Cross=false;
     void operator()(Finish F,double x,double y,double z,double a,double b,double c,double p=0,double r=0,double h=0) const {
-        std::printf("B %06x %g %g %g %g %g %g %g %g %g\n",Palette[F],X+x,Y+y,Z+z,a,b,c,p,r,h);
+        std::printf("B %06x %g %g %g %g %g %g %g %g %g\n",Palette[F],
+                    X+(Cross?-y:x),Y+(Cross?x:y),Z+z,a,b,c,p,r,h+(Cross?90:0));
+    }
+    void operator()(const Industrial::Body& body) const {
+        const char* asset=nullptr;
+        switch(body.Role){
+            case Industrial::WorksLeaf:asset="works_shutter_v1";break;
+            case Industrial::CrewCabinet:asset="crew_cabinet_v1";break;
+            case Industrial::StoresBin:asset="stores_bin_v1";break;
+            case Industrial::ShiftLocker:asset="shift_locker_v1";break;
+            default:body.Fallback(*this);return;
+        }
+        const auto fit=body.Fit();
+        std::printf("G %06x %g %g %g %g %g %g %g %s\n",
+                    Palette[Industrial::Models[body.Role].Tint],
+                    X+(Cross?-body.Y:body.X),Y+(Cross?body.X:body.Y),Z+body.Z,
+                    fit.XScale,fit.YScale,fit.ZScale,fit.Yaw+(Cross?90:0),asset);
     }
 };
 struct Model {
@@ -98,12 +115,10 @@ int main(int argc,char** argv) {
         }
         if(Mode=="issue")return 0;
         Draw b{-1700,0,190};
-        b(Iron,0,0,0,48,280,380);
-        for(int Z=-175;Z<190;Z+=25)b(Zinc,0,0,Z,51,278,6);
-        for(int S:{-1,1})b(Amber,0,S*130,0,52,15,380);
+        WorksArt::Shutter(b,Sorting::Gate.W,Sorting::Gate.D,Sorting::Gate.H);
         return 0;
     }
-    if(Mode=="annex" || Mode=="gallery"){
+    if(Mode=="annex" || Mode=="gallery" || Mode=="lanes"){
         Annex(world,[](int x,int y,int z,unsigned col,int power,int radius,bool shadow){
             std::printf("L %06x %d %d %d %d %d %d\n",col,x,y,z,power,radius,int(shadow));
         });
@@ -113,10 +128,17 @@ int main(int argc,char** argv) {
         }
         for(const auto& R:Tideworks::Blocks) if(R.Gate){
             Draw b{double(R.X),double(R.Y),90};
-            b(Iron,0,0,0,48,280,380);
-            for(int Z=-175;Z<190;Z+=25) b(Zinc,0,0,Z,51,278,6);
-            for(int S : {-1,1}) b(Amber,0,S*130,0,52,15,380);
+            WorksArt::Shutter(b,R.W,R.D,R.H);
         }
+        // Inspection state with the west entrance open, east leaf closed.
+        const auto door=Gallery::Doors[1];
+        Draw east{double(door.X),double(door.Y),90,true};
+        WorksArt::Shutter(east,door.D,door.W,door.H);
+        const auto locker=Gallery::IssueCabinet;
+        Draw cabinet{double(locker.X),double(locker.Y),locker.H*.5-100};
+        WorksArt::Cabinet(cabinet);
+        Draw kit{double(locker.X),locker.Y+96.,59};
+        WorksArt::Bundle(kit);
         return 0;
     }
     if(Mode=="records" || Mode=="threshold"){
@@ -125,6 +147,9 @@ int main(int argc,char** argv) {
         };
         Hall(world,Lights);
         RescueFixtures(world,Lights);
+        const auto rack=Tideworks::TagLocker;
+        Draw tag{double(rack.X),double(rack.Y),rack.H*.5-100};
+        WorksArt::SpareTag(tag);
         Panel(exitPanel,2);
         Draw bunk{110,240,-62};
         Bunk(bunk);

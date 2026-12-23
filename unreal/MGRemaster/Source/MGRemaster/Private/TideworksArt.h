@@ -2,6 +2,7 @@
 #include "Tideworks.h"
 #include "MaintenanceGallery.h"
 #include "Foundry.h"
+#include "WorksFittings.h"
 #include <cmath>
 
 namespace Foundry
@@ -50,12 +51,12 @@ template<class B,class L> void RescueFixtures(B& Box,L Light)
             Box(Lamp,8,-423,50,47,15,3);
             Light(8,-401,39,0xffaf69,380,194,false);
         }else{
-            if(R.X==Tideworks::TagLocker.X){
-                Box(Amber,R.X,R.Y,-34,54,R.D+5,56);
-                for(int K=-1;K<=1;++K)Box(Black,R.X+K*13,R.Y,-34,6,R.D+8,34);
-            }
-            const bool Tall=R.H>150;
-            Box(Tall?Petrol:Iron,R.X,R.Y,R.H*.5-100,R.W,R.D,R.H);
+            if(R.X==Tideworks::TagLocker.X && R.Y==Tideworks::TagLocker.Y)
+                WorksArt::RackBadge(Box,R);
+            if(R.W==180 && R.D==70 && R.H==120)
+                Industrial::Emit(Box,Industrial::StoresBin,R.X,R.Y,R.H*.5-100,R.W,R.D,R.H);
+            else
+                Box(R.H>150?Petrol:Iron,R.X,R.Y,R.H*.5-100,R.W,R.D,R.H);
             for(int Z:{-94,R.H-106})Box(Black,R.X,R.Y,Z,R.W+2,R.D+2,11);
             for(int S:{-1,1}){
                 const double Y=R.Y+S*R.D*.5;
@@ -160,18 +161,14 @@ template<class B,class L> void Annex(B& Box,L Light,bool Connected=false)
         for(int Z=38;Z<=137;Z+=12) Box(Zinc,X,-1150,Z,189,16,5);
     }
     // Count marks on the intake manifold and above each lane.
-    for(int Lane : {-1,1,0})
+    for(const auto& Gate:Tideworks::Blocks)
     {
+        if(!Gate.Gate)continue;
+        const int Lane=Gate.Gate==Tideworks::Relay?-1:(Gate.Gate==Tideworks::Wheel?1:0);
         const int CountBars=Lane<0 ? 1 : (Lane>0 ? 2 : 3);
-        const int Y=Lane*800;
+        const int Y=Gate.Y;
         const Finish Paint=Lane<0 ? Amber : (Lane>0 ? Visor : Chalk);
-        for(int X : {2130,3060,3920})
-        {
-            Box(Black,X,Y,185,18,213,73);
-            Box(Iron,X,Y,250,12,18,64);
-            for(int I=0;I<CountBars;++I)
-                Box(Paint,X-11,Y+30*I-15*(CountBars-1),185,5,15,49);
-        }
+        WorksArt::LaneSigns(Box,Gate,CountBars,Paint);
         for(int X=1570; X<4170; X+=165)
             for(int I=0;I<CountBars;++I)
                 Box(Paint,X,Y+I*15,-99.6,115,7,.6);

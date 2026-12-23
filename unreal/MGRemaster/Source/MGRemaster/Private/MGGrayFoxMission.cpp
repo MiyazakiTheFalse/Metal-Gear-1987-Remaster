@@ -135,7 +135,7 @@ void AMGGrayFoxMission::CreateGreybox()
                FVector(1.8f, 0.9f, 0.75f), true);
     SpawnBlock(TEXT("AnnexBlock"),FVector(3880,-1550,-150),FVector(30,7,1),true);
     for(const auto& B:Gallery::Walls){
-        const bool bLocker=B.X==4700 && B.Y==-1790;
+        const bool bLocker=Gallery::IsCabinet(B);
         auto* Part=SpawnBlock(bLocker?TEXT("UniformLocker"):TEXT("AnnexBlock"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
         if(bLocker){
             UniformLocker=Part;
@@ -169,7 +169,12 @@ void AMGGrayFoxMission::CreateGreybox()
         auto* Block = SpawnBlock(B.Gate ? TEXT("Shutter") : TEXT("AnnexBlock"),
             FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
         if (B.X==Tideworks::DocketDesk.X && B.Y==Tideworks::DocketDesk.Y)DocketDesk=Block;
-        if (B.X==Tideworks::TagLocker.X && B.Y==Tideworks::TagLocker.Y)TagLocker=Block;
+        if (Block && B.X==Tideworks::TagLocker.X && B.Y==Tideworks::TagLocker.Y){
+            // The room owns the permanent cabinet. Only the spare slip is
+            // attached to the existing, hidden interaction proxy.
+            TagLocker=Block;
+            MGFoundry::DressBlock(Block->GetStaticMeshComponent(),TEXT("SpareTag"));
+        }
         if (B.Gate && Block)
         {
             Block->Tags.Add(TEXT("MG_Breachable"));
@@ -188,8 +193,15 @@ void AMGGrayFoxMission::CreateGreybox()
     CreateAnnex();
 }
 
+static void SyncSpareTag(AStaticMeshActor* Rack,uint32 Mission,uint32 Service)
+{
+    if(IsValid(Rack))
+        Rack->GetStaticMeshComponent()->SetHiddenInGame(!RescueRounds::CanTakeTag(Mission,Service),true);
+}
+
 void AMGGrayFoxMission::RefreshService()
 {
+    SyncSpareTag(TagLocker,Flags,ServiceFlags);
     if(IsValid(GalleryWest)&&Gallery::West(ServiceFlags)){GalleryWest->Destroy();GalleryWest=nullptr;}
     if(IsValid(GalleryEast)&&Gallery::East(ServiceFlags,bCrewLine)){GalleryEast->Destroy();GalleryEast=nullptr;}
     if(LineLamp)LineLamp->SetIntensity(FirstActLookdev::CrewLight(bCrewLine));
@@ -736,6 +748,7 @@ bool AMGGrayFoxMission::ApplyAction(uint32 Action, AMGPlayerCharacter* Player)
     ElapsedSinceBeat = 0.f;
     SecondsSinceExploration = 0.f;
     bHasObservedPlayer = false;
+    SyncSpareTag(TagLocker,Flags,ServiceFlags);
 
     switch (Action)
     {

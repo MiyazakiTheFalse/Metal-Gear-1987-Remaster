@@ -393,7 +393,7 @@
       "trigger": "Cross the intake sill after the second panel",
       "action": "Read the service tag earlier or backtrack",
       "visual": {
-        "foreshadow": "Single bars north, pairs south, triple bars at the override",
+        "foreshadow": "Single bars north, pairs south, triple bars at the override. A pale slip on the three-bar rack indicates a spare tag is available.",
         "impact": "Record intake checkpoint and present the fork",
         "aftermath": "Opened routes remain accessible"
       },
@@ -425,7 +425,8 @@
         "No input lock",
         "Repeated use is harmless",
         "Inspect saved and restored route",
-        "Leave the intake during a retry. Confirm no remote credit and re-enter to save."
+        "Leave the intake during a retry. Confirm no remote credit and re-enter to save.",
+        "FIX-053. Take the earlier tag or retry a failed spare pickup. Check both rack faces after restore."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -438,7 +439,7 @@
       "trigger": "Face a reachable control and interact",
       "action": "Single relay on the exposed straight",
       "visual": {
-        "foreshadow": "Matching counts on controls and gates",
+        "foreshadow": "Matching counts on controls and gates. One, two or three bars face each approach above the corresponding shutter.",
         "impact": "Light the used control and remove the linked shutter or explain the missing prerequisite",
         "aftermath": "Opened routes remain accessible"
       },
@@ -470,7 +471,8 @@
         "No input lock",
         "Repeated use is harmless",
         "Inspect saved and restored route",
-        "Fail either Tag III source, retry from the other and confirm one credential. Fail each control and recheck the shutter."
+        "Fail either Tag III source, retry from the other and confirm one credential. Fail each control and recheck the shutter.",
+        "FIX-053. Read each count on both sides before and after opening, also with the shutter mesh absent."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -485,7 +487,7 @@
       "visual": {
         "foreshadow": "Full-height lift and repeated chevrons",
         "impact": "Record arrival, preserve the optional log and complete only on lift use",
-        "aftermath": "Opened routes remain accessible"
+        "aftermath": "Opened routes remain accessible. The count stays above each opening on the way back."
       },
       "audio": {
         "origin": "Interface",
@@ -515,7 +517,8 @@
         "No input lock",
         "Repeated use is harmless",
         "Inspect saved and restored route",
-        "Fail the archive write and check the previous gallery access remains unchanged."
+        "Fail the archive write and check the previous gallery access remains unchanged.",
+        "FIX-053. Identify the open route without colour or sound when approaching from the quay."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -616,7 +619,7 @@
       "trigger": "Tag at intake or record from quay",
       "action": "Connect the reels",
       "visual": {
-        "foreshadow": "Twin reels beside the observation window",
+        "foreshadow": "Twin reels beside the observation window. Look past the marked threshold to the tiled walkway and patchboard.",
         "impact": "Crew back the register and hold the first crossing for three seconds",
         "aftermath": "The exit remains reachable."
       },
@@ -648,7 +651,8 @@
         "Try both approaches",
         "Reload after connecting",
         "Test the east doorway during a quay round",
-        "Test a connection via Tag III and via the record. A failed write must preserve the previous exit state."
+        "Test a connection via Tag III and via the record. A failed write must preserve the previous exit state.",
+        "FIX-053. Use both doors. Check floor, paired reels, window and one cabinet on entry and after reload."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -661,7 +665,7 @@
       "trigger": "Investigate 047 at the completed lift",
       "action": "Retrieve the scale carbon",
       "visual": {
-        "foreshadow": "One lit scale head, two phone lights and the three-bar shutter in the landing view.",
+        "foreshadow": "One lit scale head, two phone lights and the three-bar shutter in the landing view. Raised seams and painted guides frame the pressings on the moving grille.",
         "impact": "The printed ticket raises III and both issue grilles. Dispatch supplies a bluff and the relief phrase.",
         "aftermath": "The exit remains reachable."
       },
@@ -693,7 +697,8 @@
         "Clear each side without the tag",
         "Check the tag leaves the call available",
         "Return during a race and check the timer",
-        "Check the three landmarks on both shoulders at the landing."
+        "Check the three landmarks on both shoulders at the landing.",
+        "FIX-053. Inspect the full travel with and without its mesh. Check the gallery stays absent from practice."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -750,7 +755,7 @@
       "trigger": "Use the hanging vest while facing it after retrieving a ticket",
       "action": "Put on the striped vest",
       "visual": {
-        "foreshadow": "Band motif and a lit hanger behind the grille",
+        "foreshadow": "Band motif and a lit hanger behind the grille. Six pressed lockers leave the hanger visible.",
         "impact": "Empty hanger and matching bands on Vale",
         "aftermath": "Control stays with the player. Both aisles remain open."
       },
@@ -782,7 +787,8 @@
         "Reverse through the east grille",
         "Ignore the vest and take the centre rail",
         "Inspect the hanger from both shoulders",
-        "Take the vest once and reload the rescue slot"
+        "Take the vest once and reload the rescue slot",
+        "FIX-053. Approach from each side and check the lockers leave the hanger and both aisles clear."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"
@@ -942,7 +948,7 @@
       "visual": {
         "foreshadow": "Blue folded kit and pale label at service cabinet",
         "impact": "Kit removed; inventory confirmation; two-second changing progress",
-        "aftermath": "Worn uniform label and navy body; empty cabinet persists on restore"
+        "aftermath": "Worn uniform label and navy body; empty cabinet persists on restore. The empty cradle, latch and crew label stay in place."
       },
       "audio": {
         "origin": "Interface feedback",
@@ -976,7 +982,8 @@
         "Cancel and retry change; no partial visual state",
         "Check legacy save, invalid ID, transfer isolation and empty locker",
         "Check 720p and gamepad interface",
-        "Fail pickup and timed change separately. Check the locker, ownership, selection and worn label after reload."
+        "Fail pickup and timed change separately. Check the locker, ownership, selection and worn label after reload.",
+        "FIX-053. Fail a write and retry. Check the bundle against committed ownership on return."
       ],
       "implementation_status": "source_prototype",
       "verification_status": "unverified"

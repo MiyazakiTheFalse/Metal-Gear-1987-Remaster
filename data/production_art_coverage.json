@@ -81,6 +81,21 @@
       "invariants": "Original visibility queries and head pivot, one phase, independent lockdown, complete kit or basic body. No new camera or gate.",
       "native_evidence": "Pending UE5.9. Blender geometry inspection at docs/art/camera-assembly-v1.jpg.",
       "next": "Compare both sweep limits, phase, fallback, shots, disruption and visual indicators with the real stores, including radar off."
+    },
+    {
+      "id": "works-fittings",
+      "status": "source_candidate",
+      "previous_binding": "Instanced /Engine/BasicShapes/Cube.Cube with the original finish and actor dimensions",
+      "preferred_binding": "/Game/Foundry/works_shutter_v1, crew_cabinet_v1, stores_bin_v1, shift_locker_v1 using M_ConsoleHousingV1",
+      "runtime_scope": [
+        "WorksArt::Shutter in the pump hall, crosswise gallery thresholds and freight practice",
+        "WorksArt::Cabinet with separately owned bundle in the gallery",
+        "Foundry::RescueFixtures stores and separate spare slip",
+        "Sorting::Art shift lockers in freight practice"
+      ],
+      "invariants": "Fixed signs outstay the moving leaf. Preserve collision, storage, route access, existing save rules and both interaction anchors. Fall back per mesh.",
+      "native_evidence": "UE5.9 pending. Source geometry review in docs/TIDEWORKS_FITTINGS.md.",
+      "next": "FIX-053. Check both approaches, missing meshes and skin, saved return, failed pickups, motion reduction, lighting and frame time."
     }
   ],
   "areas": [
@@ -139,7 +154,8 @@
         "interactive props/cover",
         "characters/outfits/rigs/animation",
         "lighting/VFX/signage",
-        "native camera and perf"
+        "native camera and perf",
+        "Spare slip, fixed rack badge and both stores bins (FIX-053)"
       ],
       "status": "audit_required",
       "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
@@ -154,7 +170,8 @@
         "interactive props/cover",
         "characters/outfits/rigs/animation",
         "lighting/VFX/signage",
-        "native camera and perf"
+        "native camera and perf",
+        "Three marked shutters, guides and visible opening on both approaches (FIX-053)"
       ],
       "status": "audit_required",
       "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
@@ -169,7 +186,8 @@
         "interactive props/cover",
         "characters/outfits/rigs/animation",
         "lighting/VFX/signage",
-        "native camera and perf"
+        "native camera and perf",
+        "Return sightlines to the numbered lanes (FIX-053)"
       ],
       "status": "audit_required",
       "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
@@ -214,7 +232,8 @@
         "interactive props/cover",
         "characters/outfits/rigs/animation",
         "lighting/VFX/signage",
-        "native camera and perf"
+        "native camera and perf",
+        "Tiled service gallery, two crosswise leaves, patchboard, cabinet and removable kit (FIX-053)"
       ],
       "status": "audit_required",
       "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
@@ -229,7 +248,8 @@
         "interactive props/cover",
         "characters/outfits/rigs/animation",
         "lighting/VFX/signage",
-        "native camera and perf"
+        "native camera and perf",
+        "Moving ribbed leaf and painted side guides (FIX-053)"
       ],
       "status": "audit_required",
       "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately.",
@@ -260,7 +280,8 @@
         "interactive props/cover",
         "characters/outfits/rigs/animation",
         "lighting/VFX/signage",
-        "native camera and perf"
+        "native camera and perf",
+        "Shift lockers and hanger clearance (FIX-053)"
       ],
       "status": "audit_required",
       "acceptance": "Inspect actual loaded assets; record source and native path, author versioned replacement, preserve collision/interaction anchor, demonstrate actual preferred runtime binding plus native captures and frame budget; mark fallback/proxy separately."
