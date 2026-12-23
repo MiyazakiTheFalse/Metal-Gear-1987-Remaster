@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$UnrealRoot, [switch]$CheckOnly)
+param([string]$UnrealRoot, [switch]$CheckOnly, [switch]$NoLaunch)
 $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Project = Join-Path $Repo 'unreal\MGRemaster\MGRemaster.uproject'
@@ -33,7 +33,24 @@ if (!(Test-Path $VsWhere)) { throw 'Install Visual Studio with Desktop developme
 $VS = & $VsWhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 if (!$VS) { throw 'Visual Studio x64 C++ tools not found.' }
 Write-Host "Visual Studio: $VS"
+$VsDev = Join-Path $VS 'Common7\Tools\Launch-VsDevShell.ps1'
+if (!(Test-Path -LiteralPath $VsDev)) { throw 'Visual Studio developer shell is missing.' }
+& $VsDev -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
+if (!(Get-Command cl.exe -ErrorAction SilentlyContinue)) { throw 'MSVC compiler unavailable after developer shell setup.' }
+if (!$env:WindowsSdkDir -or !$env:WindowsSDKVersion) { throw 'Windows SDK unavailable in developer shell.' }
 if ($CheckOnly) { Write-Host 'Basic prerequisites found; compilation and content are not yet verified.'; return }
 & rustup target add x86_64-pc-windows-msvc
 if ($LASTEXITCODE -ne 0) { throw 'Rust target installation failed.' }
-& (Join-Path $PSScriptRoot 'prepare_content.ps1') -UnrealRoot $Engine -Launch
+$Logs = Join-Path $Repo 'unreal\MGRemaster\Saved\Logs'
+New-Item -ItemType Directory -Force -Path $Logs | Out-Null
+$Log = Join-Path $Logs ("Preflight-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + ".txt")
+Start-Transcript -Path $Log
+try {
+ & (Join-Path $PSScriptRoot 'build_rust_windows.ps1')
+ & (Join-Path $PSScriptRoot 'diagnose_editor_build.ps1') -UnrealRoot $Engine -SkipRustBuild
+ if ($LASTEXITCODE -ne 0) { throw "Editor build failed: $LASTEXITCODE" }
+ & (Join-Path $PSScriptRoot 'prepare_content.ps1') -UnrealRoot $Engine -SkipRustBuild -Launch:(!$NoLaunch)
+} finally {
+ Stop-Transcript
+ Write-Host "Preflight report: $Log"
+}
