@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$UnrealRoot, [switch]$CheckOnly, [switch]$NoLaunch)
+param([string]$UnrealRoot, [switch]$CheckOnly, [switch]$NoLaunch, [switch]$HeadlessSmoke)
 $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Project = Join-Path $Repo 'unreal\MGRemaster\MGRemaster.uproject'
@@ -46,10 +46,15 @@ New-Item -ItemType Directory -Force -Path $Logs | Out-Null
 $Log = Join-Path $Logs ("Preflight-" + (Get-Date -Format 'yyyyMMdd-HHmmss') + ".txt")
 Start-Transcript -Path $Log
 try {
- & (Join-Path $PSScriptRoot 'build_rust_windows.ps1')
+ & python -m unittest discover -s (Join-Path $Repo 'tools') -p 'test_*.py'
+ if ($LASTEXITCODE -ne 0) { throw 'Source contract tests failed.' }
+ & (Join-Path $PSScriptRoot 'build_rust_windows.ps1') -RunTests
  & (Join-Path $PSScriptRoot 'diagnose_editor_build.ps1') -UnrealRoot $Engine -SkipRustBuild
  if ($LASTEXITCODE -ne 0) { throw "Editor build failed: $LASTEXITCODE" }
- & (Join-Path $PSScriptRoot 'prepare_content.ps1') -UnrealRoot $Engine -SkipRustBuild -SkipEditorBuild -Launch:(!$NoLaunch)
+ & (Join-Path $PSScriptRoot 'prepare_content.ps1') -UnrealRoot $Engine -SkipRustBuild -SkipEditorBuild -Launch:(!$NoLaunch -and !$HeadlessSmoke)
+ if ($HeadlessSmoke) {
+  & (Join-Path $PSScriptRoot 'headless_smoke.ps1') -UnrealRoot $Engine
+ }
 } finally {
  Stop-Transcript
  Write-Host "Preflight report: $Log"
