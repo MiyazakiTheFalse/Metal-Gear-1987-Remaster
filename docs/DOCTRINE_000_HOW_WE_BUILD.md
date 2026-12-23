@@ -80,3 +80,15 @@ Before approval ask: **What is the player trying to do? What can they reasonably
 [Doctrine 023 — Character production and performance](DOCTRINE_023_CHARACTER_PRODUCTION.md) binds both Snake and the entire boss roster to individual models, motion, audio and animation verification. No procedural proxy or untested clip may be called a finished character.
 
 [Remake delivery tracker](REMAKE_TRACKER.md) is the delivery-status view; `data/remake_backlog.json` is authoritative for dependency and evidence state. Existing placement contracts remain authoritative for individual entities. Every development pass updates the tracker and reports source, engine and packaged evidence separately. Packaging preflight validates its structure and synchronised view.
+
+
+## Intensity–Clarity Doctrine — binding, retroactive (2026-12-23)
+**Subtlety in stealth; clarity in action. As encounter intensity increases, ambiguity must decrease.** During active danger, critical threats, objectives, available responses, damage, hazards and escape opportunities must be immediately distinguishable. Challenge decisions and execution, not comprehension. This is a supreme game-wide acceptance gate, including previously implemented content; no grandfathering.
+
+- Animation: distinct anticipation, attack, impact and recovery poses; readable silhouettes and correct facing. Never obscure actionable timing with decorative motion.
+- Camera and environment: preserve threat and route visibility, cover affordances and spatial orientation; avoid forced cutaways during actionable danger.
+- Audio and UI: prioritise actionable warnings over score and ambience; communicate critical cues through complementary visual/audio channels, captions and non-colour-only indicators. Emergency Codec lines are concise and actionable.
+- Lighting and effects: separate threats, hazards and interactables from scenery; limit smoke, bloom, shake and flashes that mask critical information. Preserve accessibility options.
+- Bosses, alerts, pursuit, traversal emergencies and escape: communicate state changes, attack windows, damage sources and valid responses without revealing optional secrets or removing tactical challenge. Return to restrained presentation when danger subsides.
+
+Retroactive acceptance: reopen affected contracts for all existing encounters, AI, movement, HUD, camera, audio, lighting, effects, cinematics and level layouts. Record affected IDs, observed ambiguity, corrective implementation and evidence. Test under overlapping threats, both camera shoulders, controller input, reduced audio, colour-vision variation and supported performance settings. Unfamiliar players must identify critical threats and available responses before the response window closes; investigate every missed critical cue. Source review is not runtime sign-off. No affected feature is gold-ready until its integrated action readability is verified. See Doctrine 017 for audiovisual execution.
