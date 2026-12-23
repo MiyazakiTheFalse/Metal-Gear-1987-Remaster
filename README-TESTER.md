@@ -33,3 +33,5 @@ Send the complete console error and files in unreal/MGRemaster/Saved/Logs (espec
 Native UE5.9 compilation and gameplay are not yet certified. NoLaunch still runs native content preparation, which can open an unattended editor; it is not a fully headless gameplay test. Once launched, test movement, stealth, combat, mission progression and controller input. Report reproducible defects with screenshots and logs.
 
 See [Build and Play](docs/BUILD_AND_PLAY.md) for developer details.
+
+The packaged game defaults to OuterHeavenTest. Always run native content preparation before standalone game startup or packaging; the Editor startup map remains Engine Entry for first-time preparation.
