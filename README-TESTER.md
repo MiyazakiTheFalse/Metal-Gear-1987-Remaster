@@ -2,7 +2,7 @@
 
 ## Prerequisites
 - Unreal Engine 5.9 installed (including UnrealBuildTool).
-- Visual Studio with Desktop development with C++ and Windows SDK.
+- Visual Studio 2022 17.14+ or 2026 (recommended), Desktop development with C++, MSVC 14.38+ (14.50 recommended), Windows SDK 10.0.22621.0+ (10.0.26100.0 recommended). VS 2026 18.10+ users should install the v14.50 LTSC toolset.
 - Python 3, Rust MSVC (cargo and rustup), available on PATH.
 - Complete checkout of the main branch, including any Git LFS assets.
 
@@ -21,6 +21,10 @@ For a nonstandard engine location:
 ```bat
 Launch-MetalGear.cmd -UnrealRoot "Z:\Programs\Epic Games\UE_5.9"
 ```
+
+Headless startup smoke: `Launch-MetalGear.cmd -HeadlessSmoke`.
+
+Epic requirements: https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes
 
 ## If anything fails
 Send the complete console error and files in unreal/MGRemaster/Saved/Logs (especially EditorBuild-*.txt and Preflight-*.txt, if created), plus %LOCALAPPDATA%\UnrealBuildTool\Log.txt if available. Include the checkout revision and engine version. Do not delete Content or Saved to troubleshoot.
