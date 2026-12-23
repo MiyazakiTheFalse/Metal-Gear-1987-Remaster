@@ -30,7 +30,7 @@ foreach ($Command in @('python','cargo','rustup')) {
 }
 $VsWhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
 if (!(Test-Path $VsWhere)) { throw 'Install Visual Studio with Desktop development with C++ and Windows SDK.' }
-$VS = & $VsWhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+$VS = & $VsWhere -latest -version '[17.14,)' -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 if (!$VS) { throw 'Visual Studio x64 C++ tools not found.' }
 Write-Host "Visual Studio: $VS"
 $VsDev = Join-Path $VS 'Common7\Tools\Launch-VsDevShell.ps1'
@@ -38,6 +38,10 @@ if (!(Test-Path -LiteralPath $VsDev)) { throw 'Visual Studio developer shell is 
 & $VsDev -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
 if (!(Get-Command cl.exe -ErrorAction SilentlyContinue)) { throw 'MSVC compiler unavailable after developer shell setup.' }
 if (!$env:WindowsSdkDir -or !$env:WindowsSDKVersion) { throw 'Windows SDK unavailable in developer shell.' }
+$SdkVersion = [version]($env:WindowsSDKVersion.TrimEnd('\'))
+if ($SdkVersion -lt [version]'10.0.22621.0') { throw "UE5.9 requires Windows SDK 10.0.22621.0 or newer; found $SdkVersion." }
+if (!$env:VCToolsVersion -or ([version]$env:VCToolsVersion.TrimEnd('\')) -lt [version]'14.38') { throw 'UE5.9 requires MSVC 14.38 or newer.' }
+Write-Host "SDK: $SdkVersion; MSVC: $env:VCToolsVersion"
 if ($CheckOnly) { Write-Host 'Basic prerequisites found; compilation and content are not yet verified.'; return }
 & rustup target add x86_64-pc-windows-msvc
 if ($LASTEXITCODE -ne 0) { throw 'Rust target installation failed.' }
