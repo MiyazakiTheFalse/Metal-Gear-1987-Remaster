@@ -24,3 +24,6 @@ Target quality gates: test 720p and 1080p with both shoulders, readable text, no
 [Implementation map](CUTSCENE_IMPLEMENTATION.md) links scene IDs to actual event locations and lists missing bindings.
 
 Use [CUTSCENE_BIBLE.md](CUTSCENE_BIBLE.md) and [cutscene_register.json](../data/cutscene_register.json) as the current proposed slate and shot/script contract. All scene additions require stable ID, source or adaptation justification, event trigger, shots, dialogue, assets, handoff and skip/reload acceptance. Prefer in-world staging over forced control. Run `python tools/validate_cutscene_register.py`; native footage and source verification remain separate gates.
+
+## Mandatory action readability pass
+Doctrine 000's Intensity–Clarity gate applies retroactively. During alert, combat, boss attacks and escape, foreground actionable silhouettes, attack anticipation, damage direction, objective/exit cues and recovery windows. Duck noncritical score/ambience when warnings compete; provide captions and redundant non-colour-only signals. Keep camera control and critical sightlines; suppress obscuring effects. In stealth restore restrained cues. Audit each sector and existing cinematic against the gate, including simultaneous threats and low-spec presentation. Capture actual gameplay before approval.
