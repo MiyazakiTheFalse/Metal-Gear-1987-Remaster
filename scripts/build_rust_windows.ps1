@@ -11,7 +11,7 @@ if ($RunTests) {
     & cargo test --manifest-path $Manifest --target $Target --target-dir $TargetDir
     if ($LASTEXITCODE -ne 0) { throw 'Rust Windows x64 tests failed' }
 }
-& cargo build --release --lib --manifest-path $Manifest --target $Target --target-dir $TargetDir
+& cargo rustc --release --lib --manifest-path $Manifest --target $Target --target-dir $TargetDir -- --print=native-static-libs
 if ($LASTEXITCODE -ne 0) { throw 'Rust Windows x64 library build failed. Check the MSVC toolchain and Windows SDK.' }
 $Lib = Join-Path $TargetDir "$Target\release\mg_legacy_core.lib"
 if (!(Test-Path -LiteralPath $Lib -PathType Leaf) -or (Get-Item -LiteralPath $Lib).Length -le 0) {
