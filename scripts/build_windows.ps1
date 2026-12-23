@@ -43,7 +43,7 @@ Write-Host 'Testing and building explicit Windows x64 Rust gameplay core...'
 # One native content path for both editor test and packaging.
 & (Join-Path $Repo 'scripts\prepare_content.ps1') -UnrealRoot $UnrealRoot -SkipRustBuild
 Write-Host 'Cooking, staging and packaging Unreal...'
-$UatArgs = @('BuildCookRun', "-project=$Project", '-noP4', '-platform=Win64', '-clientconfig=Development', '-build', '-cook', '-stage', '-pak', '-archive', '-prereqs', "-archivedirectory=$ArchiveDirectory")
+$UatArgs = @('BuildCookRun', "-project=$Project", '-noP4', '-platform=Win64', '-clientconfig=Development', '-build', '-cook', '-CookAll', '-map=/Game/Maps/OuterHeavenTest', '-stage', '-pak', '-archive', '-prereqs', "-archivedirectory=$ArchiveDirectory")
 & $UAT @UatArgs
 if ($LASTEXITCODE -ne 0) { throw "Unreal packaging failed: $LASTEXITCODE" }
 Write-Host "Build archive: $ArchiveDirectory. Smoke-test before sharing."
