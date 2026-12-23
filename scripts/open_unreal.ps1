@@ -1,0 +1,39 @@
+[CmdletBinding()]
+param([string]$UnrealRoot, [switch]$CheckOnly)
+$ErrorActionPreference = 'Stop'
+$Repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$Project = Join-Path $Repo 'unreal\MGRemaster\MGRemaster.uproject'
+$Version = (Get-Content -LiteralPath $Project -Raw | ConvertFrom-Json).EngineAssociation
+$Candidates = @()
+if ($UnrealRoot) { $Candidates += $UnrealRoot }
+else {
+ if ($env:UE_ROOT) { $Candidates += $env:UE_ROOT }
+ $Manifest = Join-Path $env:ProgramData 'Epic\UnrealEngineLauncher\LauncherInstalled.dat'
+ if (Test-Path -LiteralPath $Manifest) {
+  $Candidates += @((Get-Content -LiteralPath $Manifest -Raw | ConvertFrom-Json).InstallationList | Where-Object { $_.AppName -eq "UE_$Version" } | ForEach-Object { $_.InstallLocation })
+ }
+ $Candidates += (Join-Path $env:ProgramFiles "Epic Games\UE_$Version")
+}
+$Engine = $null
+foreach ($Candidate in $Candidates) {
+ if (!$Candidate) { continue }
+ $Metadata = Join-Path $Candidate 'Engine\Build\Build.version'
+ if (!(Test-Path -LiteralPath $Metadata)) { continue }
+ $Info = Get-Content -LiteralPath $Metadata -Raw | ConvertFrom-Json
+ if ("$($Info.MajorVersion).$($Info.MinorVersion)" -ne $Version) { continue }
+ if ((Test-Path (Join-Path $Candidate 'Engine\Build\BatchFiles\Build.bat')) -and (Test-Path (Join-Path $Candidate 'Engine\Binaries\Win64\UnrealEditor.exe')) -and (Test-Path (Join-Path $Candidate 'Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll'))) { $Engine = $Candidate; break }
+}
+if (!$Engine) { throw "Complete Unreal Engine $Version installation not found. Install the matching engine or pass -UnrealRoot with its location." }
+Write-Host "Engine and UnrealBuildTool: $Engine"
+foreach ($Command in @('python','cargo','rustup')) {
+ if (!(Get-Command $Command -ErrorAction SilentlyContinue)) { throw "Missing prerequisite: $Command. Install Python 3 and Rust MSVC, then reopen PowerShell." }
+}
+$VsWhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+if (!(Test-Path $VsWhere)) { throw 'Install Visual Studio with Desktop development with C++ and Windows SDK.' }
+$VS = & $VsWhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+if (!$VS) { throw 'Visual Studio x64 C++ tools not found.' }
+Write-Host "Visual Studio: $VS"
+if ($CheckOnly) { Write-Host 'Basic prerequisites found; compilation and content are not yet verified.'; return }
+& rustup target add x86_64-pc-windows-msvc
+if ($LASTEXITCODE -ne 0) { throw 'Rust target installation failed.' }
+& (Join-Path $PSScriptRoot 'prepare_content.ps1') -UnrealRoot $Engine -Launch
