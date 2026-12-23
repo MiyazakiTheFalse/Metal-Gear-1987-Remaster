@@ -3,6 +3,7 @@
 param(
  [Parameter(Mandatory=$true)][string]$UnrealRoot,
  [switch]$SkipRustBuild,
+ [switch]$SkipEditorBuild,
  [string[]]$Module,
  [switch]$Launch
 )
@@ -16,7 +17,7 @@ foreach ($File in @($Project,$Editor,$Build)) { if (!(Test-Path $File)) { throw 
 if (!(Get-Command python -ErrorAction SilentlyContinue)) { throw 'Python is required' }
 $PlanArgs = @((Join-Path $Repo 'tools\content_catalog.py'))
 if ($Module) { $PlanArgs += @('--modules', ($Module -join ',')) }
-if ($Launch) { $PlanArgs += '--require-complete' }
+if (!$Module -or $Launch) { $PlanArgs += '--require-complete' }
 $PlanJson = & python @PlanArgs
 if ($LASTEXITCODE -ne 0) { throw 'Invalid content dependency plan' }
 $Plan = $PlanJson | ConvertFrom-Json
@@ -35,8 +36,13 @@ if ($Audio.Count -gt 0) {
  & python (Join-Path $Repo 'tools\generate_surveillance_audio.py') --names @Audio
  if ($LASTEXITCODE -ne 0) { throw 'WAV generation failed' }
 }
-& $Build MGRemasterEditor Win64 Development "-Project=$Project" -WaitMutex
-if ($LASTEXITCODE -ne 0) { throw 'Unreal editor compilation failed. See %LOCALAPPDATA%\UnrealBuildTool\Log.txt or scripts/diagnose_editor_build.ps1.' }
+if (!$SkipEditorBuild) {
+ & $Build MGRemasterEditor Win64 Development "-Project=$Project" -WaitMutex
+ if ($LASTEXITCODE -ne 0) { throw 'Unreal editor compilation failed. See %LOCALAPPDATA%\UnrealBuildTool\Log.txt or scripts/diagnose_editor_build.ps1.' }
+} else {
+ $EditorModule = Join-Path (Split-Path $Project) 'Binaries\Win64\UnrealEditor-MGRemaster.dll'
+ if (!(Test-Path -LiteralPath $EditorModule -PathType Leaf)) { throw 'SkipEditorBuild requires the compiled editor module.' }
+}
 if (Test-Path $Stamp) { Remove-Item $Stamp }
 $Script = Join-Path $Repo 'tools\prepare_unreal_content.py'
 # Full editor mode is needed for LevelEditorSubsystem's map creation.
