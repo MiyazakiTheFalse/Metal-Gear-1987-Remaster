@@ -1,4 +1,4 @@
-"""UE 5.7 Editor-only import of dimension-checked original greybox OBJ assets.
+r"""UE 5.7 Editor-only import of dimension-checked original greybox OBJ assets.
 
 Requires PythonScriptPlugin in the editor. Refuses mesh bounds drift.
 Run in Unreal Python console:
