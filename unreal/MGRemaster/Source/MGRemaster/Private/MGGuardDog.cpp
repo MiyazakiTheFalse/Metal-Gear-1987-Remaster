@@ -70,11 +70,11 @@ void AMGGuardDog::Tick(float Dt){
     if(Routine.Step(Dt,FVector::Dist2D(Goal,Here)<25.))return;
     MoveTo(FVector(Routine.East?11150:10450,820,Here.Z),95.f,Dt);
 }
-float AMGGuardDog::TakeDamage(float Amount,const FDamageEvent& Event,AController* Instigator,AActor* Causer){
+float AMGGuardDog::TakeDamage(float Amount,const FDamageEvent& Event,AController* EventInstigator,AActor* Causer){
     if(bDown||Amount<=0.f||!Cast<AMGPlayerCharacter>(Causer))return 0.f;
     // Prototype incapacitation; no reward, score or permanent progression flag.
     bDown=true;SetActorTickEnabled(false);Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Body->SetRelativeRotation(FRotator(0,0,75));
-    return Super::TakeDamage(Amount,Event,Instigator,Causer);
+    return Super::TakeDamage(Amount,Event,EventInstigator,Causer);
 }
