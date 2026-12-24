@@ -162,7 +162,7 @@ void AMGShotmaker::Tick(float Dt){
         Fight.State==Annex3::Phase::Recovering?-9.f:bSearching?5.f:0.f,
         bSearching?-4.f:0.f);
 }
-float AMGShotmaker::TakeDamage(float Amount,const FDamageEvent& Event,AController* Instigator,AActor* Causer){
+float AMGShotmaker::TakeDamage(float Amount,const FDamageEvent& Event,AController* EventInstigator,AActor* Causer){
     auto* Player=Cast<AMGPlayerCharacter>(Causer);
     if(!Player||!bEngaged||Amount<=0||Fight.Won())return 0;
     if(!Fight.Hit()){
@@ -175,7 +175,7 @@ float AMGShotmaker::TakeDamage(float Amount,const FDamageEvent& Event,AControlle
         PlayPerformanceCue(TEXT("boss_defeat"));
         Player->NotifyFeedback(TEXT("SHOOT GUNNER DEFEATED"),TEXT("rescue"));
     }else {PlayPerformanceCue(TEXT("boss_hit"));Player->NotifyFeedback(TEXT("CLEAN HIT — PREPARE FOR THE NEXT ATTACK"),NAME_None);}
-    return Super::TakeDamage(Amount,Event,Instigator,Causer);
+    return Super::TakeDamage(Amount,Event,EventInstigator,Causer);
 }
 float AMGShotmaker::PhaseFraction()const{
     using Annex3::Phase;
