@@ -89,7 +89,7 @@ void AMGMachinegunKid::Tick(float Dt){
         Fight.Current==Phase::Recover?-5.f:Fight.Current==Phase::Reposition?8.f:2.f,
         Fight.Current==Phase::Recover?9.f:0.f);
 }
-float AMGMachinegunKid::TakeDamage(float Amount,const FDamageEvent& Event,AController* Instigator,AActor* Causer){
+float AMGMachinegunKid::TakeDamage(float Amount,const FDamageEvent& Event,AController* EventInstigator,AActor* Causer){
     auto* Player=Cast<AMGPlayerCharacter>(Causer);
     if(!Player||Amount<=0||Fight.Done())return 0;
     const auto P=Player->GetActorLocation();
@@ -102,7 +102,7 @@ float AMGMachinegunKid::TakeDamage(float Amount,const FDamageEvent& Event,AContr
         Body->SetRelativeRotation(FRotator(0,0,80));Cue(TEXT("kid_defeat"));
         Player->NotifyFeedback(TEXT("MACHINEGUN KID DEFEATED"),TEXT("rescue"));
     }else Player->NotifyFeedback(TEXT("CLEAN HIT / BACK TO COVER"),TEXT("impact"));
-    return Super::TakeDamage(Amount,Event,Instigator,Causer);
+    return Super::TakeDamage(Amount,Event,EventInstigator,Causer);
 }
 FString AMGMachinegunKid::PhaseText()const{
     using BossRoster::Phase;
