@@ -250,7 +250,7 @@ void AMGPrototypeHUD::DrawHUD()
         }else if(RoofZone){
             const auto S=Mission?Mission->GetUpperProgress():0;
             const auto J=Mission?Mission->GetRoofJourney():0;
-            const auto R=RoofJourney::DetectorFloor;Plot(R.X,R.Y,R.W,R.D,FLinearColor(.15f,.25f,.28f,1.f));
+            const auto Detector=RoofJourney::DetectorFloor;Plot(Detector.X,Detector.Y,Detector.W,Detector.D,FLinearColor(.15f,.25f,.28f,1.f));
             if(!RoofJourney::Has(J,RoofJourney::Detector))Plot(RoofJourney::DetectorBox.X,RoofJourney::DetectorBox.Y,70,70,HudGreen);
             Plot(RoofJourney::Departure.X,RoofJourney::Departure.Y,70,70,HudMuted);
             for(auto R:Roof::Floors)Plot(R.X,R.Y,R.W,R.D,FLinearColor(.15f,.25f,.28f,1.f));
