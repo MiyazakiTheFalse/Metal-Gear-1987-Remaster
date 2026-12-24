@@ -27,7 +27,7 @@ void AMGRescuePrisoner::BeginPlay(){
     MGFoundry::DressRunner(Body);
     MGFoundry::Pose(Body,9.f,8.f);
 }
-float AMGRescuePrisoner::TakeDamage(float Amount,const FDamageEvent& Event,AController* Instigator,AActor* Causer){
+float AMGRescuePrisoner::TakeDamage(float Amount,const FDamageEvent& Event,AController* EventInstigator,AActor* Causer){
     auto* Player=Cast<AMGPlayerCharacter>(Causer);
     if(!Player||!FMath::IsFinite(Amount)||Amount<=0)return 0;
     auto* Mission=Cast<AMGGrayFoxMission>(UGameplayStatics::GetActorOfClass(this,AMGGrayFoxMission::StaticClass()));
