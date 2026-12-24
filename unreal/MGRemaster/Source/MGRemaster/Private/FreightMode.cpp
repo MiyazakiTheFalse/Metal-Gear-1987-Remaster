@@ -28,7 +28,7 @@ AFreightRunner::AFreightRunner()
     bUseControllerRotationYaw=false;
     auto* Move=GetCharacterMovement();
     Move->GetNavAgentPropertiesRef().bCanCrouch=true;
-    Move->CrouchedHalfHeight=70.f;
+    Move->SetCrouchedHalfHeight(70.f);
     Move->MaxWalkSpeedCrouched=112.f;
     Move->bOrientRotationToMovement=true;
     Move->RotationRate=FRotator(0,630,0);
@@ -68,7 +68,7 @@ void AFreightRunner::Tick(float Dt)
 {
     Super::Tick(Dt);
     auto* PC=Cast<APlayerController>(GetController());
-    if(!PC||!PC->IsLocalPlayer())return;
+    if(!PC||!PC->IsLocalController())return;
     const auto* Mode=GetWorld()->GetAuthGameMode<AFreightMode>();
     if(Mode && Mode->Shot.Active)return;
     auto Stick=[PC](FKey K){
@@ -184,7 +184,7 @@ void AFreightMode::StartPlay()
         Part({-118,0,84},{3,72,39});
         if(auto* Sheet=Part({-120.4,0,84},{1.8,65,34.5})){
             if(auto* Tint=Sheet->CreateDynamicMaterialInstance(0))
-                Tint->SetVectorParameterValue(TEXT("Color"),FLinearColor(.82,.76,.52));
+                Tint->SetVectorParameterValue(TEXT("Color"),FLinearColor(.82f,.76f,.52f));
         }
         for(int Side:{-1,1})for(int I=0;I<7;++I)
             Part({-118,47.*Side,68.+3.8*I},{2,13,1.8});
@@ -234,7 +234,7 @@ void AFreightMode::StartPlay()
             if(auto* Runner=GetWorld()->SpawnActor<AFreightRunner>(StartAt,FRotator::ZeroRotator))
                 PC->Possess(Runner);
         }
-        if(auto* Pawn=PC->GetPawn())Pawn->SetActorLocation(StartAt);
+        if(APawn* Pawn=PC->GetPawn())Pawn->SetActorLocation(StartAt);
         // Frame the printer, rails and phone together at the lift landing.
         PC->SetControlRotation(FRotator(-8,HasSorting?-6.:0.,0));
         PC->SetInputMode(FInputModeGameOnly());
@@ -412,7 +412,7 @@ void AFreightHUD::DrawAttention(const Freight::Watchman& G,FVector Position,floa
 
 void AFreightHUD::DrawSorting(const AFreightMode& Mode,float Scale)
 {
-    const auto* Pawn=PlayerOwner->GetPawn();
+    const APawn* Pawn=PlayerOwner->GetPawn();
     if(!Pawn)return;
     const FVector At=Pawn->GetActorLocation();
     const auto& Pass=Mode.Sort;
@@ -653,7 +653,7 @@ void AFreightHUD::DrawHUD()
             const auto P=Freight::Panel(I);
             if(!Link.Used(I))Dot(P.X,P.Y,5,I==Mode->PanelIndex?Amber:FLinearColor::White);
         }
-        if(auto* Pawn=PlayerOwner->GetPawn()){
+        if(APawn* Pawn=PlayerOwner->GetPawn()){
             const FVector Pos=Pawn->GetActorLocation();
             Dot(Pos.X-Freight::HallX,Pos.Y-Freight::HallY,7,FLinearColor(.1f,1,.8f));
         }
@@ -687,7 +687,7 @@ void AFreightHUD::DrawHUD()
         Pin(1350,R.Cab,10,Answering?FLinearColor(.12f,.82f,1):Amber);
         if(Answering)DrawText(TEXT("ANSWERING"),FLinearColor::White,Left+30*Scale,Top+124*Scale,nullptr,Scale);
     }
-    if(auto* Pawn=PlayerOwner->GetPawn()){
+    if(APawn* Pawn=PlayerOwner->GetPawn()){
         const FVector Pos=Pawn->GetActorLocation();
         Pin(Pos.X,Pos.Y,7,FLinearColor(.1f,1,.8f));
     }
@@ -756,7 +756,7 @@ void AFreightMode::TickInspector(float Dt,APlayerController* PC)
     }
     if(BellLight)BellLight->SetIntensity(float(9500*Sort.BellTime/2.4));
     if(!InspectorBody)return;
-    const auto* Pawn=PC->GetPawn();
+    const APawn* Pawn=PC->GetPawn();
     const auto* Worker=Cast<AFreightRunner>(Pawn);
     const auto& G=Sort.Inspector;
     const auto StateBefore=G.State;
@@ -926,7 +926,7 @@ void AFreightMode::TickLink(float Dt,APlayerController* PC)
 void AFreightMode::TickWatch(float Dt,APlayerController* PC)
 {
     using namespace Freight;
-    const auto* Runner=PC->GetPawn();
+    const APawn* Runner=PC->GetPawn();
     const FVector At=Runner->GetActorLocation();
     const auto* Worker=Cast<AFreightRunner>(Runner);
     const double Eye=Worker&&Worker->CrouchedForHUD()?22.:53.;
