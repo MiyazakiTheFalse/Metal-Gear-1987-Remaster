@@ -32,14 +32,14 @@ AMGSecurityCamera::AMGSecurityCamera(){
 void AMGSecurityCamera::Configure(int32 I){
     PlacementIndex=FMath::Clamp(I,0,int32(UE_ARRAY_COUNT(Surveillance::Cameras))-1);
     auto Tint=[](UStaticMeshComponent* M,FLinearColor C){if(auto* Mat=M->CreateDynamicMaterialInstance(0))Mat->SetVectorParameterValue(TEXT("Color"),C);};
-    Tint(Mount,FLinearColor(.08,.10,.11));Tint(Head,FLinearColor(.23,.27,.28));Tint(Lens,FLinearColor(.025,.06,.07));
+    Tint(Mount,FLinearColor(.08f,.10f,.11f));Tint(Head,FLinearColor(.23f,.27f,.28f));Tint(Lens,FLinearColor(.025f,.06f,.07f));
 }
 FVector AMGSecurityCamera::Direction()const{return Head->GetForwardVector();}
 bool AMGSecurityCamera::Jam(){const bool Changed=State.Jam(Surveillance::JamTime);if(Changed)bWatching=false;return Changed;}
-float AMGSecurityCamera::TakeDamage(float Amount,const FDamageEvent& Event,AController* Instigator,AActor* Causer){
+float AMGSecurityCamera::TakeDamage(float Amount,const FDamageEvent& Event,AController* EventInstigator,AActor* Causer){
     if(Amount<=0||!Cast<AMGPlayerCharacter>(Causer))return 0;
     if(State.Jam(Surveillance::PulseTime))Cast<AMGPlayerCharacter>(Causer)->NotifyFeedback(TEXT("CAMERA DISRUPTED / TEMPORARY"),TEXT("camera_jam"));
-    return Super::TakeDamage(Amount,Event,Instigator,Causer);
+    return Super::TakeDamage(Amount,Event,EventInstigator,Causer);
 }
 void AMGSecurityCamera::Tick(float Dt){
     Super::Tick(Dt);
@@ -59,7 +59,7 @@ void AMGSecurityCamera::Tick(float Dt){
     bWatching=!IsDisabled()&&Surveillance::InView(Dot,Delta.Size2D(),Clear)&&
         !Player->IsBoxCameraConcealed(Before==0,Tracking,Delta.Size2D());
     const bool Raised=State.Step(Dt,bWatching,Tracking);
-    Lamp->SetLightColor(IsDisabled()?FLinearColor(.12,.38,1):Threat()>=2?FLinearColor(1,.045,.025):Threat()==1?FLinearColor(1,.55,.03):FLinearColor(.12,1,.35));
+    Lamp->SetLightColor(IsDisabled()?FLinearColor(.12f,.38f,1):Threat()>=2?FLinearColor(1,.045f,.025f):Threat()==1?FLinearColor(1,.55f,.03f):FLinearColor(.12f,1,.35f));
     if(Raised||(!Before&&Threat()==1)){
         const TCHAR* Cue=Raised?TEXT("/Game/Feedback/camera_alarm.camera_alarm"):TEXT("/Game/Feedback/camera_warn.camera_warn");
         if(auto* Sound=LoadObject<USoundBase>(nullptr,Cue))UGameplayStatics::PlaySoundAtLocation(this,Sound,Origin,.85f);
