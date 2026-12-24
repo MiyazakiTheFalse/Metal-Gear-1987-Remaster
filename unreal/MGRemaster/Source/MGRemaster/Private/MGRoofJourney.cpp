@@ -18,7 +18,7 @@
 namespace {enum Action {DetectorAction,DepartureAction,ReturnAction,CardAction};}
 void AMGGrayFoxMission::CreateRoofJourney(){
     using namespace RoofJourney;
-    auto Floor=[this](Rect R){SpawnBlock(TEXT("Annex3Floor"),FVector(R.X,R.Y,-150),FVector(R.W*.01,R.D*.01,1),true);};
+    auto Floor=[this](RoofJourney::Rect R){SpawnBlock(TEXT("Annex3Floor"),FVector(R.X,R.Y,-150),FVector(R.W*.01,R.D*.01,1),true);};
     auto Wall=[this](int X,int Y,int W,int D){SpawnBlock(TEXT("Annex3Structure"),FVector(X,Y,90),FVector(W*.01,D*.01,3.8),true);};
     auto Sign=[this](const FVector& At,float Yaw,const TCHAR* Label){
         auto* T=NewObject<UTextRenderComponent>(this);T->SetWorldLocation(At);T->SetWorldRotation(FRotator(0,Yaw,0));
@@ -60,7 +60,7 @@ void AMGGrayFoxMission::CreateRoofJourney(){
     Sign(FVector(CardBox.X,CardBox.Y+40,125),-90,TEXT("SECURITY ISSUE"));
     for(const FVector At:{FVector(18400,1400,250),FVector(23700,0,300),FVector(24700,0,250),FVector(25400,0,250)}){
         auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(At);L->SetIntensity(5100);L->SetAttenuationRadius(900);
-        L->SetCastShadows(false);L->SetLightColor(FLinearColor(.82,.88,.76));AddInstanceComponent(L);L->RegisterComponent();
+        L->SetCastShadows(false);L->SetLightColor(FLinearColor(.82f,.88f,.76f));AddInstanceComponent(L);L->RegisterComponent();
     }
 }
 void AMGGrayFoxMission::RefreshRoofJourney(){
