@@ -175,7 +175,7 @@ AMGGrayFoxMission::EBellUse AMGGrayFoxMission::FocusedBellHouse(const AMGPlayerC
     if(ServiceCar.Moving&&(In||Near))return EBellUse::Busy;
     const double Feet=P.Z-Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
     if(!LevelFeet(Feet,Top))return EBellUse::None;
-    if(Request==Action::Ride && Player->GetMovementBase()==CarBase->GetStaticMeshComponent())
+    if(Request==Action::Ride && Player->GetMovementBaseObject()==CarBase->GetStaticMeshComponent())
         return EBellUse::Ride;
     if(Request==Action::Call&&CanReach(Player,Top?CarTopDoor:CarBottomDoor,330.f))return EBellUse::Call;
     if((In||Near)&&ServiceCar.Open(Top))return EBellUse::Board;
