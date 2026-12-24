@@ -27,7 +27,7 @@ void AMGGrayFoxMission::CreateKennel(){
     for(int Y:{240,980}){
         auto* L=NewObject<UPointLightComponent>(this);
         L->SetWorldLocation(FVector(10800,Y,240));L->SetIntensity(5200);
-        L->SetAttenuationRadius(850);L->SetCastShadows(false);L->SetLightColor(FLinearColor(.85,.78,.63));
+        L->SetAttenuationRadius(850);L->SetCastShadows(false);L->SetLightColor(FLinearColor(.85f,.78f,.63f));
         AddInstanceComponent(L);L->RegisterComponent();
     }
 }
