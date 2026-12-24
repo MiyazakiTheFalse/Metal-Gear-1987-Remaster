@@ -332,9 +332,9 @@ void AMGGuardActor::Tick(float DeltaSeconds)
     const FVector Forward = GetActorForwardVector();
 
     MgGuardFrame Frame = {};
-    Frame.guard_pos = {GetActorLocation().X / 100.f, GetActorLocation().Y / 100.f};
-    Frame.guard_forward = {Forward.X, Forward.Y};
-    Frame.player_pos = {Player->GetActorLocation().X / 100.f, Player->GetActorLocation().Y / 100.f};
+    Frame.guard_pos = {static_cast<float>(GetActorLocation().X / 100.0), static_cast<float>(GetActorLocation().Y / 100.0)};
+    Frame.guard_forward = {static_cast<float>(Forward.X), static_cast<float>(Forward.Y)};
+    Frame.player_pos = {static_cast<float>(Player->GetActorLocation().X / 100.0), static_cast<float>(Player->GetActorLocation().Y / 100.0)};
     Frame.vision_range_m = 12.f;
     Frame.vision_half_angle_deg = 55.f;
     // A separate trace ignores the sound source; ordinary footsteps cannot
