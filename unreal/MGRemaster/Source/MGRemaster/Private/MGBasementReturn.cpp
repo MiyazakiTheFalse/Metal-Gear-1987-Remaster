@@ -38,7 +38,7 @@ void AMGGrayFoxMission::CreateBasementReturn(){
         auto* L=NewObject<UPointLightComponent>(this);
         L->SetWorldLocation(FVector(X,-1240,240));L->SetIntensity(3400);
         L->SetAttenuationRadius(580);L->SetCastShadows(false);
-        L->SetLightColor(FLinearColor(.8,.76,.57));AddInstanceComponent(L);L->RegisterComponent();
+        L->SetLightColor(FLinearColor(.8f,.76f,.57f));AddInstanceComponent(L);L->RegisterComponent();
     }
 }
 void AMGGrayFoxMission::RefreshBasementReturn(){
