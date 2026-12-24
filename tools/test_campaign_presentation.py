@@ -49,7 +49,7 @@ class CampaignPresentation(unittest.TestCase):
         with (ROOT / "data/codec_expansion.csv").open(encoding="utf-8", newline="") as f:
             rows = list(csv.DictReader(f))
         self.assertEqual(len(rows), len(expected))
-        self.assertEqual({row["ID"]: (row["Speaker"], row["Channel"], row["Dialogue"])
+        self.assertEqual({row["ID"]: (row["Speaker"], row["Channel"], row["Dialogue"].replace("\r\n", "\n"))
                           for row in rows}, expected)
         self.assertTrue(all(ROOT / row["Source"] == path for row in rows))
 
