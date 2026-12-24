@@ -1125,7 +1125,7 @@ FString AMGGrayFoxMission::GetTransceiverDialogue(int32 Channel) const
     const auto Context=CodecExpansion::Select(E);
     if(Context!=CodecExpansion::Context::None){
         const auto& Record=CodecExpansion::Read(Context);
-        return FString(UTF8_TO_TCHAR(Channel==0?Record.Resistance:Record.Command));
+        return FString(UTF8_TO_TCHAR((Channel==0?Record.Resistance:Record.Command)));
     }
     if(!bOpeningActive&&CurrentLocation.X>11420){
         if(UpperWing::Has(UpperProgress,UpperWing::KidDefeated)){
