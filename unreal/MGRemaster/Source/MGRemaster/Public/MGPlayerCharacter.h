@@ -54,12 +54,13 @@ public:
     bool IsCornerPeeking() const { return CoverPeekAlpha > 0.35f; }
     UFUNCTION(BlueprintPure, Category="Stealth|Wall")
     float GetCoverPeekAlpha() const { return CoverPeekAlpha; }
-    UFUNCTION(BlueprintPure, Category="Stealth|Wall")
+    // Native-only command: portable interaction enum is not reflected by UHT.
     void PlayInteractionPerformance(SnakePerformance::Interaction Action) {
         InteractionAction=Action;
         InteractionDuration=Action==SnakePerformance::Interaction::Breach?.48f:.85f;
         InteractionRemaining=InteractionDuration;
     }
+    UFUNCTION(BlueprintPure, Category="Stealth|Wall")
     bool IsWallKnocking() const { return WallKnockVisualTimer > 0.f; }
     UFUNCTION(BlueprintPure, Category="Stealth|Wall")
     float GetCoverShuffleDirection() const { return CoverShuffleDirection; }
