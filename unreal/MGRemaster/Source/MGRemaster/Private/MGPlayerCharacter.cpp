@@ -41,7 +41,7 @@ AMGPlayerCharacter::AMGPlayerCharacter()
     Equipment = CreateDefaultSubobject<UMGEquipmentComponent>(TEXT("Equipment"));
     // Reference height: 178 cm (official MG2 profile; provisional for 1995).
     GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
-    GetCharacterMovement()->CrouchedHalfHeight = 55.f;
+    GetCharacterMovement()->SetCrouchedHalfHeight(55.f);
     GetCharacterMovement()->MaxWalkSpeed = 350.f;
     GetCharacterMovement()->MaxAcceleration = 1800.f;
     GetCharacterMovement()->BrakingDecelerationWalking = 2200.f;
@@ -1233,9 +1233,9 @@ void AMGPlayerCharacter::MeleeAttack()
     }
 }
 float AMGPlayerCharacter::TakeDamage(float Amount, const FDamageEvent& Event,
-                                     AController* Instigator, AActor* Causer)
+                                     AController* EventInstigator, AActor* Causer)
 {
-    const float Accepted = Super::TakeDamage(Amount, Event, Instigator, Causer);
+    const float Accepted = Super::TakeDamage(Amount, Event, EventInstigator, Causer);
     if (Amount <= 0.f || Health <= 0.f) return Accepted;
     if(bBinocularActive)ExitBinoculars();
     Uniforms.Cancel();
