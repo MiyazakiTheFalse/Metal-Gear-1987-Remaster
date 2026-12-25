@@ -108,6 +108,48 @@ def validate_glb(source: Path) -> dict:
     return document
 
 
+def organize_clips(role, mesh):
+    destination, desired_name = ROLES[role]
+    skeleton = mesh.get_editor_property("skeleton")
+    if skeleton is None:
+        raise RuntimeError(f"{role}: mesh has no skeleton")
+    library = unreal.EditorAssetLibrary
+    # Interchange places animation packages alongside skeletal meshes and
+    # concatenates the mesh name and clip name without an underscore.
+    paths = library.list_assets(f"{destination}/{role}", recursive=True,
+                                include_folder=False)
+    organized = {}
+    for clip in sorted(required_clips(role)):
+        target = f"{destination}/Animations/AS_{ROLE_PREFIXES[role]}_{clip}"
+        if library.does_asset_exist(target):
+            anim = library.load_asset(target)
+            if not isinstance(anim, unreal.AnimSequence) or anim.get_editor_property("skeleton") != skeleton:
+                raise RuntimeError(f"{role}: incompatible existing asset {target}")
+        else:
+            names = {clip.casefold(), (desired_name + clip).casefold(),
+                     (desired_name + "_" + clip).casefold()}
+            candidates = []
+            for path in paths:
+                name = str(path).rsplit("/", 1)[-1].split(".")[0]
+                if name.casefold() not in names:
+                    continue
+                asset = library.load_asset(path)
+                if isinstance(asset, unreal.AnimSequence) and asset.get_editor_property("skeleton") == skeleton:
+                    candidates.append(path)
+            if len(candidates) != 1:
+                raise RuntimeError(f"{role}: {clip}: expected one compatible animation, found {candidates}")
+            # Copy rather than move: preserve existing references and artist work.
+            if not library.duplicate_asset(candidates[0], target):
+                raise RuntimeError(f"{role}: could not recover {candidates[0]} to {target}")
+            anim = library.load_asset(target)
+            if not isinstance(anim, unreal.AnimSequence) or anim.get_editor_property("skeleton") != skeleton:
+                raise RuntimeError(f"{role}: recovered animation failed validation: {target}")
+            if not library.save_asset(target, only_if_is_dirty=False):
+                raise RuntimeError(f"{role}: could not save {target}")
+        organized[clip] = target
+    return organized
+
+
 def import_prototype(role: str):
     destination, desired_name = ROLES[role]
     source = SOURCES / f"{role}.glb"
@@ -131,32 +173,8 @@ def import_prototype(role: str):
             raise TypeError(f"Existing target is NOT skeletal: {target}")
         if current.get_editor_property("skeleton") is None:
             raise RuntimeError(f"{role}: existing native mesh has no Skeleton: {target}")
-        # Previously, ANY skeletal asset at target caused early success,
-        # including an interrupted import with zero animations. That made
-        # reruns silently 'succeed' yet shipped frozen, idle-only bosses.
-        expected_names = required_clips(role)
-        existing = {}
-        missing = []
-        for clip in sorted(expected_names):
-            asset_path = f"{destination}/Animations/AS_{ROLE_PREFIXES[role]}_{clip}"
-            anim = unreal.EditorAssetLibrary.load_asset(asset_path)
-            if not isinstance(anim, unreal.AnimSequence):
-                missing.append(asset_path)
-            else:
-                existing[clip] = asset_path
-        if missing:
-            raise RuntimeError(
-                f"{role}: existing skeletal import is incomplete. Missing "
-                f"{len(missing)} native AnimationSequences: {missing}. "
-                "Do NOT overwrite artist work. Resolve the incomplete "
-                "source import in Editor or restore a clean Content/Characters "
-                "copy and re-run the importer."
-            )
-        unreal.log(
-            f"{role}: verified existing skinned mesh and "
-            f"{len(existing)} native clips. No overwrite: {target}"
-        )
-        return {"mesh": target, "animations": existing, "source": "existing"}
+        existing = organize_clips(role, current)
+        return {"mesh": target, "animations": existing, "source": "recovered_existing"}
 
     task = unreal.AssetImportTask()
     task.set_editor_property("filename", str(source))
@@ -204,59 +222,8 @@ def import_prototype(role: str):
         "Retarget orientation, verify all AnimationSequences, AnimBP, PBR and "
         "720p appearance separately. NOT production art."
     )
-    # Convert imported clips to STABLE named assets so native C++ can play a
-    # genuinely breathing idle even when an artist AnimBlueprint is not built.
-    # Reject an importer which silently produces a static skeleton only.
-    sequences = [p for p in imported
-                 if isinstance(unreal.EditorAssetLibrary.load_asset(p),
-                               unreal.AnimSequence)]
-    if not sequences:
-        raise RuntimeError(
-            f"{role}: skinned mesh imported, but UE Interchange produced NO "
-            "AnimationSequence. Install/enable skeletal animation import; "
-            "an unanimated character is not acceptable for a playtest."
-        )
-    role_prefix = ROLE_PREFIXES[role]
-    expected_names = required_clips(role)
-    found = set()
-    organized = {}
-    for source_path in sequences:
-        name = str(source_path).split("/")[-1].split(".")[0]
-        matches = [clip for clip in expected_names
-                   if name.lower() == clip.lower()
-                   or name.lower().endswith("_" + clip.lower())]
-        if len(matches) != 1:
-            unreal.log_warning(
-                f"{role}: cannot uniquely identify imported animation "
-                f"{name} from {source_path}; retaining its original path"
-            )
-            continue
-        clip = matches[0]
-        target_anim = f"{destination}/Animations/AS_{role_prefix}_{clip}"
-        if source_path != target_anim:
-            if unreal.EditorAssetLibrary.does_asset_exist(target_anim):
-                raise RuntimeError(
-                    f"{role}: refusing to overwrite existing animation "
-                    f"{target_anim}"
-                )
-            if not unreal.EditorAssetLibrary.rename_asset(source_path, target_anim):
-                raise RuntimeError(
-                    f"{role}: could not move {source_path} to {target_anim}"
-                )
-        found.add(clip)
-        organized[clip] = target_anim
-    missing = expected_names - found
-    if missing:
-        raise RuntimeError(
-            f"{role}: missing real Unreal AnimationSequences: {sorted(missing)}. "
-            "Check Interchange import clip naming or use Editor import settings."
-        )
-    unreal.log(
-        f"{role}: imported 18-joint skinned mesh {target}; "
-        f"{len(found)} verified animation sequences: {organized}. "
-        "These are procedural source performances, not mocap/PBR final art."
-    )
-    return {"mesh": target, "animations": organized}
+    organized = organize_clips(role, mesh)
+    return {"mesh": target, "animations": organized, "source": "new_import"}
 
 
 def main():
