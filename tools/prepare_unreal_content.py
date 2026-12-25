@@ -54,6 +54,24 @@ for module in selection["modules"]:
             if row["module"] == module["id"]:
                 prepare_map(row["package"])
 
+# Recovered source art is optional for technical launch, never final art.
+if selection["complete"]:
+    run("unreal/MGRemaster/Content/Python/import_field_character_glbs.py")
+    texture_root = "/Game/ProductionArt/Textures"
+    for source in sorted((repo / "assets" / "production_art").glob("*.png")):
+        target = texture_root + "/" + source.stem
+        if assets.does_asset_exist(target):
+            continue
+        task = unreal.AssetImportTask()
+        task.set_editor_property("filename", str(source))
+        task.set_editor_property("destination_path", texture_root)
+        task.set_editor_property("automated", True)
+        task.set_editor_property("replace_existing", False)
+        task.set_editor_property("save", True)
+        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+        if not isinstance(assets.load_asset(target), unreal.Texture2D):
+            unreal.log_warning("Recovered texture import failed: " + target)
+
 validated = []
 for row in selection["required"]:
     package = row["package"]
