@@ -1,3 +1,5 @@
+#include "InputCoreTypes.h"
+#include "GameFramework/PlayerController.h"
 #include "MGPrototypeHUD.h"
 #include "Tideworks.h"
 #include "MaintenanceGallery.h"
@@ -667,9 +669,18 @@ void AMGPrototypeHUD::DrawHUD()
     if(Player->IsEvading()||Player->GetEvadeCooldown()>0.f)
         DrawText(Player->IsEvading()?TEXT("EVASION"):TEXT("RECOVERING FOOTING"),HudMuted,Width*.5f-65*UiScale,Height-66*UiScale,nullptr,.74f*UiScale,false);
 
+    if (const auto* PC = GetOwningPlayerController(); PC && PC->IsInputKeyDown(EKeys::F1))
+    {
+        const float W = FMath::Min(540.f * UiScale, Width - 2.f * Margin);
+        const float X = (Width-W)*.5f, Y = Height*.25f;
+        DrawRect(HudPanel,X,Y,W,190.f*UiScale);
+        DrawText(TEXT("FIELD CONTROLS / KEYBOARD"),HudGreen,X+12*UiScale,Y+10*UiScale,nullptr,.95f*UiScale,false);
+        const TCHAR* Rows[] = {TEXT("WASD  Move     Mouse  Look     Shift  Sprint"), TEXT("Ctrl  Crouch     Z  Prone     V  Cover"), TEXT("RMB  Aim     LMB  Fire     Q  Shoulder"), TEXT("E  Interact     F  Melee     Space  Evade"), TEXT("Tab  Items     G  Weapons     Y  Use item"), TEXT("C  Codec     J  Mission log     [ / ]  Select")};
+        for(int32 I=0;I<6;++I) DrawText(Rows[I],FLinearColor::White,X+12*UiScale,Y+(38+23*I)*UiScale,nullptr,.78f*UiScale,false);
+    }
     const FString CoverHelp = Player->IsInCover() ?
         TEXT("WALL: F / A KNOCK   AIM + SLIDE: CORNER PEEK   MOVE AWAY: RELEASE") :
-        TEXT("E / X: INTERACT   F / A: MELEE   SPACE / AIM+B: EVADE");
+        TEXT("E / X: INTERACT   F / A: MELEE   SPACE / AIM+B: EVADE   F1: CONTROLS");
     DrawText(CoverHelp,
              HudMuted, Margin, Height - 27.f * UiScale, nullptr, 0.69f * UiScale, false);
 }
