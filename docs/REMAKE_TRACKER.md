@@ -6,7 +6,7 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 
 | ID | Priority | Work | Status | Dependencies |
 |---|---|---|---|---|
-| BUILD | P0 | Compile current UE5.9 and fix actual errors | blocked | — |
+| BUILD | P0 | Compile current UE5.9 and fix actual errors | engine_verified | — |
 | SOURCE | P0 | Decode and compare supplied mobile edition | partial | — |
 | INV | P1 | Generalise inventory, stable item IDs, capacity and capture snapshot | partial | — |
 | RANK | P1 | Prisoner rescue, four class levels, capacity and harm consequence | partial | INV |
@@ -52,5 +52,8 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 | MENU | P2 | Main menu, New Game/Continue/practice, difficulty, save UI | partial | BUILD |
 | EGGS | P3 | Optional discoveries and series homages | planned | FLOORS |
 | QA | P0 | Full first-act playtest and regression | blocked | BUILD |
+| ART_INTEGRITY | P0 | Audit all native packages and rendering dependencies | partial | BUILD |
+| SNAKE_ART | P1 | Replace procedural Snake with realistic production rig and motion | planned | ART_INTEGRITY |
+| ART_BENCHMARK | P1 | Opening infiltration integrated production-quality benchmark | planned | SNAKE_ART |
 
 For subsequent passes update the JSON and regenerate this view with `python tools/validate_remake_backlog.py --write`. Run the validator without flags to verify the view. Source-only testing is not UE playtesting.
