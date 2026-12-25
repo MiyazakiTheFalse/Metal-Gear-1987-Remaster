@@ -63,8 +63,9 @@ void AMGGrayFoxMission::CreateExterior(){
     for(int X:{-11800,-11000,-10200,-9700}){
         auto* L=NewObject<UPointLightComponent>(this);
         L->SetWorldLocation(FVector(X,0,260));L->SetIntensityUnits(ELightUnits::Lumens);
-        L->SetIntensity(6500);L->SetAttenuationRadius(1100);L->SetCastShadows(false);
-        L->SetLightColor(FLinearColor(.62f,.78f,1.f));L->RegisterComponent();
+        L->SetIntensity(1800);L->SetAttenuationRadius(900);L->SetCastShadows(true);
+        L->SetSourceRadius(35.f);
+        L->SetLightColor(FLinearColor(.72f,.82f,1.f));L->RegisterComponent();
     }
     // Dry crossing watched by a single patrol; keep the insertion refuge distant.
     GetWorld()->SpawnActor<AMGGuardActor>(FVector(-10150,270,-11),FRotator(0,180,0));
