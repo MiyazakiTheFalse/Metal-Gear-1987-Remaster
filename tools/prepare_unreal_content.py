@@ -72,6 +72,48 @@ for row in selection["required"]:
     if not file.is_file() or file.stat().st_size == 0:
         raise RuntimeError("Missing native package on disk: " + str(file))
     validated.append({"package": package, "module": row["module"], "bytes": file.stat().st_size})
+# Inventory every project package, not just the launch manifest. This is a
+# structural audit, never a claim of production or shader readiness.
+registry = unreal.AssetRegistryHelpers.get_asset_registry()
+registry.search_all_assets(True)
+registered = {}
+for item in registry.get_assets_by_path("/Game", recursive=True):
+    registered.setdefault(str(item.package_name), []).append(item)
+audit = []
+for file in sorted((project / "Content").rglob("*")):
+    if file.suffix.lower() not in (".uasset", ".umap"):
+        continue
+    package = "/Game/" + file.relative_to(project / "Content").with_suffix("").as_posix()
+    issues = []
+    if file.stat().st_size == 0:
+        issues.append("empty package")
+    entries = registered.get(package, [])
+    if not entries:
+        issues.append("not registered; inspect package or external actor ownership")
+    for item in entries:
+        asset = item.get_asset()
+        if not asset:
+            issues.append("asset load failed")
+        elif isinstance(asset, unreal.StaticMesh):
+            try:
+                if asset.get_num_triangles(0) <= 0:
+                    issues.append("zero LOD0 triangles")
+                if not asset.get_editor_property("static_materials"):
+                    issues.append("no material slots")
+            except Exception as exc:
+                issues.append("mesh inspection unavailable: " + str(exc))
+    audit.append({"package": package, "bytes": file.stat().st_size,
+                  "issues": issues, "production_status": "unreviewed"})
+report = project / "Saved" / "ProductionAssetAudit.json"
+report.parent.mkdir(parents=True, exist_ok=True)
+report.write_text(json.dumps({"assets": audit, "rendering_verified": False,
+                              "production_approved": False}, indent=2), encoding="utf-8")
+unreal.log("Production audit: {} packages; {} flagged; see {}".format(
+    len(audit), sum(bool(row["issues"]) for row in audit), report))
+if any("empty package" in row["issues"] or "asset load failed" in row["issues"]
+       or "zero LOD0 triangles" in row["issues"] for row in audit):
+    raise RuntimeError("Native asset integrity audit failed; see " + str(report))
+
 stamp.parent.mkdir(parents=True, exist_ok=True)
 temp = stamp.with_suffix(".tmp")
 temp.write_text(json.dumps({"validated": validated, "complete": selection["complete"],
