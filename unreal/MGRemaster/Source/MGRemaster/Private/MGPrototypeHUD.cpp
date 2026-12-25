@@ -517,7 +517,7 @@ void AMGPrototypeHUD::DrawHUD()
         const float BoxWidth = 230.f * UiScale;
         const float BoxY = Height - 215.f * UiScale;
         DrawRect(HudPanel, Margin, BoxY, BoxWidth, 52.f * UiScale);
-        DrawText(TEXT("LB / ITEMS"), HudMuted, Margin + 8.f * UiScale,
+        DrawText(TEXT("TAB / LB   ITEMS"), HudMuted, Margin + 8.f * UiScale,
                  BoxY + 5.f * UiScale, nullptr, 0.70f * UiScale, false);
         if(!Equip->IsItemWindowOpen() && !Equip->IsWeaponWindowOpen())
             DrawText(Player->GetWornUniform()==2?TEXT("UNIFORM / ENEMY"):Player->GetWornUniform()==1?TEXT("UNIFORM / MAINT. COVERALLS"):TEXT("UNIFORM / FIELD FATIGUES"),
@@ -528,7 +528,7 @@ void AMGPrototypeHUD::DrawHUD()
 
         const float WeaponX = Width - Margin - BoxWidth;
         DrawRect(HudPanel, WeaponX, BoxY, BoxWidth, 52.f * UiScale);
-        DrawText(TEXT("RB / WEAPONS"), HudMuted, WeaponX + 8.f * UiScale,
+        DrawText(TEXT("G / RB   WEAPONS"), HudMuted, WeaponX + 8.f * UiScale,
                  BoxY + 5.f * UiScale, nullptr, 0.70f * UiScale, false);
         DrawText(SlotLabel(Equip->GetWeapons(), Equip->GetEquippedWeaponIndex()), HudGreen,
                  WeaponX + 8.f * UiScale, BoxY + 27.f * UiScale,
@@ -553,8 +553,8 @@ void AMGPrototypeHUD::DrawHUD()
             const int32 First=FMath::Clamp(SelectedRow-RowCount/2,0,FMath::Max(0,VisibleSlots.Num()-RowCount));
             const float Y=FMath::Max(Top,BoxY-(60.f+31.f*RowCount)*UiScale);
             DrawRect(HudPanel, X, Y, BoxWidth, (47.f + 31.f * RowCount) * UiScale);
-            DrawText(bWeapon ? TEXT("HOLD RB / SELECT WEAPON")
-                             : TEXT("HOLD LB / SELECT ITEM"), HudGreen,
+            DrawText(bWeapon ? TEXT("HOLD G / RB   SELECT WEAPON")
+                             : TEXT("HOLD TAB / LB   SELECT ITEM"), HudGreen,
                      X + 8.f * UiScale, Y + 8.f * UiScale,
                      nullptr, 0.72f * UiScale, false);
             for (int32 Row = 0; Row < RowCount; ++Row)
