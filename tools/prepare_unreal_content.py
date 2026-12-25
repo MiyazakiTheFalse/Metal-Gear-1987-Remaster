@@ -72,6 +72,43 @@ if selection["complete"]:
         if not isinstance(assets.load_asset(target), unreal.Texture2D):
             unreal.log_warning("Recovered texture import failed: " + target)
 
+    # Dedicated runtime surface shader: do not rely on engine cube material
+    # exposing a Color parameter (the default checkerboard does not).
+    editor = unreal.MaterialEditingLibrary
+    material_root = "/Game/ProductionArt/Materials"
+    for name, texture in [("M_Concrete", "concrete_albedo_v1"),
+                          ("M_Steel", "steel_albedo_v1"),
+                          ("M_Ripstop", "ripstop_v1"),
+                          ("M_Solid", None)]:
+        package = material_root + "/" + name
+        if assets.does_asset_exist(package):
+            continue
+        material = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+            name, material_root, unreal.Material, unreal.MaterialFactoryNew())
+        if not material:
+            raise RuntimeError("Cannot create " + package)
+        tint = editor.create_material_expression(material, unreal.MaterialExpressionVectorParameter, -600, 0)
+        tint.set_editor_property("parameter_name", "Color")
+        tint.set_editor_property("default_value", unreal.LinearColor(1, 1, 1, 1))
+        color = tint
+        if texture:
+            image = assets.load_asset(texture_root + "/" + texture)
+            if not isinstance(image, unreal.Texture2D):
+                raise RuntimeError("Missing surface texture: " + texture)
+            sample = editor.create_material_expression(material, unreal.MaterialExpressionTextureSample, -600, 180)
+            sample.set_editor_property("texture", image)
+            color = editor.create_material_expression(material, unreal.MaterialExpressionMultiply, -250, 0)
+            if not editor.connect_material_expressions(tint, "", color, "A") or not editor.connect_material_expressions(sample, "RGB", color, "B"):
+                raise RuntimeError("Cannot wire " + package)
+        if not editor.connect_material_property(color, "", unreal.MaterialProperty.MP_BASE_COLOR):
+            raise RuntimeError("Cannot connect base colour: " + package)
+        rough = editor.create_material_expression(material, unreal.MaterialExpressionConstant, -250, 220)
+        rough.set_editor_property("r", 0.75)
+        editor.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+        editor.recompile_material(material)
+        if not assets.save_loaded_asset(material, only_if_is_dirty=False):
+            raise RuntimeError("Cannot save " + package)
+
 validated = []
 for row in selection["required"]:
     package = row["package"]
