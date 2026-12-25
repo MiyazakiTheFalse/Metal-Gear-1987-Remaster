@@ -91,7 +91,7 @@ def validate_glb(source: Path) -> dict:
     version, declared, chunk_length = struct.unpack_from("<III", raw, 4)
     if version != 2 or declared != len(raw) or raw[16:20] != b"JSON":
         raise ValueError(f"Malformed GLB header: {source}")
-    document = json.loads(raw[20:20 + chunk_length])
+    document = json.loads(raw[20:20 + chunk_length].rstrip(b"\x00"))
     if len(document.get("skins", [])) != 1:
         raise ValueError(f"Expected one skinned body: {source}")
     skin = document["skins"][0]
@@ -114,6 +114,16 @@ def import_prototype(role: str):
     if not source.exists():
         raise FileNotFoundError(source)
     meta = validate_glb(source)
+    # Normalise legacy exporter JSON padding in a generated copy, never the source.
+    raw = source.read_bytes()
+    length = struct.unpack_from("<I", raw, 12)[0]
+    chunk = raw[20:20 + length]
+    if chunk.endswith(b"\x00"):
+        clean = chunk.rstrip(b"\x00").ljust(length, b" ")
+        repaired = PROJECT / "Saved" / "RecoveredGLB" / source.name
+        repaired.parent.mkdir(parents=True, exist_ok=True)
+        repaired.write_bytes(raw[:20] + clean + raw[20 + length:])
+        source = repaired
     target = f"{destination}/{desired_name}"
     if unreal.EditorAssetLibrary.does_asset_exist(target):
         current = unreal.EditorAssetLibrary.load_asset(target)
