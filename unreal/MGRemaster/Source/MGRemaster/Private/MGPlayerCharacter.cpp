@@ -28,6 +28,9 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/DamageType.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/SkeletalMesh.h"
+#include "Animation/AnimSequence.h"
+#include "Animation/AnimSingleNodeInstance.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/GameUserSettings.h"
@@ -100,6 +103,19 @@ void AMGPlayerCharacter::BeginPlay()
     Super::BeginPlay();
     if(auto* Shape=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Greybox/cardboard_085.cardboard_085"))){
         CardboardMesh->SetStaticMesh(Shape);CardboardMesh->SetRelativeScale3D(FVector::OneVector);
+    }
+    // Recovered rig is a provisional visual, never a gameplay collision authority.
+    if (!GetMesh()->GetSkeletalMeshAsset())
+    {
+        auto* Rig = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/Characters/Snake/SK_Snake_1995_Infiltration.SK_Snake_1995_Infiltration"));
+        auto* Idle = LoadObject<UAnimSequence>(nullptr, TEXT("/Game/Characters/Snake/Animations/AS_Snake_Idle.AS_Snake_Idle"));
+        if (Rig && Idle && Rig->GetSkeleton() == Idle->GetSkeleton())
+        {
+            GetMesh()->SetSkeletalMeshAsset(Rig);
+            GetMesh()->SetRelativeLocation(FVector(0,0,-89));
+            GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            GetMesh()->PlayAnimation(Idle,true);
+        }
     }
     bVisualSeized = !Equipment || Equipment->IsConfiscated();
     bHasFoundrySuit = MGFoundry::DressSuit(PrototypeBody, false, bVisualSeized);
@@ -226,6 +242,28 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
     if (GetMesh())
     {
         const bool bHasRig = GetMesh()->GetSkeletalMeshAsset() != nullptr;
+        if (bHasRig && GetMesh()->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+        {
+            const double Speed = GetVelocity().Size2D();
+            const TCHAR* Clip = Health <= 0.f ? TEXT("Down") :
+                HurtVisualTimer > 0.f ? TEXT("Hit") :
+                MeleeVisualTimer > 0.f ? TEXT("Melee") :
+                bAiming ? (bIsProne ? TEXT("ProneAim") : bIsCrouched ? TEXT("CrouchAim") : TEXT("Aim")) :
+                bInCover ? TEXT("Cover") : bIsProne ? TEXT("Prone") :
+                bIsCrouched ? TEXT("Crouch") : Speed > 350.0 ? TEXT("Run") :
+                Speed > 20.0 ? TEXT("Walk") : TEXT("Idle");
+            const FString Name = FString::Printf(TEXT("AS_Snake_%s"), Clip);
+            const FString Path = FString::Printf(TEXT("/Game/Characters/Snake/Animations/%s.%s"), *Name, *Name);
+            if (auto* Sequence = LoadObject<UAnimSequence>(nullptr, *Path))
+            {
+                if (Sequence->GetSkeleton() == GetMesh()->GetSkeletalMeshAsset()->GetSkeleton())
+                {
+                    auto* Instance = GetMesh()->GetSingleNodeInstance();
+                    if (!Instance || Instance->GetCurrentAsset() != Sequence)
+                        GetMesh()->PlayAnimation(Sequence, true);
+                }
+            }
+        }
         const bool bSeized = !Equipment || Equipment->IsConfiscated();
         if (!bHasRig && (bSeized != bVisualSeized || VisualUniform != GetWornUniform()))
         {
