@@ -149,6 +149,34 @@ def organize_clips(role, mesh):
     return organized
 
 
+def describe_materials(meta, mesh):
+    """Record source colour channels and native assignments without editing art."""
+    primitives = [p for m in meta.get("meshes", []) for p in m.get("primitives", [])]
+    report = {
+        "source_primitives": len(primitives),
+        "source_vertex_colour_primitives": sum("COLOR_0" in p.get("attributes", {}) for p in primitives),
+        "source_materials": len(meta.get("materials", [])),
+        "source_images": len(meta.get("images", [])),
+        "source_textures": len(meta.get("textures", [])),
+        "native_material_slots": [],
+        "rendering_verified": False,
+    }
+    try:
+        for material in mesh.get_editor_property("materials"):
+            interface = material.get_editor_property("material_interface")
+            report["native_material_slots"].append({
+                "slot": str(material.get_editor_property("material_slot_name")),
+                "material": interface.get_path_name() if interface else None,
+            })
+    except Exception as exc:
+        report["native_material_inspection_error"] = str(exc)
+    try:
+        report["native_has_vertex_colours"] = bool(mesh.get_editor_property("has_vertex_colors"))
+    except Exception as exc:
+        report["native_vertex_colour_inspection_error"] = str(exc)
+    return report
+
+
 def import_prototype(role: str):
     destination, desired_name = ROLES[role]
     source = SOURCES / f"{role}.glb"
@@ -172,7 +200,8 @@ def import_prototype(role: str):
         if current.get_editor_property("skeleton") is None:
             raise RuntimeError(f"{role}: existing native mesh has no Skeleton: {target}")
         existing = organize_clips(role, current)
-        return {"mesh": target, "animations": existing, "source": "recovered_existing", "source_integrity": integrity}
+        return {"mesh": target, "animations": existing, "source": "recovered_existing", "source_integrity": integrity,
+                "material_report": describe_materials(meta, current)}
 
     task = unreal.AssetImportTask()
     task.set_editor_property("filename", str(source))
@@ -221,7 +250,8 @@ def import_prototype(role: str):
         "720p appearance separately. NOT production art."
     )
     organized = organize_clips(role, mesh)
-    return {"mesh": target, "animations": organized, "source": "new_import", "source_integrity": integrity}
+    return {"mesh": target, "animations": organized, "source": "new_import", "source_integrity": integrity,
+            "material_report": describe_materials(meta, mesh)}
 
 
 def main():

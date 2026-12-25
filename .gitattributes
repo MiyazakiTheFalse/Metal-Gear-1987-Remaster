@@ -1,0 +1,4 @@
+# GLB and Unreal packages are binary; never apply line-ending conversion.
+*.glb binary
+*.uasset binary
+*.umap binary

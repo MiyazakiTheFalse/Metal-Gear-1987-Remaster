@@ -33,14 +33,19 @@ def _encoding_diagnosis(raw):
     count = encoded.count(b"undefined")
     if not count or b"/" in encoded:
         return {}
+    nan_count = encoded.count(b"NaN")
+    signature = "undefined_slash_nan_double_slash" if nan_count else "undefined_slash"
     candidate = encoded.replace(b"undefined", b"/")
+    if nan_count:
+        candidate = candidate.replace(b"NaN", b"//")
+        candidate += b"=" * (-len(candidate) % 4)
     try:
         decoded = base64.b64decode(candidate, validate=True)
     except ValueError:
-        return {"suspected_encoding": "undefined_slash", "substitutions": count,
-                "candidate_decode_valid": False}
-    result = {"suspected_encoding": "undefined_slash", "substitutions": count,
-              "candidate_decode_valid": True, "candidate_bytes": len(decoded)}
+        return {"suspected_encoding": signature, "substitutions": count,
+                "nan_tokens": nan_count, "candidate_decode_valid": False}
+    result = {"suspected_encoding": signature, "substitutions": count,
+              "nan_tokens": nan_count, "candidate_decode_valid": True, "candidate_bytes": len(decoded)}
     if len(decoded) >= 12 and decoded[:4] == b"glTF":
         version, declared = struct.unpack_from("<II", decoded, 4)
         result.update(candidate_version=version, candidate_declared_bytes=declared,

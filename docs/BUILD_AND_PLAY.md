@@ -42,9 +42,26 @@ The Editor importer uses the same checks and records the result in
 padding correction is written to `Saved/RecoveredGLB`; BIN bytes and source
 files remain unchanged. An encoding reversal that restores a header but
 leaves unexplained extra bytes is diagnostic only, not a valid repair.
-Replace such input with the intact original export before retrying import.
-Neither a structural pass nor a native package inventory verifies animation,
-material/shader appearance or runtime selection.
+For the ten historical malformed sources, the second defect was confirmed:
+literal `undefined` represented `/` and literal `NaN` represented `//` in
+the stored base64. Both reversals restore the declared GLB size. The recovery
+tool independently checks the original shared animation/skin block against
+multiple intact source files, validates numeric accessors and skin indices
+and weights, and writes separate copies without inventing any mesh data.
+The tracked repairs and their hashes are recorded in
+`data/character_glb_recovery.json`.
+
+```bash
+python -m unittest discover -s tools -p "test_character_glb_payload.py"
+# For a separate checkout containing the historical damaged sources only:
+python tools/repair_legacy_glb_encoding.py --output SavedGLBRecovery
+```
+
+The recovery command deliberately refuses unexplained damage, mismatched
+motion/skin data, or an existing output directory. Run normal content
+preparation after pulling the repaired sources so missing native packages
+can be imported. Neither a structural/numeric pass nor a native package
+inventory verifies animation, material/shader appearance or runtime selection.
 
 ## Evidence boundary
 Portable tests are not Unreal compilation or gameplay verification. No successful integrated Windows build is recorded. Preserve Content and Saved when changing engine versions. Windows is the only current packaging path. Steam Deck is secondary; PS5/Xbox Series X/S are prospective and Switch 2 is stretch only. Console targets require authorised SDKs and devkit testing. Original Switch, Android and iOS are excluded. See [platform policy](PLATFORM_POLICY.md). Performance presets and native asset quality still need testing.
