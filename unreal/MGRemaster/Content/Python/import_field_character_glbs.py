@@ -7,10 +7,14 @@ production-ready labels are made by running this script.
 """
 from __future__ import annotations
 import json
-import struct
+import sys
 from pathlib import Path
 
 import unreal
+
+# runpy callers need the sibling module on the search path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from glb_integrity import GLBIntegrityError, inspect_glb
 
 # Source assets are checked into the Unreal project itself, so a tester can
 # archive/copy just unreal/MGRemaster without losing the source character rigs.
@@ -84,14 +88,9 @@ def required_clips(role: str) -> set[str]:
     return expected
 
 
-def validate_glb(source: Path) -> dict:
+def validate_glb(source: Path):
     raw = source.read_bytes()
-    if len(raw) < 28 or raw[:4] != b"glTF":
-        raise ValueError(f"Not a GLB: {source}")
-    version, declared, chunk_length = struct.unpack_from("<III", raw, 4)
-    if version != 2 or declared != len(raw) or raw[16:20] != b"JSON":
-        raise ValueError(f"Malformed GLB header: {source}")
-    document = json.loads(raw[20:20 + chunk_length].rstrip(b"\x00"))
+    document, normalised, details = inspect_glb(raw)
     if len(document.get("skins", [])) != 1:
         raise ValueError(f"Expected one skinned body: {source}")
     skin = document["skins"][0]
@@ -105,7 +104,7 @@ def validate_glb(source: Path) -> dict:
         raise ValueError(f"Missing clips: {sorted(REQUIRED_ANIMS - clips)}")
     if not document.get("meshes", [{}])[0].get("primitives"):
         raise ValueError(f"Missing renderable mesh: {source}")
-    return document
+    return document, raw, normalised, details
 
 
 def organize_clips(role, mesh):
@@ -155,16 +154,15 @@ def import_prototype(role: str):
     source = SOURCES / f"{role}.glb"
     if not source.exists():
         raise FileNotFoundError(source)
-    meta = validate_glb(source)
-    # Normalise legacy exporter JSON padding in a generated copy, never the source.
-    raw = source.read_bytes()
-    length = struct.unpack_from("<I", raw, 12)[0]
-    chunk = raw[20:20 + length]
-    if chunk.endswith(b"\x00"):
-        clean = chunk.rstrip(b"\x00").ljust(length, b" ")
+    meta, raw, normalised, integrity = validate_glb(source)
+    missing = required_clips(role) - {a["name"] for a in meta["animations"]}
+    if missing:
+        raise ValueError(f"{role}: missing role-specific source clips: {sorted(missing)}")
+    # Write only mechanically verified JSON padding fixes to Saved.
+    if normalised != raw:
         repaired = PROJECT / "Saved" / "RecoveredGLB" / source.name
         repaired.parent.mkdir(parents=True, exist_ok=True)
-        repaired.write_bytes(raw[:20] + clean + raw[20 + length:])
+        repaired.write_bytes(normalised)
         source = repaired
     target = f"{destination}/{desired_name}"
     if unreal.EditorAssetLibrary.does_asset_exist(target):
@@ -174,7 +172,7 @@ def import_prototype(role: str):
         if current.get_editor_property("skeleton") is None:
             raise RuntimeError(f"{role}: existing native mesh has no Skeleton: {target}")
         existing = organize_clips(role, current)
-        return {"mesh": target, "animations": existing, "source": "recovered_existing"}
+        return {"mesh": target, "animations": existing, "source": "recovered_existing", "source_integrity": integrity}
 
     task = unreal.AssetImportTask()
     task.set_editor_property("filename", str(source))
@@ -223,7 +221,7 @@ def import_prototype(role: str):
         "720p appearance separately. NOT production art."
     )
     organized = organize_clips(role, mesh)
-    return {"mesh": target, "animations": organized, "source": "new_import"}
+    return {"mesh": target, "animations": organized, "source": "new_import", "source_integrity": integrity}
 
 
 def main():
@@ -231,6 +229,9 @@ def main():
     for role in ROLES:
         try:
             results[role] = import_prototype(role)
+        except GLBIntegrityError as exc:
+            results[role] = {"error": str(exc), "source_integrity": exc.details}
+            unreal.log_warning(f"{role}: invalid source GLB: {exc}; {exc.details}")
         except Exception as exc:
             results[role] = {"error": str(exc)}
             unreal.log_warning(f"{role}: recovered asset not ready: {exc}")

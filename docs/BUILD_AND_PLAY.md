@@ -23,5 +23,28 @@ Then play the opening, capture, prison, annex, utility wing and roof staging wit
 
 The packaging script validates registries and portable C++ rules, tests/builds the explicit x86_64-pc-windows-msvc Rust library and prepares native content before cooking. Do not distribute the .uproject as a playable release. The diagnostic log includes revision, engine metadata and Rust prebuild output; send the complete log if blocked.
 
+## Source GLB integrity (no Editor needed)
+Run from the repository root before native content preparation:
+
+```bash
+python unreal/MGRemaster/Content/Python/glb_integrity.py
+```
+
+The strict audit returns exit code 1 if any discovered source is invalid. To
+collect a machine-readable report without blocking other diagnostics, pass
+`--report-only`. It reports file hashes, declared and actual lengths, chunk
+and embedded-buffer checks, and the known malformed-base64 signature where
+detected. It does not change source files. Pass `--directory` to audit an
+alternate directory of user-owned embedded GLBs.
+
+The Editor importer uses the same checks and records the result in
+`Saved/RecoveredCharacterImport.json`. Only a verified trailing NUL JSON
+padding correction is written to `Saved/RecoveredGLB`; BIN bytes and source
+files remain unchanged. An encoding reversal that restores a header but
+leaves unexplained extra bytes is diagnostic only, not a valid repair.
+Replace such input with the intact original export before retrying import.
+Neither a structural pass nor a native package inventory verifies animation,
+material/shader appearance or runtime selection.
+
 ## Evidence boundary
 Portable tests are not Unreal compilation or gameplay verification. No successful integrated Windows build is recorded. Preserve Content and Saved when changing engine versions. Windows is the only current packaging path. Steam Deck is secondary; PS5/Xbox Series X/S are prospective and Switch 2 is stretch only. Console targets require authorised SDKs and devkit testing. Original Switch, Android and iOS are excluded. See [platform policy](PLATFORM_POLICY.md). Performance presets and native asset quality still need testing.
