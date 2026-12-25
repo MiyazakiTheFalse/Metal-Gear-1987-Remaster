@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-16",
+  "updated": "2026-12-25",
   "branch": "main",
   "scope": "All gaps across the current first act and complete planned campaign. Design register remains placement authority; this is delivery and evidence tracker.",
   "statuses": [
@@ -25,10 +25,10 @@
       "title": "Compile current UE5.9 and fix actual errors",
       "depends": [],
       "basis": "Current first-test exit 6; build diagnosis",
-      "acceptance": "Clean Editor build; open map; no missing native packages",
-      "status": "blocked",
-      "evidence": "Current .uproject EngineAssociation is 5.9; earlier 5.7 integration notes differ. Actual installed engine and complete build log required. Packaging now uses the shared explicit x64 Rust build, portable inventory test is included, diagnostic log captures Rust prebuild, and current build guide targets UE5.9. External host still required.",
-      "verification": "unverified"
+      "acceptance": "Native build and map startup; separate clean checkout and packaging verification remains.",
+      "status": "engine_verified",
+      "evidence": "Current .uproject EngineAssociation is 5.9; earlier 5.7 integration notes differ. Actual installed engine and complete build log required. Packaging now uses the shared explicit x64 Rust build, portable inventory test is included, diagnostic log captures Rust prebuild, and current build guide targets UE5.9. External host still required. User reports UE5.9 native build, 74 packages validated, headless startup, RequiredAssets automation passed and interactive launch on 2026-12-25. Clean checkout and packaging not verified; visual quality inadequate.",
+      "verification": "engine_tested"
     },
     {
       "id": "SOURCE",
@@ -675,6 +675,48 @@
       "acceptance": "Keyboard/controller fresh→parachute; deaths, skips, ammo, save/load, optional routes; record failures",
       "status": "blocked",
       "evidence": "The Windows playtest still depends on BUILD. Fixed Foundry and Tideworks callback compilation and a failing annex storage bay boundary. The 48 baseline Python tests and 14 room audit tests passed with the private reference supplied. All 24 portable C++ targets passed on GCC 14.2. No Unreal run.",
+      "verification": "unverified"
+    },
+    {
+      "id": "ART_INTEGRITY",
+      "priority": "P0",
+      "area": "Production art",
+      "title": "Audit all native packages and rendering dependencies",
+      "depends": [
+        "BUILD"
+      ],
+      "basis": "Doctrine 000 production asset truth; Doctrine 023",
+      "acceptance": "All packages inspected; missing dependencies and shader failures resolved; placeholders identified",
+      "status": "partial",
+      "evidence": "Native inventory audit implemented; user reports missing shaders and suspected empty assets. Native audit execution and shader diagnosis pending.",
+      "verification": "source_checked"
+    },
+    {
+      "id": "SNAKE_ART",
+      "priority": "P1",
+      "area": "Production art",
+      "title": "Replace procedural Snake with realistic production rig and motion",
+      "depends": [
+        "ART_INTEGRITY"
+      ],
+      "basis": "Doctrine 000 production asset truth; Doctrine 023",
+      "acceptance": "Approved 1995 likeness, skeletal rig, materials, contextual motion and interactive capture",
+      "status": "planned",
+      "evidence": "Final original or permission-cleared skeletal asset and animation graph not delivered.",
+      "verification": "unverified"
+    },
+    {
+      "id": "ART_BENCHMARK",
+      "priority": "P1",
+      "area": "Production art",
+      "title": "Opening infiltration integrated production-quality benchmark",
+      "depends": [
+        "SNAKE_ART"
+      ],
+      "basis": "Doctrine 000 production asset truth; Doctrine 023",
+      "acceptance": "Approved integrated art, lighting, motion, sound, controls and packaged playtest",
+      "status": "planned",
+      "evidence": "Interactive visual review and packaged capture pending.",
       "verification": "unverified"
     }
   ]
