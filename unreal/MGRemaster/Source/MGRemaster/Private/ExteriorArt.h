@@ -45,6 +45,33 @@ template<class B> void Dress(B& Box){
         Box(Amber,X,365,-98,105,9,2);
         Box(Chalk,X,-940,-98,95,7,2);
     }
+    // Retaining wall construction details, contained within its collision footprint.
+    for(int Y=-180;Y<=180;Y+=60){
+        Box(Iron,-11521,Y,20,2,3,216);
+        Box(Zinc,-11522,Y,126,3,8,8);
+    }
+    Box(Stone,-11500,0,141,44,424,8);
+    Box(Iron,-11521,0,-83,2,420,26);
+    // Flush road drainage, expansion joints and loading apron markings.
+    for(int X=-11950;X<-9700;X+=150){
+        Box(Iron,X,385,-98,100,18,2);
+        for(int A=-42;A<=42;A+=14)
+            Box(Black,X+A,385,-96.8,4,15,.4);
+        Box(Iron,X,150,-98,2,330,1);
+    }
+    // Vehicle-specific details: door seams, hinges, handles and rear reflectors.
+    for(int X:{-11450,-10050}){
+        for(int S:{-1,1}){
+            Box(Black,X-390,650+S*131,15,2,1,145);
+            Box(Zinc,X-353,650+S*132,32,22,3,5);
+            Box(Iron,X-440,650+S*132,-42,14,3,12);
+            Box(Amber,X+296,650+S*134,-53,4,14,8);
+            Box(Black,X+282,650+S*143,-87,24,8,12);
+        }
+        Box(Iron,X+302,650,-81,12,282,14);
+        for(int Y=550;Y<=750;Y+=40)
+            Box(Zinc,X+309,Y,-81,2,18,3);
+    }
     // Shore marker, cable reels and landing lights are cosmetic and not new cover.
     for(int X:{-11900,-11100,-9750}){
         Box(Iron,X,-935,25,12,12,250);
