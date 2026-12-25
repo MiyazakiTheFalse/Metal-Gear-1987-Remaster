@@ -60,7 +60,14 @@ struct FBatch
             Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             Group->SetCanEverAffectNavigation(false);
             Group->SetCastShadow(I!=Foundry::Lamp);
-            auto* Material=UMaterialInstanceDynamic::Create(Cube->GetMaterial(0),Group);
+            const TCHAR* Surface = I==Foundry::Stone
+                ? TEXT("/Game/ProductionArt/Materials/M_Concrete.M_Concrete")
+                : (I==Foundry::Iron || I==Foundry::Zinc || I==Foundry::Rust)
+                ? TEXT("/Game/ProductionArt/Materials/M_Steel.M_Steel")
+                : TEXT("/Game/ProductionArt/Materials/M_Solid.M_Solid");
+            auto* BaseMaterial=LoadObject<UMaterialInterface>(nullptr,Surface);
+            if (!BaseMaterial) BaseMaterial=Cube->GetMaterial(0);
+            auto* Material=UMaterialInstanceDynamic::Create(BaseMaterial,Group);
             const FLinearColor Tint=FLinearColor::FromSRGBColor(RGB(Foundry::Palette[I]));
             Material->SetVectorParameterValue(TEXT("Color"),Tint*(I==Foundry::Lamp ? 7.f : 1.f));
             Group->SetMaterial(0,Material);
