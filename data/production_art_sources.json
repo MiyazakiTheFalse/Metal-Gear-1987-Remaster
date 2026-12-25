@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "provenance": "Original AI-generated artwork; no third-party assets, extracted artwork, existing game characters or logos. Candidate only; quality and licence review before release.",
+  "assets": [
+    {
+      "id": "title_coast_far_v1",
+      "file": "coast_far_v1.png",
+      "package": "/Game/Title/coast_far_v1",
+      "module": "title_production_art",
+      "width": 1254,
+      "height": 1254,
+      "color_type": 2,
+      "role": "Opaque original coastal industrial station, no people, no text, no franchise assets.",
+      "usage": "TitleDepthFar",
+      "sampling": "ui",
+      "sha256": "8f22b05b229408aa92dfd8afa12672223b76d294a7934424ef5e03a988f2b3d0"
+    },
+    {
+      "id": "title_coast_near_v1",
+      "file": "coast_near_v1.png",
+      "package": "/Game/Title/coast_near_v1",
+      "module": "title_production_art",
+      "width": 1254,
+      "height": 1254,
+      "color_type": 6,
+      "role": "Transparent wet rocks and reeds, no people, no text.",
+      "usage": "TitleDepthNear",
+      "sampling": "ui",
+      "sha256": "3cc965be72500a7c1e31fd2c1b5c226145e8d799345bf0abc53ea1bdcb4b9d65"
+    },
+    {
+      "id": "concrete_albedo_v1",
+      "file": "concrete_albedo_v1.png",
+      "package": "/Game/Foundry/concrete_albedo_v1",
+      "module": "physical_surface_art",
+      "width": 1024,
+      "height": 1024,
+      "color_type": 2,
+      "role": "Original neutral weathered cast concrete, even diffuse light; technically resampled from 1254 to 1024 for mips.",
+      "usage": "M_ConcreteDetailV1 stone finish; no gameplay material authority",
+      "sampling": "mirror",
+      "sha256": "59ab4fbf6c632ac019fa8391d948289227d222992d6902cec14d0a182b16c71a"
+    },
+    {
+      "id": "steel_albedo_v1",
+      "file": "steel_albedo_v1.png",
+      "package": "/Game/Foundry/steel_albedo_v1",
+      "module": "physical_surface_art",
+      "width": 1024,
+      "height": 1024,
+      "color_type": 2,
+      "role": "Original neutral rolled mild steel albedo with subtle fine scuffs and mottling, even diffuse light; technically resampled from 1254 to 1024 for mips.",
+      "usage": "M_SteelDetailV1 static profiled Iron; M_ConsoleHousingV1 local-UV shell only; no gameplay material authority",
+      "sampling": "mirror",
+      "sha256": "6a5dd0483542f53304b54b596ced520796d686fd3a3098b475b9e400f68cf118"
+    },
+    {
+      "id": "portraits_v1",
+      "file": "portraits_v1.png",
+      "package": "/Game/Foundry/portraits_v1",
+      "module": "physical_surface_art",
+      "width": 2048,
+      "height": 2048,
+      "color_type": 2,
+      "role": "Two original fictional adult faces. Front and profile reference projectors baked into separate horizontal head charts.",
+      "usage": "Rest-space UVs on unmasked head and lips. Separate geometric eyes and fibres.",
+      "sampling": "mirror",
+      "sha256": "ffeb61f1b46bdc1e2d591663d1fff8817c7e9b6e430b8e4ccf7ab0732c79ac62"
+    },
+    {
+      "id": "ripstop_v1",
+      "file": "ripstop_v1.png",
+      "package": "/Game/Foundry/ripstop_v1",
+      "module": "physical_surface_art",
+      "width": 1024,
+      "height": 1024,
+      "color_type": 2,
+      "role": "Original neutral ripstop fabric. Resampled to power of two for mipmaps.",
+      "usage": "Rest-space weave modulation for clothing and webbing. No gameplay authority.",
+      "sampling": "mirror",
+      "sha256": "ace21f82fc898cb1049af0efebae4aa400c2dabc6480c6f3f8ef1bc02e3b3d57"
+    }
+  ]
+}
