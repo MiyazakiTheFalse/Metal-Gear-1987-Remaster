@@ -41,6 +41,10 @@ AMGPlayerCharacter::AMGPlayerCharacter()
 {
     PrimaryActorTick.bCanEverTick = true;
     GetCapsuleComponent()->InitCapsuleSize(35.f, 89.f);
+    // A foot-origin mesh must have its standing offset on the class default,
+    // not just on the runtime instance. Character crouch/uncrouch uses that
+    // default to restore the mesh relative to the resized capsule.
+    GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()));
     Equipment = CreateDefaultSubobject<UMGEquipmentComponent>(TEXT("Equipment"));
     // Reference height: 178 cm (official MG2 profile; provisional for 1995).
     GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
@@ -112,7 +116,8 @@ void AMGPlayerCharacter::BeginPlay()
         if (Rig && Idle && Rig->GetSkeleton() == Idle->GetSkeleton())
         {
             GetMesh()->SetSkeletalMeshAsset(Rig);
-            GetMesh()->SetRelativeLocation(FVector(0,0,-89));
+            bUsesFootAnchoredRig = true;
+            SyncRecoveredRigFootAnchor();
             GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             GetMesh()->PlayAnimation(Idle,true);
         }
@@ -138,6 +143,29 @@ void AMGPlayerCharacter::BeginPlay()
     }
     ApplyMenuTimeState();
     UpdateMovementState();
+}
+
+void AMGPlayerCharacter::SyncRecoveredRigFootAnchor()
+{
+    // Only the runtime-loaded foot-origin rig uses this contract. Do not
+    // override an explicitly assigned artist/Blueprint mesh's calibration.
+    if (!bUsesFootAnchoredRig || !GetMesh() || !GetCapsuleComponent()) return;
+    FVector Offset = GetMesh()->GetRelativeLocation();
+    Offset.Z = -GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight();
+    GetMesh()->SetRelativeLocation(Offset);
+    CacheInitialMeshOffset(Offset, GetMesh()->GetRelativeRotation());
+}
+
+void AMGPlayerCharacter::OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust)
+{
+    Super::OnStartCrouch(HalfHeightAdjust, ScaledHalfHeightAdjust);
+    SyncRecoveredRigFootAnchor();
+}
+
+void AMGPlayerCharacter::OnEndCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust)
+{
+    Super::OnEndCrouch(HalfHeightAdjust, ScaledHalfHeightAdjust);
+    SyncRecoveredRigFootAnchor();
 }
 
 void AMGPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -742,6 +770,7 @@ void AMGPlayerCharacter::EnterProneAfterCrouch()
         return;
     }
     bIsProne = true;
+    SyncRecoveredRigFootAnchor();
     if (bInCover) LeaveCover();
     bSprinting = false;
     UpdateMovementState();
@@ -756,6 +785,7 @@ bool AMGPlayerCharacter::ExitProneSafely()
     if (CurrentHalf >= CrouchedHalf - 0.5f)
     {
         bIsProne = false;
+        SyncRecoveredRigFootAnchor();
         UpdateMovementState();
         return true;
     }
@@ -776,6 +806,7 @@ bool AMGPlayerCharacter::ExitProneSafely()
     }
     Capsule->SetCapsuleHalfHeight(CrouchedHalf, true);
     bIsProne = false;
+    SyncRecoveredRigFootAnchor();
     UpdateMovementState();
     NotifyFeedback(TEXT("CROUCHED — STANCE RESTORED"), TEXT("select"));
     return true;

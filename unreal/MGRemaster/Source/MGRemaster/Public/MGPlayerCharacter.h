@@ -27,6 +27,8 @@ public:
     virtual void BeginPlay() override;
     virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
     virtual void Tick(float DeltaSeconds) override;
+    virtual void OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) override;
+    virtual void OnEndCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
     void SetOpeningCinematic(bool Active);
@@ -123,6 +125,8 @@ private:
     bool CanChangeUniform() const;
     void RequestUniform(unsigned Id);
     bool bHasFoundrySuit = false;
+    bool bUsesFootAnchoredRig = false;
+    void SyncRecoveredRigFootAnchor();
     bool bVisualSeized = true;
     SnakePerformance::Interaction InteractionAction=SnakePerformance::Interaction::None;
     float InteractionDuration=1.f, InteractionRemaining=0.f;
