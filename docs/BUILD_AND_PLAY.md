@@ -63,5 +63,32 @@ preparation after pulling the repaired sources so missing native packages
 can be imported. Neither a structural/numeric pass nor a native package
 inventory verifies animation, material/shader appearance or runtime selection.
 
+## Provisional character gait and material verification
+Character preparation now reports optional `generated_crouch_gaits` and
+`material_report.repair_status` in `Saved/RecoveredCharacterImport.json`.
+The existing crouch and crouch-aim clips remain unchanged. Separate native
+gaits use the existing crouched pose, solve alternating two-bone foot
+contacts, and scale cadence with actual locomotion speed. The generated
+clips have no extracted root motion. If either generation fails, the
+runtime retains its original pose and logs the missing gait; do not mistake
+that fallback for working crouch locomotion.
+
+After preparing content, verify both generated clips play in the Animation
+Editor and confirm idle, forward crouched movement, stopping, aim toggling
+while moving, standing again, and prone transitions in PIE. Inspect whether
+feet remain planted during stance, the knees bend naturally, the skeleton
+stays grounded and the capsule does not move vertically unexpectedly.
+Single-node stance transitions and directional aiming/strafe animation
+remain provisional. The geometry tests do not certify imported native
+bone transforms, compression or visual quality.
+
+The vertex-colour material uses the colour data already in the supplied
+GLBs, not invented texture maps. It only replaces the known imported
+single-material assignment when all source primitives have colours and
+the native mesh reports vertex colours. Existing custom material
+assignments are preserved. Missing vertex colours are reported rather
+than silently reimporting or replacing native meshes. Confirm the
+rendered colour and shader quality under the actual scene lighting.
+
 ## Evidence boundary
 Portable tests are not Unreal compilation or gameplay verification. No successful integrated Windows build is recorded. Preserve Content and Saved when changing engine versions. Windows is the only current packaging path. Steam Deck is secondary; PS5/Xbox Series X/S are prospective and Switch 2 is stretch only. Console targets require authorised SDKs and devkit testing. Original Switch, Android and iOS are excluded. See [platform policy](PLATFORM_POLICY.md). Performance presets and native asset quality still need testing.

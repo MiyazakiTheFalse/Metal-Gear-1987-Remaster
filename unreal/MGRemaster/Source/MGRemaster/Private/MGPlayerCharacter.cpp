@@ -120,6 +120,16 @@ void AMGPlayerCharacter::BeginPlay()
             SyncRecoveredRigFootAnchor();
             GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             GetMesh()->PlayAnimation(Idle,true);
+            const auto LoadGait = [Rig](const TCHAR* Name) -> UAnimSequence*
+            {
+                const FString Path = FString::Printf(TEXT("/Game/Characters/Snake/Animations/%s.%s"), Name, Name);
+                auto* Sequence = LoadObject<UAnimSequence>(nullptr, *Path, nullptr, LOAD_NoWarn);
+                return Sequence && Sequence->GetSkeleton() == Rig->GetSkeleton() ? Sequence : nullptr;
+            };
+            CrouchWalkGait = LoadGait(TEXT("AS_Snake_CrouchWalk_GeneratedV1"));
+            CrouchAimWalkGait = LoadGait(TEXT("AS_Snake_CrouchAimWalk_GeneratedV1"));
+            if (!CrouchWalkGait || !CrouchAimWalkGait)
+                UE_LOG(LogTemp, Warning, TEXT("MG crouch gait unavailable: run character preparation; using original crouch pose"));
         }
     }
     bVisualSeized = !Equipment || Equipment->IsConfiscated();
@@ -273,6 +283,9 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
         if (bHasRig && GetMesh()->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
         {
             const double Speed = GetVelocity().Size2D();
+            // Hysteresis keeps tiny braking velocities from restarting the gait.
+            bCrouchGaitMoving = bUsesFootAnchoredRig && bIsCrouched && !bIsProne &&
+                !bInCover && Speed > (bCrouchGaitMoving ? 10.0 : 22.0);
             const TCHAR* Clip = Health <= 0.f ? TEXT("Down") :
                 HurtVisualTimer > 0.f ? TEXT("Hit") :
                 MeleeVisualTimer > 0.f ? TEXT("Melee") :
@@ -282,13 +295,37 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
                 Speed > 20.0 ? TEXT("Walk") : TEXT("Idle");
             const FString Name = FString::Printf(TEXT("AS_Snake_%s"), Clip);
             const FString Path = FString::Printf(TEXT("/Game/Characters/Snake/Animations/%s.%s"), *Name, *Name);
-            if (auto* Sequence = LoadObject<UAnimSequence>(nullptr, *Path))
+            // Only substitute generated motion when the selected state is the
+            // matching crouch state; hit/down/melee/cover retain priority.
+            UAnimSequence* Gait = nullptr;
+            if (bCrouchGaitMoving)
+            {
+                if (FCString::Strcmp(Clip, TEXT("Crouch")) == 0) Gait = CrouchWalkGait.Get();
+                if (FCString::Strcmp(Clip, TEXT("CrouchAim")) == 0) Gait = CrouchAimWalkGait.Get();
+            }
+            if (auto* Sequence = Gait ? Gait : LoadObject<UAnimSequence>(nullptr, *Path))
             {
                 if (Sequence->GetSkeleton() == GetMesh()->GetSkeletalMeshAsset()->GetSkeleton())
                 {
                     auto* Instance = GetMesh()->GetSingleNodeInstance();
                     if (!Instance || Instance->GetCurrentAsset() != Sequence)
+                    {
+                        // Preserve step phase if aim changes while still moving.
+                        const auto* Previous = Instance ? Cast<UAnimSequence>(Instance->GetCurrentAsset()) : nullptr;
+                        const bool bWasGait = Previous && (Previous == CrouchWalkGait.Get() ||
+                            Previous == CrouchAimWalkGait.Get());
+                        const float Phase = Gait && bWasGait && Previous->GetPlayLength() > KINDA_SMALL_NUMBER ?
+                            Instance->GetCurrentTime() / Previous->GetPlayLength() : .25f;
                         GetMesh()->PlayAnimation(Sequence, true);
+                        Instance = GetMesh()->GetSingleNodeInstance();
+                        if (Instance && Gait)
+                            Instance->SetPosition(Phase * Sequence->GetPlayLength(), false);
+                        if (Instance) Instance->SetPlayRate(1.f);
+                    }
+                    // The generated clips' RateScale represents 100 cm/s.
+                    // Drive cadence from actual speed, not the input key.
+                    if (Gait && Instance)
+                        Instance->SetPlayRate(FMath::Clamp(float(Speed / 100.0), .1f, 2.5f));
                 }
             }
         }

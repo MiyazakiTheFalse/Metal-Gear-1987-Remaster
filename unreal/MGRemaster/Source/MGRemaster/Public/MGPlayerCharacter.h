@@ -17,6 +17,7 @@ class USpringArmComponent;
 class UCameraComponent;
 class UStaticMeshComponent;
 class UMGEquipmentComponent;
+class UAnimSequence;
 
 UCLASS()
 class MGREMASTER_API AMGPlayerCharacter : public ACharacter
@@ -126,6 +127,11 @@ private:
     void RequestUniform(unsigned Id);
     bool bHasFoundrySuit = false;
     bool bUsesFootAnchoredRig = false;
+    bool bCrouchGaitMoving = false;
+    UPROPERTY(Transient)
+    TObjectPtr<UAnimSequence> CrouchWalkGait;
+    UPROPERTY(Transient)
+    TObjectPtr<UAnimSequence> CrouchAimWalkGait;
     void SyncRecoveredRigFootAnchor();
     bool bVisualSeized = true;
     SnakePerformance::Interaction InteractionAction=SnakePerformance::Interaction::None;

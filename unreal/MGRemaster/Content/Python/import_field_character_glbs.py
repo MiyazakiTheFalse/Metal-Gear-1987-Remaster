@@ -171,10 +171,102 @@ def describe_materials(meta, mesh):
     except Exception as exc:
         report["native_material_inspection_error"] = str(exc)
     try:
-        report["native_has_vertex_colours"] = bool(mesh.get_editor_property("has_vertex_colors"))
+        report["native_has_vertex_colours"] = bool(mesh.has_vertex_colors())
     except Exception as exc:
         report["native_vertex_colour_inspection_error"] = str(exc)
     return report
+
+
+def prepare_vertex_colour_material(role, meta, mesh):
+    """Restore the source channel without touching artist-authored materials."""
+    report = describe_materials(meta, mesh)
+    report["repair_status"] = "not_attempted"
+    library = unreal.EditorAssetLibrary
+    package = "/Game/ProductionArt/Materials/M_ImportedVertexColour_V1"
+    generated = package + ".M_ImportedVertexColour_V1"
+    expected = f"{ROLES[role][0]}/{role}/Materials/Uniform_and_skin.Uniform_and_skin"
+    try:
+        if not report.get("native_has_vertex_colours"):
+            report["repair_status"] = "native_vertex_colours_missing_or_unverified"
+            return report
+        primitives = report["source_primitives"]
+        materials = meta.get("materials", [])
+        # This generated shader is specifically for the texture-free,
+        # single-material vertex-coloured source. Leave other art untouched.
+        if (not primitives or primitives != report["source_vertex_colour_primitives"]
+                or report["source_images"] or report["source_textures"]
+                or len(materials) != 1 or materials[0].get("pbrMetallicRoughness") !=
+                {"metallicFactor": 0, "roughnessFactor": .86}
+                or not materials[0].get("doubleSided")):
+            report["repair_status"] = "different_source_material_contract"
+            return report
+        slots = list(mesh.get_editor_property("materials"))
+        paths = report["native_material_slots"]
+        if not slots or len(slots) != len(paths) or any(
+            row["slot"] != "Uniform_and_skin" or row["material"] not in (expected, generated)
+            for row in paths
+        ):
+            report["repair_status"] = "preserved_non_import_material"
+            return report
+        if library.does_asset_exist(package):
+            material = library.load_asset(package)
+            if not isinstance(material, unreal.Material) or library.get_metadata_tag(
+                material, "MGGeneratedMaterial") != "vertex-colour-v1":
+                raise RuntimeError("Preserving unowned generated-material path: " + package)
+        else:
+            root, name = package.rsplit("/", 1)
+            material = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+                name, root, unreal.Material, unreal.MaterialFactoryNew())
+            if not material:
+                raise RuntimeError("Could not create vertex-colour material")
+            editor = unreal.MaterialEditingLibrary
+            vertex = editor.create_material_expression(material, unreal.MaterialExpressionVertexColor, -400, 0)
+            if not editor.connect_material_property(vertex, "RGB", unreal.MaterialProperty.MP_BASE_COLOR):
+                raise RuntimeError("Could not connect vertex colour")
+            for value, prop, y in ((.86, unreal.MaterialProperty.MP_ROUGHNESS, 180),
+                                   (0., unreal.MaterialProperty.MP_METALLIC, 300)):
+                node = editor.create_material_expression(material, unreal.MaterialExpressionConstant, -400, y)
+                node.set_editor_property("r", value)
+                if not editor.connect_material_property(node, "", prop):
+                    raise RuntimeError("Could not wire PBR constant")
+            material.set_editor_property("two_sided", True)
+            editor.set_material_usage(material, unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH)
+            editor.recompile_material(material)
+            library.set_metadata_tag(material, "MGGeneratedMaterial", "vertex-colour-v1")
+            if not library.save_loaded_asset(material, only_if_is_dirty=False):
+                raise RuntimeError("Could not save vertex-colour material")
+        if any(row["material"] != generated for row in paths):
+            for slot in slots:
+                slot.set_editor_property("material_interface", material)
+            mesh.set_editor_property("materials", slots)
+            if not library.save_loaded_asset(mesh, only_if_is_dirty=False):
+                raise RuntimeError("Could not save material assignments")
+        after = describe_materials(meta, mesh)
+        after["previous_material_slots"] = paths
+        after["repair_status"] = ("assigned_vertex_colour_material"
+            if all(row["material"] == generated for row in after["native_material_slots"])
+            and len(after["native_material_slots"]) == len(slots) else "assignment_not_verified")
+        return after
+    except Exception as exc:
+        report["repair_status"] = "error"
+        report["repair_error"] = str(exc)
+        unreal.log_warning(f"{role}: vertex colour preparation: {exc}")
+        return report
+
+
+def import_report(role, mesh, target, clips, source_kind, integrity, meta):
+    result = {"mesh": target, "animations": clips, "source": source_kind,
+              "source_integrity": integrity,
+              "material_report": prepare_vertex_colour_material(role, meta, mesh)}
+    if role == "snake":
+        try:
+            from prepare_crouch_gait import prepare_player_gaits
+            root = f"{ROLES[role][0]}/Animations/AS_{ROLE_PREFIXES[role]}"
+            result["generated_crouch_gaits"] = prepare_player_gaits(mesh, clips, root)
+        except Exception as exc:
+            result["generated_crouch_gaits"] = {"error": str(exc)}
+            unreal.log_warning(f"MG optional crouch gait preparation: {exc}")
+    return result
 
 
 def import_prototype(role: str):
@@ -200,8 +292,7 @@ def import_prototype(role: str):
         if current.get_editor_property("skeleton") is None:
             raise RuntimeError(f"{role}: existing native mesh has no Skeleton: {target}")
         existing = organize_clips(role, current)
-        return {"mesh": target, "animations": existing, "source": "recovered_existing", "source_integrity": integrity,
-                "material_report": describe_materials(meta, current)}
+        return import_report(role, current, target, existing, "recovered_existing", integrity, meta)
 
     task = unreal.AssetImportTask()
     task.set_editor_property("filename", str(source))
@@ -250,8 +341,7 @@ def import_prototype(role: str):
         "720p appearance separately. NOT production art."
     )
     organized = organize_clips(role, mesh)
-    return {"mesh": target, "animations": organized, "source": "new_import", "source_integrity": integrity,
-            "material_report": describe_materials(meta, mesh)}
+    return import_report(role, mesh, target, organized, "new_import", integrity, meta)
 
 
 def main():
