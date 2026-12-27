@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "runtime_approved": false,
+  "rights": {
+    "body_wardrobe": "Project-owned original wardrobe study (Character-Wardrobe.zip / Field.glb; no named likeness).",
+    "head_and_motion": "Project-owned original anonymous rig studies (Character-Rig-Studies.zip; MakeHuman CC0 base anatomy dependency).",
+    "eyes": "MakeHuman CC0, a8bc2d54ff0ac92e78ff71431b1023eda42bf482; source mesh and texture retained in Source.",
+    "technical_normal": "Original periodic weave normal generated for this candidate."
+  },
+  "upstream": {
+    "repository": "https://github.com/makehumancommunity/makehuman",
+    "commit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+    "license": "CC0-1.0 for graphical assets; see Source/LICENSE.md",
+    "files": {
+      "makehuman/data/3dobjs/base.obj": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+      "makehuman/data/eyes/high-poly/high-poly.obj": "01562a9caf4dca9ebb1fd5c24db083c17e724330",
+      "makehuman/data/eyes/high-poly/high-poly.mhclo": "22bc5f77f398c59088804f7f4c9bb0e39d38661d",
+      "makehuman/data/eyes/materials/brown_eye.png": "bda1b4b0d94f4b7b34ca4f58063eab04f05cd2e7",
+      "makehuman/data/eyes/materials/brown.mhmat": "4935d95e41a628307ed01278908c0fe48220b031"
+    }
+  },
+  "notes": "The directly fitted third-party geometry is the CC0 eye mesh. The base anatomy was retrieved and hash-verified as a future sculpting source; the two present faces are the project-owned anonymous stand-ins, not replacements for any named character.",
+  "source_input_sha256": {
+    "wardrobe/Field.glb": "e0fe516f06daa326a4c9a603d1d674e3221875c20ce9e406bf7f655409c0edb2",
+    "rig_study/Visitor.glb": "30997ddfaca4d9f8767a8c0748b6195533d659b7382b0bb1be949d4409e8326a",
+    "rig_study/Field.glb": "1ec778a7deaaca190778d4e1b6f0b8dacaa753db66e95e5f74a1e57fc501fb88"
+  },
+  "candidate_exchange_hashes": {
+    "Guard/Animations/CrouchWalk.fbx": "1d83b49fd7b7c4279ffb3f29c7a247026549392c268a0e1605961dc972c13911",
+    "Guard/Animations/Idle.fbx": "4b15d10df34a70dd48df9e9242424a62238b4bb990d6d9584f8c0d287983de70",
+    "Guard/Animations/Run.fbx": "37c89217490e83acc4d665fc6658af25813389bc3022f814d06c2b63f9c984ee",
+    "Guard/Animations/Walk.fbx": "27002fed9c8f913a6ccdbf2289dbe514feff8252817479cc55d3794a06c5a645",
+    "Guard/GuardCandidate.glb": "fa5f4046b59ebb38e1081afd5d2832eff03cbbe22afec8a1f2e8894e18756b34",
+    "Guard/SK_GuardCandidate_LOD0.fbx": "0affeebac29a41371588caba5edd25859a1174d3ed526a9b991cf19749627a49",
+    "Guard/SK_GuardCandidate_LOD1.fbx": "46ed868ad22c1456e20b2a60f94d013d8d9774ba1b2635ffff52027ccf444f24",
+    "Guard/SK_GuardCandidate_LOD2.fbx": "ae436049642d9be2ac21e1e7b5a6cc0bef28517d9ca6dbe8a257403a8d8737c1",
+    "Operative/Animations/CrouchWalk.fbx": "6c1b6489ed99bb47e417541ba0747ae2f08d46f09f5ce58d21c46ab63d3cc5f7",
+    "Operative/Animations/Idle.fbx": "7979695d6b96d82f429065810175641c840fbd458a47a172563d148f38eea95c",
+    "Operative/Animations/Run.fbx": "d30e55322c9ff2d157a4b048012104ec0096a493019b20831b82f21c31f0caba",
+    "Operative/Animations/Walk.fbx": "fa76cc4439ae7d19f264e6741af8ddcbb37925e6288daf7b606af27b56589518",
+    "Operative/OperativeCandidate.glb": "3db6496fac6fa844db657f4a48cf99ba27450647d4cc8b54683dd13e7b44aca3",
+    "Operative/SK_OperativeCandidate_LOD0.fbx": "d0fa584beb7f563ec2483b3c80c94e1d624b5fce8101950c931a187396db459d",
+    "Operative/SK_OperativeCandidate_LOD1.fbx": "b8c98fe42140cb986544c4d51f65aaee2b0ff4c3f63f6b2ea803464e5a07b6d3",
+    "Operative/SK_OperativeCandidate_LOD2.fbx": "a7bbdf3e8600fd3b3d13610fb0d0c4b1e5cc2436d9f241037f3766312aded2ff"
+  }
+}

@@ -763,7 +763,7 @@
       "acceptance": "Complete approved player and guard packs imported; correct wardrobe, motion, foot anchor, guard visibility and native packaged review; no regression to fallback",
       "status": "source_implemented",
       "verification": "source_checked",
-      "evidence": "Optional native pack, structural gate, editor report and runtime presentation routing; portable selection and report tests pass. Real source assets, native build and visual review pending. See docs/PRODUCTION_CHARACTER_INTAKE.md."
+      "evidence": "Optional native pack and structural gate retained. Original anonymous guard and operative candidate exchange release: sourced CC0 eyes fitted, 13 PBR material slots, 47 joints, 3 LODs, 4 inherited in-place takes each, Blender and FBX reimport validation. Optional hashed isolated editor import; missing contextual animations, native compile/import/render and final approvals. See docs/CHARACTER_CANDIDATES_V1.md."
     },
     {
       "id": "SNAKE_ART",
@@ -777,7 +777,7 @@
       "basis": "Doctrine 000 production asset truth; Doctrine 023",
       "acceptance": "Approved original or permission-cleared skeletal rig, materials, contextual motion and interactive capture",
       "status": "partial",
-      "evidence": "Production pack intake and runtime selection implemented; final original or permission-cleared mesh, animation graph and native playtest still pending.",
+      "evidence": "Original anonymous field operative candidate delivered for quality/rig review; not a named character likeness or a complete player wardrobe/animation graph. Final original or permission-cleared rig and native review remain pending.",
       "verification": "source_checked"
     },
     {

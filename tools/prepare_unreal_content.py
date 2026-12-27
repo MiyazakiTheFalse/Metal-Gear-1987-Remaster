@@ -61,6 +61,10 @@ if selection["complete"]:
     prepare(repo, project)
     from audit_production_characters import audit
     audit(project)
+    candidate_dir = os.environ.get("MG_CHARACTER_CANDIDATE_DIR", "").strip()
+    if candidate_dir:
+        from import_character_candidates import import_candidates
+        import_candidates(Path(candidate_dir), repo, project)
 
 validated = []
 for row in selection["required"]:
