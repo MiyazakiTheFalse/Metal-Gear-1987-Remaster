@@ -71,12 +71,19 @@ struct FBatch
             Group->SetGenerateOverlapEvents(false);
             Group->SetCanEverAffectNavigation(false);
             Group->SetCastShadow(I!=Foundry::Lamp);
+            // The material finish, not the metal substrate, determines metallic response.
+            const bool bTextured=I==Foundry::Stone || I==Foundry::Iron || I==Foundry::Zinc || I==Foundry::Rust;
             const TCHAR* Surface = I==Foundry::Stone
                 ? TEXT("/Game/ProductionArt/Materials/M_Concrete.M_Concrete")
-                : (I==Foundry::Iron || I==Foundry::Zinc || I==Foundry::Rust)
+                : I==Foundry::Iron
+                ? TEXT("/Game/ProductionArt/Materials/M_PaintedSteel.M_PaintedSteel")
+                : I==Foundry::Rust
+                ? TEXT("/Game/ProductionArt/Materials/M_Rust.M_Rust")
+                : I==Foundry::Zinc
                 ? TEXT("/Game/ProductionArt/Materials/M_Steel.M_Steel")
                 : TEXT("/Game/ProductionArt/Materials/M_Solid.M_Solid");
             auto* BaseMaterial=LoadObject<UMaterialInterface>(nullptr,Surface);
+            if (!BaseMaterial) BaseMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/ProductionArt/Materials/M_Solid.M_Solid"));
             if (!BaseMaterial) BaseMaterial=Cube->GetMaterial(0);
             if (!BaseMaterial) return Rollback();
             auto* Material=UMaterialInstanceDynamic::Create(BaseMaterial,Group);
@@ -84,7 +91,23 @@ struct FBatch
             const FLinearColor Tint=FLinearColor::FromSRGBColor(RGB(Foundry::Palette[I]));
             Material->SetVectorParameterValue(TEXT("Color"),Tint*(I==Foundry::Lamp ? 7.f : 1.f));
             Group->SetMaterial(0,Material);
+            // One float per textured instance, populated before registration.
+            // The source cube is one metre. Use the geometric mean of the two
+            // largest dimensions, keeping tiny trim restrained and large panels tiled.
+            // All textures use the same local UVs; moving parts cannot swim.
+            if (bTextured) Group->SetNumCustomDataFloats(1);
             Group->AddInstances(Parts[I],false,false,false);
+            if (bTextured)
+            {
+                for (int32 Index=0; Index<Parts[I].Num(); ++Index)
+                {
+                    const FVector Size=Parts[I][Index].GetScale3D().GetAbs();
+                    const double Largest=Size.GetMax();
+                    const double Middle=Size.X+Size.Y+Size.Z-Largest-Size.GetMin();
+                    const float Metres=FMath::Clamp(static_cast<float>(FMath::Sqrt(FMath::Max(0.0,Largest*Middle))),0.125f,32.f);
+                    if (!Group->SetCustomDataValue(Index,0,Metres,false)) return Rollback();
+                }
+            }
             Group->RegisterComponent();
             if (!Group->IsRegistered() || Group->GetInstanceCount()!=Parts[I].Num()) return Rollback();
             InstanceCount+=Group->GetInstanceCount();

@@ -57,71 +57,8 @@ for module in selection["modules"]:
 # Recovered source art is optional for technical launch, never final art.
 if selection["complete"]:
     run("unreal/MGRemaster/Content/Python/import_field_character_glbs.py")
-    texture_root = "/Game/ProductionArt/Textures"
-    for source in sorted((repo / "assets" / "production_art").glob("*.png")):
-        target = texture_root + "/" + source.stem
-        if assets.does_asset_exist(target):
-            continue
-        task = unreal.AssetImportTask()
-        task.set_editor_property("filename", str(source))
-        task.set_editor_property("destination_path", texture_root)
-        task.set_editor_property("automated", True)
-        task.set_editor_property("replace_existing", False)
-        task.set_editor_property("save", True)
-        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
-        if not isinstance(assets.load_asset(target), unreal.Texture2D):
-            unreal.log_warning("Recovered texture import failed: " + target)
-
-    # Dedicated runtime surface shader: do not rely on engine cube material
-    # exposing a Color parameter (the default checkerboard does not).
-    editor = unreal.MaterialEditingLibrary
-    material_root = "/Game/ProductionArt/Materials"
-    surface_report = []
-    for name, texture in [("M_Concrete", "concrete_albedo_v1"),
-                          ("M_Steel", "steel_albedo_v1"),
-                          ("M_Ripstop", "ripstop_v1"),
-                          ("M_Solid", None)]:
-        package = material_root + "/" + name
-        if assets.does_asset_exist(package):
-            material = assets.load_asset(package)
-            if not isinstance(material, unreal.Material):
-                raise RuntimeError("Incorrect surface asset type: " + package)
-        else:
-            material = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
-                name, material_root, unreal.Material, unreal.MaterialFactoryNew())
-        if not material:
-            raise RuntimeError("Cannot create " + package)
-        # These four packages are generated, not artist-owned. Repair stale graphs.
-        editor.delete_all_material_expressions(material)
-        tint = editor.create_material_expression(material, unreal.MaterialExpressionVectorParameter, -600, 0)
-        tint.set_editor_property("parameter_name", "Color")
-        tint.set_editor_property("default_value", unreal.LinearColor(1, 1, 1, 1))
-        color = tint
-        if texture:
-            image = assets.load_asset(texture_root + "/" + texture)
-            if not isinstance(image, unreal.Texture2D):
-                raise RuntimeError("Missing surface texture: " + texture)
-            sample = editor.create_material_expression(material, unreal.MaterialExpressionTextureSample, -600, 180)
-            sample.set_editor_property("texture", image)
-            color = editor.create_material_expression(material, unreal.MaterialExpressionMultiply, -250, 0)
-            if not editor.connect_material_expressions(tint, "", color, "A") or not editor.connect_material_expressions(sample, "RGB", color, "B"):
-                raise RuntimeError("Cannot wire " + package)
-        if not editor.connect_material_property(color, "", unreal.MaterialProperty.MP_BASE_COLOR):
-            raise RuntimeError("Cannot connect base colour: " + package)
-        rough = editor.create_material_expression(material, unreal.MaterialExpressionConstant, -250, 220)
-        rough.set_editor_property("r", 0.42 if name == "M_Steel" else 0.82)
-        if not editor.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS):
-            raise RuntimeError("Cannot connect roughness: " + package)
-        metal = editor.create_material_expression(material, unreal.MaterialExpressionConstant, -250, 320)
-        metal.set_editor_property("r", 0.65 if name == "M_Steel" else 0.0)
-        if not editor.connect_material_property(metal, "", unreal.MaterialProperty.MP_METALLIC):
-            raise RuntimeError("Cannot connect metallic: " + package)
-        editor.set_material_usage(material, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
-        editor.recompile_material(material)
-        if not assets.save_loaded_asset(material, only_if_is_dirty=False):
-            raise RuntimeError("Cannot save " + package)
-        surface_report.append({"package": package, "texture": texture, "graph_rebuilt": True, "shader_verified": False})
-    (project / "Saved" / "SurfacePreparation.json").write_text(json.dumps(surface_report, indent=2), encoding="utf-8")
+    from prepare_surface_materials import prepare
+    prepare(repo, project)
 
 validated = []
 for row in selection["required"]:

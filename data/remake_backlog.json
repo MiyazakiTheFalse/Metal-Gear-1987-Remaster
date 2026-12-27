@@ -722,6 +722,21 @@
       "evidence": "docs/PROCEDURAL_INSTANCING.md; 64 campaign and 20 optional-mode opt-in call sites, fixed regional ISM groups, dense stationary HISM, retained collision actors, material/transform registration guard, duplicate world art layer reuse and A/B switch. Portable cell/rules and source integration checks passed; native compile, capture and draw-call/frame-time comparison outstanding."
     },
     {
+      "id": "PBR_SURFACES",
+      "priority": "P1",
+      "area": "Production art",
+      "title": "Shared physically based environment surface materials",
+      "depends": [
+        "ART_INTEGRITY",
+        "INSTANCING"
+      ],
+      "basis": "Doctrine 000 production asset truth, intelligent material reuse and visual readability",
+      "acceptance": "Original or permission-cleared colour and linear technical texture channels, consistent surface finishes and scale, source and native shader tests, moving-prop and light/readability review, packaged performance comparison",
+      "status": "source_implemented",
+      "verification": "source_checked",
+      "evidence": "docs/PBR_SURFACES.md; five textured shared recipes plus solid fallback, 9 deterministic 512px normal/ORM maps, compression/sRGB/mip settings, explicit cook path and one local-UV scale float per textured Foundry instance. Seven portable map and integration tests passed; native import, compile, visual and GPU checks remain open."
+    },
+    {
       "id": "SNAKE_ART",
       "priority": "P1",
       "area": "Production art",
