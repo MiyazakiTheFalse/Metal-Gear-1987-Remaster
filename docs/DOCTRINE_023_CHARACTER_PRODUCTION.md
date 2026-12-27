@@ -17,3 +17,6 @@ Inspect face at gameplay and close-up distances; silhouette from front/side/back
 
 ## Modular content ownership
 The [native content manifest](../unreal/MGRemaster/Content/ContentManifest.json) assigns existing launch assets to eight dependency-resolved modules and reserves separate future character/encounter roots. Share rigs, common materials and modular props where suitable; keep unique performance assets in their own feature packs. Do not move native paths, remove existing content, duplicate shared assets, or make pending production packs required for the current launch. Partial module preparation is explicitly not a complete game package. See [Content instructions](../unreal/MGRemaster/Content/README.md).
+
+## Production art intake
+See [production character intake](PRODUCTION_CHARACTER_INTAKE.md) for the optional P0 player and standard-guard native asset contract, state selection and review gate. Missing or rejected packs retain the current runtime representation. Completed high-quality assets and native visual verification remain outstanding.

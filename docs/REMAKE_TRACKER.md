@@ -57,7 +57,8 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 | INSTANCING | P1 | Procedural instancing for fixed environment geometry | source_implemented | BUILD, ART_INTEGRITY |
 | PBR_SURFACES | P1 | Shared physically based environment surface materials | source_implemented | ART_INTEGRITY, INSTANCING |
 | SCENE_PRESENTATION | P1 | Selective reflections, practical emission, atmospheric lighting and colour grading | source_implemented | PBR_SURFACES, INSTANCING |
-| SNAKE_ART | P1 | Replace procedural Snake with realistic production rig and motion | planned | ART_INTEGRITY |
+| CHARACTER_PACK_INTAKE | P0 | Production player and guard asset intake and runtime gate | source_implemented | ART_INTEGRITY |
+| SNAKE_ART | P0 | Replace procedural Snake with realistic production rig and motion | partial | ART_INTEGRITY, CHARACTER_PACK_INTAKE |
 | ART_BENCHMARK | P1 | Opening infiltration integrated production-quality benchmark | planned | SNAKE_ART |
 
 For subsequent passes update the JSON and regenerate this view with `python tools/validate_remake_backlog.py --write`. Run the validator without flags to verify the view. Source-only testing is not UE playtesting.

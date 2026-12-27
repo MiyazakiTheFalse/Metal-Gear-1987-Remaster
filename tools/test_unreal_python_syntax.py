@@ -11,7 +11,8 @@ class UnrealPythonSyntax(unittest.TestCase):
         paths.extend(sorted((ROOT / 'unreal' / 'MGRemaster' / 'Content' / 'Python').rglob('*.py')))
         paths.extend(ROOT / 'tools' / name for name in ('prepare_unreal_content.py',
                                                         'prepare_surface_materials.py',
-                                                        'generate_surface_pbr.py'))
+                                                        'generate_surface_pbr.py',
+                                                        'audit_production_characters.py'))
         for path in paths:
             with self.subTest(path=str(path.relative_to(ROOT))):
                 compile(path.read_bytes(), str(path), 'exec')

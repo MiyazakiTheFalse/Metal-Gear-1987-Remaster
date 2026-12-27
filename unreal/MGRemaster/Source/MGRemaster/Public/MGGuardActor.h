@@ -6,6 +6,8 @@
 
 class UStaticMeshComponent;
 class UCapsuleComponent;
+class USkeletalMeshComponent;
+class UMGProductionCharacterPack;
 namespace Freight { struct Gait; }
 
 UCLASS()
@@ -54,6 +56,12 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category="Prototype")
     UStaticMeshComponent* ProxyBody;
+    UPROPERTY(VisibleAnywhere, Category="Prototype")
+    TObjectPtr<USkeletalMeshComponent> ProductionBody;
+    UPROPERTY(Transient)
+    TObjectPtr<UMGProductionCharacterPack> ProductionPack;
+    FVector LastProductionPosition=FVector::ZeroVector;
+    void UpdateProductionVisual(float DeltaSeconds);
 
     UPROPERTY(EditAnywhere, Category="Prototype")
     bool bShowPatrolDebug=false;

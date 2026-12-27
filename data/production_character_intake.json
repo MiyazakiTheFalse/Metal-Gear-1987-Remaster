@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "source_policy": "Original or permission-cleared; source/version/rights record and named reviewer required. No model is delivered by this manifest.",
+  "roles": [
+    {
+      "id": "player",
+      "priority": "P0",
+      "status": "awaiting_source",
+      "package": "/Game/ProductionCharacters/Player/DA_Player",
+      "mesh_variants": [
+        "Default",
+        "Seized",
+        "Maintenance",
+        "Enemy",
+        "EnemySeized"
+      ],
+      "clips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Aim",
+        "AimWalk",
+        "Crouch",
+        "CrouchWalk",
+        "CrouchAim",
+        "CrouchAimWalk",
+        "Prone",
+        "ProneCrawl",
+        "ProneAim",
+        "ProneAimCrawl",
+        "Cover",
+        "CoverWalk",
+        "Peek",
+        "Knock",
+        "Evade",
+        "Hit",
+        "Down",
+        "Melee",
+        "Recoil",
+        "Radio",
+        "Change"
+      ],
+      "minimum_lods": 3,
+      "height_cm": [
+        150,
+        210
+      ],
+      "foot_origin_tolerance_cm": 12,
+      "skin_materials": "PBR and assigned; visual review required"
+    },
+    {
+      "id": "guard",
+      "priority": "P0",
+      "status": "awaiting_source",
+      "package": "/Game/ProductionCharacters/Guard/DA_Guard",
+      "mesh_variants": [
+        "Default"
+      ],
+      "clips": [
+        "Idle",
+        "IdleWary",
+        "Walk",
+        "Run",
+        "Rest",
+        "Search",
+        "Radio",
+        "AttackWindup",
+        "Attack",
+        "Recover",
+        "Hit",
+        "Down"
+      ],
+      "minimum_lods": 3,
+      "height_cm": [
+        150,
+        210
+      ],
+      "foot_origin_tolerance_cm": 12,
+      "skin_materials": "PBR and assigned; visual review required"
+    },
+    {
+      "id": "bosses and principal supporting roles",
+      "priority": "P1",
+      "status": "awaiting_source_and_role_adapter",
+      "requires": "Individual original or permission-cleared assets and role-specific animation contracts"
+    },
+    {
+      "id": "background personnel and modular variation",
+      "priority": "P2",
+      "status": "awaiting_source_and_role_adapter",
+      "requires": "Individual original or permission-cleared assets and role-specific animation contracts"
+    }
+  ]
+}

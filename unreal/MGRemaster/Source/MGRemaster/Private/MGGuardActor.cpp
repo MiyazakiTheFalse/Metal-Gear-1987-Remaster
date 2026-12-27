@@ -1,4 +1,7 @@
 #include "MGGuardActor.h"
+#include "MGProductionCharacterPack.h"
+#include "MGProductionCharacterRules.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "MGFoundry.h"
 #include "MGMercenaryRules.h"
 #include "MGSocialStealthRules.h"
@@ -38,6 +41,12 @@ AMGGuardActor::AMGGuardActor()
     ProxyBody->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
     if (Cylinder.Succeeded()) ProxyBody->SetStaticMesh(Cylinder.Object);
+    ProductionBody=CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("ProductionGuardBody"));
+    ProductionBody->SetupAttachment(RootComponent);
+    ProductionBody->SetRelativeLocation(FVector(0,0,-89));
+    ProductionBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    ProductionBody->SetCanEverAffectNavigation(false);
+    ProductionBody->SetHiddenInGame(true);
 }
 
 void AMGGuardActor::BeginPlay()
@@ -48,6 +57,33 @@ void AMGGuardActor::BeginPlay()
         LastStridePosition=GetActorLocation();
     }
     PatrolOrigin = GetActorLocation();
+    LastProductionPosition=GetActorLocation();
+    if(!IsMercenary())ProductionPack=UMGProductionCharacterPack::LoadFor(EMGProductionRole::Guard);
+    if(ProductionPack)
+    {
+        ProductionBody->SetSkeletalMeshAsset(ProductionPack->MeshFor(TEXT("Default")));
+        ProductionPack->Play(ProductionBody,"Idle");
+        ProductionBody->SetHiddenInGame(false,true);
+        // Only rendering is hidden; the original proxy remains the exact trace target.
+        ProxyBody->SetHiddenInGame(true,true);
+        UE_LOG(LogTemp,Display,TEXT("MG_CHARACTER_PACK guard selected: %s"),*ProductionPack->SourceVersion);
+    }
+}
+
+void AMGGuardActor::UpdateProductionVisual(float DeltaSeconds)
+{
+    const double Travel=FVector::Dist2D(LastProductionPosition,GetActorLocation());
+    LastProductionPosition=GetActorLocation();
+    if(!ProductionPack || !ProductionBody)return;
+    const float Speed=DeltaSeconds>KINDA_SMALL_NUMBER && Travel<400.*DeltaSeconds?
+        float(Travel/DeltaSeconds):0.f;
+    MGProduction::GuardState Pose;
+    Pose.Down=bIncapacitated;Pose.Hurt=StaggerSeconds>0.f;Pose.Rest=bResting;
+    Pose.Windup=AttackWindup>0.f;Pose.Attack=AttackCooldown>.95f;
+    Pose.Radio=IsReporting();Pose.Moving=Speed>20.f;Pose.Running=Speed>160.f;
+    Pose.Recover=AttackCooldown>0.f;Pose.Search=IsInvestigatingNoise()||AwarenessState>=2;
+    Pose.Wary=AwarenessState>0;
+    ProductionPack->Play(ProductionBody,MGProduction::GuardClip(Pose),Speed);
 }
 
 void AMGGuardActor::PlaySecurityCue(const TCHAR* Cue,float Volume){
@@ -219,6 +255,7 @@ float AMGGuardActor::TakeDamage(float DamageAmount, const FDamageEvent& DamageEv
             ProxyBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             CollisionCapsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
             ProxyBody->SetRelativeRotation(FRotator(0.f, 0.f, 80.f));
+            UpdateProductionVisual(0.f); // Down continues on the skeletal component after actor tick stops.
             SetActorTickEnabled(false);
         }
     }
@@ -226,6 +263,13 @@ float AMGGuardActor::TakeDamage(float DamageAmount, const FDamageEvent& DamageEv
 }
 
 void AMGGuardActor::ConfigureMercenary(int32 Index){
+    // Standard guard pack never erases a distinct specialist's authored representation.
+    if(ProductionPack){
+        ProductionBody->SetHiddenInGame(true,true);
+        ProductionBody->SetSkeletalMeshAsset(nullptr);
+        ProxyBody->SetHiddenInGame(false,true);
+        ProductionPack=nullptr;
+    }
     MercenaryIndex=FMath::Clamp(Index,0,3);
     Tags.Add(TEXT("MG_Mercenary"));
     Tags.Add(FName(*FString::Printf(TEXT("Mercenary_%d"),MercenaryIndex+1)));
@@ -302,6 +346,7 @@ void AMGGuardActor::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if (bIncapacitated || !GetWorld()) return;
+    UpdateProductionVisual(DeltaSeconds);
     if(Walking.IsValid()){
         const double Travel=FVector::Dist2D(LastStridePosition,GetActorLocation());
         Walking->Advance(Travel<400.*DeltaSeconds?Travel:0.,DeltaSeconds);

@@ -59,6 +59,8 @@ if selection["complete"]:
     run("unreal/MGRemaster/Content/Python/import_field_character_glbs.py")
     from prepare_surface_materials import prepare
     prepare(repo, project)
+    from audit_production_characters import audit
+    audit(project)
 
 validated = []
 for row in selection["required"]:

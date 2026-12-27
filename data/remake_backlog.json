@@ -752,18 +752,33 @@
       "evidence": "docs/SCENE_PRESENTATION.md: shared unbound grade, practical-only emissive graph, SSR tiers, weak registered light list and open-view high-tier fog denied during danger. Portable 10,368-combination policy and four source integration checks pass; no native shader/render capture or performance claim."
     },
     {
-      "id": "SNAKE_ART",
-      "priority": "P1",
+      "id": "CHARACTER_PACK_INTAKE",
+      "priority": "P0",
       "area": "Production art",
-      "title": "Replace procedural Snake with realistic production rig and motion",
+      "title": "Production player and guard asset intake and runtime gate",
       "depends": [
         "ART_INTEGRITY"
       ],
+      "basis": "Doctrine 023; optional original or permission-cleared assets",
+      "acceptance": "Complete approved player and guard packs imported; correct wardrobe, motion, foot anchor, guard visibility and native packaged review; no regression to fallback",
+      "status": "source_implemented",
+      "verification": "source_checked",
+      "evidence": "Optional native pack, structural gate, editor report and runtime presentation routing; portable selection and report tests pass. Real source assets, native build and visual review pending. See docs/PRODUCTION_CHARACTER_INTAKE.md."
+    },
+    {
+      "id": "SNAKE_ART",
+      "priority": "P0",
+      "area": "Production art",
+      "title": "Replace procedural Snake with realistic production rig and motion",
+      "depends": [
+        "ART_INTEGRITY",
+        "CHARACTER_PACK_INTAKE"
+      ],
       "basis": "Doctrine 000 production asset truth; Doctrine 023",
-      "acceptance": "Approved 1995 likeness, skeletal rig, materials, contextual motion and interactive capture",
-      "status": "planned",
-      "evidence": "Final original or permission-cleared skeletal asset and animation graph not delivered.",
-      "verification": "unverified"
+      "acceptance": "Approved original or permission-cleared skeletal rig, materials, contextual motion and interactive capture",
+      "status": "partial",
+      "evidence": "Production pack intake and runtime selection implemented; final original or permission-cleared mesh, animation graph and native playtest still pending.",
+      "verification": "source_checked"
     },
     {
       "id": "ART_BENCHMARK",

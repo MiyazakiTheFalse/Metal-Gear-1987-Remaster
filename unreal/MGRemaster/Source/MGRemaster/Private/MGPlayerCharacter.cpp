@@ -1,4 +1,6 @@
 #include "MGPlayerCharacter.h"
+#include "MGProductionCharacterPack.h"
+#include "MGProductionCharacterRules.h"
 #include "MGExteriorRules.h"
 #include "MGRoofRules.h"
 #include "MGRescueRankRules.h"
@@ -107,6 +109,22 @@ void AMGPlayerCharacter::BeginPlay()
     Super::BeginPlay();
     if(auto* Shape=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Greybox/cardboard_085.cardboard_085"))){
         CardboardMesh->SetStaticMesh(Shape);CardboardMesh->SetRelativeScale3D(FVector::OneVector);
+    }
+    // Complete optional native pack wins only when no artist mesh is assigned.
+    if (!GetMesh()->GetSkeletalMeshAsset())
+    {
+        ProductionPack=UMGProductionCharacterPack::LoadFor(EMGProductionRole::Player);
+        if(ProductionPack)
+        {
+            const auto* Variant=MGProduction::Variant(Uniforms.Worn==Wardrobe::Maintenance,
+                Uniforms.Worn==Wardrobe::Enemy,!Equipment || Equipment->IsConfiscated());
+            GetMesh()->SetSkeletalMeshAsset(ProductionPack->MeshFor(FName(ANSI_TO_TCHAR(Variant))));
+            bUsesFootAnchoredRig=true;
+            SyncRecoveredRigFootAnchor();
+            GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            ProductionPack->Play(GetMesh(),"Idle");
+            UE_LOG(LogTemp,Display,TEXT("MG_CHARACTER_PACK player selected: %s"),*ProductionPack->SourceVersion);
+        }
     }
     // Recovered rig is a provisional visual, never a gameplay collision authority.
     if (!GetMesh()->GetSkeletalMeshAsset())
@@ -280,7 +298,27 @@ void AMGPlayerCharacter::Tick(float DeltaSeconds)
     if (GetMesh())
     {
         const bool bHasRig = GetMesh()->GetSkeletalMeshAsset() != nullptr;
-        if (bHasRig && GetMesh()->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
+        if(ProductionPack)
+        {
+            const bool bSeized=!Equipment || Equipment->IsConfiscated();
+            const auto* Variant=MGProduction::Variant(Uniforms.Worn==Wardrobe::Maintenance,
+                Uniforms.Worn==Wardrobe::Enemy,bSeized);
+            auto* Selected=ProductionPack->MeshFor(FName(ANSI_TO_TCHAR(Variant)));
+            if(Selected && GetMesh()->GetSkeletalMeshAsset()!=Selected)
+            {
+                GetMesh()->SetSkeletalMeshAsset(Selected);
+                SyncRecoveredRigFootAnchor();
+            }
+            bCrouchGaitMoving=Acting.Speed>(bCrouchGaitMoving?10.f:22.f);
+            MGProduction::PlayerState Pose;
+            Pose.Down=Acting.Down;Pose.Hurt=Acting.Hurt>0.f;Pose.Evade=Acting.Evading;
+            Pose.Melee=Acting.Melee;Pose.Recoil=Acting.Recoil>0.f;Pose.Knock=Acting.Knock;Pose.Peek=Acting.Peek;
+            Pose.Prone=Acting.Prone;Pose.Cover=Acting.Cover;Pose.Crouch=Acting.Crouch;Pose.Aim=Acting.Aim;
+            Pose.Moving=bCrouchGaitMoving;Pose.Running=Acting.Sprint && Acting.Speed>350.f;
+            Pose.Radio=Acting.Radio;Pose.Change=Acting.Change;
+            ProductionPack->Play(GetMesh(),MGProduction::PlayerClip(Pose),Acting.Speed);
+        }
+        else if (bHasRig && GetMesh()->GetAnimationMode() == EAnimationMode::AnimationSingleNode)
         {
             const double Speed = GetVelocity().Size2D();
             // Hysteresis keeps tiny braking velocities from restarting the gait.

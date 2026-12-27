@@ -18,6 +18,7 @@ class UCameraComponent;
 class UStaticMeshComponent;
 class UMGEquipmentComponent;
 class UAnimSequence;
+class UMGProductionCharacterPack;
 
 UCLASS()
 class MGREMASTER_API AMGPlayerCharacter : public ACharacter
@@ -132,6 +133,8 @@ private:
     void RequestUniform(unsigned Id);
     bool bHasFoundrySuit = false;
     bool bUsesFootAnchoredRig = false;
+    UPROPERTY(Transient)
+    TObjectPtr<UMGProductionCharacterPack> ProductionPack;
     bool bCrouchGaitMoving = false;
     UPROPERTY(Transient)
     TObjectPtr<UAnimSequence> CrouchWalkGait;
