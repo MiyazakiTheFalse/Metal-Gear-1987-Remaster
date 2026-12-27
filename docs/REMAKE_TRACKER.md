@@ -47,6 +47,7 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 | TX55 | P3 | Metal Gear facility and source-verified sabotage | blocked | DUCK, MADNAR, SOURCE |
 | FINAL | P3 | Big Boss, countdown and escape | partial | TX55, SOURCE |
 | CIN | P2 | Opening, capture, boss and narrative cinematics | partial | BUILD |
+| ARC | P2 | Original operative emotional and performance progression | planned | CIN, ART |
 | ART | P2 | Snake and all boss character models, rig and animation | partial | BUILD |
 | AUDIO | P2 | Original VO, spatial sound and adaptive music | partial | BUILD |
 | MENU | P2 | Main menu, New Game/Continue/practice, difficulty, save UI | partial | BUILD |

@@ -26,3 +26,7 @@ Track every spoken, radio, prisoner, environmental and optional character line w
 The [cinematic bible](CUTSCENE_BIBLE.md) and [cinematic dialogue register](../data/cutscene_dialogue.csv) extend the master script. Stable line IDs connect scene, speaker, trigger and source status. Proposed lines are not canon or implemented voice-over; replace blocked source placeholders only after verifying the actual source event and earned factual intelligence.
 
 Use the [implementation map](CUTSCENE_IMPLEMENTATION.md) to distinguish exact caption matches from planned lines. [Codec rows](../data/codec_expansion.csv) include five paired contexts in the Building 2 works.
+
+## Protagonist development review
+
+Use the [original operative growth review](PROTAGONIST_DEVELOPMENT.md) as a separate, role-neutral performance design layer with [stage-indexed prototypes](../data/protagonist_arc.json). Maintain visible excitement, changing motivations, earned judgement and empathy across the campaign. These prototypes are only for original or permission-cleared characters; stage IDs are review anchors, not authorised event/dialogue bindings or runtime evidence. Optional transfers and backtracking preserve existing narrative truth rather than advancing or replaying the arc on entry.

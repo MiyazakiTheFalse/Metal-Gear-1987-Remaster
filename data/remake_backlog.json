@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-25",
+  "updated": "2026-12-27",
   "branch": "main",
   "scope": "All gaps across the current first act and complete planned campaign. Design register remains placement authority; this is delivery and evidence tracker.",
   "statuses": [
@@ -606,6 +606,21 @@
       "status": "partial",
       "evidence": "docs/CUTSCENE_IMPLEMENTATION.md locates 32 proposed scenes, checks source hooks and separates seven presentation prototypes from gameplay-only events and unbound designs. cin.11.dozer runs in world. Native footage and late-event evidence outstanding.",
       "verification": "source_checked"
+    },
+    {
+      "id": "ARC",
+      "priority": "P2",
+      "area": "Presentation",
+      "title": "Original operative emotional and performance progression",
+      "depends": [
+        "CIN",
+        "ART"
+      ],
+      "basis": "Doctrine 000 and Doctrine 015; original role-neutral narrative review",
+      "acceptance": "Every stage reviewed; earned, readable growth from excitement to measured self-trust; permission-cleared material; safe interruption, skip and save/load; integrated capture and unfamiliar-player evaluation",
+      "status": "planned",
+      "verification": "unverified",
+      "evidence": "Design only: docs/PROTAGONIST_DEVELOPMENT.md and data/protagonist_arc.json define five phases, 17 stage review points, eight primary original role-neutral script prototypes and nine silent supporting moments. No event bindings, audio or runtime performances yet. Validate with tools/validate_protagonist_arc.py."
     },
     {
       "id": "ART",
