@@ -9,9 +9,9 @@
 void AMGGrayFoxMission::CreateBasementReturn(){
     using namespace BasementReturn;
     // Floor overlaps adjoining wall plane; no unsupported threshold or vertical drop.
-    SpawnBlock(TEXT("Annex3Floor"),FVector(9250,-1240,-150),FVector(15,4.8,1),true);
-    SpawnBlock(TEXT("Annex3Structure"),FVector(9250,OuterY,90),FVector(15,.4,3.8),true);
-    for(int X:{MinX,MaxX})SpawnBlock(TEXT("Annex3Structure"),FVector(X,-1240,90),FVector(.4,4.8,3.8),true);
+    SpawnFixedBlock(TEXT("Annex3Floor"),FVector(9250,-1240,-150),FVector(15,4.8,1),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(9250,OuterY,90),FVector(15,.4,3.8),true);
+    for(int X:{MinX,MaxX})SpawnFixedBlock(TEXT("Annex3Structure"),FVector(X,-1240,90),FVector(.4,4.8,3.8),true);
     auto Hatch=[this](int X){
         auto* A=SpawnBlock(TEXT("ServiceShutter"),FVector(X,Boundary,90),FVector(2,.48,3.8),true);
         if(A)A->Tags.Add(TEXT("MG_Breachable")); // removable, never a wall-cover anchor
@@ -20,8 +20,8 @@ void AMGGrayFoxMission::CreateBasementReturn(){
     BasementWestGate=Hatch(West);BasementEastGate=Hatch(East);
     // Two bends shield the centre from the existing CCTV sightlines. Each
     // baffle leaves more than 2.4m clear at its narrowest horizontal opening.
-    SpawnBlock(TEXT("Annex3Structure"),FVector(9070,-1365,90),FVector(.4,2.3,3.8),true);
-    SpawnBlock(TEXT("Annex3Structure"),FVector(9450,-1100,90),FVector(.4,2,3.8),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(9070,-1365,90),FVector(.4,2.3,3.8),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(9450,-1100,90),FVector(.4,2,3.8),true);
     BasementDirectory=SpawnBlock(TEXT("Station"),FVector(9260,-1420,-38),FVector(.6,.55,1.24),true);
     if(BasementDirectory)MGFoundry::DressConsole(BasementDirectory->GetStaticMeshComponent(),2,false);
     auto Sign=[this](const FVector& At,float Yaw,const TCHAR* Label){

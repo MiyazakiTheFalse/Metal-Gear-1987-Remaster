@@ -1,6 +1,7 @@
 #include "MGGrayFoxMission.h"
 #include "MGRescuePrisoner.h"
 #include "MGFoundry.h"
+#include "MGProceduralInstances.h"
 #include "Tideworks.h"
 #include "FreightRules.h"
 #include "RescueRounds.h"
@@ -97,8 +98,30 @@ AStaticMeshActor* AMGGrayFoxMission::SpawnBlock(
         Mesh->ComponentTags.Add(TEXT("MG_Surface_Wood"));
     Mesh->SetWorldScale3D(Scale);
     Mesh->SetCollisionProfileName(bBlockMovement ? TEXT("BlockAll") : TEXT("NoCollision"));
-    MGFoundry::DressBlock(Mesh, Tag);
+    // This tag generates one complete world-coordinate art layer, not
+    // a separate local decoration on each floor. Reuse a successfully
+    // generated layer while leaving every floor collider intact.
+    if (MGProceduralInstances::Enabled() && Tag==TEXT("OpeningFloor") && OpeningArtAnchor.IsValid())
+    {
+        Mesh->SetVisibility(false,false);
+        UE_LOG(LogTemp, Display, TEXT("MG_INSTANCING_LAYER reused=OpeningFloor"));
+    }
+    else
+    {
+        MGFoundry::DressBlock(Mesh, Tag);
+        if (Tag==TEXT("OpeningFloor") && !Mesh->IsVisible() && !Mesh->GetAttachChildren().IsEmpty())
+            OpeningArtAnchor=Mesh;
+    }
     return Actor;
+}
+
+void AMGGrayFoxMission::SpawnFixedBlock(FName Tag, const FVector& Centre,
+                                       const FVector& Scale, bool bBlockMovement)
+{
+    // Caller must never need to move, hide or destroy the individual visual.
+    // Preserve the original actor, tags, surface and collision for all traces.
+    if (auto* Actor=SpawnBlock(Tag,Centre,Scale,bBlockMovement))
+        PendingFixedVisuals.Add(Actor->GetStaticMeshComponent());
 }
 
 void AMGGrayFoxMission::CreateGreybox()
@@ -158,7 +181,7 @@ void AMGGrayFoxMission::CreateGreybox()
         if(Gallery::Replaced(B))continue;
         if(B.X==5600 && B.Y==0){
             for(int Side:{-1,1})
-                SpawnBlock(TEXT("Annex3Structure"),FVector(5600,Side*700,90),FVector(.4,10,3.8),true);
+                SpawnFixedBlock(TEXT("Annex3Structure"),FVector(5600,Side*700,90),FVector(.4,10,3.8),true);
             continue;
         }
         auto* Block = SpawnBlock(B.Gate ? TEXT("Shutter") : TEXT("AnnexBlock"),
@@ -426,12 +449,14 @@ void AMGGrayFoxMission::BeginPlay()
         bOpeningCampaign=bOpeningActive=true;
         if(!bOpeningRestored){OpeningProgress=0;OpeningAmmo=OpeningRations=0;Rescue={};bWadersOwned=false;bBinocularsOwned=false;bSilencerOwned=false;bMercenariesDefeated=false;bCardboardOwned=false;}
         CreateOpening();
+        MGProceduralInstances::BuildFixedVisuals(this,PendingFixedVisuals);
         CreateRescuePrisoners(true);
         InitializePlayerIfReady();
         return;
     }
     if(!bHasLoadedSave)Rescue={};
     CreateGreybox();
+    MGProceduralInstances::BuildFixedVisuals(this,PendingFixedVisuals);
     SpawnPerimeterGuards();
     RestoreVisualState();
     RefreshService();

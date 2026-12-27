@@ -66,3 +66,7 @@ done
 2. Inspect confiscation on new and restored saves. Verify both panel removals, rescue reaction, checkpoint restoration and restart.
 3. Test crouch and prone transitions, unmasked character readability at 720p and guard postures. Validate skeletal animation separately before replacing the pose driver.
 4. Profile three shadowed lights, fill lighting and full-resolution meshes on each preset. Look for light leaks between rooms.
+
+## Fixed environment instancing
+
+The [procedural instancing contract](PROCEDURAL_INSTANCING.md) covers the current render-only regional grouping, dense static hierarchy, original collision ownership, independent moving parts and required UE 5.9 profiling. It supplements the older character study above without claiming art or engine sign-off.

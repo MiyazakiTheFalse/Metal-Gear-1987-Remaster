@@ -11,24 +11,24 @@
 
 void AMGGrayFoxMission::CreateDesert(){
     using namespace Desert;
-    SpawnBlock(TEXT("Annex3Floor"),FVector(Floor.X,Floor.Y,-150),FVector(Floor.W*.01,Floor.D*.01,1),true);
-    for(int Y:{-990,990})SpawnBlock(TEXT("Annex3Structure"),FVector(27700,Y,-5),FVector(38,.2,1.9),true);
-    for(int Y:{-600,600})SpawnBlock(TEXT("Annex3Structure"),FVector(Start,Y,0),FVector(.4,8,2),true);
-    for(int Y:{-600,600})SpawnBlock(TEXT("Annex3Structure"),FVector(End,Y,90),FVector(.4,8,3.8),true);
+    SpawnFixedBlock(TEXT("Annex3Floor"),FVector(Floor.X,Floor.Y,-150),FVector(Floor.W*.01,Floor.D*.01,1),true);
+    for(int Y:{-990,990})SpawnFixedBlock(TEXT("Annex3Structure"),FVector(27700,Y,-5),FVector(38,.2,1.9),true);
+    for(int Y:{-600,600})SpawnFixedBlock(TEXT("Annex3Structure"),FVector(Start,Y,0),FVector(.4,8,2),true);
+    for(int Y:{-600,600})SpawnFixedBlock(TEXT("Annex3Structure"),FVector(End,Y,90),FVector(.4,8,3.8),true);
     CreateTankArena();
     // The logistics road is legible as a continuous surface, not a painted
     // solution arrow. The broken central surface gives a separate survey choice.
     SpawnBlock(TEXT("Station"),FVector(27700,-740,-96),FVector(36,4.4,.04),false);
     // Northern verge is unpaved; the road and lorry belong to the same logistics system.
-    SpawnBlock(TEXT("Annex3Floor"),FVector(27700,740,-96),FVector(36,4.4,.04),false);
+    SpawnFixedBlock(TEXT("Annex3Floor"),FVector(27700,740,-96),FVector(36,4.4,.04),false);
     // Two worn wheel tracks on the road, plus a visible survey boundary at the field entrance.
-    for(int Y:{-830,-650})SpawnBlock(TEXT("Annex3Structure"),FVector(27700,Y,-93),FVector(36,.16,.025),false);
+    for(int Y:{-830,-650})SpawnFixedBlock(TEXT("Annex3Structure"),FVector(27700,Y,-93),FVector(36,.16,.025),false);
     for(int Y:{-435,435})SpawnBlock(TEXT("Station"),FVector(26450,Y,-58),FVector(.14,.14,.84),true);
-    for(int X:{26350,28150,29050})SpawnBlock(TEXT("Annex3Structure"),FVector(X,420,-35),FVector(1.8,1.3,1.3),true);
+    for(int X:{26350,28150,29050})SpawnFixedBlock(TEXT("Annex3Structure"),FVector(X,420,-35),FVector(1.8,1.3,1.3),true);
     // Lorry silhouette, cargo deck and accessible supply console. Primitive
     // stand-ins only; no collision in the central lane or either return verge.
-    SpawnBlock(TEXT("Annex3Structure"),FVector(27200,-875,0),FVector(4.4,1.9,2),true);
-    SpawnBlock(TEXT("Annex3Structure"),FVector(27480,-875,30),FVector(1.2,1.9,2.6),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(27200,-875,0),FVector(4.4,1.9,2),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(27480,-875,30),FVector(1.2,1.9,2.6),true);
     DesertReserve=SpawnBlock(TEXT("Station"),FVector(Lorry.X,-615,-38),FVector(.65,.55,1.24),true);
     if(DesertReserve)MGFoundry::DressConsole(DesertReserve->GetStaticMeshComponent(),2,false);
     auto Sign=[this](FVector At,float Yaw,const TCHAR* Label){

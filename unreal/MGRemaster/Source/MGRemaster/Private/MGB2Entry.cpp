@@ -10,23 +10,23 @@
 
 void AMGGrayFoxMission::CreateB2Entry(){
     using namespace B2Entry;
-    SpawnBlock(TEXT("Annex3Floor"),FVector((Start+End)*.5,0,-150),FVector(14,20,1),true);
-    for(int Y:{-990,990})SpawnBlock(TEXT("Annex3Structure"),FVector((Start+End)*.5,Y,90),FVector(14,.4,3.8),true);
+    SpawnFixedBlock(TEXT("Annex3Floor"),FVector((Start+End)*.5,0,-150),FVector(14,20,1),true);
+    for(int Y:{-990,990})SpawnFixedBlock(TEXT("Annex3Structure"),FVector((Start+End)*.5,Y,90),FVector(14,.4,3.8),true);
     CreateDrainage(); // Owns the split east wall and return opening.
-    for(int Y:{-600,600})SpawnBlock(TEXT("Annex3Structure"),FVector(Gate,Y,90),FVector(.48,8,3.8),true);
+    for(int Y:{-600,600})SpawnFixedBlock(TEXT("Annex3Structure"),FVector(Gate,Y,90),FVector(.48,8,3.8),true);
     auto* Door=GetWorld()->SpawnActor<AMGSecurityDoor>(FVector(Gate,0,90),FRotator::ZeroRotator);
     if(Door){Door->GetStaticMeshComponent()->SetWorldScale3D(FVector(.48,4,3.8));MGFoundry::DressBlock(Door->GetStaticMeshComponent(),TEXT("ServiceShutter"));Door->ApplyUnlockedState(false);B2Gate=Door;}
     // A private changing screen faces the approach, not the inspection line.
-    SpawnBlock(TEXT("Annex3Structure"),FVector(32980,-360,45),FVector(3.6,.35,2.9),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(32980,-360,45),FVector(3.6,.35,2.9),true);
     SpawnBlock(TEXT("Station"),FVector(32920,-790,-38),FVector(.85,.7,1.24),true);
     // Static booth operator proxy: no killable mandatory NPC and no fabricated
     // combat AI. A physically occludable observation ray drives the check.
-    SpawnBlock(TEXT("Annex3Structure"),FVector(33260,790,0),FVector(2.8,1.3,2),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(33260,790,0),FVector(2.8,1.3,2),true);
     SpawnBlock(TEXT("Station"),FVector(33260,655,-55),FVector(2.6,.55,.9),true);
     B2Clerk=SpawnBlock(TEXT("Station"),FVector(33260,650,25),FVector(.45,.35,1.1),false);
     if(B2Clerk)MGFoundry::DressSuit(B2Clerk->GetStaticMeshComponent(),true);
     SpawnBlock(TEXT("Station"),FVector(Gate-120,0,-96),FVector(1.5,2.8,.04),false);
-    SpawnBlock(TEXT("Annex3Structure"),FVector(33850,-700,0),FVector(2.4,1.8,2),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(33850,-700,0),FVector(2.4,1.8,2),true);
     auto Sign=[this](FVector At,float Yaw,const TCHAR* Label){
         auto* T=NewObject<UTextRenderComponent>(this);T->SetWorldLocation(At);T->SetWorldRotation(FRotator(0,Yaw,0));
         T->SetHorizontalAlignment(EHTA_Center);T->SetVerticalAlignment(EVRTA_TextCenter);T->SetWorldSize(18.f);

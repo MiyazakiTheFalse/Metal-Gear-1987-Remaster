@@ -54,6 +54,7 @@ Follow Doctrine 000 for acceptance tests, evidence and compatible saves and cont
 | EGGS | P3 | Optional discoveries and series homages | planned | FLOORS |
 | QA | P0 | Full first-act playtest and regression | blocked | BUILD |
 | ART_INTEGRITY | P0 | Audit all native packages and rendering dependencies | partial | BUILD |
+| INSTANCING | P1 | Procedural instancing for fixed environment geometry | source_implemented | BUILD, ART_INTEGRITY |
 | SNAKE_ART | P1 | Replace procedural Snake with realistic production rig and motion | planned | ART_INTEGRITY |
 | ART_BENCHMARK | P1 | Opening infiltration integrated production-quality benchmark | planned | SNAKE_ART |
 

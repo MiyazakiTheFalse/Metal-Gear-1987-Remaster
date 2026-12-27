@@ -707,6 +707,21 @@
       "verification": "source_checked"
     },
     {
+      "id": "INSTANCING",
+      "priority": "P1",
+      "area": "Performance",
+      "title": "Procedural instancing for fixed environment geometry",
+      "depends": [
+        "BUILD",
+        "ART_INTEGRITY"
+      ],
+      "basis": "Doctrine 000: maintainable, verified performance and integrated collision/visual parity",
+      "acceptance": "Compatible immutable geometry batched; original collision/trace identities preserved; moving and destructible pieces remain independent; native shader/transform check, controlled A/B profiling and packaged playtest.",
+      "status": "source_implemented",
+      "verification": "source_checked",
+      "evidence": "docs/PROCEDURAL_INSTANCING.md; 64 campaign and 20 optional-mode opt-in call sites, fixed regional ISM groups, dense stationary HISM, retained collision actors, material/transform registration guard, duplicate world art layer reuse and A/B switch. Portable cell/rules and source integration checks passed; native compile, capture and draw-call/frame-time comparison outstanding."
+    },
+    {
       "id": "SNAKE_ART",
       "priority": "P1",
       "area": "Production art",

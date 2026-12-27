@@ -1,6 +1,7 @@
 #include "FreightMode.h"
 #include "MaintenanceGallery.h"
 #include "MGFoundry.h"
+#include "MGProceduralInstances.h"
 #include "MGGrayFoxSaveGame.h"
 #include "Kismet/GameplayStatics.h"
 #include "Camera/CameraComponent.h"
@@ -124,6 +125,11 @@ UStaticMeshComponent* AFreightMode::Box(FVector At,FVector Size,bool Solid)
     M->SetCollisionProfileName(Solid?FName(TEXT("BlockAll")):FName(TEXT("NoCollision")));
     return M;
 }
+void AFreightMode::FixedBox(FVector At,FVector Size,bool Solid)
+{
+    if (auto* Mesh=Box(At,Size,Solid))
+        PendingFixedVisuals.Add(Mesh);
+}
 void AFreightMode::StartPlay()
 {
     Super::StartPlay();
@@ -152,18 +158,18 @@ void AFreightMode::StartPlay()
         StartAt=FVector(-3100,0,100);
         InSorting=true;
     }
-    Box({1300,0,-50},{2600,2300,100});
-    Box({1300,0,690},{2600,2300,40});
+    FixedBox({1300,0,-50},{2600,2300,100});
+    FixedBox({1300,0,690},{2600,2300,40});
     for(int S:{-1,1}){
-        Box({1300,1150.*S,330},{2600,40,680});
-        if(S==1||(YardOnly&&!HasSorting))Box({1300.+1300*S,0,330},{40,2300,680});
-        if(!YardOnly||HasSorting)Box({0,655.*S,330},{40,990,680});
-        Box({2010,670.*S,330},{60,980,680});
-        Box({1350.+145*S,0,565},{28,2230,34},false);
-        Box({840,410.*S,85},{300,160,170});
-        Box({1350,410.*S,2},{26,740,4},false);
+        FixedBox({1300,1150.*S,330},{2600,40,680});
+        if(S==1||(YardOnly&&!HasSorting))FixedBox({1300.+1300*S,0,330},{40,2300,680});
+        if(!YardOnly||HasSorting)FixedBox({0,655.*S,330},{40,990,680});
+        FixedBox({2010,670.*S,330},{60,980,680});
+        FixedBox({1350.+145*S,0,565},{28,2230,34},false);
+        FixedBox({840,410.*S,85},{300,160,170});
+        FixedBox({1350,410.*S,2},{26,740,4},false);
     }
-    for(int Y=-1000;Y<=1000;Y+=200)Box({1350.,double(Y),590},{355,16,20},false);
+    for(int Y=-1000;Y<=1000;Y+=200)FixedBox({1350.,double(Y),590},{355,16,20},false);
     Door=Box({2010,0,300},{60,360,600});
     Cab=Box({1350,820,327},{310,265,36},false);
     if(Cab){
@@ -229,6 +235,7 @@ void AFreightMode::StartPlay()
         L->SetLightColor(X==2250?FLinearColor(1,.62f,.28f):FLinearColor(.56f,.82f,1));
         L->SetIntensity(26000);L->SetCastShadows(false);L->RegisterComponent();
     }
+    MGProceduralInstances::BuildFixedVisuals(this,PendingFixedVisuals);
     if(auto* PC=GetWorld()->GetFirstPlayerController()){
         if(!PC->GetPawn()){
             if(auto* Runner=GetWorld()->SpawnActor<AFreightRunner>(StartAt,FRotator::ZeroRotator))
@@ -830,23 +837,23 @@ void AFreightMode::BuildLink()
         }else MGFoundry::DressBlock(M,TEXT("AnnexBlock"));
     }
     for(const auto& B:Addition)
-        Box(FVector(HallX+B.X,HallY+B.Y,B.H*.5),FVector(B.W,B.D,B.H));
+        FixedBox(FVector(HallX+B.X,HallY+B.Y,B.H*.5),FVector(B.W,B.D,B.H));
     // Paired brass lintels repeat the two-bar motif of the vent line.
     for(int X:{2380,3460}){
-        Box(FVector(HallX+X,HallY+1200,326),{225,37,104});
-        for(int S:{-1,1})Box(FVector(HallX+X+S*20,HallY+1200,324),{12,47,67},false);
+        FixedBox(FVector(HallX+X,HallY+1200,326),{225,37,104});
+        for(int S:{-1,1})FixedBox(FVector(HallX+X+S*20,HallY+1200,324),{12,47,67},false);
     }
-    Box({HallX+2915.,HallY+1530.,-50},{1630,700,100});
-    Box({HallX+2915.,HallY+1530.,390},{1630,700,20});
+    FixedBox({HallX+2915.,HallY+1530.,-50},{1630,700,100});
+    FixedBox({HallX+2915.,HallY+1530.,390},{1630,700,20});
     auto* CrewLight=NewObject<UPointLightComponent>(this);
     CrewLight->SetWorldLocation(FVector(HallX+2915,HallY+1660,290));
     CrewLight->SetLightColor(FLinearColor(1,.6f,.3f));CrewLight->SetIntensity(22000);
     CrewLight->SetAttenuationRadius(1200);CrewLight->RegisterComponent();
     for(const auto& G:Shift.Guards)
         Staff.Add(SpawnWatchman(FVector(HallX+G.X,HallY+G.Y,89)));
-    Box({HallX+1400,HallY,190},{40,1000,380});
-    Box({Dock,-1080,190},{40,1840,380});
-    Box({Dock,280,190},{40,240,380});
+    FixedBox({HallX+1400,HallY,190},{40,1000,380});
+    FixedBox({Dock,-1080,190},{40,1840,380});
+    FixedBox({Dock,280,190},{40,240,380});
     for(int I=0;I<PanelCount;++I){
         const auto P=Panel(I);
         if(auto* M=Box(FVector(HallX+P.X,HallY+P.Y,62),{50,50,124}))
@@ -854,8 +861,8 @@ void AFreightMode::BuildLink()
     }
     Platform=Box({Dock*.5,0,-395},{-Dock,Width,50});
     DockGate=Box({Dock,0,190},{44,Width,380});
-    for(int S:{-1,1})Box({Dock*.5,S*175.,200},{-Dock,30,600});
-    Box({Dock*.5,0,400},{-Dock,380,40});
+    for(int S:{-1,1})FixedBox({Dock*.5,S*175.,200},{-Dock,30,600});
+    FixedBox({Dock*.5,0,400},{-Dock,380,40});
     auto* Lamp=NewObject<UPointLightComponent>(this);
     Lamp->SetWorldLocation(FVector(Dock*.5,0,325));Lamp->SetAttenuationRadius(700);
     Lamp->SetLightColor(FLinearColor(1,.55f,.23f));Lamp->SetIntensity(13500);Lamp->RegisterComponent();

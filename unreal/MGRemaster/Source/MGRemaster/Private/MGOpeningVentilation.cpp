@@ -16,9 +16,9 @@ namespace {enum VentAction{MaskAction,VentActionUse,RationAction};}
 
 void AMGGrayFoxMission::CreateOpeningVentilation(){
     using namespace Ventilation;
-    SpawnBlock(TEXT("VentFloor"),FVector(-6200,-1600,-150),FVector(18,12,1),true);
+    SpawnFixedBlock(TEXT("VentFloor"),FVector(-6200,-1600,-150),FVector(18,12,1),true);
     for(const auto& B:Blocks)
-        SpawnBlock(TEXT("VentStructure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
+        SpawnFixedBlock(TEXT("VentStructure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
     auto Cache=[this](Point P,int Marks){
         auto* A=SpawnBlock(TEXT("Station"),FVector(P.X,P.Y,-38),FVector(.7,.7,1.24),true);
         if(A){A->Tags.Add(TEXT("MG_Breachable"));MGFoundry::DressConsole(A->GetStaticMeshComponent(),Marks,false);}
@@ -39,7 +39,7 @@ void AMGGrayFoxMission::CreateOpeningVentilation(){
         A->AddInstanceComponent(T);T->RegisterComponent();
     };
     for(auto P:{WestDoor,EastDoor}){
-        SpawnBlock(TEXT("VentLintel"),FVector(P.X,-1000,220),FVector(2.7,.4,.3),true);
+        SpawnFixedBlock(TEXT("VentLintel"),FVector(P.X,-1000,220),FVector(2.7,.4,.3),true);
         Sign(FVector(P.X,-976,220),90.f,TEXT("GAS / MASK"));
         Sign(FVector(P.X,-1024,220),-90.f,TEXT("CLEAN AIR"));
     }
@@ -47,13 +47,13 @@ void AMGGrayFoxMission::CreateOpeningVentilation(){
     Sign(FVector(Vent.X,Vent.Y,57),90.f,TEXT("VENT ISOLATION"));
     Sign(FVector(Ration.X,Ration.Y,57),90.f,TEXT("EMERGENCY SUPPLY"));
     // Overhead trunk and wall-mounted extraction units establish room function.
-    SpawnBlock(TEXT("VentDuct"),FVector(-6200,-2080,220),FVector(15,.6,.45),false);
+    SpawnFixedBlock(TEXT("VentDuct"),FVector(-6200,-2080,220),FVector(15,.6,.45),false);
     for(int X:{-6800,-6200,-5600}){
-        SpawnBlock(TEXT("VentExtractor"),FVector(X,-2150,125),FVector(1.2,.35,1.2),false);
-        SpawnBlock(TEXT("VentDuct"),FVector(X,-1930,220),FVector(.45,3,.35),false);
+        SpawnFixedBlock(TEXT("VentExtractor"),FVector(X,-2150,125),FVector(1.2,.35,1.2),false);
+        SpawnFixedBlock(TEXT("VentDuct"),FVector(X,-1930,220),FVector(.45,3,.35),false);
     }
     for(int X=-7000;X<=-5400;X+=160){
-        SpawnBlock(TEXT("VentThreshold"),FVector(X,-1340,-97),FVector(.8,.12,.035),false);
+        SpawnFixedBlock(TEXT("VentThreshold"),FVector(X,-1340,-97),FVector(.8,.12,.035),false);
     }
     for(int X:{-6750,-6200,-5650}){
         auto* L=NewObject<UPointLightComponent>(this);

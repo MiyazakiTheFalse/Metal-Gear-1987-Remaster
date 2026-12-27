@@ -105,4 +105,7 @@ private:
     UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Basket;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Receipt;
     UStaticMeshComponent* Box(FVector At,FVector Size,bool Solid=true);
+    // Individually unreferenced fixed architecture; gameplay objects still use Box.
+    TArray<TWeakObjectPtr<UStaticMeshComponent>> PendingFixedVisuals;
+    void FixedBox(FVector At,FVector Size,bool Solid=true);
 };

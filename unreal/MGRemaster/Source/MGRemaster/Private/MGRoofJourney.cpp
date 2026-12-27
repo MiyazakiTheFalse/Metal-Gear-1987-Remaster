@@ -18,8 +18,8 @@
 namespace {enum Action {DetectorAction,DepartureAction,ReturnAction,CardAction};}
 void AMGGrayFoxMission::CreateRoofJourney(){
     using namespace RoofJourney;
-    auto Floor=[this](RoofJourney::Rect R){SpawnBlock(TEXT("Annex3Floor"),FVector(R.X,R.Y,-150),FVector(R.W*.01,R.D*.01,1),true);};
-    auto Wall=[this](int X,int Y,int W,int D){SpawnBlock(TEXT("Annex3Structure"),FVector(X,Y,90),FVector(W*.01,D*.01,3.8),true);};
+    auto Floor=[this](RoofJourney::Rect R){SpawnFixedBlock(TEXT("Annex3Floor"),FVector(R.X,R.Y,-150),FVector(R.W*.01,R.D*.01,1),true);};
+    auto Wall=[this](int X,int Y,int W,int D){SpawnFixedBlock(TEXT("Annex3Structure"),FVector(X,Y,90),FVector(W*.01,D*.01,3.8),true);};
     auto Sign=[this](const FVector& At,float Yaw,const TCHAR* Label){
         auto* T=NewObject<UTextRenderComponent>(this);T->SetWorldLocation(At);T->SetWorldRotation(FRotator(0,Yaw,0));
         T->SetHorizontalAlignment(EHTA_Center);T->SetVerticalAlignment(EVRTA_TextCenter);T->SetWorldSize(18.f);
@@ -51,8 +51,8 @@ void AMGGrayFoxMission::CreateRoofJourney(){
     for(int Y:{-500,500})Wall(25800,Y,40,600);
     CreateDesert();
     // Ground service dressing, outside the central arrival and onward corridor.
-    SpawnBlock(TEXT("Annex3Structure"),FVector(23800,-650,0),FVector(2.4,2.2,2),true);
-    SpawnBlock(TEXT("Annex3Structure"),FVector(23800,650,0),FVector(2.4,2.2,2),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(23800,-650,0),FVector(2.4,2.2,2),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(23800,650,0),FVector(2.4,2.2,2),true);
     CourtyardReturn=SpawnBlock(TEXT("Station"),FVector(ReturnPost.X,ReturnPost.Y,-38),FVector(.7,.7,1.24),true);
     CourtyardCard=Cache(CardBox,TEXT("CARD4"));
     Sign(FVector(23200,-750,140),90,TEXT("MAINTENANCE STAIR / ROOF"));

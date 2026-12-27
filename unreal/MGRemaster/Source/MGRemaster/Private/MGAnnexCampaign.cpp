@@ -24,18 +24,18 @@ enum Action { Recover=0, Resupply, TakeCard, TakeCharge, OpenPanel, TakeUniform,
 }
 void AMGGrayFoxMission::CreateAnnex(){
     // One contiguous Snake level. No level reload, actor substitution or separate demo.
-    SpawnBlock(TEXT("Annex3Floor"),FVector(7800,0,-150),FVector(44,20,1),true);
+    SpawnFixedBlock(TEXT("Annex3Floor"),FVector(7800,0,-150),FVector(44,20,1),true);
     for(const auto& B:Annex3::Blocks)
-        SpawnBlock(TEXT("Annex3Structure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
+        SpawnFixedBlock(TEXT("Annex3Structure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
     auto Gate=[this](int X,int Y,int Width){
         auto* A=SpawnBlock(TEXT("Annex3Gate"),FVector(X,Y,90),FVector(.48,Width*.01,3.8),true);
         if(A)A->Tags.Add(TEXT("MG_Breachable")); // don't attach cover to removable doors
         return A;
     };
     // Continuous, reversible staging landing; gate opens only on existing uniform milestone.
-    SpawnBlock(TEXT("Annex3Floor"),FVector(10700,-500,-150),FVector(14,10,1),true);
+    SpawnFixedBlock(TEXT("Annex3Floor"),FVector(10700,-500,-150),FVector(14,10,1),true);
     for(const auto& B:Annex3::LandingBlocks)
-        SpawnBlock(TEXT("Annex3Structure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
+        SpawnFixedBlock(TEXT("Annex3Structure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
     AnnexLandingGate=Gate(Annex3::LandingGate.X,Annex3::LandingGate.Y,400);
     AnnexEntry=Gate(5600,0,400);
     AnnexArenaGate=Gate(6800,0,400);

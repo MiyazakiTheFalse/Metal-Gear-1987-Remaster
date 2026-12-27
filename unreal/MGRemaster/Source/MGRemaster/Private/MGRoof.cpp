@@ -15,20 +15,20 @@
 
 void AMGGrayFoxMission::CreateRoof(){
     using namespace Roof;
-    for(auto R:Floors)SpawnBlock(TEXT("Annex3Floor"),FVector(R.X,R.Y,-150),FVector(R.W*.01,R.D*.01,1),true);
-    for(auto R:Parapets)SpawnBlock(TEXT("Annex3Structure"),FVector(R.X,R.Y,0),FVector(R.W*.01,R.D*.01,2),true);
+    for(auto R:Floors)SpawnFixedBlock(TEXT("Annex3Floor"),FVector(R.X,R.Y,-150),FVector(R.W*.01,R.D*.01,1),true);
+    for(auto R:Parapets)SpawnFixedBlock(TEXT("Annex3Structure"),FVector(R.X,R.Y,0),FVector(R.W*.01,R.D*.01,2),true);
     // A separate survey store opens off the north side of the deck.
-    SpawnBlock(TEXT("Annex3Structure"),FVector(18400,-990,0),FVector(12,.2,2),true);
-    for(int X:{18000,18800})SpawnBlock(TEXT("Annex3Structure"),FVector(X,990,0),FVector(4,.2,2),true);
-    for(int Y:{-990,990})SpawnBlock(TEXT("Annex3Structure"),FVector(20600,Y,0),FVector(18,.2,2),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(18400,-990,0),FVector(12,.2,2),true);
+    for(int X:{18000,18800})SpawnFixedBlock(TEXT("Annex3Structure"),FVector(X,990,0),FVector(4,.2,2),true);
+    for(int Y:{-990,990})SpawnFixedBlock(TEXT("Annex3Structure"),FVector(20600,Y,0),FVector(18,.2,2),true);
     CreateRoofJourney();
     // Two continuous guarded decks. Solid temporary windbreak on the side route;
     // exposed bridge has low rails, no destructive floor or forced drift.
     for(int Y:{-190,190,460,840})
-        SpawnBlock(TEXT("Annex3Structure"),FVector(19350,Y,Y>=450?15:-35),FVector(7,.2,Y>=450?2.3:1.3),true);
+        SpawnFixedBlock(TEXT("Annex3Structure"),FVector(19350,Y,Y>=450?15:-35),FVector(7,.2,Y>=450?2.3:1.3),true);
     // Close platform west boundary except at the two bridge mouths.
     for(auto R:Parapets)if(R.X==BridgeStart)
-        SpawnBlock(TEXT("Annex3Structure"),FVector(BridgeEnd,R.Y,0),FVector(R.W*.01,R.D*.01,2),true);
+        SpawnFixedBlock(TEXT("Annex3Structure"),FVector(BridgeEnd,R.Y,0),FVector(R.W*.01,R.D*.01,2),true);
     auto Gate=[this](int Y){
         auto* G=SpawnBlock(TEXT("Annex3Gate"),FVector(BridgeStart,Y,90),FVector(.48,4,3.8),true);
         if(G)G->Tags.Add(TEXT("MG_Breachable"));
@@ -40,9 +40,9 @@ void AMGGrayFoxMission::CreateRoof(){
     // Non-colliding bridge tread marks; no gaps in walking collision.
     for(int X=19080;X<19700;X+=120)SpawnBlock(TEXT("Station"),FVector(X,0,-97),FVector(.12,3.6,.04),false);
     // Future Hind platform: separated cover and reserve, closed far edge.
-    for(int Y:{-550,550})SpawnBlock(TEXT("Annex3Structure"),FVector(20300,Y,10),FVector(2.2,2,2.2),true);
+    for(int Y:{-550,550})SpawnFixedBlock(TEXT("Annex3Structure"),FVector(20300,Y,10),FVector(2.2,2,2.2),true);
     // Sheltered arrival beside a machinery screen. Central line retains clear lookout.
-    SpawnBlock(TEXT("Annex3Structure"),FVector(20070,650,90),FVector(.28,3,3.8),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(20070,650,90),FVector(.28,3,3.8),true);
     RoofReserve=SpawnBlock(TEXT("Station"),FVector(20050,-700,-38),FVector(.7,.7,1.24),true);
     if(RoofReserve)MGFoundry::DressConsole(RoofReserve->GetStaticMeshComponent(),1,false);
     auto Sign=[this](const FVector& At,float Yaw,const TCHAR* Text){

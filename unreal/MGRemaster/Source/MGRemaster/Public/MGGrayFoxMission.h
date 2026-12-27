@@ -19,6 +19,7 @@ class AMGPlayerCharacter;
 class AMGShotmaker;
 class AMGSecurityCamera;
 class UStaticMesh;
+class UStaticMeshComponent;
 class UPointLightComponent;
 class ACameraActor;
 class AMGMachinegunKid;
@@ -390,6 +391,11 @@ private:
 
     AStaticMeshActor* SpawnBlock(FName Tag, const FVector& Centre,
                                   const FVector& Scale, bool bBlockMovement);
+    // Opt-in immutable architecture: retained collision actors, pooled visuals.
+    TArray<TWeakObjectPtr<UStaticMeshComponent>> PendingFixedVisuals;
+    TWeakObjectPtr<UStaticMeshComponent> OpeningArtAnchor;
+    void SpawnFixedBlock(FName Tag, const FVector& Centre,
+                         const FVector& Scale, bool bBlockMovement);
     void CreateGreybox();
     void SpawnPerimeterGuards();
     void InitializePlayerIfReady();

@@ -9,12 +9,12 @@
 
 void AMGGrayFoxMission::CreateUtilityPassage(){
     // Two 3m openings in the north wall, no crossing of the barracks gate.
-    SpawnBlock(TEXT("Annex3Floor"),FVector(13500,-1450,-150),FVector(14,9,1),true);
-    SpawnBlock(TEXT("Annex3Structure"),FVector(13500,-1900,90),FVector(14,.4,3.8),true);
-    for(int X:{12800,14200})SpawnBlock(TEXT("Annex3Structure"),FVector(X,-1450,90),FVector(.4,9,3.8),true);
+    SpawnFixedBlock(TEXT("Annex3Floor"),FVector(13500,-1450,-150),FVector(14,9,1),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(13500,-1900,90),FVector(14,.4,3.8),true);
+    for(int X:{12800,14200})SpawnFixedBlock(TEXT("Annex3Structure"),FVector(X,-1450,90),FVector(.4,9,3.8),true);
     // Cover at the outer edge keeps a straight central return lane clear.
-    SpawnBlock(TEXT("Annex3Structure"),FVector(13200,-1740,0),FVector(2,1.6,2),true);
-    SpawnBlock(TEXT("Annex3Structure"),FVector(13800,-1740,0),FVector(2,1.6,2),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(13200,-1740,0),FVector(2,1.6,2),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(13800,-1740,0),FVector(2,1.6,2),true);
     auto Sign=[this](const FVector& At,float Yaw,const TCHAR* Label){
         auto* T=NewObject<UTextRenderComponent>(this);
         T->SetWorldLocation(At);T->SetWorldRotation(FRotator(0,Yaw,0));

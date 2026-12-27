@@ -13,9 +13,9 @@
 #include "Engine/StaticMeshActor.h"
 
 void AMGGrayFoxMission::CreateSocialPost(){
-    SpawnBlock(TEXT("Annex3Floor"),FVector(12100,1525,-150),FVector(8,10.5,1),true);
-    for(int X:{11700,12500})SpawnBlock(TEXT("Annex3Structure"),FVector(X,1525,90),FVector(.4,10.5,3.8),true);
-    SpawnBlock(TEXT("Annex3Structure"),FVector(12100,2050,90),FVector(8,.4,3.8),true);
+    SpawnFixedBlock(TEXT("Annex3Floor"),FVector(12100,1525,-150),FVector(8,10.5,1),true);
+    for(int X:{11700,12500})SpawnFixedBlock(TEXT("Annex3Structure"),FVector(X,1525,90),FVector(.4,10.5,3.8),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(12100,2050,90),FVector(8,.4,3.8),true);
     // Close the portions of the utility wall outside the 4m entrance.
     auto* Door=GetWorld()->SpawnActor<AMGSecurityDoor>(FVector(12100,1500,90),FRotator::ZeroRotator);
     if(Door){Door->GetStaticMeshComponent()->SetWorldScale3D(FVector(8,.48,3.8));MGFoundry::DressBlock(Door->GetStaticMeshComponent(),TEXT("ServiceShutter"));SocialGate=Door;}

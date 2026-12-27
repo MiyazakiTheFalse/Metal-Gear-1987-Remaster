@@ -5,9 +5,9 @@
 #include "Components/PointLightComponent.h"
 #include "Engine/StaticMeshActor.h"
 void AMGGrayFoxMission::CreateKennel(){
-    SpawnBlock(TEXT("Annex3Floor"),FVector(10800,625,-150),FVector(12,12.5,1),true);
-    for(int X:{10200,11400})SpawnBlock(TEXT("Annex3Structure"),FVector(X,625,90),FVector(.4,12.5,3.8),true);
-    SpawnBlock(TEXT("Annex3Structure"),FVector(10800,1250,90),FVector(12,.4,3.8),true);
+    SpawnFixedBlock(TEXT("Annex3Floor"),FVector(10800,625,-150),FVector(12,12.5,1),true);
+    for(int X:{10200,11400})SpawnFixedBlock(TEXT("Annex3Structure"),FVector(X,625,90),FVector(.4,12.5,3.8),true);
+    SpawnFixedBlock(TEXT("Annex3Structure"),FVector(10800,1250,90),FVector(12,.4,3.8),true);
     // Continuous open observation strip; no new obstacle in the dog's route.
     SpawnBlock(TEXT("Station"),FVector(10550,155,-97),FVector(2.8,2,.04),false);
     // Non-colliding kennel fixtures: bed at actual patrol turn and water tray.

@@ -1,4 +1,5 @@
 #include "MGFoundry.h"
+#include "MGProceduralInstances.h"
 #include "BellHouseArt.h"
 #include "B2DrainageArt.h"
 #include "ExteriorArt.h"
@@ -10,6 +11,7 @@
 #include "Misc/PackageName.h"
 #include "ProceduralMeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Actor.h"
@@ -47,17 +49,26 @@ struct FBatch
         Parent->GetOwner()->AddInstanceComponent(Component);
     }
 
-    bool Build(FVector Offset=FVector::ZeroVector)
+    bool Build(FVector Offset=FVector::ZeroVector,bool bFixedWorld=false)
     {
         if (!Cube || !Cube->GetMaterial(0)) return false;
+        int32 InstanceCount=0, GroupCount=0, HierarchicalCount=0;
+        TArray<UInstancedStaticMeshComponent*> Built;
+        const auto Rollback=[&Built](){
+            for (auto* Group : Built) Group->DestroyComponent();
+            return false;
+        };
         for (int32 I=0; I<Foundry::Count; ++I)
         {
             if (Parts[I].IsEmpty()) continue;
-            auto* Group=NewObject<UInstancedStaticMeshComponent>(Parent->GetOwner());
+            auto* Group=MGProceduralInstances::CreateVisualGroup(Parent->GetOwner(),Parts[I].Num(),bFixedWorld);
+            if (!Group) return Rollback();
+            Built.Add(Group);
             Attach(Group);
             Group->SetRelativeLocation(Offset / Parent->GetComponentScale());
             Group->SetStaticMesh(Cube);
             Group->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Group->SetGenerateOverlapEvents(false);
             Group->SetCanEverAffectNavigation(false);
             Group->SetCastShadow(I!=Foundry::Lamp);
             const TCHAR* Surface = I==Foundry::Stone
@@ -67,13 +78,22 @@ struct FBatch
                 : TEXT("/Game/ProductionArt/Materials/M_Solid.M_Solid");
             auto* BaseMaterial=LoadObject<UMaterialInterface>(nullptr,Surface);
             if (!BaseMaterial) BaseMaterial=Cube->GetMaterial(0);
+            if (!BaseMaterial) return Rollback();
             auto* Material=UMaterialInstanceDynamic::Create(BaseMaterial,Group);
+            if (!Material) return Rollback();
             const FLinearColor Tint=FLinearColor::FromSRGBColor(RGB(Foundry::Palette[I]));
             Material->SetVectorParameterValue(TEXT("Color"),Tint*(I==Foundry::Lamp ? 7.f : 1.f));
             Group->SetMaterial(0,Material);
             Group->AddInstances(Parts[I],false,false,false);
             Group->RegisterComponent();
+            if (!Group->IsRegistered() || Group->GetInstanceCount()!=Parts[I].Num()) return Rollback();
+            InstanceCount+=Group->GetInstanceCount();
+            ++GroupCount;
+            if (Group->IsA<UHierarchicalInstancedStaticMeshComponent>()) ++HierarchicalCount;
         }
+        if (GroupCount==0) return false;
+        if (bFixedWorld)
+            UE_LOG(LogTemp,Display,TEXT("MG_INSTANCING_FOUNDRY instances=%d groups=%d hierarchical=%d"),InstanceCount,GroupCount,HierarchicalCount);
         Parent->SetVisibility(false,false);
         return true;
     }
@@ -321,10 +341,10 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         Batch.Build();
     }else if(Tag==TEXT("B2BasementDeck")){
         B2WorksArt::LowerDeck(Batch);
-        Batch.Build(-Mesh->GetComponentLocation());
+        Batch.Build(-Mesh->GetComponentLocation(),true);
     }else if(Tag==TEXT("B2DrainDeck")||Tag==TEXT("B2RoofDeck")){
         B2WorksArt::Deck(Batch,Tag==TEXT("B2RoofDeck"));
-        Batch.Build(-Mesh->GetComponentLocation());
+        Batch.Build(-Mesh->GetComponentLocation(),true);
     }else if(Tag==TEXT("B2Machine")){
         B2WorksArt::Machine(Batch);
         Batch.Build();
@@ -333,13 +353,13 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         Batch.Build();
     }else if(Tag==TEXT("ExteriorFloor")){
         ExteriorArt::Dress(Batch);
-        Batch.Build(-Mesh->GetComponentLocation());
+        Batch.Build(-Mesh->GetComponentLocation(),true);
     }else if(Tag==TEXT("ExteriorStructure")||Tag==TEXT("ExteriorWater")||Tag==TEXT("TruckRoof")||
              Tag==TEXT("TruckCab")||Tag==TEXT("TruckWheel")||Tag==TEXT("TruckTrim")){
         Mesh->SetVisibility(false,false);
     }else if(Tag==TEXT("OpeningFloor")){
         BellArt::Interior(Batch);
-        Batch.Build(-Mesh->GetComponentLocation());
+        Batch.Build(-Mesh->GetComponentLocation(),true);
     }else if(Tag==TEXT("LiftPlatform")){
         BellArt::CarDeck(Batch);
         Batch.Build();
@@ -374,7 +394,7 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         }
         else if(Tag==TEXT("SortFloor")) Sorting::Art(Batch,AddLight);
         else Foundry::Annex(Batch,AddLight,Tag==TEXT("LinkFloor"));
-        Batch.Build(-Origin);
+        Batch.Build(-Origin,Tag!=TEXT("LinkFloor"));
     }
     else if (Tag==TEXT("UniformLocker"))
     {

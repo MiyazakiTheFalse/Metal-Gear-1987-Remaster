@@ -13,19 +13,19 @@
 namespace {constexpr int Supply=3;}
 void AMGGrayFoxMission::CreateTankArena(){
     using namespace TankGame;
-    SpawnBlock(TEXT("Annex3Floor"),FVector((Start+End)*.5,0,-150),FVector((End-Start)*.01,20,1),true);
-    for(int Y:{-990,990})SpawnBlock(TEXT("Annex3Structure"),FVector((Start+End)*.5,Y,0),FVector(32,.2,2),true);
-    for(int Y:{-600,600})SpawnBlock(TEXT("Annex3Structure"),FVector(End,Y,90),FVector(.4,8,3.8),true);
+    SpawnFixedBlock(TEXT("Annex3Floor"),FVector((Start+End)*.5,0,-150),FVector((End-Start)*.01,20,1),true);
+    for(int Y:{-990,990})SpawnFixedBlock(TEXT("Annex3Structure"),FVector((Start+End)*.5,Y,0),FVector(32,.2,2),true);
+    for(int Y:{-600,600})SpawnFixedBlock(TEXT("Annex3Structure"),FVector(End,Y,90),FVector(.4,8,3.8),true);
     CreateB2Entry();
     // Logistics yard. Wheel-worn surfaces connect the vehicle post to the supply road.
     for(unsigned I=0;I<3;++I){
         const float Y=LaneY(I);
-        SpawnBlock(TEXT("Annex3Floor"),FVector(Middle,Y,-96),FVector(20,2.6,.04),false);
+        SpawnFixedBlock(TEXT("Annex3Floor"),FVector(Middle,Y,-96),FVector(20,2.6,.04),false);
         auto* Mark=SpawnBlock(TEXT("Station"),FVector(Middle,Y,-94),FVector(1.25,1.25,.04),false);
         if(Mark)Mark->SetActorHiddenInGame(true);TankTiles.Add(Mark);
     }
     for(int X:{29950,32300})for(int Y:{-770,770})
-        SpawnBlock(TEXT("Annex3Structure"),FVector(X,Y,-20),FVector(1.8,1.35,1.6),true);
+        SpawnFixedBlock(TEXT("Annex3Structure"),FVector(X,Y,-20),FVector(1.8,1.35,1.6),true);
     // Same supply lorry, second accessible side of its cargo deck.
     TankSupply=SpawnBlock(TEXT("Station"),FVector(26990,-610,-38),FVector(.65,.55,1.24),true);
     if(TankSupply)MGFoundry::DressConsole(TankSupply->GetStaticMeshComponent(),3,false);

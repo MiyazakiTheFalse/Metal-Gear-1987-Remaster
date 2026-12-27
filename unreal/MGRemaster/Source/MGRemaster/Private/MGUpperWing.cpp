@@ -22,9 +22,9 @@ enum Action { BlastPickup, InfraredPickup, PowerSwitch, ReserveCheck, ChutePicku
 }
 void AMGGrayFoxMission::CreateUpperWing(){
     using namespace UpperWing;
-    SpawnBlock(TEXT("Annex3Floor"),FVector(14600,0,-150),FVector(64,20,1),true);
+    SpawnFixedBlock(TEXT("Annex3Floor"),FVector(14600,0,-150),FVector(64,20,1),true);
     for(const auto& B:Blocks)
-        SpawnBlock(TEXT("Annex3Structure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
+        SpawnFixedBlock(TEXT("Annex3Structure"),FVector(B.X,B.Y,B.H*.5-100),FVector(B.W,B.D,B.H)*.01,true);
     auto Gate=[this](int X,int Y){
         auto* A=SpawnBlock(TEXT("Annex3Gate"),FVector(X,Y,90),FVector(.48,4,3.8),true);
         if(A)A->Tags.Add(TEXT("MG_Breachable"));return A;
@@ -54,7 +54,7 @@ void AMGGrayFoxMission::CreateUpperWing(){
     CreateRoof();
     // Utility wing: wall-mounted conduit and cabinet faces, outside the route clearance envelope.
     for(int Y:{-960,960}){
-        SpawnBlock(TEXT("Annex3Structure"),FVector(13000,Y,176),FVector(26,.12,.12),false);
+        SpawnFixedBlock(TEXT("Annex3Structure"),FVector(13000,Y,176),FVector(26,.12,.12),false);
         for(int X:{11900,12600,13300,14000})
             SpawnBlock(TEXT("Station"),FVector(X,Y,52),FVector(.48,.16,.86),false);
     }
