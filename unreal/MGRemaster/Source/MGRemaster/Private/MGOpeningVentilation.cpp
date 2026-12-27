@@ -56,7 +56,7 @@ void AMGGrayFoxMission::CreateOpeningVentilation(){
         SpawnFixedBlock(TEXT("VentThreshold"),FVector(X,-1340,-97),FVector(.8,.12,.035),false);
     }
     for(int X:{-6750,-6200,-5650}){
-        auto* L=NewObject<UPointLightComponent>(this);
+        auto* L=NewObject<UPointLightComponent>(this);L->SetVolumetricScatteringIntensity(0.f);
         L->SetWorldLocation(FVector(X,-1780,235));L->SetIntensityUnits(ELightUnits::Lumens);
         L->SetIntensity(5800);L->SetAttenuationRadius(850);L->SetCastShadows(false);
         L->RegisterComponent();GasLamps.Add(L);

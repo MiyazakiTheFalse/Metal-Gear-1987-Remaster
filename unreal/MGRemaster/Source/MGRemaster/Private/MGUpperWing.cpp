@@ -64,7 +64,7 @@ void AMGGrayFoxMission::CreateUpperWing(){
     for(int Y:{-350,350})
         SpawnBlock(TEXT("Station"),FVector(13880,Y,-64),FVector(.18,.18,.72),true);
     for(int X=11700;X<17800;X+=700){
-        auto* L=NewObject<UPointLightComponent>(this);
+        auto* L=NewObject<UPointLightComponent>(this);L->SetVolumetricScatteringIntensity(0.f);
         L->SetWorldLocation(FVector(X,0,230));L->SetIntensityUnits(ELightUnits::Lumens);
         L->SetIntensity(6700);L->SetAttenuationRadius(1050);L->SetCastShadows(false);
         L->SetLightColor(X<14400?FLinearColor(.90f,.80f,.58f):FLinearColor(.76f,.88f,1.f));

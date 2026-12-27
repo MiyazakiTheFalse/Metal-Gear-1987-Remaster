@@ -1,3 +1,4 @@
+#include "MGScenePresentation.h"
 #include "FreightMode.h"
 #include "MaintenanceGallery.h"
 #include "MGFoundry.h"
@@ -133,6 +134,7 @@ void AFreightMode::FixedBox(FVector At,FVector Size,bool Solid)
 void AFreightMode::StartPlay()
 {
     Super::StartPlay();
+    AMGScenePresentation::Install(GetWorld());
     const bool SortPractice=UGameplayStatics::HasOption(OptionsString,TEXT("SortingOnly"));
     const bool YardOnly=SortPractice||UGameplayStatics::HasOption(OptionsString,TEXT("YardOnly"));
     Link.Entered=Run.YardOnly=YardOnly;
@@ -194,13 +196,13 @@ void AFreightMode::StartPlay()
         }
         for(int Side:{-1,1})for(int I=0;I<7;++I)
             Part({-118,47.*Side,68.+3.8*I},{2,13,1.8});
-        KeyLight=NewObject<UPointLightComponent>(Cab->GetOwner());
+        KeyLight=NewObject<UPointLightComponent>(Cab->GetOwner());KeyLight->SetVolumetricScatteringIntensity(0.f);
         KeyLight->SetupAttachment(Cab);
         KeyLight->SetRelativeLocation(FVector(-.34,-.23,4.5));
         KeyLight->SetLightColor(FLinearColor(1,.68f,.38f));
         KeyLight->SetAttenuationRadius(320);KeyLight->SetIntensity(900);
         KeyLight->SetCastShadows(false);KeyLight->RegisterComponent();
-        Beacon=NewObject<UPointLightComponent>(Cab->GetOwner());
+        Beacon=NewObject<UPointLightComponent>(Cab->GetOwner());Beacon->SetVolumetricScatteringIntensity(0.f);
         Beacon->SetupAttachment(Cab);Beacon->SetRelativeLocation({0,0,-1});
         Beacon->SetLightColor(FLinearColor(1,.24f,.05f));Beacon->SetIntensity(18000);
         Beacon->SetAttenuationRadius(690);Beacon->RegisterComponent();
@@ -230,7 +232,7 @@ void AFreightMode::StartPlay()
     Receipt=Box(FVector(Ticket.X,Ticket.Y,127),{33,22,2},false);
 
     for(int X:{360,1250,2250})for(int Y:{-735,0,735}){
-        auto* L=NewObject<UPointLightComponent>(this);
+        auto* L=NewObject<UPointLightComponent>(this);L->SetVolumetricScatteringIntensity(0.f);
         L->SetWorldLocation(FVector(X,Y,450));L->SetAttenuationRadius(1150);
         L->SetLightColor(X==2250?FLinearColor(1,.62f,.28f):FLinearColor(.56f,.82f,1));
         L->SetIntensity(26000);L->SetCastShadows(false);L->RegisterComponent();
@@ -705,7 +707,7 @@ UStaticMeshComponent* AFreightMode::SpawnWatchman(const FVector& Where)
     auto* M=Box(Where,FVector(100,100,100),false);
     if(!M)return nullptr;
     if(!MGFoundry::DressRunner(M))M->SetWorldScale3D(FVector(.6,.6,1.78));
-    auto* Light=NewObject<UPointLightComponent>(M->GetOwner());
+    auto* Light=NewObject<UPointLightComponent>(M->GetOwner());Light->SetVolumetricScatteringIntensity(0.f);
     Light->SetupAttachment(M);
     Light->SetRelativeLocation(FVector(0,-30,52));
     Light->SetLightColor(FLinearColor(1,.35f,.04f));Light->SetIntensity(180);
@@ -734,7 +736,7 @@ void AFreightMode::BuildSorting()
         if(M)MGFoundry::DressBlock(M,TEXT("IssueGrille"));
         IssueDoors.Add(M);
     }
-    BellLight=NewObject<UPointLightComponent>(this);
+    BellLight=NewObject<UPointLightComponent>(this);BellLight->SetVolumetricScatteringIntensity(0.f);
     BellLight->SetWorldLocation(FVector(Sorting::Grilles[1].X,-960,370));
     BellLight->SetLightColor(FLinearColor(1,.45f,.08f));
     BellLight->SetAttenuationRadius(350);BellLight->SetCastShadows(false);
@@ -845,7 +847,7 @@ void AFreightMode::BuildLink()
     }
     FixedBox({HallX+2915.,HallY+1530.,-50},{1630,700,100});
     FixedBox({HallX+2915.,HallY+1530.,390},{1630,700,20});
-    auto* CrewLight=NewObject<UPointLightComponent>(this);
+    auto* CrewLight=NewObject<UPointLightComponent>(this);CrewLight->SetVolumetricScatteringIntensity(0.f);
     CrewLight->SetWorldLocation(FVector(HallX+2915,HallY+1660,290));
     CrewLight->SetLightColor(FLinearColor(1,.6f,.3f));CrewLight->SetIntensity(22000);
     CrewLight->SetAttenuationRadius(1200);CrewLight->RegisterComponent();
@@ -863,7 +865,7 @@ void AFreightMode::BuildLink()
     DockGate=Box({Dock,0,190},{44,Width,380});
     for(int S:{-1,1})FixedBox({Dock*.5,S*175.,200},{-Dock,30,600});
     FixedBox({Dock*.5,0,400},{-Dock,380,40});
-    auto* Lamp=NewObject<UPointLightComponent>(this);
+    auto* Lamp=NewObject<UPointLightComponent>(this);Lamp->SetVolumetricScatteringIntensity(0.f);
     Lamp->SetWorldLocation(FVector(Dock*.5,0,325));Lamp->SetAttenuationRadius(700);
     Lamp->SetLightColor(FLinearColor(1,.55f,.23f));Lamp->SetIntensity(13500);Lamp->RegisterComponent();
 }

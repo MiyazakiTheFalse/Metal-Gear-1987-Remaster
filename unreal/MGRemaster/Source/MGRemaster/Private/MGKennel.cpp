@@ -25,7 +25,7 @@ void AMGGrayFoxMission::CreateKennel(){
     Sign(FVector(10550,-20,205),-90,TEXT("CANINE SECURITY / HANDLERS ONLY"));
     Sign(FVector(11050,1040,100),-90,TEXT("HANDLER LOG"));
     for(int Y:{240,980}){
-        auto* L=NewObject<UPointLightComponent>(this);
+        auto* L=NewObject<UPointLightComponent>(this);L->SetVolumetricScatteringIntensity(0.f);
         L->SetWorldLocation(FVector(10800,Y,240));L->SetIntensity(5200);
         L->SetAttenuationRadius(850);L->SetCastShadows(false);L->SetLightColor(FLinearColor(.85f,.78f,.63f));
         AddInstanceComponent(L);L->RegisterComponent();

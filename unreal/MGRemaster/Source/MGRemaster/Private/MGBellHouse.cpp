@@ -115,7 +115,7 @@ void AMGGrayFoxMission::CreateBellHouse(){
         Sign(FVector(CardGate.X+Side*32,CardGate.Y,LoftZ+282),Yaw,TEXT("CARD 02"));
     }
     auto Lamp=[this](const FVector& At,FLinearColor Colour){
-        auto* L=NewObject<UPointLightComponent>(this);
+        auto* L=NewObject<UPointLightComponent>(this);L->SetVolumetricScatteringIntensity(0.f);
         L->SetWorldLocation(At);
         L->SetIntensityUnits(ELightUnits::Lumens);
         L->SetIntensity(5300);L->SetAttenuationRadius(780);

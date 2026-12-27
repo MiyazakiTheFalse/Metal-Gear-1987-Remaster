@@ -67,7 +67,7 @@ def prepare(repo, project):
         textures[name] = configure_texture(import_texture(Path(record["path"])), name, record["kind"])
     # All required textures are present before rebuilding any material graph.
     report = []
-    for name in [*SURFACES, "M_Solid"]:
+    for name in [*SURFACES, "M_Solid", "M_PracticalLamp"]:
         package = MATERIAL_ROOT + "/" + name
         if assets.does_asset_exist(package):
             material = assets.load_asset(package)
@@ -100,11 +100,18 @@ def prepare(repo, project):
         tint = node(unreal.MaterialExpressionVectorParameter, -500, -200,
                     parameter_name="Color", default_value=unreal.LinearColor(1, 1, 1, 1))
         texture_names = []
-        if name == "M_Solid":
+        if name in ("M_Solid", "M_PracticalLamp"):
             output(tint, "", unreal.MaterialProperty.MP_BASE_COLOR)
             for constant, prop in ((.82, unreal.MaterialProperty.MP_ROUGHNESS),
                                    (0, unreal.MaterialProperty.MP_METALLIC)):
                 output(node(unreal.MaterialExpressionConstant, -250, 100, r=constant), "", prop)
+            if name == "M_PracticalLamp":
+                strength = node(unreal.MaterialExpressionScalarParameter, -500, 200,
+                                parameter_name="EmissionStrength", default_value=3.5)
+                emit = node(unreal.MaterialExpressionMultiply, -220, 260)
+                wire(tint, "RGB", emit, "A")
+                wire(strength, "", emit, "B")
+                output(emit, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
         else:
             albedo, family, _, _, tiling = SURFACES[name]
             texture_names = [albedo, normal_name(family), orm_name(name)]

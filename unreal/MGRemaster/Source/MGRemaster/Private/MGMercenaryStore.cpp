@@ -32,7 +32,7 @@ void AMGGrayFoxMission::CreateMercenaryStore(){
         Sign->AddInstanceComponent(Text);Text->RegisterComponent();
     }
     for(int X:{-4800,-4050}){
-        auto* L=NewObject<UPointLightComponent>(this);
+        auto* L=NewObject<UPointLightComponent>(this);L->SetVolumetricScatteringIntensity(0.f);
         L->SetWorldLocation(FVector(X,-1840,245));
         L->SetIntensityUnits(ELightUnits::Lumens);L->SetIntensity(5100);
         L->SetAttenuationRadius(800);L->SetCastShadows(false);

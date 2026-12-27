@@ -30,7 +30,7 @@ void AMGGrayFoxMission::CreateSocialPost(){
     Sign(FVector(12000,980,215),-90,TEXT("SERVICE PERSONNEL / OPTIONAL"));
     Sign(FVector(12100,1470,205),-90,TEXT("UNIFORM CHECK / HOLSTER WEAPON"));
     Sign(FVector(12100,1860,90),-90,TEXT("SERVICE RESERVE"));
-    for(int Y:{1250,1800}){auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(12100,Y,240));L->SetIntensity(4200);L->SetAttenuationRadius(650);L->SetCastShadows(false);L->SetLightColor(FLinearColor(.8,.86,.76));AddInstanceComponent(L);L->RegisterComponent();}
+    for(int Y:{1250,1800}){auto* L=NewObject<UPointLightComponent>(this);L->SetVolumetricScatteringIntensity(0.f);L->SetWorldLocation(FVector(12100,Y,240));L->SetIntensity(4200);L->SetAttenuationRadius(650);L->SetCastShadows(false);L->SetLightColor(FLinearColor(.8,.86,.76));AddInstanceComponent(L);L->RegisterComponent();}
 }
 void AMGGrayFoxMission::RefreshSocialPost(){
     if(!Annex3::LandingOpen(AnnexProgress)||IsValid(SocialSentry))return;

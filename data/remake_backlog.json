@@ -737,6 +737,21 @@
       "evidence": "docs/PBR_SURFACES.md; five textured shared recipes plus solid fallback, 9 deterministic 512px normal/ORM maps, compression/sRGB/mip settings, explicit cook path and one local-UV scale float per textured Foundry instance. Seven portable map and integration tests passed; native import, compile, visual and GPU checks remain open."
     },
     {
+      "id": "SCENE_PRESENTATION",
+      "priority": "P1",
+      "area": "Presentation",
+      "title": "Selective reflections, practical emission, atmospheric lighting and colour grading",
+      "depends": [
+        "PBR_SURFACES",
+        "INSTANCING"
+      ],
+      "basis": "Doctrine 000 Intensity–Clarity and Doctrine 017; performance-first graphics policy",
+      "acceptance": "Native compile/import; readable materials, neutral action profile, bounded visual atmosphere and quality-tier comparison; packaged GPU review; planar captures only if justified",
+      "status": "source_implemented",
+      "verification": "source_checked",
+      "evidence": "docs/SCENE_PRESENTATION.md: shared unbound grade, practical-only emissive graph, SSR tiers, weak registered light list and open-view high-tier fog denied during danger. Portable 10,368-combination policy and four source integration checks pass; no native shader/render capture or performance claim."
+    },
+    {
       "id": "SNAKE_ART",
       "priority": "P1",
       "area": "Production art",

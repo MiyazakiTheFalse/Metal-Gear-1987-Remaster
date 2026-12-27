@@ -36,7 +36,7 @@ void AMGGrayFoxMission::CreateB2Entry(){
     Sign(FVector(33360,0,210),180,TEXT("PERSONNEL CHECK"));
     Sign(FVector(33850,0,215),180,TEXT("RECEIVING"));
     for(int X:{32950,33300,33850}){
-        auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(X,0,250));
+        auto* L=NewObject<UPointLightComponent>(this);L->SetVolumetricScatteringIntensity(0.f);L->SetWorldLocation(FVector(X,0,250));
         L->SetIntensity(4500);L->SetAttenuationRadius(750);L->SetCastShadows(false);AddInstanceComponent(L);L->RegisterComponent();
     }
 }

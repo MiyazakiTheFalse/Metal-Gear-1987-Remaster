@@ -1,4 +1,5 @@
 #include "MGGrayFoxMission.h"
+#include "MGScenePresentation.h"
 #include "MGExteriorRules.h"
 #include "MGPlayerCharacter.h"
 #include "MGEquipmentComponent.h"
@@ -66,6 +67,7 @@ void AMGGrayFoxMission::CreateExterior(){
         L->SetIntensity(1800);L->SetAttenuationRadius(900);L->SetCastShadows(true);
         L->SetSourceRadius(35.f);
         L->SetLightColor(FLinearColor(.72f,.82f,1.f));L->RegisterComponent();
+        AMGScenePresentation::RegisterPractical(L);
     }
     // Dry crossing watched by a single patrol; keep the insertion refuge distant.
     GetWorld()->SpawnActor<AMGGuardActor>(FVector(-10150,270,-11),FRotator(0,180,0));

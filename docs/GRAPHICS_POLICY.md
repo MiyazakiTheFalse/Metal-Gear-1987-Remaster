@@ -20,6 +20,15 @@ A proper accessibility-friendly options menu with independent sliders is not bui
 Changing a preset does not yet install high-resolution textures.
 An optional HD texture pack is planned as a separately downloadable pak.
 
+The [scene presentation profile](SCENE_PRESENTATION.md) is quality-gated:
+screen-space reflections are disabled at Reflection Quality 0; volumetric
+scattering is eligible only at Shadow and Effects Quality 2 or higher,
+near an explicitly approved fixed practical in an unobstructed view.
+Planar reflections and the global clip plane remain disabled pending a
+specific, verified need. The colour grade and restrained selective bloom
+are designed to preserve silhouettes; combat shifts to a neutral clarity
+profile. See the presentation document for the native review and A/B steps.
+
 Platform limits:
 - PC: run multiple GPU/CPU targets through a performance and thermal test matrix.
 - Steam Deck: secondary compatibility target; validate physical controller, 1280x800 UI and hardware frame pacing.

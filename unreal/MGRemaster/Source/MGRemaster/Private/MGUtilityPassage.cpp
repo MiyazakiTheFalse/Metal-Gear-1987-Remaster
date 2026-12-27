@@ -30,7 +30,7 @@ void AMGGrayFoxMission::CreateUtilityPassage(){
     Sign(FVector(13910,0,260),0,TEXT("BEAM / SIDE LANES CLEAR"));
     for(int Y:{-390,390})SpawnBlock(TEXT("Station"),FVector(13490,Y,-97),FVector(14,.18,.04),false);
     for(int X:{13050,13950}){
-        auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(X,-1450,230));
+        auto* L=NewObject<UPointLightComponent>(this);L->SetVolumetricScatteringIntensity(0.f);L->SetWorldLocation(FVector(X,-1450,230));
         L->SetIntensity(4500);L->SetAttenuationRadius(720);L->SetCastShadows(false);
         L->SetLightColor(FLinearColor(.72,.83,.92));AddInstanceComponent(L);L->RegisterComponent();
     }

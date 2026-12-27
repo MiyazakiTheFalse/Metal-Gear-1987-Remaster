@@ -61,7 +61,7 @@ void AMGGrayFoxMission::CreateAnnex(){
     for(const FVector P:{FVector(5900,0,215),FVector(6300,-470,215),FVector(7100,0,215),
         FVector(7850,0,215),FVector(8300,0,215),FVector(8750,-450,215),
         FVector(9160,200,215),FVector(9750,-550,215),FVector(10300,-560,215),FVector(11000,-500,215)}){
-        auto* Light=NewObject<UPointLightComponent>(this);
+        auto* Light=NewObject<UPointLightComponent>(this);Light->SetVolumetricScatteringIntensity(0.f);
         Light->SetWorldLocation(P);Light->SetIntensityUnits(ELightUnits::Lumens);
         Light->SetIntensity(6200);Light->SetAttenuationRadius(1000);
         Light->SetLightColor(FLinearColor(.78f,.88f,1.f));Light->SetCastShadows(false);

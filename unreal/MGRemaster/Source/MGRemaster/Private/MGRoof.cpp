@@ -1,4 +1,5 @@
 #include "MGGrayFoxMission.h"
+#include "MGScenePresentation.h"
 #include "MGUpperWingRules.h"
 #include "MGRoofRules.h"
 #include "MGHindD.h"
@@ -61,6 +62,7 @@ void AMGGrayFoxMission::CreateRoof(){
         auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(FVector(X,0,260));
         L->SetIntensity(3800);L->SetAttenuationRadius(1100);L->SetLightColor(FLinearColor(.72,.84,1.));
         L->SetCastShadows(false);AddInstanceComponent(L);L->RegisterComponent();
+        AMGScenePresentation::RegisterPractical(L);
     }
 }
 void AMGGrayFoxMission::RefreshRoof(){

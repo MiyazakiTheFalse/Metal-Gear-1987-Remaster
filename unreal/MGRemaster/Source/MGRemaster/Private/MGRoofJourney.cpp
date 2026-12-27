@@ -59,7 +59,7 @@ void AMGGrayFoxMission::CreateRoofJourney(){
     Sign(FVector(24400,0,220),180,TEXT("SERVICE ACCESS"));
     Sign(FVector(CardBox.X,CardBox.Y+40,125),-90,TEXT("SECURITY ISSUE"));
     for(const FVector At:{FVector(18400,1400,250),FVector(23700,0,300),FVector(24700,0,250),FVector(25400,0,250)}){
-        auto* L=NewObject<UPointLightComponent>(this);L->SetWorldLocation(At);L->SetIntensity(5100);L->SetAttenuationRadius(900);
+        auto* L=NewObject<UPointLightComponent>(this);L->SetVolumetricScatteringIntensity(0.f);L->SetWorldLocation(At);L->SetIntensity(5100);L->SetAttenuationRadius(900);
         L->SetCastShadows(false);L->SetLightColor(FLinearColor(.82f,.88f,.76f));AddInstanceComponent(L);L->RegisterComponent();
     }
 }

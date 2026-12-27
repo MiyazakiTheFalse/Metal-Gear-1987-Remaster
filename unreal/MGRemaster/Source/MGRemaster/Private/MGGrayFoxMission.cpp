@@ -168,7 +168,7 @@ void AMGGrayFoxMission::CreateGreybox()
     };
     GalleryWest=AddDoor(Gallery::Doors[0]);
     GalleryEast=AddDoor(Gallery::Doors[1]);
-    LineLamp=NewObject<UPointLightComponent>(this);
+    LineLamp=NewObject<UPointLightComponent>(this);LineLamp->SetVolumetricScatteringIntensity(0.f);
     LineLamp->SetWorldLocation(FVector(3810,-1740,116));
     LineLamp->SetIntensityUnits(ELightUnits::Lumens);
     LineLamp->SetLightColor(FLinearColor(.14f,1.f,.65f));
@@ -194,7 +194,7 @@ void AMGGrayFoxMission::CreateGreybox()
             Shutters.Add(B.Gate,Block);
         }
     }
-    ExitGlow=NewObject<UPointLightComponent>(this);
+    ExitGlow=NewObject<UPointLightComponent>(this);ExitGlow->SetVolumetricScatteringIntensity(0.f);
     ExitGlow->SetWorldLocation(FVector(387,-72,67));
     ExitGlow->SetIntensityUnits(ELightUnits::Lumens);
     ExitGlow->SetIntensity(0);

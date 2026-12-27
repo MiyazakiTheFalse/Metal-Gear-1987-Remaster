@@ -81,6 +81,8 @@ struct FBatch
                 ? TEXT("/Game/ProductionArt/Materials/M_Rust.M_Rust")
                 : I==Foundry::Zinc
                 ? TEXT("/Game/ProductionArt/Materials/M_Steel.M_Steel")
+                : I==Foundry::Lamp
+                ? TEXT("/Game/ProductionArt/Materials/M_PracticalLamp.M_PracticalLamp")
                 : TEXT("/Game/ProductionArt/Materials/M_Solid.M_Solid");
             auto* BaseMaterial=LoadObject<UMaterialInterface>(nullptr,Surface);
             if (!BaseMaterial) BaseMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/ProductionArt/Materials/M_Solid.M_Solid"));
@@ -89,7 +91,7 @@ struct FBatch
             auto* Material=UMaterialInstanceDynamic::Create(BaseMaterial,Group);
             if (!Material) return Rollback();
             const FLinearColor Tint=FLinearColor::FromSRGBColor(RGB(Foundry::Palette[I]));
-            Material->SetVectorParameterValue(TEXT("Color"),Tint*(I==Foundry::Lamp ? 7.f : 1.f));
+            Material->SetVectorParameterValue(TEXT("Color"),Tint);
             Group->SetMaterial(0,Material);
             // One float per textured instance, populated before registration.
             // The source cube is one metre. Use the geometric mean of the two
@@ -400,7 +402,7 @@ void DressBlock(UStaticMeshComponent* Mesh,FName Tag)
         const FVector Origin=Mesh->GetComponentLocation();
         auto AddLight=[&](int X,int Y,int Z,unsigned Color,int Lumens,int Radius,bool bShadows)
         {
-            auto* Light=NewObject<UPointLightComponent>(Mesh->GetOwner());
+            auto* Light=NewObject<UPointLightComponent>(Mesh->GetOwner());Light->SetVolumetricScatteringIntensity(0.f);
             Batch.Attach(Light);
             Light->SetRelativeLocation((FVector(X,Y,Z)-Origin)/Mesh->GetComponentScale());
             Light->SetIntensityUnits(ELightUnits::Lumens);

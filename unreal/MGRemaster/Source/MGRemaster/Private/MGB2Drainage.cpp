@@ -54,7 +54,7 @@ void AMGGrayFoxMission::CreateDrainage(){
     for(auto R:D::RoofWalls)Wall(R,D::Rise);
     for(int Z:{-D::Rise,0,D::Rise}){
         for(int X=Z>0?38100:Z<0?36000:34500;X<(Z>0?D::RoofEnd:D::End);X+=900){
-            auto* Light=NewObject<UPointLightComponent>(this);
+            auto* Light=NewObject<UPointLightComponent>(this);Light->SetVolumetricScatteringIntensity(0.f);
             Light->SetWorldLocation(FVector(X,Z<0?((X/900)%2?600:-600):0,Z+275));Light->SetIntensity(5600.f);
             Light->SetAttenuationRadius(1150.f);Light->SetCastShadows(false);
             Light->SetLightColor(Z?FLinearColor(.74f,.86f,1.f):FLinearColor(1.f,.79f,.52f));

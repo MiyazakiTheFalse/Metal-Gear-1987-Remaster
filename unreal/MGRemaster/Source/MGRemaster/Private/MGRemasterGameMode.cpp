@@ -1,3 +1,4 @@
+#include "MGScenePresentation.h"
 #include "MGRemasterGameMode.h"
 
 #include "MGGrayFoxMission.h"
@@ -33,6 +34,7 @@ void AMGRemasterGameMode::PlaceBlock(const FVector& Location, const FVector& Sca
 void AMGRemasterGameMode::StartPlay()
 {
     Super::StartPlay();
+    AMGScenePresentation::Install(GetWorld());
     if (!GetWorld()) return;
 
     // The rescue is the current runnable mission slice; other greybox

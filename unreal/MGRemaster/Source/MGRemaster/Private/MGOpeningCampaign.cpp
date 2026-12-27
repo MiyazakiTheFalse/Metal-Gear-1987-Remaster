@@ -65,7 +65,7 @@ void AMGGrayFoxMission::CreateOpening(){
             Guard->ConfigureOpeningSecurity(I==1);
     }
     for(int X=-9300;X<=-3900;X+=600){
-        auto* L=NewObject<UPointLightComponent>(this);
+        auto* L=NewObject<UPointLightComponent>(this);L->SetVolumetricScatteringIntensity(0.f);
         L->SetWorldLocation(FVector(X,0,230));
         L->SetIntensityUnits(ELightUnits::Lumens);L->SetIntensity(6800);
         L->SetAttenuationRadius(1050);L->SetCastShadows(false);

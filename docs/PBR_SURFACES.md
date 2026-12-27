@@ -13,6 +13,7 @@ collision, patrols, level placement or visibility rules.
 | Oxidised steel / Rust | Existing steel tinted by palette | 0.78–0.96 | 0 | 1.6 |
 | Ripstop material library | Existing ripstop | 0.74–0.91 | 0 | 4 UV repeats (not a character binding) |
 | Solid trim and indicators | Palette | 0.82 | 0 | No texture fetches |
+| Practical lamps | Palette with controlled emission | 0.82 | 0 | No texture fetches |
 
 All recipes are original procedural technical maps. The existing supplied
 colour PNGs are unchanged. Four shared normal maps and five RGB-packed ORM
@@ -36,12 +37,12 @@ to 0.125–32. This approximates texture density without splitting batches,
 stretching one tile over an entire large floor or projecting texture onto a
 moving object's world coordinates. Extremely anisotropic faces can still
 stretch: this is not face-specific UV unwrapping. Small untextured trim keeps
-its inexpensive solid shader; attached details remain removable with their
+its inexpensive solid shader; only practical lamps use the dedicated emission shader; attached details remain removable with their
 owner. Runtime-loaded material directories are explicitly cooked.
 
 ## Preparation and acceptance
 Close the Unreal editor; run the ordinary open_unreal.ps1 preflight, which
-generates the maps, imports/reuses textures, rebuilds the six source-owned
+generates the maps, imports/reuses textures, rebuilds the seven source-owned
 material graphs and saves them. Source data hashes are in
 `Saved/PBRSource/manifest.json`. `Saved/SurfacePreparation.json` enumerates
 the graphs and sample counts, not shader compilation evidence. Version

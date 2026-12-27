@@ -36,6 +36,11 @@ public:
     bool CanUseRoofTransfer() const;
     void FinishRoofTransfer();
     bool IsAiming() const { return bAiming; }
+    // Read-only rendering policy; never feeds visibility, damage or AI state.
+    bool WantsClearPresentation() const {
+        return bAiming || Evasion.Running() || bBinocularActive ||
+            FireVisualTimer>0.f || HurtVisualTimer>0.f || Health<=0.f || IsCombatAlertActive();
+    }
     bool IsEvading() const { return Evasion.Running(); }
     float GetEvadeCooldown() const { return Evasion.Cooldown; }
     bool IsAimObstructed() const;

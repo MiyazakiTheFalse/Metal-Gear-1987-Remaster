@@ -35,7 +35,7 @@ void AMGGrayFoxMission::CreateBasementReturn(){
     Sign(FVector(East,-970,220),90,TEXT("SERVICE RETURN / WEST"));
     Sign(FVector(9260,-1380,100),90,TEXT("RETURN DIAGRAM"));
     for(int X:{8780,9250,9750}){
-        auto* L=NewObject<UPointLightComponent>(this);
+        auto* L=NewObject<UPointLightComponent>(this);L->SetVolumetricScatteringIntensity(0.f);
         L->SetWorldLocation(FVector(X,-1240,240));L->SetIntensity(3400);
         L->SetAttenuationRadius(580);L->SetCastShadows(false);
         L->SetLightColor(FLinearColor(.8f,.76f,.57f));AddInstanceComponent(L);L->RegisterComponent();
